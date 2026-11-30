@@ -1,0 +1,116 @@
+{
+ "what": "reference machine for the host steps: measured by benchmarks/expected/calibrate.py on the 2-core virtual machine on which the first version of EXPECTED.md was computed (November 29, 2026). It is not a server of the testbed. expected.py scales these rates by an assumed factor per server until a measured profile of that server is in this folder.",
+ "name": "reference",
+ "host": "reference",
+ "utc": "2026-11-29T19:57:44Z",
+ "measured": true,
+ "link_gbps": null,
+ "steps": {
+  "gather": {
+   "fixed_us": 0.0,
+   "bytes_per_s": 9917997967.468527,
+   "samples_us": {
+    "262398": 7.99,
+    "1048833": 43.17,
+    "2097410": 173.68,
+    "4194564": 429.86,
+    "8388868": 800.11
+   }
+  },
+  "encode": {
+   "fixed_us": 0.0,
+   "bytes_per_s": 3097301208.3827925,
+   "samples_us": {
+    "262398": 32.85,
+    "1048833": 247.31,
+    "2097410": 644.55,
+    "4194564": 1509.18,
+    "8388868": 2604.64
+   }
+  },
+  "pack": {
+   "fixed_us": 0.0,
+   "bytes_per_s": 3181323417.754194,
+   "samples_us": {
+    "262398": 33.38,
+    "1048833": 217.13,
+    "2097410": 678.81,
+    "4194564": 1471.25,
+    "8388868": 2537.35
+   }
+  },
+  "stage": {
+   "fixed_us": 0.0,
+   "bytes_per_s": 10500531484.600658,
+   "samples_us": {
+    "262398": 6.09,
+    "1048833": 41.59,
+    "2097410": 158.42,
+    "4194564": 371.06,
+    "8388868": 760.76
+   }
+  },
+  "consume": {
+   "fixed_us": 0.0,
+   "bytes_per_s": 4400303936.438288,
+   "samples_us": {
+    "262398": 16.5,
+    "1048833": 145.19,
+    "2097410": 511.88,
+    "4194564": 925.62,
+    "8388868": 1856.22
+   }
+  },
+  "finalize": {
+   "fixed_us": 0.0,
+   "bytes_per_s": 10817606111.560762,
+   "samples_us": {
+    "262398": 5.8,
+    "1048833": 23.4,
+    "2097410": 161.81,
+    "4194564": 332.07,
+    "8388868": 738.46
+   }
+  },
+  "unpack": {
+   "fixed_us": 0.0,
+   "bytes_per_s": 10636191584.913153,
+   "samples_us": {
+    "262398": 16.75,
+    "1048833": 86.86,
+    "2097410": 199.49,
+    "4194564": 421.94,
+    "8388868": 774.56
+   }
+  },
+  "scatter": {
+   "fixed_us": 9.22,
+   "bytes_per_s": 10640183261.442904,
+   "samples_us": {
+    "262398": 9.97,
+    "1048833": 87.09,
+    "2097410": 249.42,
+    "4194564": 421.38,
+    "8388868": 781.23
+   }
+  }
+ },
+ "blob_bytes_by_prompt": {
+  "128": 262398,
+  "512": 1048833,
+  "1024": 2097410,
+  "2048": 4194564,
+  "4096": 8388868
+ },
+ "info": {
+  "device": "cpu",
+  "torch": null,
+  "numpy": "2.5.3",
+  "python": "3.13.18",
+  "machine": "x86_64",
+  "processor": "x86_64"
+ },
+ "dtype": "bfloat16",
+ "repeats": 9,
+ "tcp_loopback_bytes_per_s": 2505639801.195933
+}
