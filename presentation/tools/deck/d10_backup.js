@@ -300,3 +300,21 @@ def("b19", () => {
   vline(s, 6.66, 1.65, 4.3);
   L(s, [head("How the benchmark measures"), "A monotonic raw clock", "1,000 warm-up iterations, then 20,000", "Minimum, mean, median, p90, p99, p99.9 and maximum", "Threads pinned to processor cores", "Instructions retired per posted operation"], 6.88, 1.6, 5.75, 4.4, { size: 20, gap: 10 });
 });
+
+// added in version 11: the classification that slide m42 rests on
+def("b20", () => {
+  const s = newSlide("b20", "Title only", "Detail: five ways to send GPU data to another server",
+    "The survey of Unat and others sorts the ways in which GPUs communicate across servers into five types. From the first to the fifth, fewer copies are needed to reach the network card, and more of the work moves from the processor to the GPU.\n\n" +
+    "In type 2 the GPU and the card share one pinned region of host memory. In type 3 the card reads and writes GPU memory. In types 4 and 5 the GPU starts the transfers, and in type 5 it also builds the messages. Their path is direct where type 3 is in place, and without it the bytes still pass through host memory.\n\n" +
+    "This work is of the first type. The connector runs on the processor and stages the cache through host memory, with further copies in the codec and in the channel.");
+  back(s, "m42");
+  tbl(s, ["Type", "Path to the network card", "Messages built by", "Transfer started by", "Examples"], [
+    [bold("1  Host native"), "through the host, 2 copies", "processor", "processor", "GPU-aware MPI before type 2"],
+    [bold("2  GPUDirect 1.0"), "through the host, 1 copy", "processor", "processor", "GPU-aware MPI, NCCL"],
+    [bold("3  GPUDirect RDMA"), "direct", "processor", "processor", "GPU-aware MPI, NCCL, NVSHMEM"],
+    [bold("4  GPUDirect Async"), "direct, with type 3", "processor", bold("GPU"), "GPU-aware MPI, NVSHMEM"],
+    [bold("5  Device native"), "direct, with type 3", bold("GPU"), bold("GPU"), "NVSHMEM with IBGDA, GPUrdma"],
+  ], MX, 1.62, CW, [2.3, 2.85, 1.5, 1.5, 3.783], { size: 17, rowH: 0.56, name: "five types" });
+  claim(s, "This work", "is of the first type: the connector runs on the processor and stages the cache through host memory.", MX, 5.42, CW, 0.6, { size: 18 });
+  note(s, "After Table 2 of Unat and others, “The Landscape of GPU-Centric Communication”, arXiv 2409.09874 (2024).", { y: 6.3, h: 0.34, size: 14 });
+});

@@ -73,7 +73,7 @@ def("a04", () => {
 
 def("a05", () => {
   const s = newSlide("a05", "Title only", "Outline",
-    "The talk has ten parts. The first four are background, the next three are what we built, and the last three cover how we measured, what we found and what it means.\n\nEach row links to its part, and the same names are in the footer of the slides.\n\nTiming: read in full, the notes take about 59 minutes. Without parts I and IV, the five completion signals, the NUMA details, the rule tree, the storage tier and the related work, about 45 minutes.");
+    "The talk has ten parts. The first four are background, the next three are what we built, and the last three cover how we measured, what we found and what it means.\n\nEach row links to its part, and the same names are in the footer of the slides.\n\nTiming: read in full, the notes take about 62 minutes. Without parts I and IV, the five completion signals, the NUMA details, the rule tree, the storage tier and the related work, about 48 minutes.");
   const parts = PARTS.filter((p) => p.n), y0 = 1.5, rh = 0.49;
   hline(s, MX, y0, CW, { color: INK, width: 1.25 });
   parts.forEach((p, k) => {

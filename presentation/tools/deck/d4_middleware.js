@@ -6,7 +6,7 @@ const two = (a, b, size) => [{ text: a, options: { bold: true, breakLine: true }
 const bold = (t) => ({ text: t, options: { bold: true } });
 const row = (name, what) => [{ text: name + "   ", options: { bold: true } }, { text: what, options: { fontSize: 15 } }];
 
-opener("m", "This is what we built: a pool with one endpoint per class, a channel that moves named byte strings over it, and a connector into the serving engine. The part ends with where the registered memory lies inside a server.");
+opener("m", "This is what we built: a pool with one endpoint per class, a channel that moves named byte strings over it, and a connector into the serving engine. The part ends with the path from a GPU to the network card, and with where the registered memory lies inside a server.");
 
 def("m01", () => {
   const s = newSlide("m01", "Title only", "The layers of the middleware",
@@ -219,6 +219,117 @@ def("m13", () => {
     "If the RDMA channel cannot be opened, the connector falls back to TCP and records an event",
     "Limit: the connector's sender keeps one queue for both classes. A send queue per class is future work"], { gap: 12 });
   claim(s, "", "A lost layer costs time, because the engine recomputes it instead of using incomplete data.", MX, 5.15, CW, 0.95, { size: 22 });
+});
+
+// ------------------------------------------------------------------ from GPU memory to the network (added in version 11)
+// What the thesis says in words in sections 5.5.5 and 7.4, drawn: where the GPU, the host memory and the network
+// card sit in a server, the two routes between them, and the route of one layer as the code moves it.
+// The classification is that of Unat and others, "The Landscape of GPU-Centric Communication" (arXiv 2409.09874).
+
+// One server: processor and host memory above the PCI Express bus, the GPU and the network card below it.
+// Returns the rectangles that the routes of the bytes start and end at.
+function serverHw(s, x, y, w, o = {}) {
+  const m = 0.22, tag = o.tag ? " " + o.tag : "";
+  const t0 = y + (o.title ? 0.52 : m), hT = 0.58, yBus = t0 + hT + 0.44, yD = yBus + 0.4, hD = o.hDev || 1.1;
+  const h = yD + hD + m - y;
+  rect(s, x, y, w, h, { fill: { color: PANEL }, line: { color: PANEL, width: 0 }, name: "panel server" + tag });
+  if (o.title) T(s, o.title, x + 0.18, y + 0.08, w - 0.36, 0.36, { fontSize: 17, bold: true, color: NAVY, valign: "middle", objectName: "label server" + tag });
+  const wP = o.wProc || 1.25, xM = x + m + wP + 0.28, wM = x + w - m - xM;
+  node(s, x + m, t0, wP, hT, "processor", { size: 16, name: "processor" + tag });
+  if (o.memOff) node(s, xM, t0, wM, hT, [{ text: "host memory   ", options: { bold: false } }, { text: "not on the path", options: { fontSize: 14 } }], { size: 16, color: GRAY, dash: "dash", name: "host memory" + tag });
+  else node(s, xM, t0, wM, hT, "host memory", { size: 16, name: "host memory" + tag });
+  arrow(s, x + m + wP, t0 + hT / 2, xM, t0 + hT / 2, { head: false, color: INK, width: 1.25, name: "connector" });
+  hline(s, x + m, yBus, w - 2 * m, { color: NAVY, width: 2.5 });
+  T(s, "PCI Express", x + m + wP / 2 + 0.06, yBus - 0.35, 1.0, 0.3, { fontSize: 14, color: GRAY, valign: "middle", objectName: "label bus" + tag });
+  const wG = o.wGpu || 2.6, wC = o.wCard || 1.43, xC = x + w - m - wC, wGm = o.wGmem || 1.5;
+  rect(s, x + m, yD, wG, hD, { name: "GPU" + tag });
+  T(s, "GPU", x + m + 0.1, yD + 0.03, 0.8, 0.34, { fontSize: 16, bold: true, valign: "middle", objectName: "label GPU" + tag });
+  const gm = { x: x + m + wG - wGm - 0.08, y: yD + 0.38, w: wGm, h: hD - 0.46 };
+  node(s, gm.x, gm.y, gm.w, gm.h, o.gmem || "GPU memory", { size: 16, kind: "cold", name: "GPU memory" + tag });
+  const card = { x: xC, y: gm.y, w: wC, h: gm.h };
+  node(s, card.x, card.y, card.w, card.h, "network card", { size: 16, name: "network card" + tag });
+  const tie = (xx, y1) => arrow(s, xx, yBus, xx, y1, { head: false, color: INK, width: 1.25, name: "connector" });
+  tie(x + m + wP / 2, t0 + hT); tie(x + m + 0.38, yD); tie(card.x + card.w - 0.3, card.y);
+  return { h, yBus, memBottom: t0 + hT, gm, card, bottom: y + h };
+}
+
+def("m41", () => {
+  const s = newSlide("m41", "Text and figure", "A GPU has no network port",
+    "One step has been passed over so far: how the bytes of the cache reach the network at all.\n\n" +
+    "The cache is in the memory of a GPU, and a GPU has no network port. The GPU and the network card are two devices on the PCI Express bus of the server. To another server there is one way out, through a network card. So the question is how the bytes get from GPU memory to the card.");
+  B(s, ["The cache is in the memory of a GPU, and a GPU has no network port",
+    "The GPU and the network card are two devices on the PCI Express bus of a server",
+    "Inside one server, GPUs reach each other over PCI Express or NVLink. Between servers, the bytes leave through a network card",
+    "The question is how the bytes get from GPU memory to the card"], { size: 20, gap: 12 });
+  const g = serverHw(s, FX, 1.75, FW, { title: "One server", hDev: 1.3, wProc: 1.6, wGpu: 3.0, wGmem: 2.05, wCard: 1.7, gmem: two("GPU memory", "the cache is here", 14) });
+  const cx = g.card.x + g.card.w / 2;
+  arrow(s, cx, g.card.y + g.card.h, cx, g.bottom + 0.5, { color: NAVY, width: 2.5, name: "link" });
+  T(s, "link to the other server", FX + FW - 3.2, g.bottom + 0.52, 3.2, 0.32, { fontSize: 15, color: GRAY, align: "right", valign: "middle", objectName: "label link" });
+});
+
+def("m42", () => {
+  const s = newSlide("m42", "Title only", "Two routes from GPU memory to the network card",
+    "There are two routes. On the left, the bytes are copied from GPU memory into host memory, and the network card sends that host memory. This works with any GPU and any card, and every transfer measured in this thesis takes it. Its price is the copies, which the processor makes.\n\n" +
+    "On the right, the network card reads GPU memory itself, device to device over PCI Express. This is GPUDirect RDMA. It needs a data-center or workstation GPU, an RDMA network card and a kernel module. No server of this testbed offers it: three have consumer GPUs, and on server 4 the module does not load.\n\n" +
+    "For questions: on the direct route the processor still registers the GPU memory with the card and starts each transfer. The backup slide lists five types from the literature, and this work is of the first.");
+  more(s, [["Detail", "b20"]]);
+  const PW = 5.55, y0 = 2.0, xs = [MX, MX + CW - PW];
+  ["Through host memory", "Direct: GPUDirect RDMA"].forEach((t, k) => T(s, t, xs[k], 1.55, PW, 0.4, { fontSize: 18, bold: true, color: NAVY, valign: "middle", objectName: "heading route " + (k + 1) }));
+  const lab = (t, x, y) => T(s, t, x, y, 0.3, 0.3, { fontSize: 16, bold: true, color: BLUE, align: "center", valign: "middle", objectName: "step " + t });
+  // left: GPU memory -> host memory -> network card
+  const a = serverHw(s, xs[0], y0, PW, { tag: "A" });
+  const ax1 = a.gm.x + a.gm.w / 2, ax2 = a.card.x + a.card.w / 2 - 0.2;
+  arrow(s, ax1, a.gm.y, ax1, a.memBottom, { color: BLUE, width: 4, name: "route copy to host memory" });
+  arrow(s, ax2, a.memBottom, ax2, a.card.y, { color: BLUE, width: 4, name: "route host memory to card" });
+  lab("1", ax1 + 0.08, a.yBus - 0.35);
+  lab("2", ax2 + 0.08, a.yBus - 0.35);
+  // right: the network card reads GPU memory
+  const b = serverHw(s, xs[1], y0, PW, { tag: "B", memOff: true });
+  const bx1 = b.gm.x + b.gm.w / 2, bx2 = b.card.x + b.card.w / 2 - 0.2, yb = b.yBus + 0.15, hw = 4 / 144;   // up to the bus, along it, down to the card
+  arrow(s, bx1, b.gm.y, bx1, yb, { head: false, color: BLUE, width: 4, name: "route GPU memory to the bus" });
+  arrow(s, bx1 - hw, yb, bx2 + hw, yb, { head: false, color: BLUE, width: 4, name: "route along the bus" });
+  arrow(s, bx2, yb, bx2, b.card.y, { color: BLUE, width: 4, name: "route bus to card" });
+  lab("1", (bx1 + bx2) / 2 - 0.15, yb + 0.06);
+  [a, b].forEach((g) => {
+    const cx = g.card.x + g.card.w / 2 + 0.25;
+    arrow(s, cx, g.card.y + g.card.h, cx, g.bottom + 0.3, { color: BLUE, width: 4, name: "route to the link" });
+    T(s, "RDMA, to the other server", cx - 3.0, g.bottom + 0.02, 2.88, 0.3, { fontSize: 14, color: GRAY, align: "right", valign: "middle", objectName: "label link" });
+  });
+  const cap = (k, lead, text) => T(s, [{ text: lead + " ", options: { bold: true, color: NAVY } }, { text }], xs[k], a.bottom + 0.4, PW, 0.86, { fontSize: 16, objectName: "caption route " + (k + 1) });
+  cap(0, "The route measured here.", "1: the processor copies the bytes to host memory. 2: the card reads them from there. It works with any GPU and any network card.");
+  cap(1, "Not available on this testbed.", "1: the card reads GPU memory over PCI Express. It needs a data-center or workstation GPU, an RDMA network card and a kernel module.");
+  note(s, "After Unat and others, “The Landscape of GPU-Centric Communication” (2024), and the NVIDIA documentation of GPUDirect RDMA.", { y: 6.3, h: 0.34, size: 14 });
+});
+
+def("m43", () => {
+  const s = newSlide("m43", "Title only", "From one GPU to the other, as measured here",
+    "This is the route of one layer as our code moves it. On the prefill server the connector gathers the blocks on the GPU and copies them into host memory as one blob. The channel copies each chunk into a staging slot, which is registered memory, and an RDMA write sends it.\n\n" +
+    "On the decode server the bytes land in a receive slot, the channel copies each chunk out, and the connector decodes the blob and copies the blocks into the block table on the GPU.\n\n" +
+    "Four of the six steps are copies that a processor makes, and the next slide puts a price on them.");
+  const bw = 2.25, bh = 0.8, pitch = (CW - 0.5 - bw) / 3, ph = 1.86, yP = 1.6, yD = 4.08;
+  const bx = (k) => MX + 0.25 + k * pitch;
+  const boxes = (y, names, tag) => names.forEach(([a, b, kind], k) =>
+    node(s, bx(k), y + 0.86, bw, bh, b ? two(a, b, 14) : [{ text: a, options: { bold: true } }], { size: 16, kind: kind || "plain", name: a + " " + tag }));
+  const net = (n) => n === 3 || n === 4;              // the one RDMA write: navy; the copies of a processor: blue
+  const step = (y, k, n, text) => T(s, [{ text: n + "   ", options: { bold: true, color: net(n) ? NAVY : BLUE } }, { text }], bx(k) + bw + (pitch - bw) / 2 - 1.45, y + 0.44, 2.9, 0.32,
+    { fontSize: 15, align: "center", valign: "middle", objectName: "step " + n });
+  [[yP, "Prefill server"], [yD, "Decode server"]].forEach(([y, name]) => {
+    rect(s, MX, y, CW, ph, { fill: { color: PANEL }, line: { color: PANEL, width: 0 }, name: "panel " + name });
+    T(s, name, MX + 0.2, y + 0.06, 3.0, 0.34, { fontSize: 17, bold: true, color: NAVY, valign: "middle", objectName: "label " + name });
+  });
+  boxes(yP, [["GPU memory", "the blocks of one layer", "cold"], ["host memory", "one blob per layer"], ["staging slots", "registered memory"], ["network card"]], "prefill");
+  boxes(yD, [["GPU memory", "the block table", "cold"], ["host memory", "the blob again"], ["receive slots", "registered memory"], ["network card"]], "decode");
+  for (let k = 0; k < 3; k++) {
+    arrow(s, bx(k) + bw + 0.05, yP + 0.86 + bh / 2, bx(k + 1) - 0.05, yP + 0.86 + bh / 2, { color: k === 2 ? NAVY : BLUE, width: 3.5, name: "route prefill " + (k + 1) });
+    arrow(s, bx(k + 1) - 0.05, yD + 0.86 + bh / 2, bx(k) + bw + 0.05, yD + 0.86 + bh / 2, { color: k === 2 ? NAVY : BLUE, width: 3.5, name: "route decode " + (k + 1) });
+  }
+  step(yP, 0, 1, "gather, copy out"); step(yP, 1, 2, "copy chunks into slots"); step(yP, 2, 3, "RDMA write");
+  step(yD, 2, 4, "into a receive slot"); step(yD, 1, 5, "copy chunks out"); step(yD, 0, 6, "decode, copy in");
+  const cx = bx(3) + bw / 2;
+  arrow(s, cx, yP + 0.86 + bh, cx, yD + 0.86, { color: NAVY, width: 3.5, name: "link" });
+  T(s, "one link: Soft-RoCE on commodity Ethernet, or RoCEv2 on 100 GbE", cx - 7.2, yP + ph + 0.12, 7.0, 0.38, { fontSize: 15, color: GRAY, align: "right", valign: "middle", objectName: "label link" });
+  note(s, "Blue: a processor copies the bytes (steps 1, 2, 5 and 6). Navy: one RDMA write between registered memory on both sides (steps 3 and 4), which the cards carry out where they have RDMA and the kernel does in software with Soft-RoCE.",
+    { y: 6.02, h: 0.56, size: 15 });
 });
 
 def("m14", () => {
