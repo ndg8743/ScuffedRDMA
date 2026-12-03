@@ -23,7 +23,7 @@
 \title{Update 5-2: Architecture Comparison and RDMA's Role Per Model Family\\[4pt]
   \large Extending scuffedQuant Beyond Transformer KV Cache}
 \author{Nathan Gopee\\MS Computer Science Candidate, SUNY New Paltz\\\texttt{gopeen1@newpaltz.edu}\\[4pt]Advisors: Dr.\ Wafi Danesh \& Dr.\ Ashley Suchy}
-\date{April 13, 2026}
+\date{December 2026}
 
 \begin{document}
 \maketitle
@@ -415,6 +415,37 @@ apart on the bandwidth axis.}
 \label{sec:mamba3}
 %==============================================================================
 
+The structured state space model at the heart of Mamba maps an input
+sequence to an output through a latent state. In continuous time the
+dynamics are
+\begin{equation}
+  h'(t) = \mathbf{A}\,h(t) + \mathbf{B}\,x(t),
+  \qquad y(t) = \mathbf{C}\,h(t),
+  \label{eq:ssm_cont}
+\end{equation}
+where $\mathbf{A}\in\mathbb{R}^{N\times N}$ governs state dynamics,
+$\mathbf{B}\in\mathbb{R}^{N\times 1}$ projects input into state
+space, $\mathbf{C}\in\mathbb{R}^{1\times N}$ projects state to
+output, and $N$ is the state expansion factor (typically $N{=}16$).
+After zero-order hold discretisation with step size $\Delta$:
+\begin{equation}
+  h_t = \bar{\mathbf{A}}\,h_{t-1} + \bar{\mathbf{B}}\,x_t,
+  \qquad y_t = \mathbf{C}\,h_t,
+  \label{eq:ssm_disc}
+\end{equation}
+where $\bar{\mathbf{A}} = \exp(\Delta\cdot\mathbf{A})$.
+Mamba's key innovation makes $\mathbf{B}$, $\mathbf{C}$ and $\Delta$
+\emph{input-dependent}:
+\begin{equation}
+  \mathbf{B}_t = W_B\,x_t, \quad
+  \mathbf{C}_t = W_C\,x_t, \quad
+  \Delta_t    = \mathrm{softplus}(W_\Delta\,x_t).
+  \label{eq:selective}
+\end{equation}
+This makes the system time-varying, enabling selective memory: the
+model can choose what to store in and retrieve from the recurrent
+state based on input content.
+
 Mamba-3~\cite{lahoti2026mamba3} reports a hidden state roughly half
 the size of Mamba-2~\cite{dao2024mamba2} at comparable quality, with
 an $O(1)$ per-token update. The $O(1)$ part is what the RNN row of
@@ -486,6 +517,45 @@ traffic). The WFA classifier makes the choice explicit:
 \texttt{ScuffedQuant.compress\_expert\_activation} applies the same
 PolarQuant + QJL pipeline to the pre-all-to-all activation tensor,
 shrinking the cold-QP payload without changing the classifier.
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[
+    node distance=0.6cm and 1.0cm,
+    box/.style={rectangle, draw, rounded corners, minimum width=1.8cm,
+                minimum height=0.6cm, align=center, font=\small},
+    expert/.style={box, fill=blue!15},
+    hot/.style={box, fill=orange!25},
+    cold/.style={box, fill=blue!8},
+    arrow/.style={->, >=stealth, thick},
+]
+\node[box] (router) {Router\\(top-$k$)};
+\node[expert, above right=0.3cm and 2.0cm of router] (e1) {Expert 1\\(popular)};
+\node[expert, right=2.0cm of router]                 (e2) {Expert 2};
+\node[expert, below right=0.3cm and 2.0cm of router] (e3) {Expert $E$\\(rare)};
+
+\node[cold, right=1.5cm of e1] (cq) {Cold QP\\(bulk)};
+\node[cold, right=1.5cm of e2] (cq2) {Cold QP};
+\node[hot, right=1.5cm of e3]  (hq) {Hot QP\\(urgent)};
+
+\node[box, fill=green!15, right=1.5cm of cq2] (nic) {NIC\\(10 GbE)};
+
+\draw[arrow] (router) -- (e1) node[midway,above,font=\scriptsize] {many tokens};
+\draw[arrow] (router) -- (e2);
+\draw[arrow] (router) -- (e3) node[midway,below,font=\scriptsize] {few tokens};
+\draw[arrow, blue!60] (e1) -- (cq);
+\draw[arrow, blue!60] (e2) -- (cq2);
+\draw[arrow, orange!70] (e3) -- (hq);
+\draw[arrow] (cq) -- (nic);
+\draw[arrow] (cq2) -- (nic);
+\draw[arrow] (hq) -- (nic);
+\end{tikzpicture}
+\caption{MoE expert routing mapped to the dual QP pool. Popular
+experts carry many tokens (bulk, cold QP). Rare experts carry few
+tokens but are latency-critical (hot QP). This mirrors Update~4's
+Config~E mixed-size traffic pattern.}
+\label{fig:moe_routing}
+\end{figure}
 
 %==============================================================================
 \section{scuffedQuant Extended}
@@ -759,25 +829,30 @@ Expected sanity checks when the results land:
 M.~Zadouri \emph{et al.}, ``FlashAttention-4: Asymmetric Pipelining for
 HBM--Tensor-Core Data Movement on Blackwell.'' arXiv:2603.05451, 2026.
 \url{https://arxiv.org/abs/2603.05451}
+\textbf{[arxiv ID unverified --- confirm before publication]}
 
 \bibitem{lahoti2026mamba3}
 A.~Lahoti \emph{et al.}, ``Mamba-3: Selective State Spaces with Halved
 State Size and O(1) Update.'' arXiv:2603.15569, 2026.
 \url{https://arxiv.org/abs/2603.15569}
+\textbf{[arxiv ID unverified --- confirm before publication]}
 
 \bibitem{guo2026sonicmoe}
 Y.~Guo \emph{et al.}, ``SonicMoE: IO--Compute Overlap for All-to-All
 Expert Traffic.'' arXiv:2512.14080, 2026.
 \url{https://arxiv.org/abs/2512.14080}
+\textbf{[arxiv ID unverified --- confirm before publication]}
 
 \bibitem{odrzywolek2026eml}
 A.~Odrzyw{\'o}{\l}ek, ``The \texttt{eml} Universal Operator:
 $\mathrm{eml}(x,y)=\exp(x)-\ln(y)$ as a Primitive for Transcendental
 Composition.'' arXiv:2603.21852, 2026.
 \url{https://arxiv.org/abs/2603.21852}
+\textbf{[arxiv ID unverified --- confirm before publication]}
 
 \bibitem{ibm2026granite4}
 IBM Research, ``Granite 4 Technical Report,'' 2026.
+\textbf{[URL unverified --- confirm before publication]}
 
 \bibitem{dao2022flashattention}
 T.~Dao \emph{et al.}, ``FlashAttention: Fast and Memory-Efficient Exact
