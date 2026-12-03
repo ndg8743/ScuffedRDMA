@@ -116,7 +116,9 @@ def repo(key, author, title, how, url, note=None, check=None):
 def usenix(key, author, title, year, booktitle, address, month, pages, url, check):
     entry('inproceedings', key, [('author', author), ('title', title), ('booktitle', booktitle), ('year', year), ('month', month), ('address', address),
                                  ('pages', pages), ('publisher', 'USENIX Association'), ('url', url)], check)
-repo('nixl', '{NVIDIA}', 'NVIDIA Inference Xfer Library (NIXL)', 'GitHub repository ai-dynamo/nixl', 'https://github.com/ai-dynamo/nixl', 'Libfabric plugin read at commit d642316; its provider selection read again at commit bf2a37b', 'repository README and LICENSE read 2026-11-23')
+repo('nixl', '{NVIDIA}', 'NVIDIA Inference Xfer Library (NIXL)', 'GitHub repository ai-dynamo/nixl', 'https://github.com/ai-dynamo/nixl', 'Libfabric plugin read at commit d642316; its provider selection read again at commit bf2a37b',
+     'repository README and LICENSE read 2026-11-23; the list of plugins read 2026-12-02 at commit bf2a37b: src/plugins holds ucx, libfabric, uccl, mooncake and storage back ends, '
+     'and the README of the uccl plugin names RDMA, TCP, TCP-X and EFA between nodes')
 repo('dynamo', '{NVIDIA}', 'Dynamo: The Open-Source, Datacenter-Scale Inference Stack', 'GitHub repository ai-dynamo/dynamo', 'https://github.com/ai-dynamo/dynamo')
 web('lmcache_blog', '{LMCache Team}', 'Shaping NIXL-based PD Disaggregation in vLLM V1', '2025', 'LMCache Blog, April 11, 2025', 'https://blog.lmcache.ai/2025-04-11-lmcache-vllmv1-nixl/', None, 'page title and publication date fetched 2026-11-23')
 web('llmd', '{llm-d Project}', 'llm-d Architecture', 'n.d.', 'Project documentation', 'https://llm-d.ai/docs/architecture')
@@ -136,7 +138,9 @@ repo('ucx_faq', '{OpenUCX}', 'UCX Frequently Asked Questions', 'docs/source/faq.
 repo('ucx_repo', '{OpenUCX}', 'UCX: Unified Communication X', 'GitHub repository openucx/ucx', 'https://github.com/openucx/ucx', None, REPO)
 web('mistral2026leak', '{Mistral AI}', 'Heaps Do Lie: Debugging a Memory Leak in vLLM', '2026', 'Mistral AI engineering blog, January 21, 2026', 'https://mistral.ai/news/debugging-memory-leak-in-vllm', None, 'page title and publication date fetched 2026-11-23')
 web('zambre2018novice', 'Rohit Zambre', 'For the RDMA Novice: libfabric, libibverbs, InfiniBand, OFED, MOFED?', '2018', 'Blog post, February 9, 2018', 'https://www.rohitzambre.com/blog/2018/2/9/for-the-rdma-novice-libfabric-libibverbs-infiniband-ofed-mofed')
-web('gpudirect', '{NVIDIA}', 'GPUDirect RDMA', 'n.d.', 'CUDA documentation, release 13.5', 'https://docs.nvidia.com/cuda/gpudirect-rdma/index.html')
+web('gpudirect', '{NVIDIA}', 'GPUDirect RDMA', 'n.d.', 'CUDA documentation, release 13.5', 'https://docs.nvidia.com/cuda/gpudirect-rdma/index.html', None,
+    'page title fetched 2026-11-23; the sections Supported Systems and Synchronization and Memory Ordering read 2026-12-02 in release 13.5: only CUDA synchronization and work submission order the writes of a device against a kernel, '
+    'and a kernel that is already running may see stale or partial data after the device has issued its writes')
 web('alvarez2026flashblade', 'Robert Alvarez', 'Up to 10X Faster KV Cache Restore: TurboQuant Meets FlashBlade', '2026', 'Everpure Blog, April 8, 2026', 'https://blog.purestorage.com/purely-technical/up-to-10x-faster-kv-cache-restore-turboquant-meets-flashblade/')
 t = re.sub(r'\s*[|–-]\s*IBM.*$', '', V['hsu2026kv']['title']).strip()
 web('hsu2026kv', 'Anthony Hsu and Khanh Ngo and Yue Zhu and Radu Stoica and Guy Margalit and Vasily Tarasov and Michael Kieran', t, '2026', 'IBM Community blog, February 6, 2026', V['hsu2026kv']['url'], None, 'page title and author list fetched 2026-11-23')
@@ -144,7 +148,9 @@ t = V['hsu2026fourtier']['title'].strip()
 web('hsu2026fourtier', 'Vincent Hsu', t, '2026', 'IBM Community blog, January 5, 2026', V['hsu2026fourtier']['url'], None, 'page title and author fetched 2026-11-23')
 web('ibm2025storage', '{IBM Research}', 'Accelerating AI Inference with IBM Storage Scale', '2025', 'IBM Research blog, November 18, 2025', 'https://research.ibm.com/blog/accelerating-ai-inference-with-ibm-storage-scale', None, 'page title and publication date fetched 2026-11-23')
 repo('rocm_ernic', '{AMD}', 'rocm-ernic: Userspace Emulated RDMA NIC for Virtual Machines', 'GitHub repository ROCm/rocm-ernic', 'https://github.com/ROCm/rocm-ernic')
-repo('uccl', '{UCCL Project}', 'UCCL: An Efficient Communication Library for GPUs', 'GitHub repository uccl-project/uccl', 'https://github.com/uccl-project/uccl')
+repo('uccl', '{UCCL Project}', 'UCCL: An Efficient Communication Library for GPUs', 'GitHub repository uccl-project/uccl', 'https://github.com/uccl-project/uccl', None,
+     'repository README read 2026-11-23 and again 2026-12-02 at commits 1c9e39b and f41952c: the road map lists communication for consumer GPUs (4090, 5090, GB10) as in progress; '
+     'the README names RDMA cards of two vendors, EFA, TCPX and TCP, and has no word on software RoCE')
 repo('libmesh', '{autoscriptlabs}', 'libmesh-rdma + libmesh-mpi: RDMA Networking for Consumer GPU Clusters', 'GitHub repository autoscriptlabs/libmesh-rdma, MIT license', 'https://github.com/autoscriptlabs/libmesh-rdma', None, 'repository README and LICENSE read 2026-11-23')
 repo('ttpoe', '{Tesla, Inc.}', 'TTPoE: Tesla Transport Protocol over Ethernet', 'GitHub repository teslamotors/ttpoe', 'https://github.com/teslamotors/ttpoe')
 web('scuffedrdma', 'Nathan Gopee', 'ScuffedRDMA', '2026', 'GitHub repository ndg8743/ScuffedRDMA, commit c03d365', 'https://github.com/ndg8743/ScuffedRDMA', None, REPO)
@@ -163,7 +169,9 @@ web('gptoss', '{OpenAI}', 'gpt-oss-120b', '2025', 'Hugging Face model repository
 repo('ollama', '{Ollama}', 'Ollama', 'GitHub repository ollama/ollama', 'https://github.com/ollama/ollama', None, REPO)
 repo('ray', '{Ray Project}', 'Ray', 'GitHub repository ray-project/ray', 'https://github.com/ray-project/ray', 'Release 2.35.0 container image used', REPO)
 repo('mstflint', '{Mellanox Technologies}', 'mstflint', 'GitHub repository Mellanox/mstflint', 'https://github.com/Mellanox/mstflint', None, REPO)
-repo('nccl', '{NVIDIA}', 'NCCL: Optimized Primitives for Inter-GPU Communication', 'GitHub repository NVIDIA/nccl', 'https://github.com/NVIDIA/nccl', None, 'repository README and license file read 2026-11-23')
+repo('nccl', '{NVIDIA}', 'NCCL: Optimized Primitives for Inter-GPU Communication', 'GitHub repository NVIDIA/nccl', 'https://github.com/NVIDIA/nccl', None,
+     'repository README and license file read 2026-11-23; the receive path read 2026-12-02 at commit ad2d192 (src/transport/net.cc, src/transport/net_ib/p2p.cc): '
+     'when a flush is needed after a receive into GPU memory, the proxy forces a read over PCIe, of a GDRCopy-mapped word by the processor or by an RDMA read on a separate queue pair')
 web('pve_kernel', '{Proxmox Server Solutions}', 'pve-kernel.git', 'n.d.', 'Proxmox git repository', 'https://git.proxmox.com/?p=pve-kernel.git')
 web('bareford2022', 'Michael Bareford and David Henty and William Lucas and Andy Turner', 'OpenFabrics and UCX Performance on the ARCHER2 HPE Cray EX System', '2022', 'Cray User Group (CUG) meeting; data in the GitHub repository ARCHER2-HPC/performance_ofi-ucx', 'https://github.com/ARCHER2-HPC/performance_ofi-ucx', None, 'title and authors read from the saved slides; ' + REPO)
 web('smith2023opx', 'Brian Smith', 'Omni-Path and the Open Fabrics Interfaces', '2023', 'Slides, Cornelis Networks, MVAPICH User Group Meeting (MUG)', 'https://mug.mvapich.cse.ohio-state.edu/static/media/mug/presentations/23/MUG23TuesdayBrianSmith.pdf', None, 'title and author read from the saved slides')
@@ -307,6 +315,63 @@ entry('book', 'farazdel2001gpfsaix', [('author', 'A. Farazdel and R. Curran and 
       'record and abstract read 2026-11-27 on the publications page of Pacific Northwest National Laboratory: authors, title, IBM, Poughkeepsie, the date '
       'August 3, 2001 and the number PNNL-SA-35463; the abstract names the product General Parallel File System for AIX and says that its release 1.4 '
       'is the first offered for AIX RS/6000 systems that are not part of an RS/6000 SP. The page gives initials only, and no IBM order number')
+
+# --- Queueing, GPU communication and a comparison of the two interfaces (added for version 15; each source read 2026-11-30)
+A30 = 'Accessed November 30, 2026'
+entry('article', 'little1961', [('author', 'John D. C. Little'), ('title', 'A Proof for the Queuing Formula: $L = \\lambda W$'), ('year', '1961'),
+                                ('journal', 'Operations Research'), ('volume', '9'), ('number', '3'), ('pages', '383--387'),
+                                ('doi', '10.1287/opre.9.3.383')],
+      'author, title, journal, volume, issue, pages and DOI read 2026-11-30 from the RePEc records of the article (EconPapers and IDEAS) and from its '
+      'index record at Scilit, and the title, author and abstract compared with a copy of the first page; the abstract gives the conditions under which '
+      'L = lambda W holds (finite means, strictly stationary processes) and the meaning of L, 1/lambda and W. Cited for the law itself')
+entry('misc', 'unat2024landscape', [('author', 'Didem Unat and Ilyas Turimbetov and Mohammed Kefah Taha Issa and Doğan Sağbili and Flavio Vella and Daniele De Sensi and Ismayil Ismayilov'),
+                                    ('title', 'The Landscape of GPU-Centric Communication'), ('year', '2024'),
+                                    ('howpublished', 'arXiv:2409.09874'), ('note', 'Version 4, April 2026'),
+                                    ('url', 'https://arxiv.org/abs/2409.09874')],
+      'version 2 (September 23, 2024) read in full from the saved PDF 2026-11-28: title, the seven authors, Table 2 with the five types of inter-node '
+      'communication, and sections 2, 3.2.1, 3.2.3, 3.2.4 and 3.5.3; the arXiv listing (version 1 of September 15, 2024, version 2 of September 23, 2024) '
+      'and the HTML of version 4 (April 23, 2026) read 2026-11-30: Table 2 has the same five types with the same operations and data paths, and new names '
+      'for types 2 to 4, so the thesis describes the types by what they do. A record of Sapienza University lists the article under ACM Computing Surveys, '
+      '2026; the entry cites the preprint, which is the text that was read')
+entry('misc', 'pritchard2016ucxofi', [('author', 'Howard Pritchard'), ('title', 'Comparison of Open UCX and OFI Libfabric'), ('year', '2016'), ('month', 'August'),
+                                      ('howpublished', 'Slides, Los Alamos National Laboratory, report LA-UR-16-26499, Open UCX Workshop 2016, Austin, Texas'),
+                                      ('url', 'https://www.osti.gov/biblio/1312637'),
+                                      ('note', 'OSTI identifier 1312637. ' + A30)],
+      'record read 2026-11-28 and 2026-11-30 at OSTI (identifier 1312637) and in the Stanford catalog (12041559): title, author, report number, '
+      'the Open UCX Workshop 2016 in Austin, Texas, issued August 25, 2016; the agenda of the workshop on the wiki of the UCX project lists the talk '
+      'for August 12, 2016, as a comparison of UCX and libfabric by functionality and level of abstraction. Full text not fetched: the rules for '
+      'automated access of the site could not be read on two attempts. Read only through the search index of the full text: the cover sheet, the '
+      'title slide, the overview (customer view, libfabric architecture and interface, high-level comparison, where it can be used), a diagram that '
+      'labels libfabric objects with their rough UCP counterparts, and the slide on significant differences between the two interfaces. '
+      'The thesis therefore says only that the two interfaces were compared in this talk, and a star note asks for the whole deck to be read')
+
+# --- The course of the UCCL developers, the paper on their transport, and the page on registering GPU memory (added for version 16; each source read 2026-12-02)
+A02 = 'Accessed December 2, 2026'
+entry('misc', 'zhou2026distml', [('author', 'Yang Zhou and {the UCCL community}'), ('title', 'Distributed ML Systems'), ('year', '2026'), ('month', 'November'),
+                                 ('howpublished', 'Course notes of the UCCL project, part 1, GPU Communication'),
+                                 ('url', 'https://uccl-project.github.io/distml/'),
+                                 ('note', 'Source in the directory distml-course of the GitHub repository uccl-project/uccl, commit f41952c of December 1, 2026. ' + A02)],
+      'title, author line and date (Nov 2026) read on the course page 2026-12-02; the source read with git at commit f41952c of the repository uccl-project/uccl: '
+      'the folder was added by commit 8632e80 on 2026-11-28. Chapters 1 to 5 (NVLink Scale-Up, RDMA Scale-Out, IBGDA, Hardware Topology, Congestion) read in full; '
+      'chapters 6 to 23 are placeholders. Course notes by the developers of UCCL, without peer review; statements of fact taken from it are cited beside the '
+      'vendor documentation where the thesis has it. Measurements of the course (GH200 systems, 400 gigabit InfiniBand) are not used. '
+      'The statement on a server design in the staging section (HGX B300: 800 gigabits per second for each GPU, one PCIe Gen5 x16 link from each card to the host) was '
+      'checked 2026-12-02 on the page Components of the NVIDIA HGX AI Factory reference architecture; that page has no word on the width of the link between card and GPU, '
+      'which the thesis therefore leaves out')
+usenix('zhou2026uccltran', 'Yang Zhou and others', 'UCCL-Tran: An Extensible Software Transport Layer for GPU Networking', '2026',
+       '20th USENIX Symposium on Operating Systems Design and Implementation (OSDI 26)', 'Seattle, WA', 'July', '1143--1166',
+       'https://www.usenix.org/conference/osdi26/presentation/zhou-yang',
+       'BibTeX record on the USENIX page, fetched 2026-12-02; fifteen authors (Yang Zhou, Zhongjie Chen, Ziming Mao, ChonLam Lao, Shuo Yang, Pravein Govindan Kannan, '
+       'Xizhi Zhang, Jiaqi Gao, Yilong Zhao, Yongji Wu, Kaichao You, Fengyuan Ren, Zhiying Xu, Costin Raiciu, Ion Stoica), written as the first author and others by the '
+       'rule for more than twelve. The abstract was read on that page (control path of the transport on host processors, a multipath transport against flow collisions); '
+       'the body of the paper was not read, and the details of the transport in the thesis are cited to the course of the same first author')
+entry('misc', 'nvidia_gdr_operator', [('author', '{NVIDIA}'), ('title', 'GPUDirect RDMA and GPUDirect Storage'), ('year', 'n.d'),
+                                      ('howpublished', 'NVIDIA GPU Operator documentation, version 26.7'),
+                                      ('url', 'https://docs.nvidia.com/datacenter/cloud-native/gpu-operator/26.7/gpu-operator-rdma.html'),
+                                      ('note', A02)],
+      'page read 2026-12-02 in version 26.7 and in the latest version: the two ways of registering GPU memory with an RDMA device (DMA-BUF of the Linux kernel, recommended, '
+      'and the legacy nvidia-peermem module) and the table of prerequisites: DMA-BUF needs an open kernel module driver, CUDA 11.7 or later, a GPU of the Turing '
+      'architecture or later and Linux 5.12 or later; the legacy module takes any supported driver and all data center GPUs')
 
 open(sys.argv[2], 'w', encoding='utf-8').write('% refs.bib: every entry was checked on 2026-11-23 against the source named in\n% audit/bib_provenance.json (arXiv API, Crossref, the page itself, or the saved PDF).\n\n' + '\n\n'.join(out) + '\n')
 json.dump(prov, open(sys.argv[1].replace('bib_verified', 'bib_provenance'), 'w'), indent=1)

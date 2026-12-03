@@ -174,14 +174,23 @@ the card presents two RDMA devices, one per port, and the cabled port is
 active at 100 gigabits with RoCEv2 addresses. The V100 belongs to the Volta
 generation, which current driver branches no longer support, so server 4 runs
 a legacy driver branch with a matching CUDA toolkit. GPUDirect RDMA
-\citep{gpudirect}, which allows a network card to read and write GPU memory
-without a copy through host memory, needs a kernel module that in turn needs
-a kernel option for registering peer memory. The stock kernel of the
+\citep{gpudirect} allows a network card to read and write GPU memory without
+a copy through host memory, once the memory is registered with the card. The
+DMA-BUF interface of the kernel does that for the open driver modules and
+GPUs from the Turing generation on, which leaves a V100 the older
+peer-memory module of the driver \citep{nvidia_gdr_operator,zhou2026distml},
+and that module needs a kernel option for registering peer memory. The stock
+kernel of the
 hypervisor on server 4 is built without that option, so the module does not
 load, and although we rebuilt the kernel from the vendor's source tree
 \citep{pve_kernel} with the option enabled, it has not been installed.
 GPUDirect is therefore preparation and not a result, and every transfer that
-is measured stages data through host memory.
+is measured stages data through host memory. The direct path would also
+weaken fact 3 of \cref{sec:ordering}: the completion goes to host memory and
+the data to the GPU, so a GPU computation that is already running may read
+stale or partial data \citep{gpudirect,zhou2026distml}, and NCCL guards
+against this with a forced read over PCIe, which waits for the writes ahead
+of it \citep{nccl}.
 
 Servers 1 and 2 needed no firmware work, because their network cards have no
 RDMA function to configure. The Linux kernel includes a software RoCE driver
@@ -245,8 +254,8 @@ software back ends for TCP and shared memory (\cref{ch:libfabric}), and the
 test suite runs on those. Tests that need a real RDMA device are marked and
 run only on the cluster (\cref{ch:method}).
 
-No server offers a GPU-direct path, so the cache is staged through host
-memory. GPUDirect RDMA is available on
+No server offers a GPU-direct path, the third type of \cref{sec:existing}, so
+the cache is staged through host memory as in the first. GPUDirect RDMA is available on
 data-center and workstation cards, not on consumer cards \citep{gpudirect},
 and three of the four servers carry consumer cards. On the fourth the kernel
 module did not load (\cref{ch:bringup}). Every transfer therefore copies the cache from GPU memory to pinned host memory, sends it,
@@ -439,7 +448,7 @@ the arrival of the reply to it, read on the clock of one machine.
 This assumes the two directions cost the same, which holds for a symmetric
 ping-pong between like machines and is only approximate between servers 1 and
 2, whose processors differ. The round-trip value is stored in the results file
-so the assumption can be undone.
+\looseness=-1 so the assumption can be undone.
 
 For the head-of-line experiment the quantity of interest is how much a bulk
 stream stretches the tail of the small messages:
@@ -512,8 +521,8 @@ is forced to a fixed length.
 \subsection{From Measurement to Table}
 \label{sec:collection}
 
-\Cref{fig:collection} shows the path. No number is typed by hand between the
-program that measured it and the thesis.
+\Cref{fig:collection} shows the path of a number from the benchmark to the
+thesis.
 
 \begin{figure}[htbp]
   \centering
@@ -546,7 +555,7 @@ latency statistics per size, the hot round-trip distribution and the cold
 throughput. A runner script starts the two sides, over ssh for the remote one,
 and attaches both command lines to the record. If a configuration fails, the
 runner stores the error as a row, so a sweep continues and the failure is
-visible in the table instead of missing from it.
+\looseness=-1 visible in the table instead of missing from it.
 
 Nine notebooks drive the runs. Each begins with one parameter cell that names
 the mode (local, cluster or single GPU), the peer machine and its address, the

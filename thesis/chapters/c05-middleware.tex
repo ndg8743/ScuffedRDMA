@@ -497,7 +497,12 @@ satisfies
 \end{equation}}\par % keep \par: a theorem that ends with a display stops TeX Live 2025 when the page breaks after it
 \end{proposition}
 
-The last bound sizes the window. With the defaults, $N B = 32$ MiB can be in
+The last bound is Little's law (\cref{eq:little}) with the chunks in flight
+as the items: at most $N$, each for one round trip of its credit, so at most
+$N / t_{\text{credit}}$ chunks of at most $B$ bytes enter per second. The
+proof in \cref{sec:proofs-blob} counts over a finite period and needs no
+steady state. The bound sizes
+the window. With the defaults, $N B = 32$ MiB can be in
 flight. A 10 gigabit link is the tighter limit as long as $t_{\text{credit}}$
 stays under about 27 ms, and a 100 gigabit link as long as it stays under
 about 2.7 ms. On the
@@ -696,7 +701,9 @@ run, with the guarantee on which each one rests.
 
 The second and third rows are the lightweight signals used in low-latency
 collective libraries, where a receiver polls memory instead of a queue
-\citep{shen2026sol}. The fourth is the counter of fabric-lib
+\citep{shen2026sol}. The third rests on an order that transports using many
+network paths give up, as on Amazon's EFA cards \citep{zhou2026distml}. The
+fourth is the counter of fabric-lib
 \citep{licker2026fabriclib} expressed in libfabric. The fifth signals the sender instead of the receiver, which matters when the
 sender must know that data is in place before it tells a third party to read
 it. A production file system has reported an issue of that kind, in which a
@@ -785,7 +792,8 @@ instead of silent.
 
 \subsection{The Cost of Staging Through Host Memory}
 
-With no GPU-direct path (\cref{ch:compat}), each layer is copied from GPU
+The connector is of the first type of \cref{sec:existing}: with no GPU-direct
+path (\cref{ch:compat}), each layer is copied from GPU
 memory to host memory before it is sent, and back on the other side. A layer
 of $s$ bytes takes the time $t_{\text{copy}} = s / P$ to copy, where $P$ is
 the rate of the copy in bytes per second, and the time
@@ -801,7 +809,9 @@ bytes therefore does not depend on their number:
 For an assumed $P$ of 20 GB/s this ratio is about 6 percent at 10 gigabits
 per second and 62 percent at 100, which means that the copy is a minor cost
 on the lab pair and a major one on the faster link. The copy rate is an
-assumption, and E7 times the real copies.
+assumption, and E7 times the real copies. One current server design pairs
+each 800 gigabit card with a PCIe link to the host of about 500 gigabits
+\citep{zhou2026distml}, which caps staging.
 
 \subsection{Baselines}
 

@@ -8,8 +8,11 @@ Commodity Ethernet" (Nathan Gopee, SUNY New Paltz, December 2026), with everythi
 | `thesis-defense.pptx` | The deck: 170 slides (150 in the talk, 20 backup slides), 16:9, speaker notes on every slide, 18 looping animations |
 | `thesis-defense-handout.pdf` | The same slides as a tagged PDF, with a still frame in place of every animation |
 
-This is version 11 of the deck, built on November 28, 2026. It follows version 14 of the thesis draft, which is
-the draft in `thesis/`. Slide 67 and the remarks on the verbs provider on slides 68 and 165 describe the blob
+This is version 11 of the deck, built on November 28, 2026. It follows version 14 of the thesis draft. The draft
+in `thesis/` is now version 16: versions 15 and 16 added Little's law (section 3.2), the five types of GPU
+communication (section 3.3, which backup slide 170 already shows) and seven places that draw on the course notes
+of the UCCL project. The slides on NIXL, on GPUDirect RDMA and on the queueing example were compared with the new
+text and agree with it. Little's law and the course are not on a slide. Slide 67 and the remarks on the verbs provider on slides 68 and 165 describe the blob
 channel after the fix of November 26 (commits 9ae6c93, 0c4c93e and 5b0e9a7).
 
 Version 11 adds three slides in part V on how the cache gets from the memory of a GPU to the network (71 to

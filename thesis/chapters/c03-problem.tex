@@ -51,6 +51,7 @@ of a request: a faster GPU on either server shortens the prefill and the
 first decoding step of \cref{eq:ttft} and leaves the transfer as it is, so
 its share of the time to first token grows as the GPUs improve.
 
+
 The cache is not the only traffic on the link. \Cref{tab:traffic} lists the
 classes that occur in split serving, and \cref{sec:overview} states which of
 them the connector built here sends.
@@ -80,7 +81,8 @@ measured in bytes and some part of the system is blocked until each arrives. We 
 \section{Head-of-Line Blocking}
 \label{sec:hol}
 
-If hot and cold messages share one first-in first-out queue, a hot message
+If hot and cold messages share one first-in first-out queue
+(\cref{fig:hol}), a hot message
 that arrives behind $k$ cold messages waits for all of them, for the time
 \mathalt{W equals 8 over C, times the sum of s i for i from 1 to k}{%
 \begin{equation}
@@ -91,8 +93,7 @@ where $s_i$ is the size of the $i$th cold message in bytes and $C$ is the
 rate of the link as before, so that each term $8 s_i / C$ is the time for
 which one of these messages occupies the link.
 Behind four 1 MiB blocks at that rate the wait is 3.36 ms, for a
-message whose own transmission takes a few microseconds. \Cref{fig:hol} shows
-the two arrangements.
+message whose own transmission takes a few microseconds.
 
 \begin{figure}[htbp]
   \centering
@@ -154,11 +155,31 @@ service time, which is $8s/C$ seconds for a message of $s$ bytes,
 $\mathrm{E}[S^2]$ is the mean of its square, and
 $\rho = \lambda\, \mathrm{E}[S]$ is the fraction of time for which the link is
 busy. The second moment is the damaging term: a few very large messages raise
-the wait of every message. With
-two queues and a rule that the hot queue is served first whenever the link
-becomes free, the hot wait drops to the residual of whatever is in service
-\citep{cobham1954}; and if hot packets can be interleaved between the packets
-of a cold message, it drops again.
+the wait of every message.
+
+A short derivation uses Little's law \citep{little1961}, which states for a
+system in steady state that
+\mathalt{L equals lambda times W}{%
+\begin{equation}
+  L = \lambda W,
+  \label{eq:little}
+\end{equation}}
+where, in this equation only, $L$ is the mean number of items in the system,
+$\lambda$ the rate at which they arrive and $W$ the mean time an item spends
+there. The law does not depend on the distributions of arrivals and service
+times or on the order of service, and it holds for a part of a system as for
+the whole. For the waiting line alone it gives $\lambda \overline{W}$
+messages waiting on average. Poisson arrivals find the link in its average
+state, so an arriving message waits for the service of those messages,
+$\lambda \overline{W}\, \mathrm{E}[S] = \rho \overline{W}$ on average, and
+for the remainder of the message in service, $\lambda\, \mathrm{E}[S^2]/2$ on
+average. Solving
+$\overline{W} = \rho \overline{W} + \lambda\, \mathrm{E}[S^2]/2$ gives
+\cref{eq:pk}. With two queues and a rule that the hot queue is served first
+whenever the link becomes free, only hot messages are ahead of a hot one, and
+the same argument gives that remainder divided by one minus the hot part of
+$\rho$ \citep{cobham1954}; and if hot packets can be interleaved between the
+packets of a cold message, the wait drops again.
 
 \Cref{tab:holmodel} evaluates the three cases for one illustrative load. The load and the Poisson arrivals are assumptions, so the numbers are model
 output: they show the size of the effect that \cref{sec:res-e3} is to measure
@@ -189,6 +210,7 @@ device in kernel context, and whether it interleaves them finely enough is
 the open question that experiment E3 answers.
 
 \section{Existing Systems}
+\label{sec:existing}
 
 Disaggregated serving is established. DistServe \citep{zhong2024distserve} and
 Splitwise \citep{patel2024splitwise} showed that prefill and decode have
@@ -221,6 +243,21 @@ Work on the collective side of GPU communication has reached the same
 conclusion from the other direction: for small messages the time is in the
 software path and the queueing, not on the wire \citep{shen2026sol}. In addition, a library for point-to-point RDMA in language-model systems,
 fabric-lib \citep{licker2026fabriclib}, treats the completion signal as a first-class design choice.
+
+One more property of a transport is how the cache leaves the GPU, since the
+link ends at the network card, a separate device.
+\citet{unat2024landscape} sort the ways of sending GPU data to another
+server into five types, by which side makes the call, prepares the messages
+and starts a transfer, and by the path of the data to the card. In the first
+the processor does all three, and the data passes through host memory in two
+copies.
+The second saves one copy through a region of host memory that the GPU and
+the card share. In the third, to which GPUDirect RDMA belongs, the card reads
+and writes GPU memory itself, while the processor still registers that memory
+and starts each transfer. The fourth lets the GPU start a transfer that the
+processor has prepared, and the fifth moves the preparation to the GPU as
+well. The connector built
+here is of the first type (\cref{ch:compat}).
 
 \section{The Gap and the Research Questions}
 \label{sec:rq}

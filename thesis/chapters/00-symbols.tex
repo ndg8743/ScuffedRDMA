@@ -31,6 +31,7 @@
   \multicolumn{2}{l}{\textit{Waiting on a shared link (\cref{sec:hol,sec:sfbench})}} \\*
   $k$,\ $s_i$ & Number of cold messages ahead of a hot one, and size of the $i$th in bytes. \\
   $W$,\ $\overline{W}$ & Wait of a hot message behind them; mean wait in the queueing model. \\
+  $L$,\ $W$ in \cref{eq:little} & Mean number of items in a system, and mean time an item spends in it. \\
   $\lambda$,\ $S$,\ $\rho$ & Arrival rate, service time of a message, and fraction of time the link is busy. \\
   $p_{99}^{\text{hot}}$ & 99th percentile of the one-way latency of the hot messages. \\
   \addlinespace
@@ -39,7 +40,7 @@
   $s$,\ $c$ & Number of a slot and of its credit, and traffic class, hot or cold. \\
   $\var{posted}[c]$,\ $\var{done}[c]$ & Number of operations posted and completed on the endpoint of class $c$. \\
   $X$,\ $P$ & Throughput, and rate of a copy between GPU and host memory, in bytes per second. \\
-  $k_i$,\ $K$ & Number of writes to slot $i$ in the observed period, and their sum over all slots. \\
+  $k_i$,\ $K$ & Number of writes to slot $i$ in the observed period, and their sum. \\
   \addlinespace
   \multicolumn{2}{l}{\textit{The classifier (\cref{sec:classifier})}} \\*
   $x$,\ $\phi(x)$,\ $F$ & A transfer, its vector of features, and the number of features. \\
