@@ -27,7 +27,7 @@ from common import (
 
 def main():
     p = argparse.ArgumentParser()
-    p.add_argument("--model", default="ibm-granite/granite-4.0-h-tiny",
+    p.add_argument("--model", default="ibm-granite/granite-4.0-h-small",
                    help="MoE variants: h-tiny (smaller MoE), h-small (full), h-small-FP8.")
     p.add_argument("--device", default="auto", choices=["cuda", "cpu", "auto"])
     p.add_argument("--bits", nargs="+", type=int, default=[8, 4, 3])
