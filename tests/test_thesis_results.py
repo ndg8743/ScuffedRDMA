@@ -116,7 +116,7 @@ def test_every_expected_value_carries_its_mark(tmp_path):
             assert c.state == "measured" and "expected" not in c.tikz()
             continue
         assert c.state == "expected", c.name
-        assert "expected, not measured" in c.tikz(), c.name
+        assert re.search(r"expected,(?: |\\\\)not measured\};", c.tikz()), c.name
         assert "All values in this chart are expected values, not measurements." in c.tikz(), c.name
         assert "Expected values, not measured." in c.figure(), c.name
     v = R.values(S, charts(S))
@@ -281,22 +281,95 @@ def test_writing_to_another_folder_leaves_the_thesis_alone(tmp_path):
 def test_generated_files_that_were_edited_by_hand_are_found(tmp_path):
     S = source(tmp_path, show=False)
     ch = charts(S)
-    R.write_all(S, ch, gen=tmp_path / "gen", data=False)
-    assert R.stale(S, ch, gen=tmp_path / "gen") == []
-    f = tmp_path / "gen" / "tab-e3.tex"
+    gen = tmp_path / "gen"
+    R.write_all(S, ch, gen=gen, data=False)
+    assert R.stale(S, ch, gen=gen) == [] and R.hand_edited(gen) == []
+    f = gen / "tab-e3.tex"
     f.write_text(f.read_text(encoding="utf-8").replace("\\toprule", "\\toprule % edited"), encoding="utf-8")
-    assert R.stale(S, ch, gen=tmp_path / "gen") == ["tab-e3.tex"]
-    (tmp_path / "gen" / "values.tex").unlink()
-    assert R.stale(S, ch, gen=tmp_path / "gen") == ["tab-e3.tex", "values.tex"]
+    assert R.stale(S, ch, gen=gen) == ["tab-e3.tex"] and R.hand_edited(gen) == ["tab-e3.tex"]
+    (gen / "values.tex").unlink()
+    assert R.stale(S, ch, gen=gen) == ["tab-e3.tex", "values.tex"]
+    assert R.hand_edited(gen) == ["tab-e3.tex"]                 # a missing file is written again, it holds nothing typed
+
+
+def test_a_file_edited_by_hand_is_not_written_over(tmp_path):
+    """What the author typed into a generated file stays, until the author says otherwise."""
+    S = source(tmp_path, show=False)
+    ch = charts(S)
+    gen = tmp_path / "gen"
+    R.write_all(S, ch, gen=gen, data=False)
+    f = gen / "tab-e3.tex"
+    typed = f.read_text(encoding="utf-8").replace("\\toprule", "\\toprule % typed by hand")
+    f.write_text(typed, encoding="utf-8")
+    other = (gen / "tab-e1.tex").read_text(encoding="utf-8")
+    with pytest.raises(R.HandEdited) as e:
+        R.write_all(S, ch, gen=gen, data=False)
+    assert e.value.files == ["tab-e3.tex"]
+    assert f.read_text(encoding="utf-8") == typed and (gen / "tab-e1.tex").read_text(encoding="utf-8") == other
+    lines, blocks = R.report(S, ch, gen=gen)
+    assert any("edited by hand" in line and "tab-e3.tex" in line for line in lines)
+    assert not any("differ from what the program writes" in b for b in blocks)        # a hand edit is the author's, no block
+    R.write_all(S, ch, gen=gen, data=False, overwrite=True)
+    assert "typed by hand" not in f.read_text(encoding="utf-8") and R.hand_edited(gen) == []
+
+
+@needs_expected
+def test_a_star_taken_off_an_unchanged_number_is_listed(tmp_path):
+    """By hand, a star comes off with the number it marks. One that came off alone is named in the status report."""
+    S = source(tmp_path)
+    ch = charts(S)
+    gen = tmp_path / "gen"
+    R.write_all(S, ch, gen=gen, data=False)
+    assert R.unmarked_expected(S, ch, gen=gen) == []
+    f = gen / "tab-e3.tex"
+    t = f.read_text(encoding="utf-8")
+    row = next(line for line in t.splitlines() if line.strip().startswith("libfabric connected, two endpoints"))
+    first, second = R.STARRED.findall(row)[:2]
+    assert first != second
+    new = row.replace(first + "\\rvstar", "111", 1).replace(second + "\\rvstar", second, 1)   # one typed, one only unmarked
+    f.write_text(t.replace(row, new), encoding="utf-8")
+    found = R.unmarked_expected(S, ch, gen=gen)
+    assert len(found) == 1 and found[0].startswith("tab-e3.tex: 1 (" + second.replace("{,}", ","))
+    lines, blocks = R.report(S, ch, gen=gen)
+    text = "\n".join(lines)
+    assert "equal the expected value of their place and carry no star" in text
+    assert any("star(s) on expected values" in b for b in blocks)        # the other stars of the folder are still there
+    v = gen / "fig-e3.tex"
+    v.write_text(re.sub(r"\n[^\n]*not measured\};", "", v.read_text(encoding="utf-8")), encoding="utf-8")
+    assert any(x.startswith("fig-e3.tex") for x in R.unmarked_expected(S, ch, gen=gen))   # mark gone, lines of the plot unchanged
+
+
+@needs_expected
+def test_the_marks_take_no_room(tmp_path):
+    """A table or a figure has the same size with and without the marks: nothing moves when a mark is deleted."""
+    S = source(tmp_path)
+    for c in charts(S):
+        if c.state != "expected":
+            continue
+        t = c.tikz()
+        assert "\\addlegendentry{\\textbf{*}" not in t, c.name                 # a legend entry makes the legend wider
+        nodes = re.findall(r"\\node\[small text[^\]]*\] at \(([^)]*)\) \{[^}]*\}[^;\n]*not measured\};", t)
+        assert nodes, c.name
+        for at in nodes:
+            if at == "bw.north west":                                          # baseline chart: beside the legend, above the plot
+                continue
+            x, y = (float(v) for v in at.replace("rel axis cs:", "").split(","))
+            assert at.startswith("rel axis cs:") and 0 < x < 1 and 0 < y < 1, (c.name, at)
+    macros = (ROOT / "thesis" / "thesis-macros.tex").read_text(encoding="utf-8")
+    assert "\\AddToHook{env/tabular/begin}{\\let\\rvstar\\rvstarflat}" in macros
+    assert "\\newcommand{\\rvstarflat}{\\leavevmode\\rlap{" in macros
 
 
 def test_a_star_blocks_the_merge_and_a_blank_does_not(tmp_path):
     S = source(tmp_path, show=False)
-    _, blocks = R.report(S, charts(S))
+    R.write_all(S, charts(S), gen=tmp_path / "hidden", data=False)
+    lines, blocks = R.report(S, charts(S), gen=tmp_path / "hidden")
     assert not any("star(s) on expected values" in b for b in blocks)
+    assert any(line.strip().startswith("0 star(s) and 0 label(s)") for line in lines)
     if HAS_EXPECTED:
         S = source(tmp_path)
-        _, blocks = R.report(S, charts(S))
+        R.write_all(S, charts(S), gen=tmp_path / "shown", data=False)
+        _, blocks = R.report(S, charts(S), gen=tmp_path / "shown")
         assert any("star(s) on expected values" in b for b in blocks)
         assert any("expected.json is in the tree" in b for b in blocks)
 

@@ -258,6 +258,12 @@
 % shown, the expected value with a star: the star is the mark of the notes, so
 % a search for it finds every value that a run still has to replace.
 \newcommand{\rvstar}{\textsuperscript{\textbf{*}}}
+% In a table the star takes no width, so a cell breaks its lines and a row has
+% its height as if the star were not there. A measured number typed in place
+% of an expected one, with its \rvstar deleted, therefore moves nothing else
+% in the table.
+\newcommand{\rvstarflat}{\leavevmode\rlap{\textsuperscript{\textbf{*}}}}
+\AddToHook{env/tabular/begin}{\let\rvstar\rvstarflat}
 \newcommand{\rv}[1]{\csname rv@#1\endcsname}
 \newcommand{\rf}[1]{\csname rf@#1\endcsname}
 \newcommand{\Rf}[1]{\csname Rf@#1\endcsname}

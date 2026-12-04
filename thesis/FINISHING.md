@@ -7,26 +7,37 @@ up and merges into `main`. Delete it in the last step.
 
 ## 1. The one rule
 
-You never type a result and you never delete a star. Both are written by a program:
+A star comes off a number when a number you measured stands in its place. There are two ways to put it
+there, and you can use one for some tables and the other for the rest.
+
+**The program writes it.** The record of the run is in `benchmarks/results/`, and
 
     python3 thesis/tools/results.py
 
-It reads the records under `benchmarks/results/` and writes `thesis/figures/gen/` (tables, figures, and the
-numbers that sentences quote). A star leaves in one of two ways, and there is no third:
+writes `thesis/figures/gen/` from the records (tables, figures, and the numbers that sentences quote). The
+measured values take the place of the expected ones of that experiment, and its stars are gone. Sections 3
+and 4 follow this way.
 
-- **the run is recorded**: the record of the run is in `benchmarks/results/`, the program puts the measured
-  values in place of the expected ones for that experiment, and the stars of that experiment are gone;
-- **the expected values are taken away** (`--expected hide`, or the file `thesis/data/expected.json` is
-  removed): the number goes with its star, and the cell is blank and the figure a placeholder box, as in
-  draft 16.
+**You type it.** In the file under `thesis/figures/gen/` you type the measured number over the expected one
+and delete the `\rvstar` behind it. Section 5 starts with the list of files and what goes with the last star
+of a table or a figure. Once you have edited a generated file, the program leaves it as it is: it stops
+before it writes anything and names the file.
 
-So "replace the values" means: make the run, commit its record, call the program. To see where things stand
-at any time:
+A value that no run gave is taken away with its star: `--expected hide`, or removing
+`thesis/data/expected.json`, makes the cell blank and the figure a placeholder box, as in draft 16.
+
+The marks take no room in a table or a figure. A star in a table has no width, and the words inside a chart
+sit in the plot area. All 27 generated tables and charts were measured with and without their marks on
+December 4, and each has the same size both ways, so deleting a star after you typed a number leaves the
+table where it is. The words in a caption are text: five captions are one line longer with them.
+
+To see where things stand at any time:
 
     python3 thesis/tools/results.py --status
 
 It lists, for every run, whether a record exists, which records were refused and why, how many cells of each
-table are filled, how many stars are left, and at the end whether the branch is ready to merge.
+table are filled, how many stars and labels are left in the files as they are, which files you edited by
+hand, and at the end whether the branch is ready to merge.
 
 ## 2. Once, before the runs
 
@@ -168,6 +179,73 @@ the wrong pair. If a table of a recorded run has empty cells, the note under the
 columns that no record fills.
 
 ## 5. Where the values are, and what you write by hand
+
+### Typing the measured numbers yourself: which file holds which number
+
+Nothing in this part needs the program.
+
+| In the PDF | File under `thesis/figures/gen/` |
+|---|---|
+| Table 8.4 (link baselines) | `tab-baseline.tex` |
+| Tables 8.6 to 8.10 (E1 to E5) | `tab-e1.tex` to `tab-e5.tex` |
+| Table 8.11 (E6) and Table 8.12 (E7) | `tab-e6.tex`, `tab-e7.tex` |
+| Tables 8.13 and 8.14 (E8) | `tab-e8.tex`, `tab-e8split.tex` |
+| Figure 8.10 (link baselines) | `fig-baseline.tex` |
+| Figures 8.11 to 8.17 (E1 to E7) | `fig-e1.tex` to `fig-e7.tex` |
+| Figure 8.18 (E8) | `fig-e8pair.tex` |
+| Figure 8.19 (summary) and Figure 8.20 (connector path) | `fig-summary.tex`, `fig-path.tex` |
+| Numbers in sentences (abstract, sections 8.15, 10.1 and 10.3) | `values.tex`, one line for each number |
+| The paragraph after Figure 8.20 | `impact-reading.tex` |
+
+`fig-e8.tex` and `fig-e8terms.tex` are drawn for the slides and are not part of the thesis.
+
+A number in a table. In the row, type the measured number over the expected one and delete the `\rvstar`
+behind it: `77.3\rvstar` becomes `112`. A thousands separator is written `1{,}225`. Where a cell says
+`not estimated\rvstar`, type the number over the words.
+
+When no star is left in a table, three more things change in the same file. Delete the words
+` Expected values, not measured.` at the end of the caption and write the file of the run in their place,
+in the form the program uses: ` Source: \nolinkurl{benchmarks/results/fabric/<file>.json}.` Then delete the
+line under the table that starts with `\par\smallskip\fixnote{Waiting for results`.
+
+A chart. Each line or group of bars is one `\addplot` line with a list `coordinates {(x,y) (x,y) ...}`. Type
+the measured value in place of the value of each point (the second entry for a line chart, the first for a
+chart with horizontal bars). A bar chart also prints the number beside the bar, in square brackets behind the
+point, as in `(274,{On the wire}) [274]`: change both. Make the same change in the numbers of the
+`alt={...}` text at the top of the file, which a screen reader reads in place of the chart.
+
+When every value of a chart is measured, delete in the same file: the line that starts with
+`\node[small text` and ends with `not measured};`, the sentence `All values in this chart are expected
+values, not measurements.` at the end of the alt text, the words ` Expected values, not measured.` at the end
+of the caption, and the line that starts with `\thesislognote{Waiting for results`.
+
+A number in a sentence. In `values.tex` each number has a line such as
+`\expandafter\def\csname rv@e3-two\endcsname{77.3\rvstar}`: type the number and delete `\rvstar`. Some of
+these lines hold a number that follows from others (a factor, a percentage, a difference), and the summary
+figure plots ratios of the same kind: work them out from your numbers.
+
+Rule 1 of section 7.4.1 of the thesis says that a number has a results file in the repository, written by the
+program that measured it. A number you type still needs that: commit the file of the run under
+`benchmarks/results/` with it. With the file committed the program can also fill the table for you.
+
+What moves and what stays. Deleting a star leaves the table as it is, and deleting the label inside a chart
+leaves the figure as it is. Five captions are one line shorter without the words (Figures 8.11, 8.17 and
+8.20, Tables 8.7 and 8.9). A measured number with more digits than the expected one can wrap in a narrow
+column, like any other text.
+
+What is left:
+
+    grep -c 'rvstar' thesis/figures/gen/*.tex          # stars in each file
+    grep -l 'not measured' thesis/figures/gen/*.tex    # files that still carry the words
+    python3 thesis/tools/results.py --status           # both counts, and the files you edited
+
+The status also names a number that stands in a file you edited, equals the expected value of its place and
+has no star. A star that was deleted without its number shows up there. A measured number can equal the
+expected one, and then there is nothing to do.
+
+The program and your edits. `python3 thesis/tools/results.py` stops without writing when a file of
+`figures/gen` was edited by hand, and names it. With `--overwrite` it writes every file again from the records
+and the expected values, and what you typed is gone, so commit before you use it.
 
 ### Written by the program (nothing to do)
 

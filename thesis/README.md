@@ -228,6 +228,21 @@ star are expected values from a model of the testbed and have not been
 measured.", which is empty once no expected value is left. The marks do not
 depend on `\shownotesfalse`.
 
+The marks take no room in a table or a figure. In a table the star has no
+width (`\rvstarflat`, set for every `tabular` in `thesis-macros.tex`), and
+the words inside a chart sit in the plot area. Each of the 27 generated
+tables and charts has the same size with and without its marks, measured on
+December 4. Before that change the stars made Table 8.12 two lines taller,
+and a legend entry made the figure of the connector path 15 mm wider. The
+words in a caption are text: five captions are one line longer with them.
+
+A generated file can also be edited by hand, to type a measured number over
+an expected one and delete its star. `figures/gen/written.json` records what
+the program wrote. The program stops before it writes over a file that was
+changed since, and `--overwrite` replaces it. `--status` counts the stars in
+the files as they are and names a number that lost its star without being
+changed. `FINISHING.md` (sections 1 and 5) lists the files and what to type.
+
 Three pieces of text exist only while expected values are shown, and are
 written by the program: one paragraph in section 7.4.1 that says what a
 starred value is, the paragraph before the figure of the connector path, and
