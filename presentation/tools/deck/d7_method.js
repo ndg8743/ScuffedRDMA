@@ -27,7 +27,6 @@ def("e01", () => {
     ["RoCEv2 in hardware", "Lets us separate the cost of our software from the cost of the software network card"]);
   vline(s, W / 2, 1.6, 4.0);
   note(s, "Server 1 is the prefill side and benchmark client, server 2 the decode side and benchmark target.", { y: 5.82, h: 0.4 });
-  star(s, "Waiting for the hardware record of server 1 (run R0).", MX, 6.24, CW, 0.4, { fontSize: 16 });
   more(s, [["Limits", "b12"]]);
 });
 
@@ -35,12 +34,29 @@ def("e02", () => {
   const s = newSlide("e02", "Title only", "The hardware",
     "This table lists the four machines. The laboratory pair has the newer GPUs and ordinary network cards. The home pair has older or smaller GPUs and network cards with RDMA in hardware.");
   const bottom = tbl(s, ["Server", "Site", "Processor and board", "Memory", "GPUs", "Network card"], [
-    [bold("1"), "Laboratory", { text: "* waiting for run R0", options: { italic: true, color: ORANGE } }, "128 GB", "2 × RTX 5090, 64 GB in total", "Intel X710-DA2, 10 GbE"],
+    [bold("1"), "Laboratory", "not recorded", "128 GB", "2 × RTX 5090, 64 GB in total", "Intel X710-DA2, 10 GbE"],
     [bold("2"), "Laboratory", "Threadripper 3960X, ASRock TRX40 Creator", "64 GB", "3 × RTX 3090, 72 GB in total", "Aquantia AQC107, 10 GbE"],
     [bold("3"), "Home", "Ryzen 9 7950X", "192 GB", "RTX 5070 Ti, 16 GB", "Mellanox ConnectX-4, 100 GbE"],
     [bold("4"), "Home", "Xeon E5-2697A v4, Gigabyte GA-X99-UD4P", "128 GB", "2 × Tesla V100, 32 GB each", "Mellanox ConnectX-4, 100 GbE"],
   ], MX, 1.7, CW, [0.95, 1.5, 3.2, 1.25, 2.6, 2.433], { size: 17, rowH: 0.82, name: "hardware" });
-  star(s, "Waiting for the hardware record of server 1 (run R0).", MX, bottom + 0.2, CW, 0.45);
+});
+
+def("e40", () => {
+  const s = newSlide("e40", "Title only", "What the home pair cost",
+    "The home pair was bought part by part, most of it used. The first progress report of this work, from January 2026, recorded what was paid for each part and what the part cost at list price or on the market at that time.\n\nThe pair cost about 3,500 dollars, against more than 30,000 dollars at those prices. The two V100 cards are the largest difference: 1,296 dollars for the two, where the pair had cost almost 23,000 dollars.\n\nThis is the sense in which the hardware is commodity hardware: it is what a small group can buy.");
+  const usd = (t) => ({ text: t, options: { align: "right" } });
+  const bottom = tbl(s, ["Part", "Paid", "List or market price, January 2026"], [
+    ["Server 3: Ryzen 9 7950X", usd("$351"), usd("$499")],
+    ["Server 3: 192 GB of DDR5 memory", usd("$338"), usd("more than $3,000")],
+    ["Server 3: RTX 5070 Ti, 16 GB", usd("$825"), usd("$825")],
+    ["Server 4: board and Xeon E5-2697A v4", usd("about $300"), usd("more than $2,000")],
+    ["Server 4: 128 GB of DDR4 memory", usd("$0"), usd("more than $400")],
+    ["Server 4: 2 × Tesla V100, 32 GB each", usd("$1,296"), usd("$22,916")],
+    ["Server 4: case, power supply and cooler", usd("about $150"), usd("$300")],
+    ["Network: two 100 GbE cards and a cable", usd("$272"), usd("more than $800")],
+    [bold("Total"), { text: "about $3,532", options: { bold: true, align: "right" } }, { text: "more than $30,000", options: { bold: true, align: "right" } }],
+  ], MX, 1.55, CW, [5.6, 2.4, 3.933], { size: 18, rowH: 0.43, name: "cost of the home pair" });
+  note(s, "Prices as recorded in the first progress report of this work, January 2026.", { y: bottom + 0.1, h: 0.4 });
 });
 
 // ------------------------------------------------------------------ the home pair and the firmware work on server 4
@@ -127,32 +143,32 @@ def("e25", () => {
   const s = newSlide("e25", "Text below", "Change 2: a Resizable BAR driver in the firmware",
     "The second change is to the firmware itself. ReBarUEFI, an open-source driver that adds Resizable BAR support, is inserted into the firmware image with UEFITool.\n\n" +
     "The picture is the setup screen of server 4 afterwards. It reports version F24, dated January 13, 2026, where the vendor's list ended at F23c.\n\n" +
-    "* Waiting for the hardware record of server 4 (run R0): which of the two changes is active, and that the board starts with both V100 cards.");
+    "Which of the two changes lets the large memory regions fit is not claimed.");
   const r = pic(s, "firmware_f24", "Detail of a photograph of the firmware setup screen of server 4, on its System page. System Information lists Model Name X99-UD4, BIOS Version F24 and BIOS Date 01/13/2026.", { y: 1.5, w: CW });
   caption(s, "Setup screen of server 4, System page, January 2026 (detail of the photograph).", r);
   B(s, ["ReBarUEFI, an open-source driver for Resizable BAR, is inserted into the firmware image with UEFITool",
     "The setup screen then reports version F24, dated January 13, 2026"], { gap: 8 });
-  star(s, "Waiting for the hardware record of server 4 (run R0): which of the two changes is active, and that the board starts with both V100 cards.", MX, 6.1, CW, 0.62, { fontSize: 16 });
+  note(s, "Which of the two changes lets the large memory regions fit is not claimed.", { y: 6.1, h: 0.5, size: 16 });
 });
 
 def("e26", () => {
   const s = newSlide("e26", "Text and figure", "Above the firmware: drivers and the network card",
-    "The picture is a status report from January 2026: the operating system sees the card, and the driver is not yet installed. The V100 is of the Volta generation, so server 4 runs a legacy driver branch.\n\nThe ConnectX-4 cards arrived configured for InfiniBand. RoCE version 2 needs Ethernet mode, a firmware setting of the card.");
+    "The picture is a status report from January 2026: the operating system sees the card, and the driver is not installed. The V100 is of the Volta generation, so server 4 runs a legacy driver branch.\n\nThe ConnectX-4 cards arrived configured for InfiniBand. RoCE version 2 needs Ethernet mode, a firmware setting of the card.");
   B(s, ["January 2026: the operating system of server 4 reports a Tesla V100",
     "The V100 is of the Volta generation, which current driver branches no longer support: server 4 runs a legacy branch with a matching CUDA toolkit",
     "The ConnectX-4 cards arrived configured for InfiniBand. RoCEv2 needs Ethernet mode, a firmware setting changed with mstconfig",
     "After a restart, the cabled port is active at 100 gigabits with RoCEv2 addresses"], { gap: 10, size: 21 });
   const r = pic(s, "server4_status", "Detail of a photograph of a status report on the screen of server 4. GPU Status, V100: hardware detected, Tesla V100 SXM2 32GB at PCI address 03:00.0; NVIDIA driver not installed; nvidia-smi not found; kernel modules not loaded; device files missing.", { x: FX, y: 1.9, w: FW });
-  caption(s, "Status report on server 4, January 2026: the card is detected, the driver is not yet installed.", r, { h: 0.6 });
+  caption(s, "Status report on server 4, January 2026: the card is detected, the driver is not installed.", r, { h: 0.6 });
 });
 
 def("e27", () => {
   const s = newSlide("e27", "Text above, tall", "GPUDirect RDMA on server 4",
-    "One more layer is prepared and is not in use yet. GPUDirect RDMA would let the network card read and write GPU memory directly, but it needs a kernel option that the stock kernel of server 4 does not have.\n\nWe rebuilt the kernel with the option and have not installed it yet, so the transfers we measure stage data through host memory.");
+    "One more layer is prepared and is not in use. GPUDirect RDMA would let the network card read and write GPU memory directly, but it needs a kernel option that the stock kernel of server 4 does not have.\n\nWe rebuilt the kernel with the option and have not installed it yet, so the transfers we measure stage data through host memory.");
   B(s, ["GPUDirect RDMA lets a network card read and write GPU memory without a copy through host memory",
     "It needs a kernel module, which needs a kernel option for registering peer memory",
     "The stock kernel of the hypervisor on server 4 is built without that option, so the module does not load",
-    "We rebuilt the kernel with the option enabled, and it is not installed yet"], { gap: 12 });
+    "We rebuilt the kernel with the option enabled, and it is not installed"], { gap: 12 });
   claim(s, "", "GPUDirect is preparation for later work. The transfers we measure stage data through host memory.", MX, 5.15, CW, 1.05, { size: 21 });
 });
 

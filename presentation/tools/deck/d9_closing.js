@@ -1,11 +1,12 @@
 // Part X: conclusions (related work, answers, limitations, future work, closing).
 const { pres, A, STATIC, H, INK, NAVY, WHITE, PANEL, BLUE, ORANGE, RULE, HAIR, GRAY, BRIGHT, W, MX, CW, Y0, Y1, FX, FW, num, def,
-  newSlide, opener, B, B2, T, L, note, take, star, claim, stat, more, node, arrow, hline, vline, rect, eq, gif, tbl, CH } = require("./lib");
+  newSlide, opener, B, B2, T, L, note, take, star, claim, stat, more, node, arrow, hline, vline, rect, eq, gif, tbl, CH,
+  expected, val } = require("./lib");
 
 const bold = (t) => ({ text: t, options: { bold: true } });
 const head = (t) => ({ t, plain: true, bold: true, color: NAVY, size: 24 });
 
-opener("z", "What remains is to place the work among others, to answer the three questions as far as today's evidence allows, and to say what is still open.");
+opener("z", "What remains is to place the work among others, to answer the three questions as far as the evidence allows, and to say what is open.");
 
 def("z01", () => {
   const s = newSlide("z01", "Title only", "Related work: serving and transfer",
@@ -28,14 +29,15 @@ def("z02", () => {
   ], MX, 1.7, CW, [3.3, 3.5, 5.133], { size: 19, rowH: 0.95, name: "related work, second part" });
 });
 
-// one research question: the question, what is established, what is waiting, the limit
-function answer(id, n, title, q, est, waiting, limit, notes) {
+// one research question: the question, what is established, what the experiment gives, the limit.
+// The third row is named a model prediction while the experiment has no recorded run.
+function answer(id, n, title, q, est, key, numbers, limit, notes) {
   def(id, () => {
-    const s = newSlide(id, "Title only", title, notes);
+    const s = newSlide(id, "Title only", title, notes + (expected(key) ? "\n\nNo run on the servers is recorded for this question, so its numbers are those of the model." : ""));
     claim(s, "RQ" + n, q, MX, 1.62, CW, 1.2, { size: 20 });
     tbl(s, null, [
       [bold("Established"), est],
-      [{ text: "* Waiting", options: { bold: true, italic: true, color: ORANGE } }, { text: waiting, options: { italic: true, color: ORANGE } }],
+      [bold(expected(key) ? "Model prediction" : "Measured"), numbers],
       [bold("Limit"), limit],
     ], MX, 3.1, CW, [2.3, 9.633], { size: 19, rowH: 0.95, name: "answer to question " + n });
   });
@@ -43,21 +45,21 @@ function answer(id, n, title, q, est, waiting, limit, notes) {
 answer("z03", 1, "Research question 1: one endpoint per class",
   "Does giving each traffic class its own endpoint keep the tail latency of small messages flat while bulk transfers run, on software RoCE and on hardware RoCE?",
   "With one endpoint per class, the hot class has its own send queue, so cold messages do not queue ahead of hot ones there. This follows from the design.",
-  "The p99 of a 64-byte round trip under 1 MiB writes: shared endpoint, separate endpoints and no stream, on both pairs of servers (E3, run R2).",
+  "e3", `The 99th percentile of a 64-byte round trip under 1 MiB writes on the lab pair: ${val("e3-two")} µs with separate endpoints, ${val("e3-one")} µs on a shared endpoint, and ${val("e3-none")} µs with no stream (E3).`,
   "One pair, one cable and one sender, without a switch and without loss. The answer is for the pool, since the connector's sender still serializes both classes.",
-  "For the first question the queue property is established and the latencies are waiting.\n\n* Fill this answer when run R2 is in.");
+  "For the first question the queue property follows from the design, and the latencies come from E3.");
 answer("z04", 2, "Research question 2: the portable interface",
   "What does a portable transport interface cost against the raw RDMA interface on the path small messages take?",
   "A controlled comparison is in place: two implementations behind one interface, measured by the same benchmark source.",
-  "Medians and p99 on raw verbs and on libfabric, the bandwidth for 1 MB writes, and instructions per operation (E1, E2, E5, run R2).",
+  "e1", `A 64-byte write on the lab pair takes ${val("e1-verbs")} µs on raw verbs and ${val("e1-fi")} µs on libfabric at the median, and 1 MB writes reach ${val("e2-verbs")} and ${val("e2-fi")} MB/s (E1, E2).`,
   "One version of the library and of its verbs provider, on these two pairs of servers.",
-  "For the second question the controlled comparison is in place and its numbers are waiting.\n\n* Fill this answer when run R2 is in.");
+  "For the second question the comparison is a controlled one, and its numbers come from E1 and E2.");
 answer("z05", 3, "Research question 3: the cost of the transfer",
   "How much of the time to first token is cache transfer, and do per-transfer routing, compression and spilling reduce it against a transport that treats every transfer alike?",
   "By arithmetic the transfer takes at least 134 ms for 2,048 tokens on the laboratory link. The quantizer halves the bytes at a measured cost in attention agreement.",
-  "The measured transfer, and its share of the time to first token (E7 and E8, runs R6 and R7).",
+  "e8", `For 2,048 tokens the transfer term is ${val("e8m-transfer")} ms, which is ${val("e8m-share")} % of a time to first token of ${val("e8m-verbs")} ms (E8).`,
   "One model and random prompts. On the serving path the class follows from the size, and the second half of the question is answered per component.",
-  "For the third question the arithmetic bound and the quantizer results are established, and the share of the transfer in the time to first token is waiting.\n\n* Fill this answer when runs R6 and R7 are in.");
+  "For the third question the arithmetic bound and the quantizer results are established, and the share of the transfer in the time to first token comes from E8.");
 
 def("z06", () => {
   const s = newSlide("z06", "Two columns", "Limitations: the serving path and the testbed",

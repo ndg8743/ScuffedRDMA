@@ -187,7 +187,7 @@ def("n11", () => {
   B(s, ["Ultra Ethernet Specification 1.0, June 2025: a transport designed to follow RoCE",
     "Connectionless, many paths at once, four kinds of delivery",
     "It adopts libfabric as its interface",
-    "This software has not run on Ultra Ethernet yet. A port needs four changes"]);
+    "This software has not run on Ultra Ethernet. A port needs four changes"]);
   const cx = FX + FW / 2;
   node(s, cx - 1.6, 1.75, 3.2, 0.6, "the middleware", { size: 18, bold: true });
   arrow(s, cx, 2.37, cx, 2.75);

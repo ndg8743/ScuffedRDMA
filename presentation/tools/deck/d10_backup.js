@@ -99,7 +99,7 @@ def("b06", () => {
 
 def("b07", () => {
   const s = newSlide("b07", "Title only", "Detail: the controller",
-    "The model, then the two rules side by side. Because the Hamiltonian is linear in u, the best control is 0 or 1, and the switching function S decides which.\n\n* Decide before submission which repair to make.");
+    "The model, then the two rules side by side. Because the Hamiltonian is linear in u, the best control is 0 or 1, and the switching function S decides which.\n\nThere are two consistent repairs, and neither is applied in the code.");
   back(s, "d10");
   T(s, "The model: u is the share of the link for the hot queue", MX, 1.6, 6.2, 0.36, { fontSize: 17, color: GRAY, objectName: "label" });
   eq(s, "queues", MX, 2.0, { size: 18 });
@@ -113,7 +113,7 @@ def("b07", () => {
   vline(s, 6.66, 3.15, 1.3);
   T(s, [{ text: "Evidence.  ", options: { bold: true } }, { text: "One recorded run: 1,000 decisions, all of them cold. Synthetic grid of queue lengths: hot in 6 % of cases against 79 %. Simulation with Poisson arrivals: mean wait 1.76 ms against 0.28 ms. The simulation is synthetic, so we take the ordering as the finding." }],
     MX, 4.7, CW, 1.0, { fontSize: 17, valign: "middle", objectName: "evidence" });
-  star(s, "Decide before submission: keep it a router and use the consistent rule, or make it allocate service and correct the sign.", MX, 5.85, CW, 0.6);
+  note(s, "Two consistent repairs: keep it a router and use the consistent rule, or make it allocate service and correct the sign.", { y: 5.85, h: 0.6, size: 17 });
 });
 
 def("b08", () => {
@@ -156,7 +156,7 @@ def("b09", () => {
 
 def("b10", () => {
   const s = newSlide("b10", "Title only", "Detail: storage tier properties",
-    "Three properties of the storage tier that are proved, and the fit of the batching model to the sweep. The reads improve up to batches of 20 and then drop by half at 50, which we cannot explain yet.\n\n* The sweep is repeated in run R3 with the drive recorded.");
+    "Three properties of the storage tier that are proved, and the fit of the batching model to the sweep. The reads improve up to batches of 20 and then drop by half at 50, which we cannot explain yet.\n\nThe sweep did not record the drive, and a sweep on the drive itself is future work.");
   back(s, "c09");
   const bottom = tbl(s, ["Proposition", "Statement", "Why"], [
     [bold("6.13"), "The conditions for direct I/O are met", "lengths, offsets and buffer addresses are multiples of 4,096 bytes"],
@@ -165,7 +165,7 @@ def("b10", () => {
   ], MX, 1.62, CW, [1.6, 3.6, 6.733], { size: 18, rowH: 0.75, name: "storage propositions" });
   T(s, [{ text: "Fit of the batching model.  ", options: { bold: true } }, { text: "t fix = 1.60 ms, t blk = 1.91 ms, ceiling near 839 MB/s. It overestimates the time of a single-block write by about 45 %." }], MX, bottom + 0.25, 5.75, 1.1, { fontSize: 17, objectName: "fit" });
   T(s, [{ text: "Reads.  ", options: { bold: true } }, { text: "They improve up to batches of 20, then drop by half at 50. Unexplained." }], 6.88, bottom + 0.25, 5.75, 1.1, { fontSize: 17, objectName: "reads" });
-  star(s, "The sweep is repeated in run R3 with the drive recorded.", MX, bottom + 1.4, CW, 0.42);
+  note(s, "The sweep did not record the drive. A sweep on the drive itself is future work.", { y: bottom + 1.4, h: 0.42, size: 17 });
 });
 
 def("b11", () => {

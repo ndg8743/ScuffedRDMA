@@ -67,7 +67,7 @@ const PARTS = [
   { key: "d", n: "VI", title: "Decisions per transfer", nav: "Decisions", line: "A classifier, a rule tree, a controller, and what is proved" },
   { key: "c", n: "VII", title: "Compression and storage", nav: "Compression", line: "Fewer bytes on the wire, and a place for them to wait" },
   { key: "e", n: "VIII", title: "Testbed and method", nav: "Method", line: "Four servers, the firmware work, and how a result is taken" },
-  { key: "r", n: "IX", title: "Results", nav: "Results", line: "What is measured, what is arithmetic, what is pending" },
+  { key: "r", n: "IX", title: "Results", nav: "Results", line: "What is measured, what is arithmetic, what the model predicts" },
   { key: "z", n: "X", title: "Conclusions", nav: "Conclusions", line: "Related work, answers, limitations, future work" },
   { key: "b", n: "", title: "Backup slides", nav: "Backup", first: "z13" },
 ];
@@ -410,6 +410,30 @@ const CH = {
   legendFontSize: 14, legendColor: H.dk1,
 };
 
-module.exports = { pres, THEME, H, ROOT, STATIC, A, C, MATH, INK, NAVY, WHITE, PANEL, BLUE, ORANGE, RULE, HAIR, GRAY, BRIGHT,
+// ---------------------------------------------------------------- the charts and tables of the thesis
+// assets/charts is written by tools/charts.py from the program that draws the charts of the thesis, so a slide shows
+// the same chart as the results chapter. Each chart and table carries its state. One of expected values is a model
+// prediction: labeled() puts those words into the title of its slide, and said() into a sentence that quotes a value.
+const CHARTS = fs.existsSync(A + "/charts/manifest.json") ? JSON.parse(fs.readFileSync(A + "/charts/manifest.json", "utf8"))
+  : { label: "model prediction", charts: {}, tables: {}, values: {}, states: {} };
+const expected = (key) => ((CHARTS.charts[key] || CHARTS.tables[key] || { state: CHARTS.states[key] }).state) === "expected";
+function labeled(text, key) {
+  if (!expected(key)) return text;
+  const m = /^(E\d): (.*)$/.exec(text);
+  return m ? `${m[1]}, ${CHARTS.label}: ${m[2]}` : `${CHARTS.label[0].toUpperCase()}${CHARTS.label.slice(1)}: ${text}`;
+}
+const said = (key, text) => (expected(key) ? "In the model, " + text : text[0].toUpperCase() + text.slice(1));
+const val = (k) => { if (!(k in CHARTS.values)) throw new Error("no value " + k); return CHARTS.values[k]; };
+// a chart of the thesis, fitted into a box and centered in it
+function chart(s, name, o = {}) {
+  const m = CHARTS.charts[name]; if (!m) throw new Error("no chart " + name);
+  const bx = o.x === undefined ? MX : o.x, by = o.y === undefined ? 1.42 : o.y, bw = o.w || CW, bh = o.h || 4.72;
+  const k = Math.min(bw / m.w, bh / m.h), w = m.w * k, h = m.h * k;
+  const x = bx + (bw - w) / 2, y = by + (bh - h) / 2;
+  s.addImage({ path: `${A}/charts/${name}.png`, x, y, w, h, altText: m.alt, objectName: "chart " + name });
+  return { x, y, w, h };
+}
+
+module.exports = { CHARTS, expected, labeled, said, val, chart, pres, THEME, H, ROOT, STATIC, A, C, MATH, INK, NAVY, WHITE, PANEL, BLUE, ORANGE, RULE, HAIR, GRAY, BRIGHT,
   W, MX, CW, Y0, Y1, FX, FW, NX, NW, SL, def, num, PARTS, partOf, defineLayouts, newSlide, finish, opener, B, B2, T, L, note, take, star, claim, stat, more, back,
   node, arrow, hline, vline, rect, eq, gif, pic, dia, caption, code, tbl, CH, runs, textW, linesOf, wordCount: () => words, wordsBy };

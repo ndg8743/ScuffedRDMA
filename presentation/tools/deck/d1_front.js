@@ -57,23 +57,23 @@ def("a02", () => {
 
 def("a03", () => {
   const s = newSlide("a03", "Two columns", "The network that this split assumes",
-    "In a data center the network is built for this, with hundred-gigabit links, network cards that bypass the operating system, and GPUs that those cards can write into directly.\n\nOur laboratory has commodity Ethernet, RDMA in software, and a cache that is staged through host memory.");
+    "In a data center the network is built for this, with hundred-gigabit links, network cards that bypass the operating system, and GPUs that those cards can write into directly.\n\nOur testbed has commodity Ethernet, RDMA in software, and a cache that is staged through host memory.");
   B(s, [{ t: "In a data center", plain: true, bold: true, color: NAVY, size: 26 },
     "Hundred-gigabit links", "Network cards that move data without involving the operating system", "GPUs into which those cards can write directly"], { size: 24, gap: 18 });
-  B2(s, [{ t: "In a university laboratory", plain: true, bold: true, color: NAVY, size: 26 },
+  B2(s, [{ t: "On two commodity servers", plain: true, bold: true, color: NAVY, size: 26 },
     "Two GPU servers on commodity Ethernet", "RDMA provided in software", "The cache staged through host memory"], { size: 24, gap: 18 });
   vline(s, 6.66, Y0 + 0.05, 3.9);
 });
 
 def("a04", () => {
   const s = newSlide("a04", "Statement", "The question of this thesis",
-    "This is the question as the thesis asks it. The rest of the talk is our answer to it, which is a middleware built in software and the measurements we have for it so far.");
-  B(s, [{ t: "A university laboratory with two GPU machines and ordinary Ethernet has none of these, and in this thesis we ask what can be achieved in less ideal network situations.", plain: true }]);
+    "This is the question as the thesis asks it. The rest of the talk is our answer to it: a middleware built in software, what is measured for it, and what a model of the testbed predicts for the experiments that have no recorded run.");
+  B(s, [{ t: "When prefill and decode run on separate machines, what does the split cost, and how much of that cost can the transport remove?", plain: true }]);
 });
 
 def("a05", () => {
   const s = newSlide("a05", "Title only", "Outline",
-    "The talk has ten parts. The first four are background, the next three are what we built, and the last three cover how we measured, what we found and what it means.\n\nEach row links to its part, and the same names are in the footer of the slides.\n\nTiming: read in full, the notes take about 62 minutes. Without parts I and IV, the five completion signals, the NUMA details, the rule tree, the storage tier and the related work, about 48 minutes.");
+    "The talk has ten parts. The first four are background, the next three are what we built, and the last three cover how we measured, what we found and what it means.\n\nEach row links to its part, and the same names are in the footer of the slides.\n\nTiming: read in full, the notes take about 74 minutes. Without parts I and IV, the five completion signals, the NUMA details, the rule tree, the storage tier and the related work, about 58 minutes.");
   const parts = PARTS.filter((p) => p.n), y0 = 1.5, rh = 0.49;
   hline(s, MX, y0, CW, { color: INK, width: 1.25 });
   parts.forEach((p, k) => {
@@ -199,13 +199,42 @@ def("h05", () => {
   claim(s, "", "The programming model stayed the same while the fabric changed, so a design built on those semantics can move from one fabric to another.", MX, 4.75, CW, 1.3, { size: 22 });
 });
 
+def("h23", () => {
+  const s = newSlide("h23", "Title only", "From the graphics card to CUDA",
+    "The interconnect is one line of this history, and the processor is the other. A graphics card applies one small program to millions of pixels. In 2001 that program became something a user could write, and in November 2006 NVIDIA announced CUDA, which lets the program be an ordinary function that runs over an array of threads.\n\nSix years later a neural network trained on two graphics cards won an image-recognition benchmark by a wide margin, and the arithmetic of machine learning has run on GPUs since then. Triton raised the level again: a kernel is written over tiles of an array, and the compiler generates the threads.\n\nTwo of these layers are on our testbed. The serving engine has an attention kernel compiled from CUDA source and one written in Triton, and the kernel that reads the cache decides its layout.");
+  const steps = [["Programmable shading", "2001", "A small user-written program runs on every corner of a scene"],
+    ["CUDA", "2006", "The program is an ordinary function, launched over an array of threads"],
+    ["A network trained on GPUs", "2012", "Trained on two graphics cards, it wins an image-recognition benchmark"],
+    ["Triton", "2019", "A kernel is written over tiles of an array, and the compiler generates the threads"],
+    ["The stack we run on", "", "CUDA below, compiled and Triton kernels above it, NCCL between GPUs"]];
+  const w = 2.12, gap = (CW - 5 * w) / 4;
+  steps.forEach(([head, year, text], k) => {
+    const x = MX + k * (w + gap);
+    node(s, x, 1.72, w, 0.95, [{ text: head, options: { bold: true, color: NAVY, breakLine: true } }, { text: year || " ", options: { fontSize: 15, color: GRAY } }], { size: 17, kind: "panel", name: "step " + head });
+    T(s, text, x + 0.04, 2.82, w - 0.08, 1.8, { fontSize: 17, objectName: "step text " + head });
+    if (k < 4) arrow(s, x + w + 0.03, 2.2, x + w + gap - 0.03, 2.2, { color: NAVY, width: 2 });
+  });
+  claim(s, "", "The hardware that drew triangles now holds the cache, and the kernel that reads the cache decides its layout.", MX, 4.85, CW, 1.2, { size: 22 });
+});
+
+def("h24", () => {
+  const s = newSlide("h24", "Title only", "How GPUs exchange data: three levels",
+    "When a model does not fit in the memory of one GPU, its parts exchange data, and that exchange has three levels. Inside a server it is PCIe. Between the GPUs of a data-center system it is NVLink, which carries up to 900 gigabytes per second in its fourth generation, more than seven times a PCIe link of the fifth generation. Between servers it is a network: InfiniBand at 400 gigabits per second for a port, or Ethernet with RDMA, with cards that write into GPU memory.\n\nNCCL is the library of collective operations that runs over all three. Our transfer is at the third level, for one kind of data, the cache of a request, and our third level is commodity Ethernet with the cache staged through host memory.\n\nFor questions: the NVLink figures are from NVIDIA's own description of NVLink, and the port rate from its page on the Quantum-2 InfiniBand platform.");
+  tbl(s, ["Level", "In a data-center system", "On our testbed"], [
+    [{ text: "1   Inside a server", options: { bold: true } }, "PCIe joins the GPU, the processor, storage and the network card", "PCIe"],
+    [{ text: "2   Between GPUs", options: { bold: true } }, "NVLink: up to 900 GB/s in its fourth generation, more than 7 times PCIe Gen 5", "not part of this work"],
+    [{ text: "3   Between servers", options: { bold: true } }, "InfiniBand at 400 Gb/s for a port, or Ethernet with RDMA, and the cards write into GPU memory", { text: "Commodity Ethernet with RoCE, and the cache staged through host memory", options: { bold: true } }],
+  ], MX, 1.7, CW, [2.6, 5.2, 4.133], { size: 19, rowH: 1.0, name: "three levels of GPU communication" });
+  note(s, "NCCL is the library of collective operations that runs over all three levels. The transfer we study is at the third.", { y: 5.55, h: 0.6, size: 18 });
+});
+
 def("h06", () => {
   const s = newSlide("h06", "Text and figure", "Inference has reached the third stage",
-    "Inference has arrived at the third stage quickly. A single GPU does the arithmetic, the working state lives in the memory of that GPU, and when the work is split across two servers the state has to cross from one memory to the other.\n\nIn a university laboratory that link is commodity Ethernet. That is the setting we study.");
+    "Inference has arrived at the third stage quickly. A single GPU does the arithmetic, the working state lives in the memory of that GPU, and when the work is split across two servers the state has to cross from one memory to the other.\n\nBetween two commodity servers that link is Ethernet. That is the setting we study.");
   B(s, ["A single GPU does the arithmetic",
     "The working state of the model lives in the memory of that GPU",
     "When the work is split across two servers, the state has to cross from one memory to the other",
-    "National laboratory: InfiniBand or Slingshot. University laboratory: commodity Ethernet"]);
+    "National laboratory: InfiniBand or Slingshot. Two commodity servers: Ethernet"]);
   tbl(s, ["Stage of the bottleneck", "In language-model inference"], [
     ["1   Arithmetic", "a single GPU"],
     ["2   Memory", "the key-value cache, held in GPU memory"],

@@ -159,7 +159,7 @@ def("d11", () => {
 
 def("d12", () => {
   const s = newSlide("d12", "Two columns", "Two parts of the issue, and the evidence",
-    "The issue has two parts, the sign and the form. A unit test pins the rule as implemented, and the reported results do not depend on it.\n\n* Decide before submission which of the two repairs to make.");
+    "The issue has two parts, the sign and the form. A unit test pins the rule as implemented, and the reported results do not depend on it.\n\nThere are two consistent repairs, and neither is applied in the code.");
   B(s, [{ t: "The issue", plain: true, bold: true, color: NAVY, size: 24 },
     "**The sign:** positive S says serve the hot queue, yet the code sends new work to the cold path",
     "**The form:** for joining a queue the expected wait is the backlog divided by the rate, and the code multiplies by the rate"]);
@@ -168,5 +168,5 @@ def("d12", () => {
     "A synthetic grid of queue lengths: hot in 6 % of cases, against 79 % with the consistent rule",
     "A unit test pins the rule as implemented, and the reported results do not depend on it"]);
   vline(s, 6.66, Y0 + 0.05, 3.7);
-  star(s, "Decide before submission: keep it a router and use the consistent rule, or make it allocate service and correct the sign.", MX, 5.75, CW, 0.7);
+  note(s, "Two consistent repairs: keep it a router and use the consistent rule, or make it allocate service and correct the sign.", { y: 5.75, h: 0.6, size: 17 });
 });
