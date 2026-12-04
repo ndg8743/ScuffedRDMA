@@ -1,7 +1,8 @@
 # Thesis source
 
 Adaptive RDMA Middleware for Disaggregated LLM Inference over Commodity Ethernet.
-Nathan Gopee, M.S. Computer Science, SUNY New Paltz. Draft of December 2, 2026 (version 16).
+Nathan Gopee, M.S. Computer Science, SUNY New Paltz. Working draft of December 4, 2026 (version 17), which follows the draft of
+December 2, 2026 (version 16) and is over the page limit: see "Version 17" below.
 
 ## Build
 
@@ -20,7 +21,12 @@ slow. A build from nothing takes several minutes. While editing, change
 `tagging = on` to `tagging = off` near the top of `thesis.tex`, and switch it
 back on for any PDF you check or hand in.
 
-This draft has 169 pages, of which 19 are the bibliography, so 150 pages
+Version 17 has 178 pages, of which 19 are the bibliography, so 159 pages
+count against the limit of 150: nine too many ("Version 17" below says where
+they come from and what can give them back). The rest of this section
+describes version 16, the last draft that met the limit.
+
+Version 16 has 169 pages, of which 19 are the bibliography, so 150 pages
 count against the limit of 150 and no page is spare. Version 13 added
 section 5.6 on NUMA (about a page and a half), and the page it cost was
 recovered in chapter 6 (see "Page budget" below). Version 14 names AIX in
@@ -175,6 +181,106 @@ the thesis." now reads "Figure 7.2 shows the path of a number from the
 benchmark to the thesis." Appendix A.1 still says that the plots are
 generated from the results files without retyping.
 
+### Version 17
+
+Version 17 is a working draft: two points of its form wait for the author
+(the end of this section).
+
+**The results chapter is built by a program.** `tools/results.py` writes the
+ten tables and eleven figures of the transport experiments, four new figures
+of results that were already measured, and the numbers that sentences quote,
+into `figures/gen/`. Run it before a build:
+
+    python3 tools/results.py                  # expected values shown, with their marks
+    python3 tools/results.py --expected hide  # blank cells and placeholder boxes, as in version 16
+    python3 tools/results.py --status         # which run has a results file
+
+The program reads `../benchmarks/results/`, so it runs inside the
+repository. The files it wrote are in `figures/gen/`, and a build of the PDF
+needs nothing else.
+
+Each block (R1, E1 to E8) is in one of three states, and a table or figure
+holds one kind of value only.
+
+| State | When | What the PDF shows |
+|---|---|---|
+| measured | a results file of the run is under `benchmarks/results/` | the measured values, with the folder of the file in the caption |
+| expected | no file, and expected values are shown | the value of `data/expected.json` with a star on every number, "Expected values, not measured." in the caption, the words "expected, not measured" inside a chart, and a star note that names the run |
+| blank | no file, and expected values are hidden | an empty cell, a blank in the text, the placeholder box of version 16 |
+
+`tools/results_measured.py` reads the records that the notebooks and
+`blob_bench.py` write, takes the median over repeats of a run, and refuses a
+record that says it is simulated or that a notebook wrote in local mode (rule
+3 of section 7.4.1). Nothing has to be typed when a run is recorded: the
+next call of `tools/results.py` replaces the expected values of that block
+and removes its marks. `data/expected.json` holds the expected values. They
+come from a model of the two pairs and none of them is a measurement. They
+never go into `benchmarks/results/`.
+
+In running text, `\rv{name}` prints a number of the results (a blank, a
+starred expected value, or the measured value), `\rf{name}` the reference to
+a figure or to its placeholder, and `\rvexplain` the sentence "Values with a
+star are expected values from a model of the testbed and have not been
+measured.", which is empty once no expected value is left. The marks do not
+depend on `\shownotesfalse`.
+
+Three pieces of text exist only while expected values are shown, and are
+written by the program: one paragraph in section 7.4.1 that says what a
+starred value is, the paragraph before the figure of the connector path, and
+the last paragraph of section 8.15.2. The figure of the connector path has
+no measured form, because no benchmark records the nine steps.
+
+`data/hosts.json` maps the host name in a record to the server number of
+the thesis. A record from a host that is not listed is refused, so a run on
+another machine is never taken for one of the four servers, and the
+direction of a run follows from the host that wrote it. The two servers of
+the home pair have to be added before their runs.
+
+`python3 tools/results.py --status` says which run has a results file,
+which records were refused and why, how many cells of each table are filled,
+how many stars would be written, and whether `figures/gen/` is what the
+program writes now. `--check` is the same and exits with 1 while a value of
+the model could still reach `main`. `FINISHING.md` is the list of steps from
+this draft to the copy on `main`.
+
+`tests/test_thesis_results.py` checks the states, the marks, the refusals and
+the switch to measured values, and `tests/test_link_baseline.py` the reading
+of perftest and iperf3 output, both with fixture records in a temporary
+folder. `benchmarks/fabric/link_baseline.py` turns the saved output of the
+link baselines (run R1) into the record that the program reads.
+
+**What changed in the text.**
+
+| Where | Change |
+|---|---|
+| Section 7.4.1 | the generated paragraph on expected values (gone when every run has a file) |
+| Sections 8.1, 8.2, 8.3, 8.5 | four figures of measured results that had none: the error of the inner product by layer with and without the sketch, overlap against size for four models at 8, 4 and 3 bits, compiled against uncompiled decompression, and the loopback sweep by write size |
+| Section 8.3 | "between 10 percent slower and 4 percent faster" is now "between 4 percent less and 11 percent more time", which is what the eleven records give as a ratio of times (0.962 to 1.112) |
+| Sections 8.6 to 8.14 | the tables and placeholder boxes are `\input` lines of generated files |
+| Section 8.14 | the wire time of the cache is a floor for the time between the first layer leaving and the last arriving. It was called the floor of the transfer term, which a run can undercut, because the connector sends during the prefill pass. The section now also says how the three terms are taken from a record |
+| Section 8.15.2 | written: one reading for each part of the transport, with the summary figure and the figure of the connector path |
+| Abstract, sections 10.1 and 10.3 | the blanks are `\rv` values. Two sentences on the 2,048-token prompt were reworded for the reason given under section 8.14 |
+
+**Pages.** 178 pages, 159 counted, nine over. Built on TeX Live 2026 only
+(December 4, 2026), with no LaTeX or BibTeX warnings and no overfull lines.
+With expected values hidden the same sources give 175 pages, 156 counted.
+About three pages are the eleven figures in place of thirteen smaller boxes,
+about two the four new figures and the longer lists of figures, and about
+four the new text. What can give pages back: the list of symbols (two) and
+the Dedication page (one), under Switches; setting six single charts as
+three figures of two panels (about one); section A.2, "The Runs in Order",
+which its own note says to remove or reduce once the runs are recorded
+(about half a page); and the charts that repeat their table exactly (the
+link baselines, E4 and E6, about one). That is about five and a half of the
+nine. About two more go by themselves when the expected values go (the
+paragraph of section 7.4.1, the notes under ten tables, the figure of the
+connector path with its paragraph, the last paragraph of section 8.15.2).
+The rest has to come out of the text. The twelve `\looseness` marks of the
+page budget were not rechecked for this draft.
+
+**Open.** Whether values without a run are shown as starred expected values
+or stay blank until the run exists, and which of the cuts above are taken.
+
 ## Structure
 
 Ten chapters and three appendices, no parts. The contents list shows chapters
@@ -200,8 +306,10 @@ Other files: `thesis.tex` (preamble, title data, order of the chapters),
 `thesis-macros.tex` (star notes, placeholders, tables, charts, headings),
 `chapters/00-*.tex` (title page, approval page, abstract, dedication,
 acknowledgments, terms, symbols), `figures/data.tex` (chart data taken from the results
-files in the repository), `figures/newpaltz-logo.png`, `refs.bib`,
+files in the repository), `figures/gen/` (tables, figures and quoted values, written by
+`tools/results.py`: see "Version 17"), `data/expected.json`, `figures/newpaltz-logo.png`, `refs.bib`,
 `audit/` (how each bibliography entry was checked), `tools/make_bib.py`,
+`tools/results.py`, `tools/results_measured.py`, `tools/pending_figures.json`,
 `tools/notes.py` and `NOTES.md` (the list of star notes, see below).
 
 There are no photographs or screenshots in this version.
@@ -351,7 +459,10 @@ server is the record the star note waits for.
   them if the pages are needed.
 - `\shownotesfalse` in `thesis-macros.tex` hides the star notes in the text
   and under the tables. Use it only to check the page count: the blanks, the
-  empty cells and the placeholder figures stay.
+  empty cells and the placeholder figures stay, and so do the stars and the
+  captions of expected values.
+- `python3 tools/results.py --expected hide` rebuilds `figures/gen/` without
+  expected values (see "Version 17").
 - `pdfstandard = ua-1, pdfversion = 1.7` in `thesis.tex`, if a checker only
   understands PDF/UA-1 (see the comment there).
 

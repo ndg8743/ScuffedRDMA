@@ -252,6 +252,17 @@
 % Plot data generated from the results files in the repository.
 \input{figures/data}
 
+% Values, tables and charts of the transport runs, written by tools/results.py
+% into figures/gen/. \rv{name} prints a value that a sentence quotes. While
+% its run has no results file it prints a blank, or, when expected values are
+% shown, the expected value with a star: the star is the mark of the notes, so
+% a search for it finds every value that a run still has to replace.
+\newcommand{\rvstar}{\textsuperscript{\textbf{*}}}
+\newcommand{\rv}[1]{\csname rv@#1\endcsname}
+\newcommand{\rf}[1]{\csname rf@#1\endcsname}
+\newcommand{\Rf}[1]{\csname Rf@#1\endcsname}
+\input{figures/gen/values}
+
 % \plotcoords[plot options]{\macroHoldingCoordinates}: an \addplot whose
 % coordinate list is stored in a macro (see figures/data.tex).
 \makeatletter

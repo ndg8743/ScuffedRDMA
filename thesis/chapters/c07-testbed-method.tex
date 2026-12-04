@@ -313,6 +313,8 @@ Four rules decide what may appear as a result in the next chapter.
 
 Rule 2 guards against a specific failure of RDMA benchmarks. A program that counts completions without reading their status records failed operations as very fast successes, and the result can be physically impossible: at 10 gigabits per second a 4 MiB transfer needs at least 3.4 ms on the wire, so a reported time of a few microseconds can only come from error completions. Every completion path in the benchmark therefore checks the status, and a regression test fails if an error completion is ever counted as a success (\cref{sec:tests}).
 
+\input{figures/gen/expected-note}
+
 \subsection{Existing Software and the Purpose of Each Component}
 \label{sec:reused}
 

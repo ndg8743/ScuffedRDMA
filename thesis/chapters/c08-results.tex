@@ -67,9 +67,12 @@ highest-scoring positions were compared.
 \end{figure}
 
 The sketch earns its 32 bytes on this cache: the error in the inner products
-that attention is built from falls by more than half when it is used. Layer 1
-is the weakest layer and the last layers are the strongest
+that attention is built from falls by more than half when it is used, and it
+is the lower of the two at each of the 40 layers (\cref{fig:quant-error}).
+Layer 1 is the weakest layer and the last layers are the strongest
 (\cref{fig:quant-layers}).
+
+\input{figures/gen/fig-quanterr}
 
 Five limits apply. The overlap was computed with the sketch in use, whereas
 the receiver of the connector reconstructs vectors without it
@@ -124,6 +127,14 @@ and state-space blocks. The first row gives 83 percent where
 \cref{tab:quant} gives 91 percent for the same model, as it uses a different
 prompt and four of the forty layers.
 
+\Cref{fig:arch} adds the runs at 8 and 4 bits per coordinate. Along each
+line the size falls from 8 to 3 bits, and the overlap falls with it for three
+of the four models on both servers. The Tiny model on server 1 reads 87.5
+percent at 4 bits and 100 percent at 3 bits, which shows how coarse the
+measure is on a sequence of 18 tokens.
+
+\input{figures/gen/fig-arch}
+
 \fixnote{Fix in the repository: the files behind the last row are named \code{mamba3} and carry that architecture label, although the model that ran was \code{state-spaces/mamba-130m-hf}.}
 
 \FloatBarrier
@@ -161,8 +172,11 @@ For 131,072 vectors the GPU needs 20.8 ms on server 1 and 33.6 ms on server 2,
 against 572 ms and 1,026 ms on the processors: about 28 and 31 times faster.
 The same runs tried the framework's compiler on the decompression routine. It
 gave no gain: the uncompiled routine was fastest in 8 of 11 cases, and the
-compiled variants ran between 10 percent slower and 4 percent faster than
-it. That is a negative result: this routine is not worth compiling.
+compiled variants took between 4 percent less and 11 percent more time than
+it (\cref{fig:autokernel}). That is a negative result: this routine is not
+worth compiling.
+
+\input{figures/gen/fig-autokernel}
 
 \FloatBarrier
 \section{The Storage Tier}
@@ -247,7 +261,9 @@ the controller made 1,000 decisions and chose the cold path every time, which
 is the symptom of the issue in its switching rule (\cref{sec:controller}). A
 companion sweep of one write size from 64 bytes to 1 MiB on the same device
 gives medians from 12.6\us{} at 64 bytes to 2.8 ms at 1 MiB, with no sudden
-step between neighboring sizes.
+step between neighboring sizes (\cref{fig:loopback}).
+
+\input{figures/gen/fig-loopback}
 
 \FloatBarrier
 \section{Link Baselines}
@@ -264,24 +280,7 @@ that on Soft-RoCE the processor, not the cable, is the limit.
 bounds that follow from the link rate alone, which are the reference for
 every table that follows.
 
-\begin{table}[htbp]
-  \centering
-  \caption[Link baselines measured with perftest]{Link baselines measured with perftest.}
-  \label{tab:baseline}
-  \small
-  \begin{tabular}{L{5.2cm}L{2.0cm}L{2.0cm}L{1.8cm}L{2.6cm}}
-    \toprule
-    Link and transport & Bandwidth, Gb/s & Median latency, \textmu s & 99th, \textmu s & Processor load of the sender, percent \\
-    \midrule
-    Lab pair, TCP reference & & & & \\
-    Lab pair, Soft-RoCE, MTU 1500 & & & & \\
-    Lab pair, Soft-RoCE, MTU 9000 & & & & \\
-    Home pair, RoCEv2, server 3 to server 4 & & & & \\
-    Home pair, RoCEv2, server 4 to server 3 & & & & \\
-    \bottomrule
-  \end{tabular}
-  \par\smallskip\waiting{results from the link baselines (run R1)}
-\end{table}
+\input{figures/gen/tab-baseline}
 
 \begin{table}[htbp]
   \centering
@@ -304,9 +303,7 @@ every table that follows.
   \end{tabular}
 \end{table}
 
-\pendingfigure{fig:pending-10g-baseline}{Link baseline of the lab pair on the direct 10GbE cable}{results from the link baseline of the lab pair (run R1)}{On both servers confirm with rdma link that rxe0 sits on the 10GbE interface, and save ethtool output for that interface (speed, MTU) ;; Run a TCP reference between the two 10.0.0.x addresses and save the output ;; Run ib_write_bw -d rxe0 --report_gbits and ib_write_lat -d rxe0 against the peer's 10.0.0.x address, at MTU 1500 and at MTU 9000, saving the raw output of every run ;; Record processor load on both ends during each run, which is what tests the claim that the processor is the limit ;; Repeat each run five times and plot bandwidth and latency with their spread}
-
-\pendingfigure{fig:pending-100g-baseline}{Link baseline of the home pair between two machines}{results from the link baseline of the home pair (run R1)}{Boot server 3 into Linux and confirm that both ConnectX-4 ports are in Ethernet mode with ibv_devinfo ;; Run ib_write_bw and ib_write_lat from server 3 to server 4 and in the other direction, saving the raw output ;; Record the negotiated PCI Express link width of each card from lspci -vv ;; Repeat five times and plot next to the lab pair}
+\input{figures/gen/fig-baseline}
 
 \section{E1: Hot-Path Latency by Stack}
 \label{sec:res-e1}
@@ -321,26 +318,9 @@ latency of the same link (\cref{tab:baseline}): a stack that stays within a
 small factor of that baseline shows that the interface adds little, whereas a
 large gap locates the cost in our code or in the provider.
 
-\begin{table}[htbp]
-  \centering
-  \caption[E1: One-way latency of small writes by stack]{E1: One-way latency of small writes in microseconds.}
-  \label{tab:e1}
-  \small
-  \begin{tabular}{L{5.6cm}L{1.6cm}L{1.6cm}L{1.6cm}L{1.6cm}}
-    \toprule
-    Stack & 64 B median & 64 B 99th & 4 KB median & 4 KB 99th \\
-    \midrule
-    Raw verbs, lab pair & & & & \\
-    libfabric, connected endpoints, lab pair & & & & \\
-    libfabric, reliable-datagram endpoints (rxm), lab pair & & & & \\
-    Raw verbs, home pair & & & & \\
-    libfabric, connected endpoints, home pair & & & & \\
-    \bottomrule
-  \end{tabular}
-  \par\smallskip\waiting{results from E1 (run R2)}
-\end{table}
+\input{figures/gen/tab-e1}
 
-\pendingfigure{fig:pending-e1}{E1: Latency against message size for each stack}{results from E1 on both pairs (run R2)}{Complete the link baselines first ;; On server 1 open notebook 03_libfabric_vs_libibverbs, set MODE to cluster, PEER to server 2, PEER_IP to server 2's 10.0.0.x address, DOMAIN to rxe0, and pin HOT_CPU away from the network interrupts ;; Run the E1 section: sig mode with mechanism cq, sizes 8 B to 64 KB, 20,000 iterations, five repeats ;; Repeat on servers 3 and 4 with DOMAIN set to the ConnectX-4 device ;; Results go to benchmarks/results/fabric/ and the notebook writes the table fragment and the figure}
+\input{figures/gen/fig-e1}
 
 \section{E2: Cold Bandwidth}
 \label{sec:res-e2}
@@ -354,26 +334,9 @@ class any throughput. On Soft-RoCE the expected limit is the processor and
 not the cable, so the processor load recorded with each run is part of the
 result.
 
-\begin{table}[htbp]
-  \centering
-  \caption[E2: Throughput of bulk writes by stack]{E2: Throughput of bulk writes in MB/s by write size, with 16 writes in flight.}
-  \label{tab:e2}
-  \small
-  \begin{tabular}{L{6.2cm}L{1.6cm}L{1.6cm}L{1.6cm}L{2.2cm}}
-    \toprule
-    Stack and completion handling & 64 KB & 1 MB & 16 MB & Processor load, percent \\
-    \midrule
-    Raw verbs, lab pair & & & & \\
-    libfabric connected, polling, lab pair & & & & \\
-    libfabric connected, blocking wait, lab pair & & & & \\
-    Raw verbs, home pair & & & & \\
-    libfabric connected, blocking wait, home pair & & & & \\
-    \bottomrule
-  \end{tabular}
-  \par\smallskip\waiting{results from E2 (run R2)}
-\end{table}
+\input{figures/gen/tab-e2}
 
-\pendingfigure{fig:pending-e2}{E2: Bandwidth of bulk writes against write size}{results from E2 on both pairs (run R2)}{In notebook 03_libfabric_vs_libibverbs run the E2 section: bw mode, 16 writes in flight, sizes 4 KB to 16 MB, 200 iterations per size, once with --cold-wait and once without ;; Compare against the perftest bandwidth of the same link from the baseline run ;; Repeat on the home pair ;; Plot MB/s against write size, one line per stack, with the link rate as a reference line}
+\input{figures/gen/fig-e2}
 
 \section{E3: Head-of-Line Blocking with One and Two Endpoints}
 \label{sec:res-e3}
@@ -390,26 +353,9 @@ the size of the cold writes on one endpoint, would support the design,
 whereas growth in both cases on Soft-RoCE alone would place the contention in
 the kernel, below the queue pairs.
 
-\begin{table}[htbp]
-  \centering
-  \caption[E3: Tail latency of hot writes with and without a cold stream]{E3: 99th percentile round trip of 64-byte hot writes in microseconds, without and with a stream of 1 MiB cold writes, and the cold throughput.}
-  \label{tab:e3}
-  \small
-  \begin{tabular}{L{5.4cm}L{2.2cm}L{2.4cm}L{1.6cm}L{2.0cm}}
-    \toprule
-    Stack and endpoints & Hot 99th, no cold & Hot 99th, 1 MiB cold & Penalty & Cold MB/s \\
-    \midrule
-    Raw verbs, one queue pair & & & & \\
-    Raw verbs, two queue pairs & & & & \\
-    libfabric connected, one endpoint & & & & \\
-    libfabric connected, two endpoints & & & & \\
-    libfabric reliable-datagram (rxm), two endpoints & & & & \\
-    \bottomrule
-  \end{tabular}
-  \par\smallskip\waiting{results from E3 (run R2)}
-\end{table}
+\input{figures/gen/tab-e3}
 
-\pendingfigure{fig:pending-e3}{E3: Penalty on the hot tail latency with one and two endpoints}{results from E3 on both pairs (run R2)}{On server 1 open notebook 01_hol_blocking in cluster mode with the same parameters as E1, and set COLD_CPU to a different core from HOT_CPU ;; Run hol mode for hot sizes 64 B and 4 KB against cold sizes 256 KB, 1 MB and 4 MB, each with one endpoint (-s) and with two, cold stream off and on, five repeats ;; Compute the penalty: hot 99th percentile with the cold stream divided by hot 99th percentile without it ;; Repeat on servers 3 and 4 ;; Fill the table and plot penalty against cold write size, one line per stack and endpoint count ;; Either outcome is a result: flat with two endpoints supports the design; growth with both on Soft-RoCE only points at the kernel packet thread}
+\input{figures/gen/fig-e3}
 
 \section{E4: libfabric Configuration Matrix}
 \label{sec:res-e4}
@@ -421,27 +367,9 @@ of \cref{tab:e4} with the lowest loaded tail at no loss of cold throughput
 becomes the default of the pool, and the single-endpoint row is the baseline
 against which every other row is read.
 
-\begin{table}[htbp]
-  \centering
-  \caption[E4: Hot tail latency under load for six configurations]{E4: 99th percentile round trip of 64-byte hot writes in microseconds, unloaded and under a stream of 1 MiB cold writes, for six configurations of the pool on libfabric.}
-  \label{tab:e4}
-  \small
-  \begin{tabular}{L{6.0cm}L{2.0cm}L{2.0cm}L{1.6cm}L{2.0cm}}
-    \toprule
-    Configuration & Hot 99th, no cold & Hot 99th, loaded & Penalty & Cold MB/s \\
-    \midrule
-    Connected endpoints for both classes & & & & \\
-    Reliable-datagram endpoints for both classes & & & & \\
-    Reliable-datagram hot, connected cold & & & & \\
-    Hot completions through a counter & & & & \\
-    Cold completions through a blocking wait & & & & \\
-    One endpoint for both classes (baseline) & & & & \\
-    \bottomrule
-  \end{tabular}
-  \par\smallskip\waiting{results from E4 (run R2)}
-\end{table}
+\input{figures/gen/tab-e4}
 
-\pendingfigure{fig:pending-e4}{E4: Hot tail latency under load for six libfabric configurations}{results from E4 on both pairs (run R2)}{In notebook 03_libfabric_vs_libibverbs run the E4 matrix: connected for both classes, reliable-datagram for both, reliable-datagram hot with connected cold, a hot counter (on reliable-datagram endpoints), a blocking wait for cold, and the one-endpoint baseline ;; Use hot 64 B and cold 1 MiB, 20,000 iterations, five repeats, with the hot and cold threads pinned to different cores ;; Keep a run only if hot_cntr_active and cold_wait_active in its record match the request ;; Report hot 99th percentile loaded and unloaded, and cold MB/s, per configuration, and make the best one the default of the pool}
+\input{figures/gen/fig-e4}
 
 \section{E5: Completion Signaling}
 \label{sec:res-e5}
@@ -453,26 +381,9 @@ cost of the software path from the cost of the wire. The decision rule was
 fixed in advance: a mechanism replaces the default, the completion with
 immediate data, only if it lowers the 99th percentile in \cref{tab:e5}.
 
-\begin{table}[htbp]
-  \centering
-  \caption[E5: Latency and instructions per operation for five completion signals]{E5: One-way latency of 64-byte writes in microseconds and user-space instructions per posted operation, for five completion signals.}
-  \label{tab:e5}
-  \small
-  \begin{tabular}{L{5.2cm}L{1.7cm}L{1.7cm}L{1.7cm}L{3.0cm}}
-    \toprule
-    Mechanism & Median & 99th & 99.9th & Instructions per operation \\
-    \midrule
-    Completion with immediate data & & & & \\
-    Flag in the payload & & & & \\
-    Sentinel write & & & & \\
-    Remote-write counter & \multicolumn{4}{l}{no counter on the verbs provider (\cref{sec:providers})} \\
-    Write, then read & & & & \\
-    \bottomrule
-  \end{tabular}
-  \par\smallskip\waiting{results from E5 (run R2)}
-\end{table}
+\input{figures/gen/tab-e5}
 
-\pendingfigure{fig:pending-e5}{E5: Latency and instructions per operation for five completion signals}{results from E5 on both pairs (run R2)}{Allow performance counters for the user: set kernel.perf_event_paranoid so that perf_event_open succeeds ;; On server 1 run notebook 02_completion_signaling in cluster mode: mechanisms cq, flag, sentinel and read (cntr is skipped on verbs), sizes 8 B to 16 KB, with --perf ;; Report median, 99th and 99.9th percentile one-way latency and instructions per post for each mechanism ;; Repeat on the home pair ;; Adopt a mechanism other than the default only if it moves the 99th percentile}
+\input{figures/gen/fig-e5}
 
 \section{E6: The Blob Channel Against TCP}
 \label{sec:res-e6}
@@ -486,24 +397,9 @@ unless a credit takes longer than about 27 ms to return. The lower bounds of
 \cref{tab:bounds} are 0.86 ms for 1 MiB and 27.4 ms for 32 MiB on the lab
 pair, and \cref{tab:e6} is read against them.
 
-\begin{table}[htbp]
-  \centering
-  \caption[E6: Time to move one blob over the blob channel and over TCP]{E6: Median time to move one blob between server 1 and server 2 in milliseconds, by blob size.}
-  \label{tab:e6}
-  \small
-  \begin{tabular}{L{5.6cm}L{1.5cm}L{1.5cm}L{1.5cm}L{1.5cm}L{1.5cm}}
-    \toprule
-    Transport & 4 KiB & 64 KiB & 1 MiB & 8 MiB & 32 MiB \\
-    \midrule
-    Blob channel, libfabric verbs provider & & & & & \\
-    Blob channel, libfabric TCP provider & & & & & \\
-    Plain TCP channel & & & & & \\
-    \bottomrule
-  \end{tabular}
-  \par\smallskip\waiting{results from E6 (run R5)}
-\end{table}
+\input{figures/gen/tab-e6}
 
-\pendingfigure{fig:pending-e6}{E6: Time to move one blob over the blob channel and over TCP}{results from E6 (run R5)}{Build both libraries from one commit on both lab servers, as the setup exchange changed with the fix for blobs of several chunks ;; Run the tests marked rdma, then benchmarks/fabric/blob_multichunk_check.py on the verbs provider ;; Run benchmarks/fabric/blob_bench.py between server 1 and server 2 for sizes 4 KB to 32 MB on the fabric transport and on TCP, five repeats ;; Plot transfer time against blob size for both, with the wire time at 10 Gb/s as a reference line}
+\input{figures/gen/fig-e6}
 
 \section{E7: The Split Engine on One GPU}
 \label{sec:res-e7}
@@ -516,25 +412,9 @@ same tokens as a single instance, and what the connector costs in gather,
 copy, encode and decode time, which \cref{eq:staging} only estimates.
 \Cref{tab:e7} holds both.
 
-\begin{table}[htbp]
-  \centering
-  \caption[E7: Split serving on one GPU against a single instance]{E7: Split serving on one GPU against a single instance: agreement of the generated tokens, median time to first token and median inter-token latency in milliseconds, and the time spent in copies and codec per layer.}
-  \label{tab:e7}
-  \small
-  \begin{tabular}{L{5.2cm}L{2.2cm}L{1.9cm}L{1.9cm}L{2.4cm}}
-    \toprule
-    Setup & Tokens agree & First token & Inter-token & Copy and codec per layer \\
-    \midrule
-    Single instance & & & & \\
-    Split, connector, raw codec & & & & \\
-    Split, connector, quantizer codec & & & & \\
-    Split, NIXL connector & & & & \\
-    \bottomrule
-  \end{tabular}
-  \par\smallskip\waiting{results from E7 (run R6)}
-\end{table}
+\input{figures/gen/tab-e7}
 
-\pendingfigure{fig:pending-e7}{E7: Split serving on a single GPU against a single instance}{results from E7 (run R6)}{On one GPU machine run scripts/local_gpu/setup_gpu_env.sh, then notebook 08_local_gpu with MODE set to gpu ;; Confirm that the full test suite passes with the gpu marker and that the byte-exact data path check passes with the cache on the GPU ;; Start the decode instance, then the prefill instance, then the proxy, each with 0.40 of the card's memory, and compare greedy output token for token with a single instance ;; Record first-token and inter-token latency for the split and the single instance, and for the engine's NIXL connector if it starts ;; Results go to benchmarks/results/local_gpu/. This run shares memory on one host and says nothing about the network}
+\input{figures/gen/fig-e7}
 
 \section{E8: The Split Engine Across Machines}
 \label{sec:res-e8}
@@ -542,54 +422,28 @@ copy, encode and decode time, which \cref{eq:staging} only estimates.
 E8 is the experiment at which the question of the thesis is asked. Prefill
 runs on server 1 and decode on server 2, and the time to first token is
 measured for prompts of 128 to 4,096 tokens in five setups (\cref{tab:e8}).
-By \cref{eq:ttft} only the transfer term belongs to the transport, and
-\cref{tab:bounds} gives its floor, which rises from 8.6 ms at 128 tokens to
-273.8 ms at 4,096 tokens on the lab pair. \Cref{tab:e8split} therefore
-divides the measured time of the connector into its three terms, so that the
-distance between the measured transfer and its floor, which is the part that
-software can still remove, is visible for each prompt length. The comparison
+By \cref{eq:ttft} only the transfer term belongs to the transport.
+\Cref{tab:bounds} gives the wire time of the cache, which rises from 8.6 ms
+at 128 tokens to 273.8 ms at 4,096 tokens on the lab pair. The wire time is a
+floor for the time between the first layer leaving server 1 and the last
+layer arriving at server 2. The transfer term of a run can lie below it,
+because the connector sends each layer while the prefill pass computes the
+next (\cref{sec:connector}), so that part of the wire time lies inside the
+prefill term. \Cref{tab:e8split} divides the time of the connector into its
+three terms as a run records them: the proxy gives the prefill time, the
+first decode step is taken as the median inter-token latency, and the
+transfer term is the remainder, which holds any wait for layers that are
+still in flight and the loading of the cache into the GPU. \Rf{e8pair}
+sets the three terms beside the wire time. The comparison
 between the rows of \cref{tab:e8} then separates the effect of the transport,
 through the connector on verbs against the connector on TCP, from the effect
 of the connector, through our connector against NIXL.
 
-\begin{table}[htbp]
-  \centering
-  \caption[E8: Median time to first token by prompt length]{E8: Median time to first token in milliseconds by prompt length, prefill on server 1 and decode on server 2.}
-  \label{tab:e8}
-  \small
-  \begin{tabular}{L{5.6cm}L{1.3cm}L{1.3cm}L{1.3cm}L{1.3cm}L{1.3cm}}
-    \toprule
-    Setup & 128 & 512 & 1,024 & 2,048 & 4,096 \\
-    \midrule
-    One machine, no transfer & & & & & \\
-    Connector over libfabric verbs & & & & & \\
-    Connector over TCP & & & & & \\
-    NIXL connector, UCX back end & & & & & \\
-    NIXL connector, libfabric back end & & & & & \\
-    \bottomrule
-  \end{tabular}
-  \par\smallskip\waiting{results from E8 (run R7)}
-\end{table}
+\input{figures/gen/tab-e8}
 
-\begin{table}[htbp]
-  \centering
-  \caption[E8: The three terms of the time to first token]{E8: The three terms of \cref{eq:ttft} in milliseconds for the connector over libfabric verbs, by prompt length.}
-  \label{tab:e8split}
-  \small
-  \begin{tabular}{L{5.6cm}L{1.3cm}L{1.3cm}L{1.3cm}L{1.3cm}L{1.3cm}}
-    \toprule
-    Term & 128 & 512 & 1,024 & 2,048 & 4,096 \\
-    \midrule
-    Prefill & & & & & \\
-    Cache transfer & & & & & \\
-    First decode step & & & & & \\
-    Time to first token & & & & & \\
-    \bottomrule
-  \end{tabular}
-  \par\smallskip\waiting{results from E8 (run R7)}
-\end{table}
+\input{figures/gen/tab-e8split}
 
-\pendingfigure{fig:pending-e8}{E8: Time to first token against prompt length for five setups}{results from E8 (run R7)}{Complete run R5 first, which checks the blob channel on the verbs provider ;; Install NIXL on both lab servers for the two baseline rows ;; On server 1 run notebook 06_vllm_disagg_ttft in cluster mode; it prints the launch commands for each setup; start the decode instance on server 2 first ;; Sweep prompt lengths 128 to 4096 tokens with exact-length random prompts and a fixed output length, for each of the five setups, with enough requests for a stable 99th percentile ;; From the connector's telemetry split first-token time into prefill, transfer and first decode step ;; Fill the table and plot median and 99th percentile against prompt length, one line per setup ;; Results go to benchmarks/results/vllm_disagg/}
+\input{figures/gen/fig-e8pair}
 
 \section{Discussion}
 \label{ch:discussion}
@@ -623,8 +477,8 @@ control message that arrives behind four queued 1 MiB blocks on a 10 gigabit
 link waits 3.4 ms in a first-in first-out queue (\cref{eq:fifo}), although
 its own transmission takes microseconds. The dual-endpoint pool exists to
 remove that wait. On the lab pair, the 99th percentile of the 64-byte round
-trip under a stream of 1 MiB writes is \blank\us{} on one endpoint and
-\blank\us{} on two, against \blank\us{} with no stream (\cref{tab:e3}).
+trip under a stream of 1 MiB writes is \rv{e3-one}\us{} on one endpoint and
+\rv{e3-two}\us{} on two, against \rv{e3-none}\us{} with no stream (\cref{tab:e3}).
 \waiting{results from E3}
 
 Host staging is affordable on this link. With no GPU-direct path,
@@ -648,9 +502,49 @@ reached by 20 blocks.
 \subsection{Impact of the Transport Results}
 \label{sec:impact-transport}
 
-\waiting{results from E3 and E8: this subsection is written from them}
+\Rf{summary} places the comparisons of the transport experiments on one
+scale, as the factor by which this work is ahead of or behind what it is
+compared with.\rvexplain{} One reading follows for each part of the transport.
+\waiting{results from E3 and E8: check each reading of this subsection against the measured values}
 
-\pendingfigure{fig:pending-impact}{Share of the transfer in the time to first token, by setup}{results from E3 and E8}{Run E1 to E5 on both server pairs and E8 on the lab pair, by the steps given with each experiment ;; From E3 state, for each stack, whether the hot 99th percentile stays within a small factor of its unloaded value with two endpoints, and what it does with one ;; From E8 state the share of first-token time spent in transfer at each prompt length, and the difference between the connector and the NIXL baselines ;; If E3 shows growth on Soft-RoCE and not on hardware RoCE, report that separation by endpoint needs a network card that schedules queue pairs independently, and say so in the conclusion ;; Write this section from those four statements}
+\input{figures/gen/fig-summary}
+
+The separation of the classes acts on the order in which messages leave, and
+its effect is on the tail of the small messages. Under a stream of 1 MiB
+writes, the 99th percentile of the 64-byte round trip on the lab pair is
+\rv{e3-pen-one} times its unloaded value on one endpoint and \rv{e3-pen-two}
+times on two, which puts the pool with two endpoints ahead by a factor of
+\rv{e3-factor} there and of \rv{e3-home-factor} on the home pair
+(\cref{tab:e3}), while the bulk stream of the same test moves at
+\rv{e3-cold-one} MB/s beside one endpoint and at \rv{e3-cold-two} MB/s
+beside two. What this affects is every message on which both servers wait,
+such as the marker that ends a transfer and the credits of the blob channel.
+Within one request on the serving path the separation is not exercised, as
+the marker closes the layers that precede it, and across concurrent requests
+the single send queue of the connector still stands above the pool
+(\cref{sec:connector}).
+
+The second implementation of the pool gives the price of a portable
+interface: a 64-byte write takes \rv{e1-fi}\us{} at the median through
+libfabric and \rv{e1-verbs}\us{} on raw verbs on the lab pair, and
+\rv{e1-home-fi} and \rv{e1-home-verbs}\us{} on the home pair
+(\cref{tab:e1}). That difference is what a deployment pays per write for an
+interface that also runs on providers other than verbs. The blob channel
+adds flow control and reassembly to the cold class, and a 32 MiB blob takes
+\rv{e6-blob} ms through it and \rv{e6-tcp} ms over a plain TCP stream, where
+the wire alone needs 27.4 ms (\cref{tab:e6,tab:bounds}).
+
+For the request as a user sees it, the split adds the saving of the layers
+to the prefill pass and the loading of the cache to the decode request, so
+for one request at a time it is a cost against one machine. A 4,096-token
+prompt reaches its first token in \rv{e8-verbs} ms through the connector and
+in \rv{e8-single} ms on one machine, a factor of \rv{e8-over-single}
+(\cref{tab:e8}), and the transfer term is \rv{e8-share} percent of that time
+(\rf{e8pair}). What the split changes is where the two passes run, and the
+effect of that on a loaded system is outside what E8 measures.
+
+\input{figures/gen/fig-path}
+\input{figures/gen/impact-reading}
 
 \subsection{Limitations and Threats to Validity}
 
