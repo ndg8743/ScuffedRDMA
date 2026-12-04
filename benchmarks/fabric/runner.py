@@ -30,7 +30,22 @@ TOOLS = {
     "sf_bench": ROOT / "middleware" / "libscuffedfabric" / "sf_bench",
     "sv_bench": ROOT / "middleware" / "libscuffedverbs" / "sv_bench",
 }
-_ports = itertools.count(30000 + (os.getpid() % 300) * 30)
+# One run takes its port for the out-of-band connection and the next two for its two endpoints, so runs
+# are four ports apart: with a step of one, a run could find the port of the endpoint of the run before
+# it still bound. The range stays below the ports the kernel hands to outgoing connections (32768 up).
+PORT_STEP = 4
+_ports = itertools.count(20000 + (os.getpid() % 30) * 400, PORT_STEP)
+DEFAULT_TIMEOUT_S = 3600
+
+
+def default_timeout() -> int:
+    """Seconds one benchmark pair may run: SCUFFED_BENCH_TIMEOUT when set, else one hour.
+
+    The longest run of the notebooks is the one-endpoint row of notebook 01 with 4 MiB cold
+    writes: every hot round trip waits behind the cold window, which is several milliseconds
+    per iteration on a 10 Gb/s link and about ten minutes at 20,000 iterations."""
+    v = os.environ.get("SCUFFED_BENCH_TIMEOUT", "").strip()
+    return int(v) if v else DEFAULT_TIMEOUT_S
 
 
 def build(tools: Iterable[str] = ("sf_bench", "sv_bench"), remote: Optional[str] = None,
@@ -56,11 +71,13 @@ def _cmd(tool: str, role: str, host: str, port: int, args: List[str], repo: Opti
 
 def run_pair(tool: str, args: List[str], *, peer: Optional[str] = None, peer_ip: Optional[str] = None,
              remote_repo: Optional[str] = None, env: Optional[Dict[str, str]] = None,
-             timeout: int = 600, port: Optional[int] = None) -> dict:
+             timeout: Optional[int] = None, port: Optional[int] = None) -> dict:
     """
     Run one benchmark. args are the shared flags (-m, -M, -p, -t, -S, ...).
-    Returns the client JSON plus "server_cmd", "client_cmd", "elapsed_s".
+    Returns the client JSON plus "server_cmd", "client_cmd", "elapsed_s", "timeout_s".
+    timeout is the limit for the client in seconds (None: default_timeout()).
     """
+    timeout = int(timeout) if timeout else default_timeout()
     port = port or next(_ports)
     envs = {**os.environ, **(env or {})}
     env_prefix = " ".join(f"{k}={shlex.quote(v)}" for k, v in (env or {}).items())
@@ -84,7 +101,8 @@ def run_pair(tool: str, args: List[str], *, peer: Optional[str] = None, peer_ip:
         srv.wait(timeout=60)
     except subprocess.TimeoutExpired:
         srv.kill()
-        raise RuntimeError(f"timeout after {timeout}s: {' '.join(ccmd)}")
+        raise RuntimeError(f"timeout after {timeout}s (raise RUN_TIMEOUT_S in the notebook, or set "
+                           f"SCUFFED_BENCH_TIMEOUT): {' '.join(ccmd)}")
     finally:
         if srv.poll() is None:
             srv.kill()
@@ -95,6 +113,7 @@ def run_pair(tool: str, args: List[str], *, peer: Optional[str] = None, peer_ip:
     d["server_cmd"] = server_desc
     d["client_cmd"] = f"{env_prefix} {' '.join(map(shlex.quote, ccmd))}".strip()
     d["elapsed_s"] = round(time.time() - t0, 3)
+    d["timeout_s"] = timeout
     return d
 
 

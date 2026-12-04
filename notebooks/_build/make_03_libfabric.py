@@ -92,6 +92,7 @@ from middleware.fabric.channel import TcpBlobChannel
 from middleware.fabric.pool import FabricBlobChannel
 BLOBS = [4096, 65536, 1 << 20, 8 << 20]
 REPS = 50 if CLUSTER else 10
+BLOB_TIMEOUT_S = max(120, TIMEOUT // 10)           # limit for one blob size (all REPS blobs)
 def blob_bench(make_pair, label):
     """One channel pair per blob size so a stalled size cannot poison the next one.
     A size that does not finish within the timeout is recorded with ok=False instead of hanging the notebook."""
@@ -103,19 +104,19 @@ def blob_bench(make_pair, label):
             done, err = threading.Event(), {}
             def rx():
                 try:
-                    for _ in range(REPS): b.recv(timeout=20)
+                    for _ in range(REPS): b.recv(timeout=BLOB_TIMEOUT_S)
                     done.set()
                 except Exception as e:
                     err["recv"] = repr(e)
             t = threading.Thread(target=rx, daemon=True); t.start()
             t0 = _t.perf_counter()
             import inspect
-            skw = {"timeout": 20} if "timeout" in inspect.signature(a.send).parameters else {}
+            skw = {"timeout": BLOB_TIMEOUT_S} if "timeout" in inspect.signature(a.send).parameters else {}
             try:
                 for i in range(REPS): a.send(f"k{i}", payload, hot=sz <= 4096, **skw)
             except Exception as e:
                 err["send"] = repr(e)
-            ok = done.wait(30) and not err; dt = _t.perf_counter() - t0
+            ok = done.wait(BLOB_TIMEOUT_S) and not err; dt = _t.perf_counter() - t0
             out.append({"label": label, "blob_bytes": sz, "ok": ok, "MBps": sz * REPS / dt / 1e6 if ok else float("nan"),
                         "ms_per_blob": dt / REPS * 1e3 if ok else float("nan"), "error": "; ".join(f"{k}: {v}" for k, v in err.items()) or ("timeout" if not ok else "")})
         finally:

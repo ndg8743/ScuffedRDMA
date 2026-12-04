@@ -56,8 +56,13 @@ def fig(name, model=False, caption=None, f=None):
     plt.show()
 
 def save(name, obj):
+    """Write a results file. In cluster mode a repeat of a run keeps the earlier file:
+    the first is <host>_<name>.json and each later one carries the time it was written."""
     p = RESULTS / f"{HOST}_{name}.json"
-    obj = {"host": HOST, "utc": STAMP, "mode": MODE, **obj}
+    now = time.strftime("%Y%m%dT%H%M%SZ", time.gmtime())
+    if MODE == "cluster" and p.exists():
+        p = RESULTS / f"{HOST}_{name}_{now}.json"
+    obj = {"host": HOST, "utc": STAMP, "written_utc": now, "mode": MODE, **obj}
     p.write_text(json.dumps(obj, indent=2, default=str))
     print("wrote", p)
     return p

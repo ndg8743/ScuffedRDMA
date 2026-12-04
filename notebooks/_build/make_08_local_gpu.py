@@ -5,17 +5,18 @@ params = '''MODE = "local"            # "gpu": one machine with an NVIDIA GPU (d
 RESULTS_SUBDIR = "local_gpu"
 MODEL = "ibm-granite/granite-3.3-2b-instruct"
 GPU_UTIL_EACH = 0.40      # two vLLM instances share one GPU (prefill + decode); 2 x 0.40 fits a 16 GB card with Granite 3.3-2B
-MAX_MODEL_LEN = 4096
+MAX_MODEL_LEN = 8192      # room for the longest prompt of the sweep plus the generated tokens
 VLLM_EXTRA = "--enforce-eager"   # no CUDA graphs: less memory, slower; drop it on a 24 GB+ card
 PROVIDER = "shm"          # both instances on one host: shm (RDM). "tcp" with EP_TYPE="msg" also works;
                           # on a node with an RDMA NIC (server 3's ConnectX-4) "verbs" + "msg" loops back through the NIC (untested)
 EP_TYPE = "rdm"
-PROMPT_LENS = "128,512,1024,2048,3072"
+PROMPT_LENS = "128,512,1024,2048,4096"
 N_REQ = 10                # requests per prompt length in the TTFT sweep
 RUN_VLLM = True
 RUN_SCUFFEDQUANT = True
 NIXL_BACKENDS = ""        # "UCX,LIBFABRIC" to add NixlConnector baselines; needs `setup_gpu_env.sh --nixl`
-STARTUP_TIMEOUT_S = 900'''
+STARTUP_TIMEOUT_S = 1800  # one instance: download on the first start, load, warm-up
+REQUEST_TIMEOUT_S = 1800  # one request of the sweep or of the token comparison'''
 
 cells = [
 ("md", """Everything in the thesis stack that a single GPU can exercise, on one machine. No RDMA device is needed:
@@ -86,7 +87,7 @@ loop = []
 if GPU:
     for transport, prov, ep in [("tcp", None, None), ("fabric", PROVIDER, EP_TYPE), ("fabric", "tcp", "msg")]:
         a = default_args(transport=transport, provider=prov, ep_type=ep, device="cuda:0",
-                         prompt_lens=[128, 512, 2048], timeout=300.0)
+                         prompt_lens=[128, 512, 2048, 4096], timeout=float(REQUEST_TIMEOUT_S))
         out = run_both(a)
         for pr, co in zip(out["producer"]["requests"], out["consumer"]["requests"]):
             loop.append({"transport": f"{transport}/{prov or '-'}/{ep or '-'}", "prompt_len": pr["prompt_len"],
@@ -154,7 +155,7 @@ def stop_all():
 PROMPTS = ["Explain head-of-line blocking in one paragraph.", "List three uses of RDMA write with immediate data.",
            "What does a KV cache store in a transformer?", "Summarize disaggregated prefill and decode."]
 def run_sweep(url, label):
-    res = ttft.sweep(url, MODEL, lens, n=N_REQ, max_tokens=64, warmup=2)
+    res = ttft.sweep(url, MODEL, lens, n=N_REQ, max_tokens=64, warmup=2, timeout=float(REQUEST_TIMEOUT_S))
     res["label"] = label
     return res
 def complete(url):
@@ -162,7 +163,7 @@ def complete(url):
     for pr in PROMPTS:
         body = json.dumps({"model": MODEL, "prompt": pr, "max_tokens": 48, "temperature": 0}).encode()
         req = urllib.request.Request(url + "/v1/completions", body, {"Content-Type": "application/json"})
-        outs.append(json.loads(urllib.request.urlopen(req, timeout=300).read())["choices"][0]["text"])
+        outs.append(json.loads(urllib.request.urlopen(req, timeout=REQUEST_TIMEOUT_S).read())["choices"][0]["text"])
     return outs
 lens = [int(x) for x in PROMPT_LENS.split(",")]
 serve = {"runs": []}'''),

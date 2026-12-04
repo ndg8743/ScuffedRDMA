@@ -91,12 +91,14 @@ fig("02_hol_model", model=True, caption="queueing model, Poisson arrivals; not a
 ("md", "## 3. Measured: hot p99 with and without a cold stream, one endpoint vs two"),
 ("code", '''HOT_SIZES = [64, 4096]
 COLD_SIZES = [256 * 1024, 1 << 20, 4 << 20] if CLUSTER else [256 * 1024, 1 << 20]
+N1 = ONE_EP_ITERS or N                           # iterations of the one-endpoint rows
 raw, rows = [], []
 for st in STACKS:
     for single in (False, True):
         tag = "single EP" if single else "dual EP"
+        n, w = (N1, max(100, N1 // 20)) if single else (N, W)
         for hot in HOT_SIZES:
-            base = st["args"] + ["-m", "hol", "-n", str(N), "-w", str(W), "--hot-size", str(hot), "-W", "8"] + PIN + (["-s"] if single else [])
+            base = st["args"] + ["-m", "hol", "-n", str(n), "-w", str(w), "--hot-size", str(hot), "-W", "8"] + PIN + (["-s"] if single else [])
             d = runner.try_pair(st["tool"], base + ["--no-cold"], env=ENV, **PAIR)
             raw.append(d); rows.append(runner.rows_hol(d, f"{st['label']} | {tag}"))
             for cs in COLD_SIZES:
@@ -141,5 +143,8 @@ else:
 ]
 build("01_hol_blocking.ipynb", "01 · Traffic and head-of-line blocking: single vs dual endpoint",
       "The KV traffic a request creates, the queueing model that says why one shared queue hurts small messages, and the measured hot-class latency under a cold bulk stream, one endpoint vs two, on native libibverbs and libfabric.",
-      PARAMS + 'RESULTS_SUBDIR = "fabric"\n', cells,
+      PARAMS + ('RESULTS_SUBDIR = "fabric"\n'
+                'ONE_EP_ITERS = None       # iterations of the one-endpoint rows; None: same as ITERS. With one endpoint every hot\n'
+                '                          # round trip waits behind the cold window, so at 20000 iterations these rows take about an\n'
+                '                          # hour on a 10 Gb/s link; 2000 gives the same percentiles from fewer samples\n'), cells,
       sections=[(1, "What moves: network and storage", "01-traffic.md"), (2, "Head-of-line blocking", "02-head-of-line-blocking.md")])

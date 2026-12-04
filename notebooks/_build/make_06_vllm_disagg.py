@@ -25,7 +25,9 @@ ENDPOINTS = {
 PROMPT_LENS = [128, 512, 1024, 2048, 4096]
 N_PER_LEN = 20
 MAX_TOKENS = 64
-WAIT_FOR_SERVERS_S = 0      # >0: poll /health on every endpoint before sweeping'''
+REQUEST_TIMEOUT_S = 1800    # limit for one request of the sweep
+WAIT_FOR_SERVERS_S = 0      # >0: poll /health on every endpoint before sweeping
+# The servers need room for the longest prompt plus MAX_TOKENS: launch.sh starts them with MAX_MODEL_LEN=8192.'''
 
 INTRO = """KV cache transfer for disaggregated prefill (server 1) / decode (server 2) through `ScuffedRdmaConnector`
 (`middleware/vllm_plugin/`), compared against vLLM's `NixlConnector` (UCX backend and LIBFABRIC backend), the same connector over TCP,
@@ -160,7 +162,7 @@ else:
         if not healthy(url):
             print("skip", label, "(not reachable)")
             continue
-        res = run_ttft_sweep.sweep(url, MODEL, PROMPT_LENS, N_PER_LEN, MAX_TOKENS)
+        res = run_ttft_sweep.sweep(url, MODEL, PROMPT_LENS, N_PER_LEN, MAX_TOKENS, timeout=float(REQUEST_TIMEOUT_S))
         res["label"] = label
         sweeps[label] = res
         save(f"ttft_{label}", res)
