@@ -227,6 +227,13 @@ table; the new figure of the loopback sweep carries the same caveat), `c05-middl
   written by hand in `c08-results.tex` (lines 90 and 226) and are not built by the program. When the records
   exist, the two charts are a small addition to `tools/results.py`.
 
+- **The models behind Table 8.2.** Since December 4 the scripts under `benchmarks/test_arch/` start other models
+  by default (the commit "update 5-2" changed `--model` of `bench_granite4_hybrid.py` and `bench_granite4_moe.py`
+  to `ibm-granite/granite-4.0-h-small`, and `--fallback` of `bench_mamba3.py` to `state-spaces/mamba-2.8b-slimpj`).
+  The files that section 8.2 draws from were measured with `ibm-granite/granite-4.0-h-micro`,
+  `ibm-granite/granite-4.0-h-tiny` and `state-spaces/mamba-130m-hf`. To repeat those runs, pass these names with
+  `--model` and `--fallback`. A run with the new defaults is a new result, and Table 8.2 changes with it.
+
 A table of a recorded run says in a note which rows or columns no record fills, and prints "not recorded" in
 those cells, so none of these can pass unseen. In a table of expected values a cell that the model has no value
 for reads "not estimated" with a star (four cells of E5, six of E7): only the run fills those.
