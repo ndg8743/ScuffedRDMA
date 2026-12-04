@@ -242,7 +242,9 @@ def main():
     print(f"  Compression ratio: {sq.compression_ratio(n_kv_heads * seq_len):.1f}x")
 
     # What this means for RDMA transfer
-    compressed_bytes = kv_bytes_fp16 / sq.compression_ratio(n_kv_heads * seq_len)
+    # compression_ratio() is taken against 32-bit floating point, so the packed size follows from the 32-bit size.
+    # Results files written before December 4, 2026 hold half the true value in kv_compressed_bytes.
+    compressed_bytes = 2 * kv_bytes_fp16 / sq.compression_ratio(n_kv_heads * seq_len)
     print()
     print(f"=== RDMA Transfer Impact ===")
     print(f"  FP16 KV: {kv_bytes_fp16/1024:.0f} KB")

@@ -1,3 +1,5 @@
+# Portions adapted from autoscriptlabs/libmesh-rdma (MIT).
+# See LICENSE-THIRD-PARTY.
 """
 Binary TCP handshake for RDMA QP bootstrap.
 

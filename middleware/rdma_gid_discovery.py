@@ -1,3 +1,5 @@
+# Portions adapted from autoscriptlabs/libmesh-rdma (MIT).
+# See LICENSE-THIRD-PARTY.
 """
 RDMA GID discovery utilities.
 
