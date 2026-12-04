@@ -227,8 +227,9 @@ table; the new figure of the loopback sweep carries the same caveat), `c05-middl
   written by hand in `c08-results.tex` (lines 90 and 226) and are not built by the program. When the records
   exist, the two charts are a small addition to `tools/results.py`.
 
-A table of a recorded run says in a note which rows or columns no record fills, so none of these can pass
-unseen.
+A table of a recorded run says in a note which rows or columns no record fills, and prints "not recorded" in
+those cells, so none of these can pass unseen. In a table of expected values a cell that the model has no value
+for reads "not estimated" with a star (four cells of E5, six of E7): only the run fills those.
 
 ## 7. Clean-up before the merge
 
@@ -245,6 +246,9 @@ unseen.
    "Waiting for", and the rest resolved or decided. A search for `*` in the PDF finds nothing.
 3. **Appendix A.** Section A.2 lists the outstanding runs: remove it or reduce it to the commands of each
    run, as its own note says.
+3a. **`benchmarks/expected/`.** The estimate tool of November 29 came in with the merge of
+   `feat/expected-results` on December 4. It holds values of a model, labeled, outside `benchmarks/results/`.
+   You kept it off `main` on November 30: `git rm -r benchmarks/expected` before the merge, or decide to keep it.
 4. **Pages.** The limit is 150 without the bibliography. This draft has 178 pages, 159 counted. About two go
    by themselves in step 1. For the rest, in the order of least loss:
    - the list of symbols, 2 pages: the two lines after the list of terms in `chapters/00-front.tex`;

@@ -46,6 +46,9 @@ WAIT_FOR = dict(RUN_OF,
                 P="a record of the time in each step of the connector (no benchmark writes one yet)",
                 ALL="the link baselines and E1, E2, E3, E6 and E8 (runs R1, R2, R5 and R7)")
 EXPECTED_WORDS = "Expected values, not measured."
+NO_ESTIMATE = "not estimated"      # a cell of a table of expected values for which the model gives no value
+NOT_RECORDED = "not recorded"      # a cell of a table of measured values that no record fills
+FIXED_WORDS = ("reference", "no transfer")     # cells that hold a word by design, in every state but the blank one
 EXPECTED_NOTE = "The values shown are expected values from a model of the testbed, not measurements"
 
 
@@ -922,10 +925,12 @@ def table(label: str, short: str, caption: str, colspec: str, header: Sequence[s
     cap = caption + cap_words(state) + (f" Source: \\nolinkurl{{{source}}}." if state == "measured" and source else "")
     out = ["\\begin{table}[htbp]", "  \\centering", f"  \\caption[{short}]{{{cap}}}", f"  \\label{{{label}}}", "  \\small",
            f"  \\begin{{tabular}}{{{colspec}}}", "    \\toprule", "    " + " & ".join(header) + " \\\\", "    \\midrule"]
-    if state == "expected":         # every value that has no run behind it carries the star, not only the caption
-        rows = [[r[0]] + [c + "\\rvstar" if c and not c.startswith("\\multicolumn") else c for c in r[1:]] for r in rows]
-    out += ["    " + " & ".join(r) + " \\\\" for r in rows]
-    out += ["    \\bottomrule", "  \\end{tabular}"]
+    full_width = [len(r) == len(header) and not any(c.startswith("\\multicolumn") for c in r[1:]) for r in rows]
+    if state == "expected":
+        # Every value that has no run behind it carries the star, not only the caption. A cell for which the model
+        # gives no value says so in words, with the same star: no cell of a results table is left empty.
+        rows = [[r[0]] + [c if (not ok or c in FIXED_WORDS) else (c or NO_ESTIMATE) + "\\rvstar" for c in r[1:]]
+                for r, ok in zip(rows, full_width)]
     w = waiting(block, state, note) or after
     if state == "measured":             # say what no record fills, so that an empty cell is never taken for a result
         full = [r for r in rows if len(r) == len(header) and not any(c.startswith("\\multicolumn") for c in r[1:])]
@@ -938,6 +943,9 @@ def table(label: str, short: str, caption: str, colspec: str, header: Sequence[s
         if cols:
             w += ("\\par\\smallskip\\fixnote{No record holds " + ("this column" if len(cols) == 1 else "these columns") + ": "
                   + "; ".join(cols) + ". Add it to the record of the run, or remove " + ("the column" if len(cols) == 1 else "the columns") + ".}")
+        rows = [[r[0]] + [c or NOT_RECORDED for c in r[1:]] if ok else r for r, ok in zip(rows, full_width)]
+    out += ["    " + " & ".join(r) + " \\\\" for r in rows]
+    out += ["    \\bottomrule", "  \\end{tabular}"]
     if w:
         out.append("  " + w)
     out.append("\\end{table}")
@@ -1051,7 +1059,10 @@ def table_e7(S: Source) -> str:
         first = S.get("E7", tb, f"E7|{srv}|{k}|{E7_LEN}")
         itl = S.get("E7", tb, f"E7|{srv}|{k}|{E7_LEN}|itl") if S.has("E7") else (S.get("E7", tb, f"E7|{srv}|itl") if k != "quant" else None)
         copy = S.get("E7", tb, f"E7|{srv}|copy|{E7_LEN}") if (k == "raw" and not S.has("E7")) else None
-        body.append([n, (plain(agree) + "\\%") if agree is not None else "", cell(first), cell(itl), cell(copy)])
+        row = [n, (plain(agree) + "\\%") if agree is not None else "", cell(first), cell(itl), cell(copy)]
+        if k == "single" and st != "blank":     # the single instance is what the others are compared with, and moves no cache
+            row[1], row[4] = "reference", "no transfer"
+        body.append(row)
     words = "" if st == "blank" else f" Prompts of {E7_LEN:,} tokens.".replace(",", "{,}")
     return table("tab:e7", "E7: Split serving on one GPU against a single instance",
                  "E7: Split serving on one GPU against a single instance: agreement of the generated tokens, median time to first "
@@ -1296,11 +1307,15 @@ def report(S: Source, charts: Sequence[Chart]) -> Tuple[List[str], List[str]]:
     lines.append("Tables")
     for name, f in TABLES.items():
         c = _body_cells(f(S))
-        empty, starred = sum(x == "" for x in c), sum(x.endswith("\\rvstar") for x in c)
+        c = [x for x in c if x not in FIXED_WORDS]
+        empty = sum(x == "" or x.startswith((NO_ESTIMATE, NOT_RECORDED)) for x in c)
+        starred = sum(x.endswith("\\rvstar") and not x.startswith(NO_ESTIMATE) for x in c)
         st = S.state(BLOCK_OF_TABLE[name])
-        lines.append(f"  tab-{name:9s} {st:9s} {len(c) - empty} of {len(c)} cells filled" + (f", {starred} with a star" if starred else ""))
+        lines.append(f"  tab-{name:9s} {st:9s} {len(c) - empty} of {len(c)} cells hold a value" + (f", {starred} with a star" if starred else ""))
         if st == "measured" and empty:
             look.append(f"table {name}: {empty} of {len(c)} cells have no value although its run is recorded")
+        elif st == "expected" and empty:
+            look.append(f"table {name}: {empty} of {len(c)} cells say \"{NO_ESTIMATE}\": the model gives no value there, only the run does")
     lines.append("Figures")
     for c in charts:
         if c.block and c.name not in SLIDES_ONLY:
@@ -1324,6 +1339,9 @@ def report(S: Source, charts: Sequence[Chart]) -> Tuple[List[str], List[str]]:
                      ("\\blank", "blank(s) typed by hand")):
         if count[k]:
             final.append(f"{count[k]} {label} in chapters/ (tools/notes.py lists them with their pages)")
+    if (ROOT / "benchmarks" / "expected").is_dir():
+        look.append("benchmarks/expected/ is in the tree (merged from feat/expected-results): the estimate tool of November 29 "
+                    "and its values. The author kept it off main on November 30: keep it out of the merge, or decide otherwise")
     old = stale(S, charts)
     lines.append("Generated files")
     lines.append(f"  figures/gen is {'up to date' if not old else 'not what the program writes now'}"

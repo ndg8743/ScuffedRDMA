@@ -8,10 +8,10 @@
     \toprule
     Setup & Tokens agree & First token & Inter-token & Copy and codec per layer \\
     \midrule
-    Single instance &  & 76.6\rvstar & 4.38\rvstar &  \\
-    Split, connector, raw codec &  & 240\rvstar & 4.38\rvstar & 7.00\rvstar \\
-    Split, connector, quantizer codec &  & 25{,}590\rvstar &  &  \\
-    Split, NIXL connector &  & 135\rvstar & 4.38\rvstar &  \\
+    Single instance & reference & 76.6\rvstar & 4.38\rvstar & no transfer \\
+    Split, connector, raw codec & not estimated\rvstar & 240\rvstar & 4.38\rvstar & 7.00\rvstar \\
+    Split, connector, quantizer codec & not estimated\rvstar & 25{,}590\rvstar & not estimated\rvstar & not estimated\rvstar \\
+    Split, NIXL connector & not estimated\rvstar & 135\rvstar & 4.38\rvstar & not estimated\rvstar \\
     \bottomrule
   \end{tabular}
   \par\smallskip\fixnote{Waiting for results from E7 (run R6). The values shown are expected values from a model of the testbed, not measurements. Whether the tokens agree has no expected value.}

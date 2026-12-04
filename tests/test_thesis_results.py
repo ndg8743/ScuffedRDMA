@@ -107,8 +107,8 @@ def test_every_expected_value_carries_its_mark(tmp_path):
         t = f(S)
         assert "Expected values, not measured." in t, name
         assert "not measurements" in t, name
-        filled = [c for c in cells(t) if c]
-        assert filled, name
+        filled = [c for c in cells(t) if c not in R.FIXED_WORDS]
+        assert filled and all(filled), name                     # no cell of a results table is left empty
         assert all(c.endswith("\\rvstar") for c in filled), name
         assert "Source:" not in t, name
     for c in charts(S):
@@ -161,7 +161,7 @@ def test_a_table_never_holds_both_kinds(tmp_path):
     write(tmp_path / "benchmarks" / "results" / "fabric", "s1_hol_blocking.json", hol_record())
     S = source(tmp_path)
     for name, f in R.TABLES.items():
-        filled = [c for c in cells(f(S)) if c]
+        filled = [c for c in cells(f(S)) if c and c not in R.FIXED_WORDS]
         starred = [c for c in filled if c.endswith("\\rvstar")]
         assert len(starred) in (0, len(filled)), name
 
@@ -316,3 +316,17 @@ def test_a_measured_table_names_the_columns_that_no_record_holds(tmp_path):
     write(tmp_path / "benchmarks" / "results" / "fabric", "s1_hol_blocking.json", rec)
     t = R.table_e3(source(tmp_path))
     assert "No record holds this column: Cold MB/s." in t
+
+
+def test_a_cell_without_a_number_says_so_in_words(tmp_path):
+    """Words stand where no number exists: with a star in a table of expected values, without one in a measured table."""
+    if HAS_EXPECTED:
+        t = R.table_e5(source(tmp_path))
+        assert t.count(R.NO_ESTIMATE + "\\rvstar") == 4            # the instructions per operation of four mechanisms
+    rec = hol_record()
+    for r in rec["rows"]:
+        r.pop("cold_MBps")
+    write(tmp_path / "benchmarks" / "results" / "fabric", "s1_hol_blocking.json", rec)
+    t = R.table_e3(source(tmp_path))
+    assert R.NOT_RECORDED in t and R.NOT_RECORDED + "\\rvstar" not in t
+    assert all(c for c in cells(t))

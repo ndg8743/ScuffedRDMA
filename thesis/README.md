@@ -200,7 +200,11 @@ repository. The files it wrote are in `figures/gen/`, and a build of the PDF
 needs nothing else.
 
 Each block (R1, E1 to E8) is in one of three states, and a table or figure
-holds one kind of value only.
+holds one kind of value only. A cell that has no number says so in words:
+"not estimated" with a star where the model gives no value (the instructions
+per operation of E5, the agreement of tokens of E7), "not recorded" in a
+table of measured values that no record fills. A cell is empty only when
+expected values are hidden.
 
 | State | When | What the PDF shows |
 |---|---|---|

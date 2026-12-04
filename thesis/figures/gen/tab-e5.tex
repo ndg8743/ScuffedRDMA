@@ -8,11 +8,11 @@
     \toprule
     Mechanism & Median & 99th & 99.9th & Instructions per operation \\
     \midrule
-    Completion with immediate data & 22.1\rvstar & 39.6\rvstar & 61.4\rvstar &  \\
-    Flag in the payload & 21.8\rvstar & 39.4\rvstar & 61.1\rvstar &  \\
-    Sentinel write & 25.8\rvstar & 44.5\rvstar & 64.9\rvstar &  \\
+    Completion with immediate data & 22.1\rvstar & 39.6\rvstar & 61.4\rvstar & not estimated\rvstar \\
+    Flag in the payload & 21.8\rvstar & 39.4\rvstar & 61.1\rvstar & not estimated\rvstar \\
+    Sentinel write & 25.8\rvstar & 44.5\rvstar & 64.9\rvstar & not estimated\rvstar \\
     Remote-write counter & \multicolumn{4}{l}{no counter on the verbs provider (\cref{sec:providers})} \\
-    Write, then read & 55.3\rvstar & 84.1\rvstar & 120\rvstar &  \\
+    Write, then read & 55.3\rvstar & 84.1\rvstar & 120\rvstar & not estimated\rvstar \\
     \bottomrule
   \end{tabular}
   \par\smallskip\fixnote{Waiting for results from E5 (run R2). The values shown are expected values from a model of the testbed, not measurements. The instructions per operation have no expected value.}
