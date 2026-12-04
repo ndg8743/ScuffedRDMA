@@ -11,7 +11,7 @@ Where a number comes from. A value is read from a results file under benchmarks/
 benchmark of the repository wrote in cluster mode. A run that has no such file yet is shown in one of
 two ways. With --expected show (the default) its table and chart carry expected values from
 data/expected.json, and the page says so: the caption of each such table and chart starts with the
-words "model prediction", in the text and in the list of tables or figures, and a sentence that quotes
+words "predicted results", in the text and in the list of tables or figures, and a sentence that quotes
 such a value says that the model predicts it. With --expected hide
 the table is blank and the chart is a placeholder box that lists the steps of the run. A table is of
 one kind as a whole: as soon as a run has written a file, every cell of its table comes from that
@@ -25,7 +25,7 @@ mode, is refused.
 Files edited by hand. The program records what it wrote in figures/gen/written.json. A generated file
 that was changed afterwards belongs to the author: the program stops before it writes anything, lists
 those files, and replaces them only with --overwrite. --status counts the marks in the files as they
-are, and lists the files edited by hand whose caption no longer says "model prediction" while their
+are, and lists the files edited by hand whose caption no longer says "predicted results" while their
 numbers are still those of the model.
 
 The mark takes no room in a table or a plot: it is two words of the caption. Stars on the numbers, notes
@@ -58,7 +58,7 @@ RUN_OF = {"R1": "the link baselines (run R1)", "E1": "E1 (run R2)", "E2": "E2 (r
 WAIT_FOR = dict(RUN_OF,
                 P="a record of the time in each step of the connector (no benchmark writes one yet)",
                 ALL="the link baselines and E1, E2, E3, E6 and E8 (runs R1, R2, R5 and R7)")
-PREDICTION = "model prediction"   # the words that the caption of a table or chart of expected values starts with
+PREDICTION = "predicted results"  # the words that the caption of a table or chart of expected values starts with
 NO_ESTIMATE = "not estimated"      # a cell of a table of expected values for which the model gives no value
 NOT_RECORDED = "not recorded"      # a cell of a table of measured values that no record fills
 FIXED_WORDS = ("reference", "no transfer")     # cells that hold a word by design, in every state but the blank one
@@ -152,7 +152,7 @@ def labeled(text: str, state: str) -> str:
 
 
 def has_label(tex: str) -> bool:
-    """Whether the caption of a generated table or figure names it a model prediction."""
+    """Whether the caption of a generated table or figure says that its values are predicted."""
     return bool(re.search(r"\\caption\[[^\n]*" + PREDICTION + ": ", tex, re.I))
 
 
@@ -942,7 +942,7 @@ def table(label: str, short: str, caption: str, colspec: str, header: Sequence[s
            f"  \\begin{{tabular}}{{{colspec}}}", "    \\toprule", "    " + " & ".join(header) + " \\\\", "    \\midrule"]
     full_width = [len(r) == len(header) and not any(c.startswith("\\multicolumn") for c in r[1:]) for r in rows]
     if state == "expected":
-        # The caption names the table a model prediction. A cell for which the model gives no value says so in
+        # The caption says that the table holds predicted results. A cell for which the model gives no value says so in
         # words: no cell of a results table is left empty.
         rows = [[r[0]] + [c if (not ok or c in FIXED_WORDS) else (c or NO_ESTIMATE) for c in r[1:]]
                 for r, ok in zip(rows, full_width)]
@@ -1216,9 +1216,9 @@ def expected_note(S: Source) -> str:
         f"For {which} no run on the servers is recorded. For these the next chapter gives the values that a model of\n"
         "the two pairs predicts. The model is built from the link rates, the packet sizes and the published rates of the\n"
         f"cards and processors, and each value is the median of {S.draws} draws of the quantities that the model does not know.\n"
-        "A predicted value is not a measurement and is not a result under the rules above. Every table and figure of\n"
-        "predicted values is named a model prediction in its caption, no table or figure holds both kinds, and a sentence\n"
-        "that quotes such a value says that the model predicts it.\n")
+        "A predicted value is not a measurement and is not a result under the rules above. The caption of every table and\n"
+        f"figure of predicted values starts with the words {PREDICTION}, no table or figure holds both kinds, and a\n"
+        "sentence that quotes such a value says that the model predicts it.\n")
 
 
 HEAD = "% Written by tools/results.py. Once this file is edited by hand, the program leaves it as it is (FINISHING.md, section 1).\n"
@@ -1247,7 +1247,7 @@ def hand_edited(gen: Optional[Path] = None) -> List[str]:
 
 
 def unmarked_expected(S: Source, charts: Sequence[Chart], gen: Optional[Path] = None) -> List[str]:
-    """Files edited by hand that no longer say "model prediction" while numbers in them are still those of the model.
+    """Files edited by hand that no longer say "predicted results" while numbers in them are still those of the model.
 
     A table or figure is compared line by line with what the program writes while expected values are shown: when
     the words are gone from the caption, each row or plot line that was left unchanged is counted. In values.tex a
@@ -1349,7 +1349,7 @@ def preview(charts: Sequence[Chart], out: Path) -> Path:
     n_exp = sum(c.state == "expected" for c in charts)
     doc += [f"\\noindent\\textbf{{Charts of the results chapter.}} {len(charts)} charts, one to a page. {len(charts) - n_exp} are drawn "
             f"from results files of the repository. {n_exp} wait for a run and show expected values from a model of the testbed; "
-            "each of those is named a model prediction in its caption.\\par\\bigskip"]
+            f"the caption of each of those starts with the words {PREDICTION}.\\par\\bigskip"]
     for c in charts:
         cap = labeled(c.caption, c.state)
         doc += ["\\begin{center}", c.tikz(), "\\end{center}", "\\par\\medskip\\noindent\\small " + cap, "\\newpage"]
@@ -1381,7 +1381,7 @@ def report(S: Source, charts: Sequence[Chart], gen: Optional[Path] = None) -> Tu
     does not block it: with the expected values gone its table is blank and its figure a placeholder box, as in
     version 16. Notes written by hand are listed last; they are open points of the final copy.
 
-    The captions that say "model prediction" are counted in the files of figures/gen as they are, because the PDF is
+    The captions that say "predicted results" are counted in the files of figures/gen as they are, because the PDF is
     built from those. A file that the author edited by hand is not a block: its values are the author's, and the
     program cannot tell where they come from. It lists such files, and those among them that no longer say "model
     prediction" while their numbers are unchanged.
@@ -1393,7 +1393,7 @@ def report(S: Source, charts: Sequence[Chart], gen: Optional[Path] = None) -> Tu
         st = S.state(b)
         lines.append(f"  {b:3s} {st:9s} {WAIT_FOR[b] if st != 'measured' else ', '.join(S.files[b])}")
         if st != "measured":
-            look.append(f"{b} has no results file: its table and figure are {'model predictions' if st == 'expected' else 'blank'} ({RUN_OF[b]})")
+            look.append(f"{b} has no results file: its table and figure are {'predicted by the model' if st == 'expected' else 'blank'} ({RUN_OF[b]})")
     if S.refused:
         lines.append("Records that were refused")
         lines += [f"  {r}" for r in S.refused]
@@ -1421,12 +1421,12 @@ def report(S: Source, charts: Sequence[Chart], gen: Optional[Path] = None) -> Tu
     edited = hand_edited(g)
     expected_file = THESIS / "data" / "expected.json"
     lines.append("Expected values")
-    lines.append(f"  {len(predicted)} table(s) and figure(s) of figures/gen are named a model prediction in their caption")
+    lines.append(f"  {len(predicted)} table(s) and figure(s) of figures/gen say \"{PREDICTION}\" in their caption")
     lines.append(f"  sentences quote predicted values of {len(quoted)} block(s)" + (f": {', '.join(quoted)}" if quoted else ""))
     lines.append(f"  data/expected.json is {'present' if expected_file.exists() else 'absent'}")
     if predicted or quoted:
         blocks.append(f"{len(predicted)} table(s) and figure(s) and the sentences of {len(quoted)} block(s) hold predictions of the "
-                      "model: record the runs, or type the measured numbers in and take the words \"model prediction\" out of "
+                      f"model: record the runs, or type the measured numbers in and take the words \"{PREDICTION}\" out of "
                       "each caption, or hide the expected values (--expected hide)")
     if expected_file.exists():
         blocks.append("thesis/data/expected.json is in the tree: remove it with git rm when no prediction is left")
@@ -1455,7 +1455,7 @@ def report(S: Source, charts: Sequence[Chart], gen: Optional[Path] = None) -> Tu
                     "(--overwrite replaces them), and their values are the author's")
         same = unmarked_expected(S, charts, g)
         if same:
-            look.append("files edited by hand that no longer say \"model prediction\" while numbers in them are those of the "
+            look.append(f"files edited by hand that no longer say \"{PREDICTION}\" while numbers in them are those of the "
                         "model. A measured number can equal the predicted one; otherwise the words belong back: " + "; ".join(same))
     lines.append("Ready to merge into main (no value of the model left): " + ("yes" if not blocks else "no")
                  + (", as far as the program can tell: it cannot check a value that was typed by hand" if edited and not blocks else ""))

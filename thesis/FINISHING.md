@@ -8,8 +8,8 @@ merges into `main`. Delete it in the last step.
 
 ## 1. The one rule
 
-A table or figure of this draft either holds measured values, or its caption starts by naming it a model
-prediction ("E3, model prediction: ..."). Nothing else marks it: there are no stars on the numbers, no notes
+A table or figure of this draft either holds measured values, or its caption starts with the words predicted
+results ("E3, predicted results: ..."). Nothing else marks it: there are no stars on the numbers, no notes
 under the tables and no labels inside the plots, so a table or a figure has the same size in both states. The
 words leave a caption when the numbers under it are numbers you measured. There are two ways to get there, and
 you can use one for some tables and the other for the rest.
@@ -23,7 +23,7 @@ measured values take the place of the predicted ones of that experiment, its cap
 sentences that quote it lose "In the model". Sections 3 and 4 follow this way.
 
 **You type it.** In the file under `thesis/figures/gen/` you type the measured numbers over the predicted ones
-and take the words "model prediction" out of the caption. Section 5 starts with the list of files. Once you
+and take the words "predicted results" out of the caption. Section 5 starts with the list of files. Once you
 have edited a generated file, the program leaves it as it is: it stops before it writes anything and names the
 file.
 
@@ -35,7 +35,7 @@ To see where things stand at any time:
     python3 thesis/tools/results.py --status
 
 It lists, for every run, whether a record exists, which records were refused and why, how many tables and
-figures are still named a model prediction, which files you edited by hand, and at the end whether the branch
+figures still say predicted results, which files you edited by hand, and at the end whether the branch
 is ready to merge.
 
 ## 2. Once, before the runs
@@ -232,11 +232,11 @@ wrap in a narrow column, like any other text.
 
 What is left:
 
-    grep -l -i 'model prediction' thesis/figures/gen/*.tex    # tables and figures still named a prediction
+    grep -l -i 'predicted results' thesis/figures/gen/*.tex   # tables and figures whose caption still says so
     grep 'rvpickfirst' thesis/figures/gen/values.tex          # blocks whose sentences still say "In the model"
     python3 thesis/tools/results.py --status                  # both, and the files you edited
 
-The status also names a file that you edited whose caption no longer says "model prediction" while its rows
+The status also names a file that you edited whose caption no longer says "predicted results" while its rows
 or plot lines are unchanged. A caption that lost its words without the numbers being replaced shows up there.
 A measured number can equal the predicted one, and then there is nothing to do.
 
@@ -302,7 +302,7 @@ for reads "not estimated" (four cells of E5, six of E7): only the run fills thos
        python3 thesis/tools/results.py
        python3 thesis/tools/results.py --check        # ends with "Ready to merge into main ...: yes"
 
-   What was a model prediction and still has no run is blank after this, and its figure is a placeholder box. Decide for
+   What was a predicted result and still has no run is blank after this, and its figure is a placeholder box. Decide for
    each such section whether its run is still made or the section is cut. The tests that need the file skip
    themselves once it is gone.
 2. **Notes.** `python3 thesis/tools/notes.py thesis/thesis.aux` after a build: no note that begins with

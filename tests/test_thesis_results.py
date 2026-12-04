@@ -2,11 +2,11 @@
 
 What they guard:
 
-- a value without a run is a blank, or stands in a table or chart whose caption names it a model prediction; it is
+- a value without a run is a blank, or stands in a table or chart whose caption says predicted results; it is
   never printed as if it had been measured;
 - a table or chart holds one kind of value only;
 - a record that says it is simulated, or that a notebook wrote in local mode, is refused;
-- a record of a run replaces the expected values of its block, and the caption no longer says model prediction.
+- a record of a run replaces the expected values of its block, and the caption no longer says predicted.
 
 The records below are fixtures in the format of the benchmarks with round numbers. They live in a temporary folder.
 """
@@ -124,7 +124,7 @@ def test_every_table_and_chart_of_expected_values_says_so(tmp_path):
     for b in R.RUN_OF:                       # a sentence that quotes a value of the block says that the model predicts it
         assert f"\\csname rvif@{b}\\endcsname\\rvpickfirst" in v, b
     note = R.expected_note(S)
-    assert "is not a measurement" in note and "named a model prediction in its caption" in note
+    assert "is not a measurement" in note and "starts with the words predicted results" in note
     assert "In the model" in R.impact_reading(S)
 
 
@@ -161,7 +161,7 @@ def test_a_record_of_a_run_replaces_expected_values(tmp_path):
 
 
 def test_a_table_never_holds_both_kinds(tmp_path):
-    """A table is measured as a whole or a model prediction as a whole, and its caption says which."""
+    """A table is measured as a whole or predicted as a whole, and its caption says which."""
     write(tmp_path / "benchmarks" / "results" / "fabric", "s1_hol_blocking.json", hol_record())
     S = source(tmp_path)
     for name, f in R.TABLES.items():
@@ -209,7 +209,7 @@ def test_records_that_are_not_results_are_refused(tmp_path, record, reason):
     assert S.state("E3") != "measured"
     assert any(reason in r for r in S.refused), S.refused
     t = R.table_e3(S)
-    assert R.has_label(t) or all(c == "" for c in cells(t))      # still a model prediction, or blank: never a result
+    assert R.has_label(t) or all(c == "" for c in cells(t))      # still predicted, or blank: never a result
 
 
 def test_a_record_from_a_machine_that_is_not_a_server_is_refused(tmp_path):
@@ -320,7 +320,7 @@ def test_a_file_edited_by_hand_is_not_written_over(tmp_path):
 
 @needs_expected
 def test_a_caption_that_lost_its_words_over_unchanged_numbers_is_listed(tmp_path):
-    """By hand, the words "model prediction" leave a caption when the measured numbers are typed in. A file whose
+    """By hand, the words "predicted results" leave a caption when the measured numbers are typed in. A file whose
     caption lost them while its rows are still those of the model is named in the status report."""
     S = source(tmp_path)
     ch = charts(S)
@@ -333,11 +333,11 @@ def test_a_caption_that_lost_its_words_over_unchanged_numbers_is_listed(tmp_path
     typed = t.replace(row, row.replace("81.2", "84.9", 1))               # one row holds a typed number, the caption still says it
     f.write_text(typed, encoding="utf-8")
     assert R.unmarked_expected(S, ch, gen=gen) == []                     # edited by hand, and still named a prediction
-    f.write_text(typed.replace("E3, model prediction: ", "E3: "), encoding="utf-8")
+    f.write_text(typed.replace("E3, predicted results: ", "E3: "), encoding="utf-8")
     found = R.unmarked_expected(S, ch, gen=gen)
     assert len(found) == 1 and found[0].startswith("tab-e3.tex: 4 of 5 row(s)")
     lines, blocks = R.report(S, ch, gen=gen)
-    assert "no longer say \"model prediction\" while numbers in them are those of the model" in "\n".join(lines)
+    assert "no longer say \"predicted results\" while numbers in them are those of the model" in "\n".join(lines)
     assert any("hold predictions of the model" in b for b in blocks)     # the other tables and figures still do
     v = gen / "values.tex"
     v.write_text(v.read_text(encoding="utf-8").replace("rvif@E3\\endcsname\\rvpickfirst", "rvif@E3\\endcsname\\rvpicksecond"),
@@ -358,8 +358,8 @@ def test_the_label_is_in_the_caption_and_nowhere_in_the_table_or_plot(tmp_path):
         assert "*" not in body and "rvstar" not in body, name
     macros = (ROOT / "thesis" / "thesis-macros.tex").read_text(encoding="utf-8")
     assert "\\newcommand{\\ifexpected}[1]" in macros and "rvstar" not in macros
-    assert R.labeled("E3: Tail latency", "expected") == "E3, model prediction: Tail latency"
-    assert R.labeled("Link baselines", "expected") == "Model prediction: Link baselines"
+    assert R.labeled("E3: Tail latency", "expected") == "E3, predicted results: Tail latency"
+    assert R.labeled("Link baselines", "expected") == "Predicted results: Link baselines"
     assert R.labeled("E3: Tail latency", "measured") == "E3: Tail latency"
 
 
