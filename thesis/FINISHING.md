@@ -37,9 +37,11 @@ On every server and on the machine where you build the PDF:
 Then:
 
 1. **Name the servers.** `thesis/data/hosts.json` maps the host name that a record carries to the server
-   number of the thesis. Servers 1 and 2 are in it. Add servers 3 and 4 (`hostname` on each gives the name):
+   number of the thesis. Servers 1 and 2 are in it. Add one line each for servers 3 and 4 (`hostname` on each
+   gives the name):
 
-       { "...": "...", "cerberus": 1, "chimera": 2, "<host name of server 3>": 3, "<host name of server 4>": 4 }
+       "<host name of server 3>": 3,
+       "<host name of server 4>": 4
 
    A record from a host that is not listed is refused, so a run on a desktop is never taken for a server.
 2. **Build and test on both servers of a pair, from one commit:**
@@ -81,7 +83,7 @@ The links are measured with the stock tools and the output of every run is saved
 On the lab pair, with the server side started first on server 2 (same options, without the address), on
 server 1:
 
-    cd benchmarks/results/links/raw
+    mkdir -p benchmarks/results/links/raw && cd benchmarks/results/links/raw
     ( echo '$ ib_write_bw -d rxe0 -D 10 --cpu_util --report_gbits <address of server 2>'
       ib_write_bw -d rxe0 -D 10 --cpu_util --report_gbits <address of server 2> ) | tee rxe9000_bw_1.txt
     ( echo '$ ib_write_lat -d rxe0 -s 64 -n 100000 <address of server 2>'
@@ -94,7 +96,7 @@ of the client. Repeat at MTU 1500 (`rxe1500_...`), and on the home pair with the
 directions (`3to4_...` from server 3, `4to3_...` from server 4). Other saved output (ethtool, lspci, the pause
 counters) can lie in the same folder under any other name.
 
-Then, on either server:
+Then, from the root of the repository on the server that holds the folder:
 
     python3 benchmarks/fabric/link_baseline.py benchmarks/results/links/raw
     git add benchmarks/results/links && git commit -m "results: link baselines (R1)" && git push origin thesis-v17-draft
@@ -154,8 +156,7 @@ empty, and the table then says so.
     git pull
     python3 thesis/tools/results.py              # rewrites thesis/figures/gen from the records
     python3 thesis/tools/results.py --status     # the run shows "measured"; nothing refused
-    cd thesis && latexmk -lualatex thesis.tex
-    python3 tools/notes.py thesis.aux > NOTES.md
+    ( cd thesis && latexmk -lualatex thesis.tex && python3 tools/notes.py thesis.aux > NOTES.md )
     git add -A thesis && git commit -m "thesis: results of <run>" && git push origin thesis-v17-draft
 
 The program needs the repository (it reads `../benchmarks/results/`). If you write on Overleaf, run it in the
@@ -256,8 +257,8 @@ unseen.
 5. **Checks.**
 
        python3 -m pytest -q
-       cd thesis && latexmk -lualatex thesis.tex        # on TeX Live 2026 and on TeX Live 2025; no warning, no overfull line
-       pdfinfo thesis.pdf | grep Pages                  # minus the pages of the bibliography: at most 150
+       ( cd thesis && latexmk -lualatex thesis.tex )    # on TeX Live 2026 and on TeX Live 2025; no warning, no overfull line
+       pdfinfo thesis/thesis.pdf | grep Pages           # minus the pages of the bibliography: at most 150
 
 6. **Files.** `thesis/thesis.pdf` is the build. `thesis/NOTES.md` is regenerated. In `thesis/README.md` the
    first lines name the version and the page count. Delete this file:
