@@ -1,6 +1,6 @@
 // Opening, Part I (the moving bottleneck) and Part II (a language model and its cache).
 const { pres, A, STATIC, H, INK, NAVY, WHITE, PANEL, BLUE, ORANGE, RULE, HAIR, GRAY, BRIGHT, W, MX, CW, Y0, Y1, FX, FW, PARTS, num, def,
-  newSlide, opener, B, B2, T, L, note, take, star, claim, stat, more, node, arrow, hline, vline, rect, eq, gif, tbl, CH } = require("./lib");
+  newSlide, opener, B, B2, T, L, note, take, star, claim, stat, node, arrow, hline, vline, rect, eq, gif, tbl, CH, MATH, textW } = require("./lib");
 
 // dated events along one line: [label, text]
 function timeline(s, events, y, o = {}) {
@@ -71,9 +71,52 @@ def("a04", () => {
   B(s, [{ t: "When prefill and decode run on separate machines, what does the split cost, and how much of that cost can the transport remove?", plain: true }]);
 });
 
+// added in version 13: the whole stack from the serving engine to the cable. Each layer says whether it was built in
+// this work or is existing software or hardware, and carries the equation that the thesis uses for it.
+def("a06", () => {
+  const s = newSlide("a06", "Title only", "The full stack, and what this work built",
+    "This is the whole stack, from the serving engine down to the cable, with the parts that we built marked. The serving engine, the two RDMA libraries, the RDMA device and the link are existing software and hardware, and we use them as they are. Between them lie the five parts built in this work: the connector, the quantizer, the classifier, the blob channel and the pool.\n\n" +
+    "Each layer carries the equation that the thesis uses for it. The size of the cache says how many bytes have to move, the wire time says what the link needs for them, and the time to first token is where the transfer reaches the user. The other four belong to our parts: the packed size of a vector, the next state of the learned classifier, the bound on the throughput of the channel, and the wait in a shared queue, which the pool removes.\n\n" +
+    "Each of these returns in its part of the talk. On the serving path the class comes from size thresholds, and the learned classifier is evaluated on its own, like the three parts in the last line.");
+  // name, what it is, built in this work, formula, what the formula gives
+  const rows = [
+    ["Serving engine and model", "vLLM on PyTorch and CUDA", false, "cache_layer", "bytes of cache per layer"],
+    ["Connector", "prefill and decode on two machines", true, "ttft", ""],
+    ["Quantizer", "rotation, 3 bits per entry, sign sketch", true, "stk_packed", "packed size"],
+    ["Classifier", "hot or cold for each transfer", true, "stk_class", "learned version"],
+    ["Blob channel", "chunks, credits and slots", true, "stk_bound", "bound on the throughput"],
+    ["Pool", "one endpoint per traffic class", true, "stk_hol", "the wait it removes"],
+    ["libfabric, or libibverbs", "portable interface, or raw verbs", false, null, ""],
+    ["RDMA device", "Soft-RoCE, or RoCEv2 in the card", false, null, ""],
+    ["Ethernet link", "one cable between two servers", false, "stk_wire", "time on the wire"],
+  ];
+  const BX = MX, BW = 5.3, TX = BX + BW + 0.14, TW = 1.6, EX = TX + TW + 0.14, EW = W - MX - EX;
+  const y0 = 1.8, h = 0.4, pitch = 0.458, K = 16 / 10;
+  const hd = { fontSize: 14, bold: true, color: GRAY, valign: "middle" };
+  T(s, "Layer, from the application down to the cable", BX, 1.4, BW, 0.32, Object.assign({ objectName: "heading layers" }, hd));
+  T(s, "Equation the thesis uses there", EX, 1.4, EW, 0.32, Object.assign({ objectName: "heading equations" }, hd));
+  rows.forEach(([name, what, built, formula, gloss], k) => {
+    const y = y0 + k * pitch;
+    if (textW(name + "   ", 16, true) + textW(what, 14, false) > BW - 0.3) console.warn("  ! a06: the row " + name + " is too long for its box");
+    s.addText([{ text: name + "   ", options: { bold: true } }, { text: what, options: { fontSize: 14 } }], { x: BX, y, w: BW, h, shape: pres.ShapeType.rect,
+      fill: { color: built ? WHITE : PANEL }, line: built ? { color: NAVY, width: 1.75 } : { color: RULE, width: 0.75 },
+      fontSize: 16, color: INK, align: "left", valign: "middle", margin: [9, 8, 0, 0], objectName: "layer " + name, isTextBox: true });   // margins in points: left, right, bottom, top
+    T(s, built ? "built in this work" : "existing", TX, y, TW, h, { fontSize: 15, bold: built, color: built ? NAVY : GRAY, valign: "middle", objectName: "origin of " + name });
+    if (!formula) return;
+    const m = MATH[formula], fw = (m.w * K) / 72, fh = (m.h * K) / 72;
+    eq(s, formula, EX, y + (h - fh) / 2, { size: 16 });
+    const gx = EX + fw + 0.2, gw = W - MX - gx;
+    if (gloss && textW(gloss, 14, false) < gw) T(s, gloss, gx, y, gw, h, { fontSize: 14, color: GRAY, valign: "middle", objectName: "what the equation gives" });
+    else if (gloss) console.warn("  ! a06: no room for the gloss of " + name);
+  });
+  node(s, MX, 5.98, CW, 0.6, [{ text: "Also built, and evaluated on their own:  ", options: { bold: true } },
+    { text: "the rule tree, the controller, the storage tier and the benchmark. On server 4, six layers were changed, from the firmware of the board to the RDMA device." }],
+    { size: 15, dash: "dash", align: "left", margin: 9, name: "built and evaluated separately" });
+});
+
 def("a05", () => {
   const s = newSlide("a05", "Title only", "Outline",
-    "The talk has ten parts. The first four are background, the next three are what we built, and the last three cover how we measured, what we found and what it means.\n\nEach row links to its part, and the same names are in the footer of the slides.\n\nTiming: read in full, the notes take about 74 minutes. Without parts I and IV, the five completion signals, the NUMA details, the rule tree, the storage tier and the related work, about 58 minutes.");
+    "The talk has ten parts. The first four are background, the next three are what we built, and the last three cover how we measured, what we found and what it means.\n\nEach row links to its part, and the same names are in the footer of the slides.\n\nTiming: read in full, the notes take about 82 minutes. Without parts I and IV, the 20 slides with proofs and details, the five completion signals, the NUMA details, the rule tree, the storage tier and the related work, about 59 minutes.");
   const parts = PARTS.filter((p) => p.n), y0 = 1.5, rh = 0.49;
   hline(s, MX, y0, CW, { color: INK, width: 1.25 });
   parts.forEach((p, k) => {
@@ -340,7 +383,6 @@ def("k06", () => {
   T(s, "Two consequences", MX, 4.12, CW, 0.45, { fontSize: 22, bold: true, color: NAVY, valign: "middle", objectName: "heading" });
   B(s, ["Reusing the cache gives the same output as recomputing it, up to rounding",
     "The cache depends on the prompt and the weights, so a cache computed on one machine can be used on another"]);
-  more(s, [["Proof", "b01"]]);
 });
 
 def("k07", () => {

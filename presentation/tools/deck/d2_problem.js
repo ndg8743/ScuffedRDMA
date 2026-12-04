@@ -1,6 +1,6 @@
 // Part III: the problem, the research questions, the contributions and the scope.
 const { pres, H, INK, NAVY, WHITE, PANEL, BLUE, ORANGE, RULE, HAIR, GRAY, BRIGHT, W, MX, CW, Y0, Y1, FX, FW, num, def,
-  newSlide, opener, B, B2, T, L, note, take, star, claim, stat, more, node, arrow, hline, vline, rect, eq, gif, tbl, CH } = require("./lib");
+  newSlide, opener, B, B2, T, L, note, take, star, claim, stat, node, arrow, hline, vline, rect, eq, gif, tbl, CH } = require("./lib");
 
 const cold = (t) => ({ text: t, options: { bold: true, color: BLUE } });
 const hot = (t) => ({ text: t, options: { bold: true, color: ORANGE } });
@@ -40,7 +40,6 @@ def("p03", () => {
     "These are lower bounds from arithmetic, so a measured transfer will take longer"]);
   eq(s, "wire_num", FX, 1.8, { size: 22, maxW: FW });
   stat(s, "134.2 ms", "160 MiB at 10 Gb/s, before headers", FX, 3.3, FW, { size: 60 });
-  more(s, [["Detail", "b14"]]);
 });
 
 def("p04", () => {

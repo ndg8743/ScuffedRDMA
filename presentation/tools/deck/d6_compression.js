@@ -1,6 +1,6 @@
 // Part VII: compression (the quantizer) and the storage tier.
 const { pres, H, INK, NAVY, WHITE, PANEL, BLUE, ORANGE, RULE, HAIR, GRAY, BRIGHT, W, MX, CW, Y0, Y1, FX, FW, num, def,
-  newSlide, opener, B, B2, T, L, note, take, star, claim, stat, more, node, arrow, hline, vline, rect, eq, gif, dia, tbl, CH, linesOf } = require("./lib");
+  newSlide, opener, B, B2, T, L, note, take, star, claim, stat, node, arrow, hline, vline, rect, eq, gif, dia, tbl, CH, linesOf } = require("./lib");
 
 opener("c", "This part covers the two components that act, which are a quantizer that halves the bytes of the cache on the wire and a storage tier that gives blocks a place to wait.");
 
@@ -135,7 +135,6 @@ def("c05", () => {
     "The inverse is the transpose, so the receiver can undo the rotation"]);
   eq(s, "rrt", FX, 1.85, { size: 24, maxW: FW });
   eq(s, "variance", FX, 3.35, { size: 24, maxW: FW });
-  more(s, [["Proof", "b08"]]);
 });
 
 def("c06", () => {
@@ -161,7 +160,6 @@ def("c07", () => {
   eq(s, "packed64", x0, 3.85, { size: 24 });
   B(s, ["Half of the 128 bytes that the vector takes in 16-bit",
     "The sizes are measured from the bytes written"]);
-  more(s, [["Detail", "b09"]]);
 });
 
 def("c08", () => {
@@ -188,7 +186,6 @@ def("c09", () => {
     if (k < 3) arrow(s, cx, y + 0.64, cx, y + 0.98, k === 1 ? { color: NAVY, width: 2.5 } : {});
   });
   T(s, "this tier", x + w + 0.12, 3.75, 1.0, 0.62, { fontSize: 16, bold: true, color: NAVY, valign: "middle", objectName: "label this tier" });
-  more(s, [["Detail", "b10"]]);
 });
 
 def("c10", () => {

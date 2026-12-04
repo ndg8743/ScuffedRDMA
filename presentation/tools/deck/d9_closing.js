@@ -1,6 +1,6 @@
 // Part X: conclusions (related work, answers, limitations, future work, closing).
 const { pres, A, STATIC, H, INK, NAVY, WHITE, PANEL, BLUE, ORANGE, RULE, HAIR, GRAY, BRIGHT, W, MX, CW, Y0, Y1, FX, FW, num, def,
-  newSlide, opener, B, B2, T, L, note, take, star, claim, stat, more, node, arrow, hline, vline, rect, eq, gif, tbl, CH,
+  newSlide, opener, B, B2, T, L, note, take, star, claim, stat, node, arrow, hline, vline, rect, eq, gif, tbl, CH,
   expected, val } = require("./lib");
 
 const bold = (t) => ({ text: t, options: { bold: true } });
@@ -30,14 +30,14 @@ def("z02", () => {
 });
 
 // one research question: the question, what is established, what the experiment gives, the limit.
-// The third row is named a model prediction while the experiment has no recorded run.
+// The second row says Predicted while the experiment has no recorded run.
 function answer(id, n, title, q, est, key, numbers, limit, notes) {
   def(id, () => {
     const s = newSlide(id, "Title only", title, notes + (expected(key) ? "\n\nNo run on the servers is recorded for this question, so its numbers are those of the model." : ""));
     claim(s, "RQ" + n, q, MX, 1.62, CW, 1.2, { size: 20 });
     tbl(s, null, [
       [bold("Established"), est],
-      [bold(expected(key) ? "Model prediction" : "Measured"), numbers],
+      [bold(expected(key) ? "Predicted" : "Measured"), numbers],
       [bold("Limit"), limit],
     ], MX, 3.1, CW, [2.3, 9.633], { size: 19, rowH: 0.95, name: "answer to question " + n });
   });
@@ -121,24 +121,10 @@ def("z12", () => {
     altText: "Animated strip with two lanes. In the upper lane small orange squares, the short urgent messages, move quickly. In the lower lane large blue blocks, the bulk data, move slowly. The small squares pass without waiting behind the blocks." });
 });
 
-const BACKUPS = [["b01", "Proof: Proposition 2.1"], ["b02", "One chunk on the wire"], ["b03", "Proofs: slots and notification"], ["b04", "Proof: the throughput bound"],
-  ["b05", "Proof: Proposition 6.1"], ["b06", "The learned classifier"], ["b07", "The controller in detail"], ["b08", "Rotation and sketch lemmas"],
-  ["b09", "Packed sizes"], ["b10", "Storage tier properties"], ["b11", "The replacement ACPI table"], ["b12", "Capabilities of the servers"],
-  ["b13", "Other model families"], ["b14", "Lower bounds in full"], ["b15", "libfabric providers"], ["b16", "Opening the pool"],
-  ["b17", "Ultra Ethernet: four changes"], ["b18", "One request, eight steps"], ["b19", "Benchmark and definitions"]];
-
 def("z13", () => {
   const s = newSlide("z13", "Title only", "Questions",
-    "Thank you. I am glad to take questions.\n\nThe lines on this slide open the backup slides, and Back on a backup slide returns to where we were.");
+    "Thank you. I am glad to take questions.\n\nThe names in the footer open the parts of the talk, for a slide that a question refers to.");
   T(s, "Thank you.", MX, 1.55, 6, 0.6, { fontSize: 30, bold: true, color: NAVY, valign: "middle", objectName: "thanks" });
   T(s, [{ text: "Source, results files and the thesis:  " }, { text: "github.com/ndg8743/ScuffedRDMA", options: { bold: true, color: NAVY, hyperlink: { url: "https://github.com/ndg8743/ScuffedRDMA", tooltip: "Open the repository" } } }], MX, 2.2, CW, 0.45, { fontSize: 19, valign: "middle", objectName: "repository" });
-  hline(s, MX, 2.88, CW);
-  T(s, "Backup slides", MX, 3.0, 5, 0.42, { fontSize: 19, bold: true, color: NAVY, valign: "middle", objectName: "heading backup" });
-  const per = 7, cw = CW / 3;
-  BACKUPS.forEach(([id, label], k) => {
-    const x = MX + Math.floor(k / per) * cw, y = 3.5 + (k % per) * 0.42;
-    s.addText(label, { x, y, w: cw - 0.2, h: 0.38, fontSize: 17, color: NAVY, valign: "middle", align: "left", margin: 0,
-      hyperlink: { slide: num(id), tooltip: "Backup slide: " + label }, objectName: "link " + label, isTextBox: true });
-  });
 });
-module.exports = { BACKUPS };
+

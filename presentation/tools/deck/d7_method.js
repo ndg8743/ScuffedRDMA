@@ -1,6 +1,6 @@
 // Part VIII: testbed and method.
 const { pres, H, INK, NAVY, WHITE, PANEL, BLUE, ORANGE, RULE, HAIR, GRAY, BRIGHT, W, MX, CW, Y0, Y1, FX, FW, num, def,
-  newSlide, opener, B, B2, T, L, note, take, star, claim, stat, more, node, arrow, hline, vline, rect, eq, gif, pic, caption, code, tbl, CH } = require("./lib");
+  newSlide, opener, B, B2, T, L, note, take, star, claim, stat, node, arrow, hline, vline, rect, eq, gif, pic, caption, code, tbl, CH } = require("./lib");
 
 const two = (a, b, size) => [{ text: a, options: { bold: true, breakLine: true } }, { text: b, options: { fontSize: size || 15 } }];
 const three = (a, b, c) => [{ text: a, options: { bold: true, breakLine: true } }, { text: b, options: { fontSize: 15, breakLine: true } }, { text: c, options: { fontSize: 15 } }];
@@ -27,7 +27,6 @@ def("e01", () => {
     ["RoCEv2 in hardware", "Lets us separate the cost of our software from the cost of the software network card"]);
   vline(s, W / 2, 1.6, 4.0);
   note(s, "Server 1 is the prefill side and benchmark client, server 2 the decode side and benchmark target.", { y: 5.82, h: 0.4 });
-  more(s, [["Limits", "b12"]]);
 });
 
 def("e02", () => {
@@ -136,7 +135,6 @@ def("e24", () => {
     [{ text: "0x2100000000", options: { fontFace: "Courier New", fontSize: 16 } }, "the window starts at 132 GiB, above the 128 GB of memory"],
     [{ text: "0x3FFFFFFFFFFF", options: { fontFace: "Courier New", fontSize: 16 } }, "it ends at the 46-bit limit of the processor, 64 TiB"],
   ], FX, r.y + r.h + 0.2, FW, [2.25, 3.433], { size: 16, rowH: 0.5, name: "the two addresses" });
-  more(s, [["Detail", "b11"]]);
 });
 
 def("e25", () => {
@@ -216,7 +214,6 @@ def("e07", () => {
     [mono("bw"), "one class streams: megabytes per second by message size"],
     [mono("hol"), "cold streams while hot ping-pongs; a switch makes both classes share one endpoint, the baseline"],
   ], NXX, 1.7, NWW, [1.1, 5.783], { size: 18, rowH: 0.8, name: "benchmark modes" });
-  more(s, [["Detail", "b19"]]);
 });
 
 def("e08", () => {

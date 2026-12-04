@@ -1,6 +1,6 @@
 // Part V: the middleware (pool, blob channel, connector).
 const { pres, H, INK, NAVY, WHITE, PANEL, BLUE, ORANGE, RULE, HAIR, GRAY, BRIGHT, W, MX, CW, Y0, Y1, FX, FW, num, def,
-  newSlide, opener, B, B2, T, L, note, take, star, claim, stat, more, node, arrow, hline, vline, rect, eq, gif, tbl, CH } = require("./lib");
+  newSlide, opener, B, B2, T, L, note, take, star, claim, stat, node, arrow, hline, vline, rect, eq, gif, tbl, CH } = require("./lib");
 
 const two = (a, b, size) => [{ text: a, options: { bold: true, breakLine: true } }, { text: b, options: { fontSize: size || 15 } }];
 const bold = (t) => ({ text: t, options: { bold: true } });
@@ -10,14 +10,14 @@ opener("m", "This is what we built: a pool with one endpoint per class, a channe
 
 def("m01", () => {
   const s = newSlide("m01", "Title only", "The layers of the middleware",
-    "This is the middleware as the connector executes it. The engine calls the connector once per layer, the codec packs the blocks or leaves them raw, the sender chooses a class, and the blob channel cuts the layer into chunks.\n\nThe marker and the credits travel on the hot endpoint, the chunks on the cold endpoint.");
+    "This is the middleware as the connector executes it. The gray boxes are existing software, which are the serving engine and the RDMA library, and the other boxes were built in this work. The engine calls the connector once per layer, the codec packs the blocks or leaves them raw, the sender chooses a class, and the blob channel cuts the layer into chunks.\n\nThe marker and the credits travel on the hot endpoint, the chunks on the cold endpoint.");
   const left = [["serving engine", "prefill pass, called per layer"], ["connector", "gather blocks, copy to host memory"], ["codec", "raw, or packed by the quantizer"], ["sender", "class from the static classifier"], ["blob channel", "chunks, credits, staging slots"]];
   const right = [["serving engine", "decode steps"], ["connector", "write blocks into the block table"], ["codec", "unpack, reconstruct"], ["receiver", "staging area, by key"], ["blob channel", "reassembly, return of credits"]];
   const xL = MX, xR = W - MX - 4.6, Wd = 4.6, y0 = 1.9, rh = 0.48, pitch = 0.55;
   T(s, "Prefill side", xL, 1.45, Wd, 0.38, { fontSize: 18, bold: true, color: NAVY, objectName: "heading prefill side" });
   T(s, "Decode side", xR, 1.45, Wd, 0.38, { fontSize: 18, bold: true, color: NAVY, objectName: "heading decode side" });
   [[left, xL], [right, xR]].forEach(([rows, x]) => {
-    rows.forEach(([name, what], k) => node(s, x, y0 + k * pitch, Wd, rh, row(name, what), { size: 17, align: "left", margin: 9, name: name }));
+    rows.forEach(([name, what], k) => node(s, x, y0 + k * pitch, Wd, rh, row(name, what), { size: 17, align: "left", margin: 9, kind: k === 0 ? "panel" : "plain", name: name }));
     const yp = y0 + 5 * pitch;
     node(s, x, yp, Wd / 2 - 0.04, 0.62, two("hot endpoint", "depth 64, busy polling", 14), { size: 16, kind: "hot", color: ORANGE, name: "hot endpoint" });
     node(s, x + Wd / 2 + 0.04, yp, Wd / 2 - 0.04, 0.62, two("cold endpoint", "depth 512, blocking wait", 14), { size: 16, kind: "cold", color: BLUE, name: "cold endpoint" });
@@ -28,7 +28,8 @@ def("m01", () => {
   T(s, "marker, credits", xa, yp - 0.2, xb - xa, 0.3, { fontSize: 15, bold: true, color: ORANGE, align: "center", objectName: "label hot traffic" });
   arrow(s, xa, yp + 0.46, xb, yp + 0.46, { color: BLUE, width: 4, name: "cold traffic" });
   T(s, "chunks", xa, yp + 0.54, xb - xa, 0.3, { fontSize: 15, bold: true, color: BLUE, align: "center", objectName: "label cold traffic" });
-  T(s, "one link: Soft-RoCE on commodity Ethernet, or RoCEv2 on 100 GbE", xa + 0.1, y0 + 0.6, xb - xa - 0.2, 1.5, { fontSize: 16, color: GRAY, align: "center", valign: "middle", objectName: "label link" });
+  T(s, "one link: Soft-RoCE on commodity Ethernet, or RoCEv2 on 100 GbE", xa + 0.1, y0 + 0.75, xb - xa - 0.2, 1.5, { fontSize: 16, color: GRAY, align: "center", valign: "middle", objectName: "label link" });
+  T(s, "Gray boxes: existing software. The other boxes were built in this work.", xa + 0.1, 1.42, xb - xa - 0.2, 0.95, { fontSize: 15, color: NAVY, bold: true, align: "center", valign: "middle", objectName: "legend" });
   node(s, MX, 6.03, CW, 0.5, [{ text: "Evaluated separately from this path:  ", options: { bold: true } }, { text: "learned classifier, rule tree and controller, storage tier" }], { size: 17, dash: "dash", align: "left", margin: 11, name: "evaluated separately" });
 });
 
@@ -105,7 +106,6 @@ def("m06", () => {
   }
   T(s, "8 receive slots", FX, 5.1, 2.9, 0.34, { fontSize: 16, objectName: "label receive slots" });
   T(s, "8 staging slots", FX + 3.1, 5.1, 2.5, 0.34, { fontSize: 16, objectName: "label staging slots" });
-  more(s, [["Detail", "b02"]]);
 });
 
 def("m07", () => {
@@ -141,7 +141,6 @@ def("m09", () => {
     [bold("5.3"), "Reassembly does not depend on arrival order", "each chunk carries blob identifier, total length, offset and length"],
     [bold("5.4"), "The throughput is bounded", "two writes to one slot are separated by one round trip of its credit"],
   ], MX, 1.7, CW, [1.6, 4.7, 5.633], { size: 19, rowH: 0.8, name: "propositions" });
-  more(s, [["Proofs", "b03"], ["Bound", "b04"]]);
 });
 
 def("m10", () => {
@@ -206,7 +205,6 @@ def("m12", () => {
     { t: "Its worker waits for each layer, decodes, and writes the block table on the GPU", num: true },
     { t: "Decoding starts and tokens stream", num: true }], { gap: 14, start: 5 });
   vline(s, 6.66, Y0 + 0.05, 3.9);
-  more(s, [["Detail", "b18"]]);
 });
 
 def("m13", () => {
@@ -270,8 +268,7 @@ def("m42", () => {
   const s = newSlide("m42", "Title only", "Two routes from GPU memory to the network card",
     "There are two routes. On the left, the bytes are copied from GPU memory into host memory, and the network card sends that host memory. This works with any GPU and any card, and every transfer measured in this thesis takes it. Its price is the copies, which the processor makes.\n\n" +
     "On the right, the network card reads GPU memory itself, device to device over PCI Express. This is GPUDirect RDMA. It needs a data-center or workstation GPU, an RDMA network card and a kernel module. No server of this testbed offers it: three have consumer GPUs, and on server 4 the module does not load.\n\n" +
-    "For questions: on the direct route the processor still registers the GPU memory with the card and starts each transfer. The backup slide lists five types from the literature, and this work is of the first.");
-  more(s, [["Detail", "b20"]]);
+    "For questions: on the direct route the processor still registers the GPU memory with the card and starts each transfer.");
   const PW = 5.55, y0 = 2.0, xs = [MX, MX + CW - PW];
   ["Through host memory", "Direct: GPUDirect RDMA"].forEach((t, k) => T(s, t, xs[k], 1.55, PW, 0.4, { fontSize: 18, bold: true, color: NAVY, valign: "middle", objectName: "heading route " + (k + 1) }));
   const lab = (t, x, y) => T(s, t, x, y, 0.3, 0.3, { fontSize: 16, bold: true, color: BLUE, align: "center", valign: "middle", objectName: "step " + t });

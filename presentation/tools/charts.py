@@ -6,7 +6,8 @@
 The charts are the ones of the thesis: the same program (thesis/tools/results.py) draws them from the same
 values, and this script only sets them in the font of the slides and cuts each to its own picture. The state of
 each chart travels with it in the manifest. A chart of expected values has the state "expected", and the deck
-puts the words "model prediction" into the title of its slide, as the thesis puts them into the caption. The
+puts the words "predicted results" into one line above the title of its slide, as the thesis puts them into the
+caption. The
 deck never gets a number of the model without that state.
 
 Needs lualatex with pgfplots and unicode-math (the TeX Live that builds the thesis), the font Carlito, pdftoppm and Pillow.

@@ -1,6 +1,6 @@
 // Part VI: decisions per transfer (classifier, rule tree, controller).
 const { pres, H, INK, NAVY, WHITE, PANEL, BLUE, ORANGE, RULE, HAIR, GRAY, BRIGHT, W, MX, CW, Y0, Y1, FX, FW, num, def,
-  newSlide, opener, B, B2, T, L, note, take, star, claim, stat, more, node, arrow, hline, vline, rect, eq, gif, tbl, CH } = require("./lib");
+  newSlide, opener, B, B2, T, L, note, take, star, claim, stat, node, arrow, hline, vline, rect, eq, gif, tbl, CH } = require("./lib");
 
 const bold = (t) => ({ text: t, options: { bold: true } });
 const hot = (t) => ({ text: t, options: { bold: true, color: ORANGE } });
@@ -78,7 +78,6 @@ def("d05", () => {
   B(s, ["The detector needs three equal layer numbers in a row, and consecutive transfers have different ones",
     "Checked on 8,000 synthetic decode transfers: 6,605 prefill, 1,395 unknown, 0 decode",
     "Consequence: cache updates of a running request, small and urgent, are treated as bulk"]);
-  more(s, [["Proof", "b05"]]);
 });
 
 def("d06", () => {
@@ -100,7 +99,6 @@ def("d07", () => {
     ["Balanced", "0.261", "0.999"], ["Decode-heavy", "0.171", "0.999"], ["Prefill-heavy", "1.000", "0.999"], ["Bursty", "0.489", "0.999"],
   ], FX, 1.7, FW, [2.68, 1.5, 1.5], { size: 19, rowH: 0.56, align: ["left", "right", "right"], name: "routing accuracy" });
   note(s, "Routing accuracy on synthetic traffic with a synthetic oracle: 4,000 held-out events per mix.", { x: FX, y: bottom + 0.1, w: FW, h: 0.7 });
-  more(s, [["Detail", "b06"]]);
 });
 
 def("d08", () => {
@@ -146,7 +144,6 @@ def("d10", () => {
   T(s, "The switching function", FX, 3.45, FW, 0.38, { fontSize: 18, color: GRAY, objectName: "label" });
   eq(s, "switching", FX, 3.95, { size: 26 });
   note(s, "q backlog, λ arrival rate, μ service rate, C link rate, p the cost of one more unit of backlog; H hot, C cold.", { x: FX, y: 4.75, w: FW, h: 0.8 });
-  more(s, [["Detail", "b07"]]);
 });
 
 def("d11", () => {

@@ -5,35 +5,37 @@ Commodity Ethernet" (Nathan Gopee, SUNY New Paltz, December 2026), with everythi
 
 | File | What it is |
 |---|---|
-| `thesis-defense.pptx` | The deck: 184 slides (164 in the talk, 20 backup slides), 16:9, speaker notes on every slide, 18 looping animations |
+| `thesis-defense.pptx` | The deck: 185 slides in one slideshow, 16:9, speaker notes on every slide, 18 looping animations |
 | `thesis-defense-handout.pdf` | The same slides as a tagged PDF, with a still frame in place of every animation |
 
-This is version 12 of the deck, built on December 4, 2026. It follows the clean copy of thesis draft 17
-(commit b38ca54 of the branch `thesis-v17-draft`).
+This is version 13 of the deck, built on December 4, 2026. It follows the clean copy of thesis draft 17 on the
+branch `thesis-v17-draft`.
 
-Version 12 changes five things.
+Version 13 changes four things.
 
-- **The charts of the results chapter are on the slides** (136 to 149), as the same pictures: `tools/charts.py`
-  draws them with the program of the thesis (`thesis/tools/results.py`) in the font of the slides and writes
-  `assets/charts/`. The three slides with empty tables ("Pending: ...") are replaced by twelve chart slides and two
-  filled tables.
-- **A chart or table of expected values is named a model prediction in the title of its slide**, as the thesis
-  names it in the caption, and the line under the chart starts with "In the model". The state comes from
+- **There is no backup part any more.** The 20 slides with proofs and details stand in the talk, each right after
+  the slide it belongs to (26, 33, 59, 61, 68, 70, 75, 76, 81, 85, 100, 103, 109, 120, 122, 126, 130, 137, 145 and
+  153). The Proof, Detail and Back buttons are gone, and so is the Backup entry of the footer. The slides are in
+  `tools/deck/d10_details.js`, and the second argument of `def` names the slide each one follows.
+- **A slide on the full stack** is new (5): the layers from the serving engine down to the cable, each marked as
+  built in this work or existing, with the equation that the thesis uses at that layer. The slide on the layers of
+  the middleware (63) marks existing software in gray.
+- **A slide of expected values keeps the title it will have with measured ones.** One line above the title says
+  "Predicted results" (slides 157 to 170), and the line under a chart starts with "In the model". Both come from
   `assets/charts/manifest.json`: when the record of a run is in `benchmarks/results/`, `tools/charts.py` and a
-  rebuild turn the slide into a measured one and the words go. Slide 129 gives the status of every result.
-- **The question of the thesis** (slide 4) reads: "When prefill and decode run on separate machines, what does the
-  split cost, and how much of that cost can the transport remove?" The framing of a university laboratory is gone
-  from slides 3, 4 and 16.
-- **Two history slides** are new: from the graphics card to CUDA and Triton (14), and the three levels at which
-  GPUs exchange data, PCIe, NVLink and the network, with where the testbed stands (15). They follow section 2.1.1
-  of the thesis.
-- **The cost of the home pair** (113), from the first progress report (`Updates/Update1-HardwareSetup`): what was
-  paid for each part, and its list or market price in January 2026.
+  rebuild turn the slide into a measured one, the line above the title goes, and nothing else on the slide moves.
+  Slide 149 gives the status of every result.
+- **"The wire time, from arithmetic"** (156) is titled "The wire time". The slide still says that the values are
+  lower bounds, and slide 149 that they are arithmetic.
 
-The notes with a star are gone except on slide 1 (the third committee member). A note that stated a fact is a
-plain line on its slide. Slides after 13 moved by two, slides after 112 by three, and slides after 135 by
-fourteen. The table of parts and the timing below are those of version 12; other slide numbers further down in
-this file are still those of version 11.
+Version 12, earlier the same day, put the charts of the results chapter on the slides as the same pictures
+(`tools/charts.py` draws them with `thesis/tools/results.py`), reworded the question of the thesis (slide 4),
+added two history slides (15 and 16: from the graphics card to CUDA and Triton, and the three levels at which
+GPUs exchange data) and the cost of the home pair (131, from `Updates/Update1-HardwareSetup`), and turned the
+notes with a star into plain lines, except on slide 1 (the third committee member).
+
+The table of parts and the timing below are those of version 13; other slide numbers further down in this file
+are still those of version 11.
 
 Version 11 was built on November 28, 2026 and followed version 14 of the thesis draft. The draft
 in `thesis/` is now version 16: versions 15 and 16 added Little's law (section 3.2), the five types of GPU
@@ -61,27 +63,26 @@ on the four servers. Like the thesis, they describe a design that is not impleme
 
 | Part | Slides |
 |---|---|
-| Opening | 1 to 5 |
-| I. The moving bottleneck | 6 to 16 |
-| II. A language model and its cache | 17 to 26 |
-| III. The problem | 27 to 44 |
-| IV. RDMA at a low level | 45 to 56 |
-| V. The middleware | 57 to 82 |
-| VI. Decisions per transfer | 83 to 95 |
-| VII. Compression and storage | 96 to 109 |
-| VIII. Testbed and method | 110 to 127 |
-| IX. Results | 128 to 150 |
-| X. Conclusions | 151 to 164 |
-| Backup slides | 165 to 184 |
+| Opening | 1 to 6 |
+| I. The moving bottleneck | 7 to 17 |
+| II. A language model and its cache | 18 to 28 |
+| III. The problem | 29 to 47 |
+| IV. RDMA at a low level | 48 to 61 |
+| V. The middleware | 62 to 93 |
+| VI. Decisions per transfer | 94 to 109 |
+| VII. Compression and storage | 110 to 126 |
+| VIII. Testbed and method | 127 to 147 |
+| IX. Results | 148 to 171 |
+| X. Conclusions | 172 to 185 |
 
-Every part is linked from the Outline (slide 5) and from the footer of each slide. The backup slides are reached
-through the Proof and Detail buttons, and Back returns to the slide that was shown before.
+Every part is linked from the Outline (slide 6) and from the footer of each slide. The deck has no other links
+between slides.
 
-Read in full, the speaker notes take about 74 minutes at 130 words a minute. Without parts I and IV, the five
-completion signals (70), the NUMA details (78 to 81), the rule tree (91, 92), the storage tier (108, 109) and
-the related work (152, 153), about 58 minutes remain. `node tools/deck/words.js` prints both figures and the
+Read in full, the speaker notes take about 82 minutes at 130 words a minute. Without parts I and IV, the 20
+slides with proofs and details (listed above), the five completion signals (79), the NUMA details (89 to 92),
+the rule tree (104, 105), the storage tier (124, 125) and the related work (173, 174), about 59 minutes remain. `node tools/deck/words.js` prints both figures and the
 length of each part. A paragraph of the notes that starts with "For questions:" is kept for a question from
-the audience and is not counted (slides 15, 74, 98 and 99 have one).
+the audience and is not counted (slides 16, 84, 112 and 113 have one).
 
 ## Pictures from everyday life
 
@@ -178,8 +179,8 @@ server pictures of slides 71 and 72 are drawn by `serverHw` in `tools/deck/d4_mi
 
 ## Still open in the deck
 
-A result without a recorded run is a model prediction, and its slide says so in the title (version 12). The
-only note with a star is on slide 1, where the third committee member is still to be named, and
+A result without a recorded run is a prediction of the model of the testbed, and its slide says "Predicted
+results" in one line above the title (version 13). The only note with a star is on slide 1, where the third committee member is still to be named, and
 `python3 tools/check2.py thesis-defense.pptx` lists it.
 
 The deck passes `tools/check2.py`, and its slides were looked at through LibreOffice in the variant with still
@@ -212,7 +213,7 @@ also in `assets/clips` as an MP4 file, for a program that does not play GIFs.
                           (sizes in inches, alt text, the numbers of the example)
       photos.py           the pictures of Updates/Update1-HardwareSetup -> assets/photos (cropped, one leveled,
                           reduced, without camera metadata)
-      post.py             theme colors, fade transitions, Back buttons, header rows of tables, paragraph
+      post.py             theme colors, fade transitions, header rows of tables, paragraph
                           clean-up, and dash styles for the series of a line chart
       check2.py           checks of the built file: titles, notes, alt text, links, wording, smallest type
       deck/               the slide generator (Node, pptxgenjs 4.0.1)
@@ -226,7 +227,7 @@ also in `assets/clips` as an MP4 file, for a program that does not play GIFs.
         d7_method.js      part VIII (testbed, the firmware work on server 4, method)
         d8_results.js     part IX (results)
         d9_closing.js     part X (related work, answers, limitations, future work, closing)
-        d10_backup.js     backup slides
+        d10_details.js    proofs and details, each placed after the slide it belongs to
         build.js          writes the deck
         words.js          spoken words in the notes, by part
         theme.json        colors and fonts (Cambria for titles, Calibri for text)

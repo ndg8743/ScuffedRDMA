@@ -1,7 +1,7 @@
 // Part IX: results (measured, fixed by arithmetic, predicted by the model).
 const { pres, H, INK, NAVY, WHITE, PANEL, BLUE, ORANGE, RULE, HAIR, GRAY, BRIGHT, W, MX, CW, Y0, Y1, FX, FW, num, def,
-  newSlide, opener, B, B2, T, L, note, take, star, claim, stat, more, node, arrow, hline, vline, rect, eq, gif, tbl, CH,
-  CHARTS, expected, labeled, said, val, chart } = require("./lib");
+  newSlide, opener, B, B2, T, L, note, take, star, claim, stat, node, arrow, hline, vline, rect, eq, gif, tbl, CH,
+  CHARTS, expected, predicted, said, val, chart } = require("./lib");
 
 const bold = (t) => ({ text: t, options: { bold: true } });
 const NXX = 5.75, NWW = W - MX - NXX;
@@ -9,9 +9,10 @@ const OVERLAP = [90.62, 82.81, 90.62, 85.94, 96.88, 92.19, 90.62, 90.62, 89.06, 
 
 opener("r", "The results come in three kinds: what is measured, what follows from arithmetic, and what a model of the testbed predicts for the experiments without a recorded run.");
 
-// What a slide of expected values says first in its notes, and how its status reads in a table.
+// What a slide of expected values says first in its notes, and how its status reads in a table. Such a slide keeps
+// the title it will have with measured values, and predicted() writes one line above the title.
 const PRED = "These are predictions of a model of the two pairs of servers. No run on the servers is recorded for this experiment.";
-const status = (key) => bold(expected(key) ? CHARTS.label : "measured");
+const status = (key) => bold(expected(key) ? "predicted" : "measured");
 const rowsOf = (key) => CHARTS.tables[key].rows;
 // a table of the results chapter, as the thesis prints it
 function thesisTable(s, key, colW, o = {}) {
@@ -21,7 +22,8 @@ function thesisTable(s, key, colW, o = {}) {
 // a chart of the results chapter with the one line to take from it
 function chartSlide(id, key, title, takeText, notes, o = {}) {
   def(id, () => {
-    const s = newSlide(id, "Title only", labeled(title, key), (expected(key) ? PRED + "\n\n" : "") + notes);
+    const s = newSlide(id, "Title only", title, (expected(key) ? PRED + "\n\n" : "") + notes);
+    predicted(s, key);
     chart(s, key, { y: 1.42, h: o.h || 4.7 });
     take(s, takeText, { y: 6.2 });
   });
@@ -30,7 +32,7 @@ function chartSlide(id, key, title, takeText, notes, o = {}) {
 def("r01", () => {
   const s = newSlide("r01", "Title only", "What is measured, and what is predicted",
     "Before the numbers, this slide gives their status. Three results are measured: the quantizer on the cache of a real model, its decompression on a GPU, and the storage tier. The lower bounds are arithmetic." +
-    (expected("e3") ? "\n\nFor the link baselines and the eight transport experiments no run on the servers is recorded. Their slides show what a model of the two pairs of servers predicts, and each of them says model prediction in its title." : ""));
+    (expected("e3") ? "\n\nFor the link baselines and the eight transport experiments no run on the servers is recorded. Their slides show what a model of the two pairs of servers predicts, and each of them says predicted results above its title." : ""));
   tbl(s, ["Result", "Status", "Remark"], [
     ["The quantizer on the cache of a real model", bold("measured"), "one prompt of 58 tokens"],
     ["Decompression on the GPU", bold("measured"), "on two GPU generations"],
@@ -81,7 +83,6 @@ def("r04", () => {
     "The query is a key, standing in for a real query vector",
     "The cache was held in 32-bit",
     "The overlap is a proxy for the text the model produces"], { size: 23 });
-  more(s, [["Detail", "b13"]]);
 });
 
 def("r05", () => {
@@ -104,7 +105,7 @@ def("r06", () => {
   const s = newSlide("r06", "Narrow text and figure", "The storage tier: batching",
     "On server 2, batching raises the write rate from 662 megabytes per second for single blocks to 827 for batches of 50. Most of the gain is reached at a batch of 20.\n\nThe sweep wrote to a temporary directory and did not record the drive, so it is not certain that the writes reached the NVMe drive.");
   B(s, ["From 662 MB/s for single blocks to 827 MB/s for batches of 50",
-    "About a quarter more, most of it reached at a batch of 20",
+    "About a quarter most of it reached at a batch of 20",
     "The model fits the larger batches and overestimates a single-block write by about 45 %"]);
   s.addChart(pres.charts.BAR, [{ name: "Write with flush, MB/s", labels: ["1", "10", "20", "50"], values: [662.1, 730.7, 802.7, 827.4] }], Object.assign({}, CH, {
     x: NXX, y: 1.5, w: NWW, h: 4.1, barDir: "col", chartColors: [H.dk2], barGapWidthPct: 60,
@@ -117,7 +118,7 @@ def("r06", () => {
 });
 
 def("r07", () => {
-  const s = newSlide("r07", "Narrow text and figure", "The wire time, from arithmetic",
+  const s = newSlide("r07", "Narrow text and figure", "The wire time",
     "Arithmetic already bounds part of the answer to the third question. A prompt of 2,048 tokens needs at least about 137 milliseconds on the laboratory link. In the terms of Amdahl's law the transfer is the sequential part of a request, since faster GPUs do not shorten it.\n\n" +
     "What we can change is the number of bytes and the order in which they are sent. The quantizer works on the first and the endpoints on the second.");
   B(s, ["Lower bounds of the cache transfer, with packet headers",
@@ -131,7 +132,6 @@ def("r07", () => {
     showCatAxisTitle: true, catAxisTitle: "prompt length, tokens", showValue: true, dataLabelPosition: "outEnd", dataLabelFormatCode: "0.0",
     altText: "Column chart of the lower bound of the cache transfer time by prompt length. At 10 gigabits per second: 8.6, 34.2, 68.5, 136.9 and 273.8 milliseconds for 128, 512, 1,024, 2,048 and 4,096 tokens. At 100 gigabits per second: 0.9, 3.4, 6.8, 13.7 and 27.4 milliseconds.",
   }));
-  more(s, [["Detail", "b14"]]);
 });
 
 const B0 = rowsOf("baseline"), T4 = rowsOf("e4"), T5 = rowsOf("e5"), T7 = rowsOf("e7");
@@ -149,8 +149,9 @@ chartSlide("r24", "e2", "E2: bulk writes by stack",
   "E2 is the same comparison for the cold class: the throughput of bulk writes against their size, with 16 writes in flight. The dashed lines are the payload rates that the link rate allows.\n\nThe question is whether the portable interface or a blocking wait for completions costs throughput.");
 
 def("r08", () => {
-  const s = newSlide("r08", "Title only", labeled("E3: head-of-line blocking", "e3"),
+  const s = newSlide("r08", "Title only", "E3: head-of-line blocking",
     (expected("e3") ? PRED + "\n\n" : "") + "This is the central experiment. Hot writes of 64 bytes run alone and then under a stream of 1 MiB cold writes, first with both classes on one endpoint and then with one endpoint per class.\n\nOne part follows from the design: with one endpoint per class the hot class has its own send queue, so cold messages do not queue ahead of hot ones there. The table gives the rest: the 99th percentile of the hot round trip in microseconds, the penalty against the unloaded value, and the cold throughput.");
+  predicted(s, "e3");
   const bottom = thesisTable(s, "e3", [4.6, 1.9, 2.3, 1.4, 1.733], { headH: 0.78 });
   claim(s, "From the design", "With one endpoint per class, the hot class has its own send queue, so cold messages do not queue ahead of hot messages there.", MX, bottom + 0.3, CW, 1.0, { size: 19 });
 });
@@ -176,8 +177,9 @@ chartSlide("r27", "e7", "E7: the split on one GPU",
   "E7 runs prefill and decode as two instances on one GPU, so the cache passes through the connector and no network is involved. It isolates the cost of the connector itself against a single instance.");
 
 def("r10", () => {
-  const s = newSlide("r10", "Title only", labeled("E8: time to first token", "e8"),
+  const s = newSlide("r10", "Title only", "E8: time to first token",
     (expected("e8") ? PRED + "\n\n" : "") + "E8 is the experiment at which the question of the thesis is asked. Prefill runs on server 1 and decode on server 2. The time to first token splits into prefill, transfer and first decode, and the middle term is the part that belongs to the transport.\n\nThe rows compare one machine, our connector over verbs and over TCP, and the engine's own connector on two back ends. The columns are prompt lengths in tokens, and the values are milliseconds.");
+  predicted(s, "e8");
   const bottom = thesisTable(s, "e8", [5.0, 1.4, 1.3, 1.4, 1.4, 1.433]);
   eq(s, "ttft", MX, bottom + 0.45, { size: 22 });
   T(s, "The middle term is the part that belongs to the transport.", MX + 6.2, bottom + 0.37, CW - 6.2, 0.6, { fontSize: 18, color: GRAY, valign: "middle", objectName: "ttft explained" });
@@ -208,5 +210,5 @@ def("r11", () => {
     "The byte count can be halved at a measured cost",
     "The static classifier does not recognize decode traffic, which we prove as Proposition 6.1",
     "Batching helps the storage tier by about a quarter",
-    (expected("e3") ? "Model prediction: two" : "Two") + ` endpoints keep the hot tail at ${val("e3-two")} µs where one endpoint gives ${val("e3-one")} µs`], { size: 22 });
+    said("e3", `two endpoints keep the hot tail at ${val("e3-two")} µs where one endpoint gives ${val("e3-one")} µs`)], { size: 22 });
 });
