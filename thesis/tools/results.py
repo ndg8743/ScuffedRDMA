@@ -10,8 +10,9 @@
 Where a number comes from. A value is read from a results file under benchmarks/results/ that a
 benchmark of the repository wrote in cluster mode. A run that has no such file yet is shown in one of
 two ways. With --expected show (the default) its table and chart carry expected values from
-data/expected.json, and the page says so: a star, the words "expected values, not measured" in the
-caption and inside the chart, and a note that names the run the table waits for. With --expected hide
+data/expected.json, and the page says so: the caption of each such table and chart starts with the
+words "model prediction", in the text and in the list of tables or figures, and a sentence that quotes
+such a value says that the model predicts it. With --expected hide
 the table is blank and the chart is a placeholder box that lists the steps of the run. A table is of
 one kind as a whole: as soon as a run has written a file, every cell of its table comes from that
 file, and a cell the file does not have stays empty.
@@ -24,11 +25,11 @@ mode, is refused.
 Files edited by hand. The program records what it wrote in figures/gen/written.json. A generated file
 that was changed afterwards belongs to the author: the program stops before it writes anything, lists
 those files, and replaces them only with --overwrite. --status counts the marks in the files as they
-are, and lists the numbers in files edited by hand that still equal the expected value of their place
-and carry no star.
+are, and lists the files edited by hand whose caption no longer says "model prediction" while their
+numbers are still those of the model.
 
-The marks take no room. A star in a table has no width, and the words inside a chart sit in the plot
-area, so a table or a figure has the same size with and without them.
+The mark takes no room in a table or a plot: it is two words of the caption. Stars on the numbers, notes
+under the tables and labels inside the plots were the first form of the mark and are no longer written.
 """
 from __future__ import annotations
 
@@ -57,11 +58,10 @@ RUN_OF = {"R1": "the link baselines (run R1)", "E1": "E1 (run R2)", "E2": "E2 (r
 WAIT_FOR = dict(RUN_OF,
                 P="a record of the time in each step of the connector (no benchmark writes one yet)",
                 ALL="the link baselines and E1, E2, E3, E6 and E8 (runs R1, R2, R5 and R7)")
-EXPECTED_WORDS = "Expected values, not measured."
+PREDICTION = "model prediction"   # the words that the caption of a table or chart of expected values starts with
 NO_ESTIMATE = "not estimated"      # a cell of a table of expected values for which the model gives no value
 NOT_RECORDED = "not recorded"      # a cell of a table of measured values that no record fills
 FIXED_WORDS = ("reference", "no transfer")     # cells that hold a word by design, in every state but the blank one
-EXPECTED_NOTE = "The values shown are expected values from a model of the testbed, not measurements"
 
 
 # ----------------------------------------------------------------------------- numbers
@@ -142,18 +142,24 @@ def coords(pairs: Iterable[Tuple[object, Optional[float]]]) -> str:
     return " ".join(f"({x},{y:.6g})" for x, y in pairs if y is not None)
 
 
-def tag(state: str, at: str = "0.985,0.03", anchor: str = "south east", two_lines: bool = False) -> str:
-    """The mark that travels with a chart of expected values.
-
-    It sits inside the plot area, so the figure has the same size with and without it. A legend entry or a node
-    outside the axes would make the figure larger. two_lines is for a plot too narrow for the words in one line.
-    """
+def labeled(text: str, state: str) -> str:
+    """A caption of a table or chart of expected values says in its first words that the values are a prediction of
+    the model. The short caption gets the same words, so the lists of tables and figures say it too."""
     if state != "expected":
-        return ""
-    words = "\\textbf{*}\\,expected,\\\\not measured" if two_lines else "\\textbf{*}\\,expected, not measured"
-    align = ", align=right" if two_lines else ""
-    return (f"\\node[small text, anchor={anchor}{align}, fill=white, fill opacity=0.85, text opacity=1] "
-            f"at (rel axis cs:{at}) {{{words}}};")
+        return text
+    m = re.match(r"(E\d): (.*)$", text, re.S)
+    return f"{m.group(1)}, {PREDICTION}: {m.group(2)}" if m else f"{PREDICTION.capitalize()}: {text}"
+
+
+def has_label(tex: str) -> bool:
+    """Whether the caption of a generated table or figure names it a model prediction."""
+    return bool(re.search(r"\\caption\[[^\n]*" + PREDICTION + ": ", tex, re.I))
+
+
+def tag(state: str, at: str = "0.985,0.03", anchor: str = "south east", two_lines: bool = False) -> str:
+    """Nothing is drawn inside a plot any more: a chart of expected values is named in its caption and in its alt
+    text, and the plot area holds data only. The arguments stay so that the charts need no change."""
+    return ""
 
 
 LINE = {
@@ -186,34 +192,26 @@ class Chart:
     def tikz(self) -> str:
         alt = " ".join(self.alt.split())
         if self.state == "expected":
-            alt += " All values in this chart are expected values, not measurements."
+            alt += " All values in this chart are predicted by a model of the testbed; none is measured."
         return f"\\begin{{tikzpicture}}[diagram,\n    alt={{{alt}}}]\n{self.body}\n\\end{{tikzpicture}}"
 
     def figure(self) -> str:
-        cap = self.caption
-        note = ""
-        if self.state == "expected":
-            cap += " " + EXPECTED_WORDS
-            note = (f"  \\thesislognote{{Waiting for results from {WAIT_FOR[self.block]}. "
-                    f"(figure with expected values: {self.short})}}\n")
-        elif self.source:
-            cap += f" Source: {self.source}."
+        # The results file of a measured chart is listed in the appendix (table of files), no longer in the caption.
         lead = self.lead + "\n\n" if self.lead else ""
-        return (f"{lead}\\begin{{figure}}[htbp]\n  \\centering\n{note}  {self.tikz()}\n"
-                f"  \\caption[{self.short}]{{{cap}}}\n  \\label{{{self.label}}}\n\\end{{figure}}\n")
+        return (f"{lead}\\begin{{figure}}[htbp]\n  \\centering\n  {self.tikz()}\n"
+                f"  \\caption[{labeled(self.short, self.state)}]{{{labeled(self.caption, self.state)}}}\n"
+                f"  \\label{{{self.label}}}\n\\end{{figure}}\n")
 
 
 def waiting(block: str, state: str, extra: str = "") -> str:
-    """The note under a table."""
-    if state == "measured":
-        return ""
-    if state == "expected":
-        return f"\\par\\smallskip\\fixnote{{Waiting for results from {RUN_OF[block]}. {EXPECTED_NOTE}{extra}.}}"
-    return f"\\par\\smallskip\\waiting{{results from {RUN_OF[block]}}}"
+    """The note under a table. Only a blank table has one; a table of expected values is named in its caption."""
+    if state == "blank":
+        return f"\\par\\smallskip\\waiting{{results from {RUN_OF[block]}}}"
+    return ""
 
 
 def cap_words(state: str) -> str:
-    return " " + EXPECTED_WORDS if state == "expected" else ""
+    return ""
 
 
 # ----------------------------------------------------------------------------- charts of the transport runs
@@ -240,7 +238,6 @@ def chart_baseline(S: Source) -> Chart:
       nodes near coords, nodes near coords style={{font=\\footnotesize, anchor=west}}, point meta=explicit symbolic]
     \\addplot[draw=dBlue, fill=dBlue!55] coordinates {{{" ".join(f"({v:.4g},{{{n}}}) [{num(v)}]" for n, v in bw if v is not None)}}};
   \\end{{axis}}
-  {"" if st != "expected" else "\\node[small text, anchor=south west] at (bw.north west) {\\textbf{*}\\,expected, not measured};"}
   \\begin{{semilogxaxis}}[thesis chart, at={{(bw.outer south east)}}, anchor=outer south west, width=0.40\\linewidth, height=4.6cm,
       symbolic y coords={{{names}}}, ytick=data, yticklabels={{}}, y dir=reverse, enlarge y limits=0.14,
       xmin=0.3, xmax=300, xlabel={{One-way latency (\\textmu s)}}, xmajorgrids, ymajorgrids=false,
@@ -586,16 +583,16 @@ def chart_path(S: Source) -> Chart:
 
     def part(tb: str, dn: str, g: int) -> Optional[str]:
         v = [value(tb, dn, k) for k, _, gg in PATH_STEPS if gg == g]
-        return None if any(x is None for x in v) else num(sum(v)) + "\\rvstar{}"
+        return None if any(x is None for x in v) else num(sum(v))
 
     need = [part("lab", "1to2", 0), part("lab", "1to2", 2), part("home", HOME, 0), part("home", HOME, 2)]
     wire = value("lab", "1to2", "wire")
     if st == "expected" and all(need) and wire:
         c.lead = ("\\Cref{fig:path} follows the cache of one 4,096-token prompt through the nine steps of the connector path. No "
-                  "benchmark of the repository records these steps yet, so the figure has no measured form and shows expected "
-                  f"values. On the lab pair the three steps inside the forward pass take {need[0]} ms and the two steps of the "
-                  f"decode request {need[1]} ms, and on the home pair they take {need[2]} and {need[3]} ms. The four steps "
-                  f"between them run beside the forward pass. The wire time of {num(wire)}\\rvstar{{}} ms on the lab pair therefore "
+                  "benchmark of the repository records these steps, so the figure shows what the model of the testbed predicts. "
+                  f"In the model the three steps inside the forward pass take {need[0]} ms on the lab pair and the two steps of "
+                  f"the decode request {need[1]} ms, and on the home pair they take {need[2]} and {need[3]} ms. The four steps "
+                  f"between them run beside the forward pass. The wire time of {num(wire)} ms on the lab pair therefore "
                   "lengthens the time to first token only when the link carries the cache more slowly than the prefill server "
                   "produces it.")
     return c
@@ -614,9 +611,9 @@ def _blob(tb: str, dn: str, kind: str) -> str:
 # better, the value of this work and the value it is compared with as (block, key), a scale for the units, and the pairs
 # that the thesis runs it on.
 SUMMARY_ROWS = (
-    ("Small write: libfabric against perftest", "lat|fi-msg-over-stock", True,
+    ("Small write: our pool on libfabric against perftest", "lat|fi-msg-over-stock", True,
      ("E1", lambda tb, dn: f"E1|{dn}|fi-msg|64|p50"), ("R1", lambda tb, dn: _stock(tb, dn, "lat50")), 1.0, ("lab", "home")),
-    ("Bulk rate: libfabric against perftest", "bw|fi-msg-over-stock", False,
+    ("Bulk rate: our pool on libfabric against perftest", "bw|fi-msg-over-stock", False,
      ("E2", lambda tb, dn: f"E2|{dn}|fi-msg|poll|1048576|MBps"), ("R1", lambda tb, dn: _stock(tb, dn, "bw")), 125.0, ("lab", "home")),
     ("Hot tail under bulk writes: two endpoints against one", "hol|fi-msg|two-over-one", True,
      ("E3", lambda tb, dn: f"E3|{dn}|fi-msg|2ep|64|1048576|p99"), ("E3", lambda tb, dn: f"E3|{dn}|fi-msg|1ep|64|1048576|p99"), 1.0,
@@ -624,13 +621,13 @@ SUMMARY_ROWS = (
     ("Bulk rate in that test: two endpoints against one", "hol|fi-msg|cold-two-over-one", False,
      ("E3", lambda tb, dn: f"E3|{dn}|fi-msg|2ep|64|1048576|MBps"), ("E3", lambda tb, dn: f"E3|{dn}|fi-msg|1ep|64|1048576|MBps"), 1.0,
      ("lab", "home")),
-    ("32 MiB blob: blob channel against plain TCP", "blob|33554432|verbs-over-tcp", True,
+    ("32 MiB blob: our blob channel against plain TCP", "blob|33554432|verbs-over-tcp", True,
      ("E6", lambda tb, dn: _blob(tb, dn, "verbs")), ("E6", lambda tb, dn: _blob(tb, dn, "tcp")), 1.0, ("lab",)),
     ("First token: split against one machine", "ttft|4096|verbs-over-single", True,
      ("E8", lambda tb, dn: f"E8|{dn}|verbs|4096"), ("E8", lambda tb, dn: f"E8|{dn}|single|4096"), 1.0, ("lab",)),
-    ("First token: connector against NIXL", "ttft|4096|verbs-over-nixl", True,
+    ("First token: our connector against NIXL", "ttft|4096|verbs-over-nixl", True,
      ("E8", lambda tb, dn: f"E8|{dn}|verbs|4096"), ("E8", lambda tb, dn: f"E8|{dn}|nixl-ucx|4096"), 1.0, ("lab",)),
-    ("First token: connector on verbs against on TCP", "ttft|4096|verbs-over-tcp", True,
+    ("First token: our connector on verbs against on TCP", "ttft|4096|verbs-over-tcp", True,
      ("E8", lambda tb, dn: f"E8|{dn}|verbs|4096"), ("E8", lambda tb, dn: f"E8|{dn}|tcp|4096"), 1.0, ("lab",)),
 )
 SUMMARY_BLOCKS = ("R1", "E1", "E2", "E3", "E6", "E8")
@@ -684,7 +681,7 @@ def impact_reading(S: Source) -> str:
     st = summary_state(S)
     if st != "expected":
         return "% Written by the author from the measured values once the runs are recorded.\n"
-    star = "\\rvstar{}"
+    star = ""
 
     def ahead(i: int, tb: str, dn: str) -> Optional[float]:
         got = summary_ratio(S, st, SUMMARY_ROWS[i], tb, dn)
@@ -710,17 +707,17 @@ def impact_reading(S: Source) -> str:
     waited = ex("lab", "E8|1to2|verbs|4096|waited")
     out = []
     if largest:
-        out.append("Read together, the expected values place the largest effect of the middleware in the order of messages.")
-    out.append(f"The portable interface {'adds' if pct[0] >= 0 else 'saves'} {percent(pct[0])}{star} percent "
+        out.append("Read together, the predictions of the model place the largest effect of the middleware in the order of messages.")
+    out.append(f"In the model the portable interface {'adds' if pct[0] >= 0 else 'saves'} {percent(pct[0])}{star} percent "
                f"{'to' if pct[0] >= 0 else 'of'} the median of a small write on the lab pair and "
                f"{'adds' if pct[1] >= 0 else 'saves'} {percent(pct[1])}{star} percent on the home pair, and the blob channel takes "
                f"{percent(longer)}{star} percent {'longer' if longer >= 0 else 'less'} than a plain TCP stream for a 32 MiB blob.")
-    last = ("For the first token of a 4,096-token prompt the connector on verbs and on TCP "
-            + ("are level" if diff < 0.5 else f"differ by {percent(diff)}{star} percent"))
+    last = ("For the first token of a 4,096-token prompt the model puts the connector on verbs and on TCP "
+            + ("level" if diff < 0.5 else f"{percent(diff)}{star} percent apart"))
     if waited is not None and waited < 1.0:
         last += ", as the link of the lab pair carries the cache as fast as server 1 produces it"
     out.append(last + ".")
-    out.append("Runs R2, R5 and R7 test each of these statements.")
+    out.append("The runs on the servers test each of these statements.")
     return " ".join(out) + "\n"
 
 
@@ -768,10 +765,10 @@ def chart_summary(S: Source) -> Chart:
     alt = (f"Dot chart with a logarithmic horizontal axis that shows, for {count} comparisons, by what factor this work is ahead of "
            "or behind what it is compared with, on the lab pair and, for the comparisons that run there, on the home pair. A "
            "vertical line marks level." + spread + " " + ". ".join(words) + ".")
-    cap = ("What each part changes, on one scale. Each row names what is compared and then this work; a mark right of the "
-           "line is this work ahead by that factor and a mark left of it is this work behind."
-           + (" Lines give the 10th to 90th percentile." if st == "expected" else "")
-           + (" Comparisons that wait for a run are not shown." if st == "measured" and len(rows) < len(SUMMARY_ROWS) else ""))
+    cap = ("What each part changes, on one scale. Each row names a quantity, then the part of this work and what it is "
+           "compared with. A mark right of the line is this work ahead by that factor, and a mark left of it is this work behind."
+           + (" Lines give the 10th to 90th percentile of the model." if st == "expected" else "")
+           + (" Comparisons without a recorded run are not shown." if st == "measured" and len(rows) < len(SUMMARY_ROWS) else ""))
     return Chart("summary", "fig:summary", "What each part of the middleware changes, on one scale", cap, alt, body, st, "ALL")
 
 
@@ -940,14 +937,14 @@ def cell(v: Optional[float]) -> str:
 
 def table(label: str, short: str, caption: str, colspec: str, header: Sequence[str], rows: Sequence[Sequence[str]], block: str,
           state: str, note: str = "", source: str = "", after: str = "") -> str:
-    cap = caption + cap_words(state) + (f" Source: \\nolinkurl{{{source}}}." if state == "measured" and source else "")
-    out = ["\\begin{table}[htbp]", "  \\centering", f"  \\caption[{short}]{{{cap}}}", f"  \\label{{{label}}}", "  \\small",
+    cap = labeled(caption, state)      # the results file of a measured table is listed in the appendix, not in the caption
+    out = ["\\begin{table}[htbp]", "  \\centering", f"  \\caption[{labeled(short, state)}]{{{cap}}}", f"  \\label{{{label}}}", "  \\small",
            f"  \\begin{{tabular}}{{{colspec}}}", "    \\toprule", "    " + " & ".join(header) + " \\\\", "    \\midrule"]
     full_width = [len(r) == len(header) and not any(c.startswith("\\multicolumn") for c in r[1:]) for r in rows]
     if state == "expected":
-        # Every value that has no run behind it carries the star, not only the caption. A cell for which the model
-        # gives no value says so in words, with the same star: no cell of a results table is left empty.
-        rows = [[r[0]] + [c if (not ok or c in FIXED_WORDS) else (c or NO_ESTIMATE) + "\\rvstar" for c in r[1:]]
+        # The caption names the table a model prediction. A cell for which the model gives no value says so in
+        # words: no cell of a results table is left empty.
+        rows = [[r[0]] + [c if (not ok or c in FIXED_WORDS) else (c or NO_ESTIMATE) for c in r[1:]]
                 for r, ok in zip(rows, full_width)]
     w = waiting(block, state, note) or after
     if state == "measured":             # say what no record fills, so that an empty cell is never taken for a result
@@ -976,7 +973,9 @@ def table_baseline(S: Source) -> str:
             ("Lab pair, Soft-RoCE, MTU 9000", "lab", "R1|lab|rxe9000"), ("Home pair, RoCEv2, server 3 to server 4", "home", "R1|home|3to4"),
             ("Home pair, RoCEv2, server 4 to server 3", "home", "R1|home|4to3")]
     body = [[n] + [cell(S.get("R1", tb, f"{k}|{q}")) for q in ("bw", "lat50", "lat99", "cpu")] for n, tb, k in rows]
-    return table("tab:baseline", "Link baselines measured with perftest", "Link baselines measured with perftest.",
+    short = "Link baselines measured with perftest" if st != "expected" else "Link baselines of both pairs"
+    words = short if st != "expected" else "Link baselines of both pairs, in the quantities that perftest reports"
+    return table("tab:baseline", short, words + ".",
                  "L{5.2cm}L{2.0cm}L{2.0cm}L{1.8cm}L{2.6cm}",
                  ["Link and transport", "Bandwidth, Gb/s", "Median latency, \\textmu s", "99th, \\textmu s",
                   "Processor load of the sender, percent"], body, "R1", st, source="benchmarks/results/links/")
@@ -1146,14 +1145,16 @@ def values(S: Source, charts: Sequence["Chart"] = ()) -> str:
         ("e8m-transfer", "E8", "lab", "E8|1to2|verbs|2048|transfer"),
     ]
     out = [HEAD.rstrip("\n"),
-           "% \\rv{name} prints a value of the results; a value without a run is a blank or carries a star.",
+           "% \\rv{name} prints a value of the results; a value without a run is a blank or the value that the model predicts.",
+           "% \\ifexpected{block}{words}{other words} prints the first words while the values of that block are predictions:",
+           "% a sentence that quotes one says so with it. The block of each value stands behind its line.",
            "% \\rf{name} prints the reference to the figure of a chart, or to its placeholder while the chart is not drawn."]
     got: Dict[str, Optional[float]] = {}
 
     def put(name: str, v: Optional[float], block: str) -> None:
         got[name] = v
-        text = "\\blank" if v is None else num(v) + ("\\rvstar" if S.state(block) == "expected" else "")
-        out.append(f"\\expandafter\\def\\csname rv@{name}\\endcsname{{{text}}}")
+        text = "\\blank" if v is None else num(v)
+        out.append(f"\\expandafter\\def\\csname rv@{name}\\endcsname{{{text}}}% {block}")
 
     def over(a: str, b: str, scale: float = 1.0) -> Optional[float]:
         return scale * got[a] / got[b] if got.get(a) and got.get(b) else None
@@ -1167,10 +1168,11 @@ def values(S: Source, charts: Sequence["Chart"] = ()) -> str:
     put("e8-over-single", over("e8-verbs", "e8-single"), "E8")          # the split against one machine
     for b in RUN_OF:
         out.append(f"\\expandafter\\def\\csname rs@{b}\\endcsname{{{S.state(b)}}}")
-    # the sentence that travels with starred values in running text, so that a paragraph can stand alone
-    any_expected = any(S.state(b) == "expected" for b in RUN_OF)
-    out.append("\\newcommand{\\rvexplain}{" + (" Values with a star are expected values from a model of the testbed and have not "
-                                              "been measured." if any_expected else "") + "}")
+        out.append(f"\\expandafter\\let\\csname rvif@{b}\\endcsname\\rvpick{'first' if S.state(b) == 'expected' else 'second'}")
+    out.append("\\newcommand{\\rvexplain}{}")        # the sentence that went with starred values; the sentences now say it themselves
+    rows = [f"{RUN_OF[b][0].upper() + RUN_OF[b][1:]} & " + ", ".join(f"\\nolinkurl{{{f}}}" for f in S.files[b]) + " \\\\"
+            for b in RUN_OF if S.state(b) == "measured"]
+    out.append("\\newcommand{\\rvsourcerows}{" + " ".join(rows) + "}")     # rows of the table of files in the appendix
     for c in charts:
         if c.name in SLIDES_ONLY:
             continue
@@ -1204,24 +1206,23 @@ def data_tex() -> str:
 
 
 def expected_note(S: Source) -> str:
-    """The paragraph of the method chapter that says what a starred value is. It is empty once every run has a file."""
+    """The paragraph of the method chapter that says what a predicted value is. It is empty once every run has a file."""
     waiting_for = [b for b in RUN_OF if S.state(b) == "expected"]
     if not waiting_for:
         return "% Every run has a results file, or expected values are not shown: no note.\n"
+    which = ("the link baselines and the experiments E1 to E8" if len(waiting_for) == len(RUN_OF)
+             else "some of the experiments of \\cref{tab:experiments}")
     return (
-        "Some experiments of \\cref{tab:experiments} have no results file yet. Until they have, their tables and figures in\n"
-        "the next chapter show expected values. An expected value is the output of a model of the two pairs that is built\n"
-        "from the link rates, the packet sizes and the published rates of the cards and processors, and it is the median\n"
-        f"of {S.draws} draws of the quantities that the model does not know. It is not a measurement and is not a result under\n"
-        "the rules above. Each expected value carries a star, each table and figure of expected values says so in its\n"
-        "caption, and no table or figure holds both kinds. When the results file of a run is recorded, the same program\n"
-        "that builds the tables replaces the expected values of that run with the measured ones and removes the stars.\n"
-        "\\fixnote{This paragraph is removed with the last expected value.}\n")
+        f"For {which} no run on the servers is recorded. For these the next chapter gives the values that a model of\n"
+        "the two pairs predicts. The model is built from the link rates, the packet sizes and the published rates of the\n"
+        f"cards and processors, and each value is the median of {S.draws} draws of the quantities that the model does not know.\n"
+        "A predicted value is not a measurement and is not a result under the rules above. Every table and figure of\n"
+        "predicted values is named a model prediction in its caption, no table or figure holds both kinds, and a sentence\n"
+        "that quotes such a value says that the model predicts it.\n")
 
 
 HEAD = "% Written by tools/results.py. Once this file is edited by hand, the program leaves it as it is (FINISHING.md, section 1).\n"
 MANIFEST = "written.json"       # in figures/gen: what the program wrote there, as a digest of each file
-STARRED = re.compile(r"((?:\d|\{,\})[\d.,{}]*)\\rvstar")
 
 
 class HandEdited(Exception):
@@ -1245,17 +1246,13 @@ def hand_edited(gen: Optional[Path] = None) -> List[str]:
     return sorted(n for n, d in seen.items() if (g / n).exists() and _digest((g / n).read_text(encoding="utf-8")) != d)
 
 
-def _bare(number: str, line: str) -> int:
-    """How often a number stands in a line without a star behind it."""
-    return len(re.findall(r"(?<!\d)(?<!\d[.,])(?<!\{,\})" + re.escape(number) + r"(?!\\rvstar)(?!\d)(?![.,]\d)(?!\{,\})", line))
-
-
 def unmarked_expected(S: Source, charts: Sequence[Chart], gen: Optional[Path] = None) -> List[str]:
-    """Numbers in files edited by hand that still equal the expected value of their place and carry no star.
+    """Files edited by hand that no longer say "model prediction" while numbers in them are still those of the model.
 
-    Each file is compared line by line with what the program writes while expected values are shown, so this needs
-    the file of expected values, and a file whose lines were neither added nor removed. A measured number can equal
-    the expected one, so the list is something to look at and blocks nothing.
+    A table or figure is compared line by line with what the program writes while expected values are shown: when
+    the words are gone from the caption, each row or plot line that was left unchanged is counted. In values.tex a
+    block that the author set to measured is checked in the same way, value by value. A measured number can equal
+    the predicted one, so the list is something to look at and blocks nothing.
     """
     g = gen or GEN
     edited = hand_edited(g)
@@ -1267,21 +1264,24 @@ def unmarked_expected(S: Source, charts: Sequence[Chart], gen: Optional[Path] = 
         if name not in want:
             continue
         have = (g / name).read_text(encoding="utf-8")
-        a, b = want[name].splitlines(), have.splitlines()
-        if len(a) != len(b):
-            out.append(f"{name}: lines were added or removed, so its numbers were not compared")
+        if name == "values.tex":
+            flipped = [b for b in RUN_OF if f"rvif@{b}\\endcsname\\rvpickfirst" in want[name]
+                       and f"rvif@{b}\\endcsname\\rvpickfirst" not in have]
+            kept = [l for l in want[name].splitlines() if "rv@" in l and l in have.splitlines()
+                    and l.rsplit("% ", 1)[-1] in flipped and "\\blank" not in l]
+            if kept:
+                out.append(f"{name}: {len(kept)} value(s) of {', '.join(flipped)} unchanged although the block no longer says predicted")
             continue
-        tag_gone = "not measured};" in want[name] and "not measured};" not in have
-        hits: List[str] = []
-        for x, y in zip(a, b):
-            for n in dict.fromkeys(STARRED.findall(x)):
-                if _bare(n, y) > _bare(n, x):
-                    hits.append(n.replace("{,}", ","))
-            if tag_gone and "coordinates {" in x and x == y:
-                hits.append("an unchanged plot line")
-        if hits:
-            out.append(f"{name}: {len(hits)} ({', '.join(hits[:6])}{', ...' if len(hits) > 6 else ''})")
+        if not has_label(want[name]) or has_label(have):
+            continue
+        rows = want[name].split("\\midrule")[1].split("\\bottomrule")[0] if "\\midrule" in want[name] else ""
+        body = [l for l in rows.splitlines() if re.search(r"\d", l)] + [l for l in want[name].splitlines() if "coordinates {" in l]
+        same = [l for l in body if l in have.splitlines()]
+        if same:
+            out.append(f"{name}: {len(same)} of {len(body)} row(s) or plot line(s) unchanged although the caption no longer says "
+                       f"\"{PREDICTION}\"")
     return out
+
 
 
 def render(S: Source, charts: Sequence[Chart]) -> Dict[str, str]:
@@ -1303,7 +1303,6 @@ def stale(S: Source, charts: Sequence[Chart], gen: Optional[Path] = None) -> Lis
     g = gen or GEN
     return [name for name, text in render(S, charts).items()
             if not (g / name).exists() or (g / name).read_text(encoding="utf-8") != text]
-
 
 def write_all(S: Source, charts: Sequence[Chart], gen: Optional[Path] = None, data: bool = True,
               overwrite: bool = False) -> List[Path]:
@@ -1350,9 +1349,9 @@ def preview(charts: Sequence[Chart], out: Path) -> Path:
     n_exp = sum(c.state == "expected" for c in charts)
     doc += [f"\\noindent\\textbf{{Charts of the results chapter.}} {len(charts)} charts, one to a page. {len(charts) - n_exp} are drawn "
             f"from results files of the repository. {n_exp} wait for a run and show expected values from a model of the testbed; "
-            "each of those carries a star and the words ``expected, not measured'' inside the plot.\\par\\bigskip"]
+            "each of those is named a model prediction in its caption.\\par\\bigskip"]
     for c in charts:
-        cap = c.caption + (" " + EXPECTED_WORDS if c.state == "expected" else (f" Source: {c.source}." if c.source else ""))
+        cap = labeled(c.caption, c.state)
         doc += ["\\begin{center}", c.tikz(), "\\end{center}", "\\par\\medskip\\noindent\\small " + cap, "\\newpage"]
     doc.append("\\end{document}")
     p = out / "charts.tex"
@@ -1377,14 +1376,15 @@ def _body_cells(table_tex: str) -> List[str]:
 def report(S: Source, charts: Sequence[Chart], gen: Optional[Path] = None) -> Tuple[List[str], List[str]]:
     """(lines to print, what blocks a merge into main). Nothing is written.
 
-    A merge is blocked while a value of the model could reach main: a starred value in the generated files, the file
+    A merge is blocked while a value of the model could reach main: a table or figure of predicted values, the file
     of expected values in the tree, or a record that was refused and not dealt with. A run without a results file
     does not block it: with the expected values gone its table is blank and its figure a placeholder box, as in
     version 16. Notes written by hand are listed last; they are open points of the final copy.
 
-    The stars are counted in the files of figures/gen as they are, because the PDF is built from those. A file that
-    the author edited by hand is not a block: its values are the author's, and the program cannot tell where they
-    come from. It lists such files, and the numbers in them that still equal an expected value without a star.
+    The captions that say "model prediction" are counted in the files of figures/gen as they are, because the PDF is
+    built from those. A file that the author edited by hand is not a block: its values are the author's, and the
+    program cannot tell where they come from. It lists such files, and those among them that no longer say "model
+    prediction" while their numbers are unchanged.
     """
     g = gen or GEN
     lines, blocks, look, final = [], [], [], []
@@ -1393,7 +1393,7 @@ def report(S: Source, charts: Sequence[Chart], gen: Optional[Path] = None) -> Tu
         st = S.state(b)
         lines.append(f"  {b:3s} {st:9s} {WAIT_FOR[b] if st != 'measured' else ', '.join(S.files[b])}")
         if st != "measured":
-            look.append(f"{b} has no results file: its table and figure are {'starred' if st == 'expected' else 'blank'} ({RUN_OF[b]})")
+            look.append(f"{b} has no results file: its table and figure are {'model predictions' if st == 'expected' else 'blank'} ({RUN_OF[b]})")
     if S.refused:
         lines.append("Records that were refused")
         lines += [f"  {r}" for r in S.refused]
@@ -1403,9 +1403,8 @@ def report(S: Source, charts: Sequence[Chart], gen: Optional[Path] = None) -> Tu
         c = _body_cells(f(S))
         c = [x for x in c if x not in FIXED_WORDS]
         empty = sum(x == "" or x.startswith((NO_ESTIMATE, NOT_RECORDED)) for x in c)
-        starred = sum(x.endswith("\\rvstar") and not x.startswith(NO_ESTIMATE) for x in c)
         st = S.state(BLOCK_OF_TABLE[name])
-        lines.append(f"  tab-{name:9s} {st:9s} {len(c) - empty} of {len(c)} cells hold a value" + (f", {starred} with a star" if starred else ""))
+        lines.append(f"  tab-{name:9s} {st:9s} {len(c) - empty} of {len(c)} cells hold a value")
         if st == "measured" and empty:
             look.append(f"table {name}: {empty} of {len(c)} cells have no value although its run is recorded")
         elif st == "expected" and empty:
@@ -1414,27 +1413,23 @@ def report(S: Source, charts: Sequence[Chart], gen: Optional[Path] = None) -> Tu
     for c in charts:
         if c.block and c.name not in SLIDES_ONLY:
             lines.append(f"  fig-{c.name:9s} {c.state:9s} {'' if c.state == 'measured' else 'waits for ' + WAIT_FOR[c.block]}")
-    stars = sum(t.count("\\rvstar") for t in [f(S) for f in TABLES.values()] + [values(S, charts), impact_reading(S)]
-                + [c.figure() for c in charts if c.state != "blank" and c.name not in SLIDES_ONLY])
     names = list(render(S, charts))
     on_disk = {n: (g / n).read_text(encoding="utf-8") for n in names if (g / n).exists()}
     in_thesis = [n for n in on_disk if n[4:-4] not in SLIDES_ONLY or not n.startswith("fig-")]
-    stars_left = sum(on_disk[n].count("\\rvstar") for n in in_thesis)
-    words_left = sum(on_disk[n].count(EXPECTED_WORDS) + on_disk[n].count("not measured};") for n in in_thesis)
+    predicted = [n for n in in_thesis if has_label(on_disk[n])]
+    quoted = [b for b in RUN_OF if f"rvif@{b}\\endcsname\\rvpickfirst" in on_disk.get("values.tex", "")]
     edited = hand_edited(g)
     expected_file = THESIS / "data" / "expected.json"
     lines.append("Expected values")
-    lines.append(f"  {stars} star(s) in what would be written" + ("" if S.show_expected else " (expected values are hidden)"))
-    lines.append(f"  {stars_left} star(s) and {words_left} label(s) \"expected, not measured\" in the files of figures/gen as they are")
+    lines.append(f"  {len(predicted)} table(s) and figure(s) of figures/gen are named a model prediction in their caption")
+    lines.append(f"  sentences quote predicted values of {len(quoted)} block(s)" + (f": {', '.join(quoted)}" if quoted else ""))
     lines.append(f"  data/expected.json is {'present' if expected_file.exists() else 'absent'}")
-    if stars_left:
-        blocks.append(f"{stars_left} star(s) on expected values in figures/gen: record the runs, or type the measured number in "
-                      "place of each and delete its star, or hide the expected values (--expected hide)")
-    elif words_left:
-        look.append(f"{words_left} label(s) \"expected, not measured\" are left in figures/gen although no star is: "
-                    "delete each where every value of its table or figure is measured")
+    if predicted or quoted:
+        blocks.append(f"{len(predicted)} table(s) and figure(s) and the sentences of {len(quoted)} block(s) hold predictions of the "
+                      "model: record the runs, or type the measured numbers in and take the words \"model prediction\" out of "
+                      "each caption, or hide the expected values (--expected hide)")
     if expected_file.exists():
-        blocks.append("thesis/data/expected.json is in the tree: remove it with git rm when no star is left")
+        blocks.append("thesis/data/expected.json is in the tree: remove it with git rm when no prediction is left")
     count = {"\\waiting{": 0, "\\fixnote{": 0, "\\pendingfigure{": 0, "\\blank": 0}
     for f in sorted((THESIS / "chapters").glob("*.tex")):
         text = f.read_text(encoding="utf-8")
@@ -1460,8 +1455,8 @@ def report(S: Source, charts: Sequence[Chart], gen: Optional[Path] = None) -> Tu
                     "(--overwrite replaces them), and their values are the author's")
         same = unmarked_expected(S, charts, g)
         if same:
-            look.append("numbers in files edited by hand that equal the expected value of their place and carry no star. "
-                        "A measured number can equal it; otherwise the star belongs back: " + "; ".join(same))
+            look.append("files edited by hand that no longer say \"model prediction\" while numbers in them are those of the "
+                        "model. A measured number can equal the predicted one; otherwise the words belong back: " + "; ".join(same))
     lines.append("Ready to merge into main (no value of the model left): " + ("yes" if not blocks else "no")
                  + (", as far as the program can tell: it cannot check a value that was typed by hand" if edited and not blocks else ""))
     lines += [f"  - {o}" for o in blocks]

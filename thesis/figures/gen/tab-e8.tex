@@ -1,19 +1,18 @@
 % Written by tools/results.py. Once this file is edited by hand, the program leaves it as it is (FINISHING.md, section 1).
 \begin{table}[htbp]
   \centering
-  \caption[E8: Median time to first token by prompt length]{E8: Median time to first token in milliseconds by prompt length, prefill on server 1 and decode on server 2. Expected values, not measured.}
+  \caption[E8, model prediction: Median time to first token by prompt length]{E8, model prediction: Median time to first token in milliseconds by prompt length, prefill on server 1 and decode on server 2.}
   \label{tab:e8}
   \small
   \begin{tabular}{L{5.6cm}L{1.3cm}L{1.3cm}L{1.3cm}L{1.3cm}L{1.3cm}}
     \toprule
     Setup & 128 & 512 & 1,024 & 2,048 & 4,096 \\
     \midrule
-    One machine, no transfer & 23.7\rvstar & 33.2\rvstar & 46.6\rvstar & 76.6\rvstar & 145\rvstar \\
-    Connector over libfabric verbs & 67.8\rvstar & 106\rvstar & 156\rvstar & 259\rvstar & 475\rvstar \\
-    Connector over TCP & 67.8\rvstar & 106\rvstar & 155\rvstar & 257\rvstar & 473\rvstar \\
-    NIXL connector, UCX back end & 54.0\rvstar & 96.0\rvstar & 153\rvstar & 268\rvstar & 512\rvstar \\
-    NIXL connector, libfabric back end & 53.7\rvstar & 94.9\rvstar & 151\rvstar & 264\rvstar & 499\rvstar \\
+    One machine, no transfer & 23.7 & 33.2 & 46.6 & 76.6 & 145 \\
+    Connector over libfabric verbs & 67.8 & 106 & 156 & 259 & 475 \\
+    Connector over TCP & 67.8 & 106 & 155 & 257 & 473 \\
+    NIXL connector, UCX back end & 54.0 & 96.0 & 153 & 268 & 512 \\
+    NIXL connector, libfabric back end & 53.7 & 94.9 & 151 & 264 & 499 \\
     \bottomrule
   \end{tabular}
-  \par\smallskip\fixnote{Waiting for results from E8 (run R7). The values shown are expected values from a model of the testbed, not measurements.}
 \end{table}

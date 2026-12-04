@@ -1,9 +1,8 @@
 % Written by tools/results.py. Once this file is edited by hand, the program leaves it as it is (FINISHING.md, section 1).
 \begin{figure}[htbp]
   \centering
-  \thesislognote{Waiting for results from E3 (run R2). (figure with expected values: E3: Hot tail latency with one and two endpoints)}
   \begin{tikzpicture}[diagram,
-    alt={Two line charts with a shared logarithmic vertical axis: the 99th percentile of the round trip of 64-byte hot writes in microseconds, against the size of the cold writes that stream beside them: none, 256 KB, 1 MB and 4 MB. Lab pair, Soft-RoCE: one endpoint, libfabric: 81.2, 1,739, 6,851, 27,350; two endpoints, libfabric: 81.2, 77.9, 77.3, 77.6; two queue pairs, raw verbs: 81.0, 77.6, 77.0, 77.1. Home pair, RoCEv2: one endpoint, libfabric: 4.00, 304, 1,214, 4,853; two endpoints, libfabric: 4.00, 19.3, 19.3, 19.3; two queue pairs, raw verbs: 3.23, 18.4, 18.4, 18.4. All values in this chart are expected values, not measurements.}]
+    alt={Two line charts with a shared logarithmic vertical axis: the 99th percentile of the round trip of 64-byte hot writes in microseconds, against the size of the cold writes that stream beside them: none, 256 KB, 1 MB and 4 MB. Lab pair, Soft-RoCE: one endpoint, libfabric: 81.2, 1,739, 6,851, 27,350; two endpoints, libfabric: 81.2, 77.9, 77.3, 77.6; two queue pairs, raw verbs: 81.0, 77.6, 77.0, 77.1. Home pair, RoCEv2: one endpoint, libfabric: 4.00, 304, 1,214, 4,853; two endpoints, libfabric: 4.00, 19.3, 19.3, 19.3; two queue pairs, raw verbs: 3.23, 18.4, 18.4, 18.4. All values in this chart are predicted by a model of the testbed; none is measured.}]
   \begin{semilogyaxis}[thesis chart, name=left, ylabel={Hot 99th percentile (\textmu s)}, legend style={at={(0.96,0)}, anchor=north, yshift=-13mm, legend columns=3, /tikz/every even column/.append style={column sep=10pt}}, width=0.44\linewidth, height=5.6cm,
       title={Lab pair, Soft-RoCE}, title style={font=\small}, symbolic x coords={{none},{256 KB},{1 MB},{4 MB}}, xtick=data, xlabel={Size of the cold writes},
       ymin=1, ymax=100000, enlarge x limits=0.12]
@@ -21,9 +20,9 @@
     \addplot[draw=dOrange, line width=0.9pt, mark=square*, mark size=1.8pt, mark options={fill=dOrange, solid}] coordinates {({none},3.999) ({256 KB},303.8) ({1 MB},1214) ({4 MB},4853)};
     \addplot[draw=dBlue, line width=0.9pt, mark=*, mark size=1.8pt, mark options={fill=dBlue, solid}] coordinates {({none},3.999) ({256 KB},19.31) ({1 MB},19.29) ({4 MB},19.29)};
     \addplot[draw=dGreen, line width=0.9pt, mark=triangle*, mark size=2.2pt, mark options={fill=dGreen, solid}] coordinates {({none},3.232) ({256 KB},18.45) ({1 MB},18.42) ({4 MB},18.45)};
-    \node[small text, anchor=north west, fill=white, fill opacity=0.85, text opacity=1] at (rel axis cs:0.03,0.97) {\textbf{*}\,expected, not measured};
+    
   \end{semilogyaxis}
 \end{tikzpicture}
-  \caption[E3: Hot tail latency with one and two endpoints]{E3: The 99th percentile of the 64-byte hot round trip against the size of the cold writes, with both classes on one endpoint and with one endpoint for each class. The libfabric endpoints are connected endpoints. Expected values, not measured.}
+  \caption[E3, model prediction: Hot tail latency with one and two endpoints]{E3, model prediction: The 99th percentile of the 64-byte hot round trip against the size of the cold writes, with both classes on one endpoint and with one endpoint for each class. The libfabric endpoints are connected endpoints.}
   \label{fig:e3}
 \end{figure}

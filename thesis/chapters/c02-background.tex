@@ -83,6 +83,48 @@ called tensor cores, and the instructions that drive it
 from 32-bit floating point to 16-bit, and for some uses to 8 bits or fewer
 \citep{micikevicius2018,rouhani2023mx}.
 
+\subsection{The CUDA Platform and the Layers Above It}
+\label{sec:cuda-layers}
+
+CUDA was announced in November 2006 \citep{nvidia2026cuda20}, and in the two
+decades since then it has grown from a compiler and a runtime into the base
+of a stack of libraries. Three layers of that stack appear in this thesis.
+The lowest is CUDA itself: the driver, the runtime and the compiler that turn
+a function written for one thread into a kernel that runs on thousands of
+them \citep{nickolls2008}. The kernels of the FlashAttention line are written
+at this level (\cref{ch:kernels}), and each is compiled for one compute
+capability.
+
+The second layer raises the unit in which a kernel is written. Triton is a
+language and compiler in which a program is expressed over tiles of an array,
+and the compiler generates the code of the threads from it
+\citep{tillet2019triton}. It is present on the testbed in two places. The
+serving engine carries an attention back end written in Triton beside the one
+that is compiled from CUDA source \citep{vllm_repo}, and the back ends do not
+all store the cache in the same block layout, which is why the connector
+supports three layouts (\cref{ch:kernels}). The compiler of the
+machine-learning framework also generates its GPU code as Triton kernels
+\citep{pytorch_compiler}, and \cref{sec:res-decomp} reports what it gained
+for the one GPU routine written for this work.
+
+The third layer is communication between GPUs. When a model does not fit in
+the memory of one GPU, its parts exchange data during the computation, and
+that exchange has three levels. Inside a server, PCIe connects each GPU to
+the host processor, to storage and to the network card. Between the GPUs of
+a data-center system runs NVLink, an interconnect that joins GPUs directly.
+It was introduced with the P100 generation, and its fourth generation carries
+up to 900 gigabytes per second, more than seven times a PCIe link of the
+fifth generation \citep{merritt2023nvlink}. Between servers the data crosses
+a network, which in such systems is InfiniBand, at 400 gigabits per second
+for each port of the NDR generation \citep{nvidia_quantum2}, or Ethernet
+with RDMA (\cref{sec:history}), and its cards read and write GPU memory
+directly. NCCL is the library of collective operations between GPUs that
+runs over all three levels \citep{nccl}. The transfer studied in this thesis
+is at the third level, for one kind of data, the cache of a request. On the
+testbed that level is commodity Ethernet with RoCE, and the cache is staged
+through host memory, because the direct path into GPU memory is closed
+(\cref{ch:compat}).
+
 \section{Arithmetic and Number Formats}
 \label{ch:matrix}
 

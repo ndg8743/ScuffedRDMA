@@ -2,10 +2,11 @@
 
 What they guard:
 
-- a value without a run is a blank, or carries its mark; it is never printed as if it had been measured;
+- a value without a run is a blank, or stands in a table or chart whose caption names it a model prediction; it is
+  never printed as if it had been measured;
 - a table or chart holds one kind of value only;
 - a record that says it is simulated, or that a notebook wrote in local mode, is refused;
-- a record of a run replaces the expected values of its block and removes the marks.
+- a record of a run replaces the expected values of its block, and the caption no longer says model prediction.
 
 The records below are fixtures in the format of the benchmarks with round numbers. They live in a temporary folder.
 """
@@ -98,33 +99,33 @@ def test_hidden_expected_values_leave_blanks(tmp_path):
     assert all(c.state == "blank" for c in charts(S) if c.block)
 
 
-# ----------------------------------------------------------------------------- no run, expected values shown
 @needs_expected
-def test_every_expected_value_carries_its_mark(tmp_path):
+def test_every_table_and_chart_of_expected_values_says_so(tmp_path):
     S = source(tmp_path)
     assert all(S.state(b) == "expected" for b in R.RUN_OF)
     for name, f in R.TABLES.items():
         t = f(S)
-        assert "Expected values, not measured." in t, name
-        assert "not measurements" in t, name
+        assert R.has_label(t), name
+        assert t.lower().count(R.PREDICTION + ": ") == 2, name     # in the caption and in the entry of the list of tables
         filled = [c for c in cells(t) if c not in R.FIXED_WORDS]
         assert filled and all(filled), name                     # no cell of a results table is left empty
-        assert all(c.endswith("\\rvstar") for c in filled), name
-        assert "Source:" not in t, name
+        assert "rvstar" not in t and "\\fixnote" not in t and "Source:" not in t, name
     for c in charts(S):
         if not c.block:                      # drawn from a results file of the repository
-            assert c.state == "measured" and "expected" not in c.tikz()
+            assert c.state == "measured" and not R.has_label(c.figure()) and "predicted by a model" not in c.tikz()
             continue
         assert c.state == "expected", c.name
-        assert re.search(r"expected,(?: |\\\\)not measured\};", c.tikz()), c.name
-        assert "All values in this chart are expected values, not measurements." in c.tikz(), c.name
-        assert "Expected values, not measured." in c.figure(), c.name
+        assert R.has_label(c.figure()), c.name
+        assert c.figure().lower().count(R.PREDICTION + ": ") == 2, c.name
+        assert "All values in this chart are predicted by a model of the testbed; none is measured." in c.tikz(), c.name
+        assert "not measured};" not in c.tikz() and "\\thesislognote" not in c.figure(), c.name   # nothing drawn into the plot
     v = R.values(S, charts(S))
-    for line in v.splitlines():
-        if "rv@" in line and "\\blank" not in line:
-            assert line.endswith("\\rvstar}"), line
-    assert "have not been measured" in v
-    assert "It is not a measurement" in R.expected_note(S)
+    assert "rvstar" not in v
+    for b in R.RUN_OF:                       # a sentence that quotes a value of the block says that the model predicts it
+        assert f"\\csname rvif@{b}\\endcsname\\rvpickfirst" in v, b
+    note = R.expected_note(S)
+    assert "is not a measurement" in note and "named a model prediction in its caption" in note
+    assert "In the model" in R.impact_reading(S)
 
 
 @needs_expected
@@ -143,27 +144,30 @@ def test_a_record_of_a_run_replaces_expected_values(tmp_path):
     assert S.state("E3") == "measured" and S.state("E1") == ("expected" if HAS_EXPECTED else "blank")
     assert S.files["E3"] == ["benchmarks/results/fabric/s1_hol_blocking.json"]
     t = R.table_e3(S)
-    assert "rvstar" not in t and "Expected" not in t
-    assert "Source: \\nolinkurl{benchmarks/results/fabric/}" in t
+    assert not R.has_label(t) and "rvstar" not in t and "Source:" not in t     # the file is listed in the appendix
     assert "4{,}000" in t and "40.0" in t                 # the loaded tail on one endpoint and its penalty, 4000 / 100
     c = R.chart_e3(S)
     assert c.state == "measured" and "expected" not in c.tikz()
     v = R.values(S, charts(S))
     assert "\\csname rv@e3-one\\endcsname{4{,}000}" in v
     assert "\\csname rv@e3-factor\\endcsname{33.3}" in v  # 4000 / 120
+    assert "\\csname rvif@E3\\endcsname\\rvpicksecond" in v
+    assert "\\nolinkurl{benchmarks/results/fabric/s1_hol_blocking.json}" in v.split("\\rvsourcerows}")[1].splitlines()[0]
     if HAS_EXPECTED:
-        assert re.search(r"rv@e1-fi\\endcsname\{[0-9.]+\\rvstar\}", v)   # the other blocks keep their marks
+        assert "\\csname rvif@E1\\endcsname\\rvpickfirst" in v              # the other blocks stay predictions
+        assert R.has_label(R.table_e1(S))
     else:
         assert "\\csname rv@e1-fi\\endcsname{\\blank}" in v
 
 
 def test_a_table_never_holds_both_kinds(tmp_path):
+    """A table is measured as a whole or a model prediction as a whole, and its caption says which."""
     write(tmp_path / "benchmarks" / "results" / "fabric", "s1_hol_blocking.json", hol_record())
     S = source(tmp_path)
     for name, f in R.TABLES.items():
-        filled = [c for c in cells(f(S)) if c and c not in R.FIXED_WORDS]
-        starred = [c for c in filled if c.endswith("\\rvstar")]
-        assert len(starred) in (0, len(filled)), name
+        st = S.state(R.BLOCK_OF_TABLE[name])
+        assert R.has_label(f(S)) == (st == "expected"), name
+    assert not R.has_label(R.table_e3(S)) and S.state("E3") == "measured"
 
 
 def test_the_summary_chart_shows_one_kind_only(tmp_path):
@@ -176,7 +180,7 @@ def test_the_summary_chart_shows_one_kind_only(tmp_path):
     assert st == "measured" and [r[0] for r in rows] == [r[0] for r in R.SUMMARY_ROWS if r[3][0] == "E3"]
     c = R.chart_summary(S)
     assert "expected" not in c.tikz() and "33.3 times ahead" in c.tikz()
-    assert "Comparisons that wait for a run are not shown." in c.figure()
+    assert "Comparisons without a recorded run are not shown." in c.figure()
     assert R.impact_reading(S).startswith("%")           # the reading of expected values goes when a measured one arrives
 
 
@@ -204,7 +208,8 @@ def test_records_that_are_not_results_are_refused(tmp_path, record, reason):
     S = source(tmp_path)
     assert S.state("E3") != "measured"
     assert any(reason in r for r in S.refused), S.refused
-    assert all(c == "" or c.endswith("\\rvstar") for c in cells(R.table_e3(S)))
+    t = R.table_e3(S)
+    assert R.has_label(t) or all(c == "" for c in cells(t))      # still a model prediction, or blank: never a result
 
 
 def test_a_record_from_a_machine_that_is_not_a_server_is_refused(tmp_path):
@@ -314,8 +319,9 @@ def test_a_file_edited_by_hand_is_not_written_over(tmp_path):
 
 
 @needs_expected
-def test_a_star_taken_off_an_unchanged_number_is_listed(tmp_path):
-    """By hand, a star comes off with the number it marks. One that came off alone is named in the status report."""
+def test_a_caption_that_lost_its_words_over_unchanged_numbers_is_listed(tmp_path):
+    """By hand, the words "model prediction" leave a caption when the measured numbers are typed in. A file whose
+    caption lost them while its rows are still those of the model is named in the status report."""
     S = source(tmp_path)
     ch = charts(S)
     gen = tmp_path / "gen"
@@ -324,53 +330,50 @@ def test_a_star_taken_off_an_unchanged_number_is_listed(tmp_path):
     f = gen / "tab-e3.tex"
     t = f.read_text(encoding="utf-8")
     row = next(line for line in t.splitlines() if line.strip().startswith("libfabric connected, two endpoints"))
-    first, second = R.STARRED.findall(row)[:2]
-    assert first != second
-    new = row.replace(first + "\\rvstar", "111", 1).replace(second + "\\rvstar", second, 1)   # one typed, one only unmarked
-    f.write_text(t.replace(row, new), encoding="utf-8")
+    typed = t.replace(row, row.replace("81.2", "84.9", 1))               # one row holds a typed number, the caption still says it
+    f.write_text(typed, encoding="utf-8")
+    assert R.unmarked_expected(S, ch, gen=gen) == []                     # edited by hand, and still named a prediction
+    f.write_text(typed.replace("E3, model prediction: ", "E3: "), encoding="utf-8")
     found = R.unmarked_expected(S, ch, gen=gen)
-    assert len(found) == 1 and found[0].startswith("tab-e3.tex: 1 (" + second.replace("{,}", ","))
+    assert len(found) == 1 and found[0].startswith("tab-e3.tex: 4 of 5 row(s)")
     lines, blocks = R.report(S, ch, gen=gen)
-    text = "\n".join(lines)
-    assert "equal the expected value of their place and carry no star" in text
-    assert any("star(s) on expected values" in b for b in blocks)        # the other stars of the folder are still there
-    v = gen / "fig-e3.tex"
-    v.write_text(re.sub(r"\n[^\n]*not measured\};", "", v.read_text(encoding="utf-8")), encoding="utf-8")
-    assert any(x.startswith("fig-e3.tex") for x in R.unmarked_expected(S, ch, gen=gen))   # mark gone, lines of the plot unchanged
+    assert "no longer say \"model prediction\" while numbers in them are those of the model" in "\n".join(lines)
+    assert any("hold predictions of the model" in b for b in blocks)     # the other tables and figures still do
+    v = gen / "values.tex"
+    v.write_text(v.read_text(encoding="utf-8").replace("rvif@E3\\endcsname\\rvpickfirst", "rvif@E3\\endcsname\\rvpicksecond"),
+                 encoding="utf-8")
+    assert any(x.startswith("values.tex") and "E3" in x for x in R.unmarked_expected(S, ch, gen=gen))
 
 
 @needs_expected
-def test_the_marks_take_no_room(tmp_path):
-    """A table or a figure has the same size with and without the marks: nothing moves when a mark is deleted."""
+def test_the_label_is_in_the_caption_and_nowhere_in_the_table_or_plot(tmp_path):
+    """Nothing is added to a cell or drawn into a plot, so a table or figure has the same size in both states."""
     S = source(tmp_path)
     for c in charts(S):
-        if c.state != "expected":
-            continue
-        t = c.tikz()
-        assert "\\addlegendentry{\\textbf{*}" not in t, c.name                 # a legend entry makes the legend wider
-        nodes = re.findall(r"\\node\[small text[^\]]*\] at \(([^)]*)\) \{[^}]*\}[^;\n]*not measured\};", t)
-        assert nodes, c.name
-        for at in nodes:
-            if at == "bw.north west":                                          # baseline chart: beside the legend, above the plot
-                continue
-            x, y = (float(v) for v in at.replace("rel axis cs:", "").split(","))
-            assert at.startswith("rel axis cs:") and 0 < x < 1 and 0 < y < 1, (c.name, at)
+        if c.state == "expected":
+            t = c.tikz()
+            assert "\\addlegendentry{\\textbf{*}" not in t and "\\textbf{*}" not in t, c.name
+    for name, f in R.TABLES.items():
+        body = f(S).split("\\midrule")[1].split("\\bottomrule")[0]
+        assert "*" not in body and "rvstar" not in body, name
     macros = (ROOT / "thesis" / "thesis-macros.tex").read_text(encoding="utf-8")
-    assert "\\AddToHook{env/tabular/begin}{\\let\\rvstar\\rvstarflat}" in macros
-    assert "\\newcommand{\\rvstarflat}{\\leavevmode\\rlap{" in macros
+    assert "\\newcommand{\\ifexpected}[1]" in macros and "rvstar" not in macros
+    assert R.labeled("E3: Tail latency", "expected") == "E3, model prediction: Tail latency"
+    assert R.labeled("Link baselines", "expected") == "Model prediction: Link baselines"
+    assert R.labeled("E3: Tail latency", "measured") == "E3: Tail latency"
 
 
-def test_a_star_blocks_the_merge_and_a_blank_does_not(tmp_path):
+def test_a_prediction_blocks_the_merge_and_a_blank_does_not(tmp_path):
     S = source(tmp_path, show=False)
     R.write_all(S, charts(S), gen=tmp_path / "hidden", data=False)
     lines, blocks = R.report(S, charts(S), gen=tmp_path / "hidden")
-    assert not any("star(s) on expected values" in b for b in blocks)
-    assert any(line.strip().startswith("0 star(s) and 0 label(s)") for line in lines)
+    assert not any("hold predictions of the model" in b for b in blocks)
+    assert any(line.strip().startswith("0 table(s) and figure(s)") for line in lines)
     if HAS_EXPECTED:
         S = source(tmp_path)
         R.write_all(S, charts(S), gen=tmp_path / "shown", data=False)
         _, blocks = R.report(S, charts(S), gen=tmp_path / "shown")
-        assert any("star(s) on expected values" in b for b in blocks)
+        assert any("hold predictions of the model" in b for b in blocks)
         assert any("expected.json is in the tree" in b for b in blocks)
 
 
@@ -392,10 +395,10 @@ def test_a_measured_table_names_the_columns_that_no_record_holds(tmp_path):
 
 
 def test_a_cell_without_a_number_says_so_in_words(tmp_path):
-    """Words stand where no number exists: with a star in a table of expected values, without one in a measured table."""
+    """Words stand where no number exists, in a table of expected values and in a measured table."""
     if HAS_EXPECTED:
         t = R.table_e5(source(tmp_path))
-        assert t.count(R.NO_ESTIMATE + "\\rvstar") == 4            # the instructions per operation of four mechanisms
+        assert t.count(R.NO_ESTIMATE) == 4 and "rvstar" not in t   # the instructions per operation of four mechanisms
     rec = hol_record()
     for r in rec["rows"]:
         r.pop("cold_MBps")

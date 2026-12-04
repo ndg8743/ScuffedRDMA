@@ -21,8 +21,8 @@ slow. A build from nothing takes several minutes. While editing, change
 `tagging = on` to `tagging = off` near the top of `thesis.tex`, and switch it
 back on for any PDF you check or hand in.
 
-Version 17 has 178 pages, of which 19 are the bibliography, so 159 pages
-count against the limit of 150: nine too many ("Version 17" below says where
+Version 17 has 178 pages, of which 20 are the bibliography, so 158 pages
+count against the limit of 150: eight too many ("Version 17" below says where
 they come from and what can give them back). The rest of this section
 describes version 16, the last draft that met the limit.
 
@@ -151,7 +151,7 @@ own text for a statement, the statement was checked there and both are cited.
 | Section 9.4, page 121 | the authors of the course prefer verbs when the aim is peak performance and find that the layer of libfabric holds it back, which is the quantity that E5 measures | the course, chapter 2 |
 | Appendix A, run R1, page 147 | on the home pair the pause counters of both cards are read before and after each run | the course, chapter 5 |
 
-Two of these ask for something. The star note in section 9.2 asks for a
+Two of these ask for something. `OPEN.md` (section 9.2) asks for a
 decision before run R7: whether E8 also runs NIXL on its UCCL back end. If
 it does, the row has to be added in sections 5.5.6 and 7.4.5, in the table
 of section 8.14 and in run R7 of appendix A. The README of UCCL names RDMA
@@ -191,7 +191,7 @@ ten tables and eleven figures of the transport experiments, four new figures
 of results that were already measured, and the numbers that sentences quote,
 into `figures/gen/`. Run it before a build:
 
-    python3 tools/results.py                  # expected values shown, with their marks
+    python3 tools/results.py                  # expected values shown, named model predictions in the captions
     python3 tools/results.py --expected hide  # blank cells and placeholder boxes, as in version 16
     python3 tools/results.py --status         # which run has a results file
 
@@ -201,7 +201,7 @@ needs nothing else.
 
 Each block (R1, E1 to E8) is in one of three states, and a table or figure
 holds one kind of value only. A cell that has no number says so in words:
-"not estimated" with a star where the model gives no value (the instructions
+"not estimated" where the model gives no value (the instructions
 per operation of E5, the agreement of tokens of E7), "not recorded" in a
 table of measured values that no record fills. A cell is empty only when
 expected values are hidden.
@@ -209,7 +209,7 @@ expected values are hidden.
 | State | When | What the PDF shows |
 |---|---|---|
 | measured | a results file of the run is under `benchmarks/results/` | the measured values, with the folder of the file in the caption |
-| expected | no file, and expected values are shown | the value of `data/expected.json` with a star on every number, "Expected values, not measured." in the caption, the words "expected, not measured" inside a chart, and a star note that names the run |
+| expected | no file, and expected values are shown | the value of `data/expected.json`, with the words "model prediction" at the start of the caption of the table or figure (also in the list of tables or figures); nothing is added to a cell or drawn into a plot |
 | blank | no file, and expected values are hidden | an empty cell, a blank in the text, the placeholder box of version 16 |
 
 `tools/results_measured.py` reads the records that the notebooks and
@@ -217,31 +217,39 @@ expected values are hidden.
 record that says it is simulated or that a notebook wrote in local mode (rule
 3 of section 7.4.1). Nothing has to be typed when a run is recorded: the
 next call of `tools/results.py` replaces the expected values of that block
-and removes its marks. `data/expected.json` holds the expected values. They
+and takes the words out of its captions and sentences. `data/expected.json` holds the expected values. They
 come from a model of the two pairs and none of them is a measurement. They
 never go into `benchmarks/results/`.
 
-In running text, `\rv{name}` prints a number of the results (a blank, a
-starred expected value, or the measured value), `\rf{name}` the reference to
-a figure or to its placeholder, and `\rvexplain` the sentence "Values with a
-star are expected values from a model of the testbed and have not been
-measured.", which is empty once no expected value is left. The marks do not
-depend on `\shownotesfalse`.
+In running text, `\rv{name}` prints a number of the results (a blank, the
+value that the model predicts, or the measured value), and `\rf{name}` the
+reference to a figure or to its placeholder. `\ifexpected{block}{A}{B}`
+prints A while the values of a block (R1, E1 to E8) are predictions and B
+otherwise: the sentences that quote such a value use it to say "In the
+model", and the abstract, chapters 1, 7, 8 and 10 and appendix A use it to
+say that no run on the servers is recorded.
 
-The marks take no room in a table or a figure. In a table the star has no
-width (`\rvstarflat`, set for every `tabular` in `thesis-macros.tex`), and
-the words inside a chart sit in the plot area. Each of the 27 generated
-tables and charts has the same size with and without its marks, measured on
-December 4. Before that change the stars made Table 8.12 two lines taller,
-and a legend entry made the figure of the connector path 15 mm wider. The
-words in a caption are text: five captions are one line longer with them.
+The label is two words of a caption, so a table or a figure has the same
+size in both states. The first form of the mark (a star on every number, a
+note under every table, a label inside every plot, and the sentence
+"Expected values, not measured.") was dropped on December 4: the stars made
+Table 8.12 two lines taller, and a legend entry made the figure of the
+connector path 15 mm wider.
 
-A generated file can also be edited by hand, to type a measured number over
-an expected one and delete its star. `figures/gen/written.json` records what
-the program wrote. The program stops before it writes over a file that was
-changed since, and `--overwrite` replaces it. `--status` counts the stars in
-the files as they are and names a number that lost its star without being
-changed. `FINISHING.md` (sections 1 and 5) lists the files and what to type.
+A generated file can also be edited by hand, to type measured numbers over
+the predicted ones and take the words out of the caption.
+`figures/gen/written.json` records what the program wrote. The program
+stops before it writes over a file that was changed since, and
+`--overwrite` replaces it. `--status` counts the captions that still say
+"model prediction" and names a file that lost the words while its numbers
+are unchanged. `FINISHING.md` (sections 1 and 5) lists the files and what to
+type.
+
+The star notes of the earlier drafts are gone from the PDF, except the four
+placeholders of the front matter. A note that stated a fact is a sentence of
+the text, and the tasks are listed in `OPEN.md`. The captions no longer name
+results files: the table of files in appendix A names the file behind each
+table and figure.
 
 Three pieces of text exist only while expected values are shown, and are
 written by the program: one paragraph in section 7.4.1 that says what a
@@ -257,7 +265,7 @@ the home pair have to be added before their runs.
 
 `python3 tools/results.py --status` says which run has a results file,
 which records were refused and why, how many cells of each table are filled,
-how many stars would be written, and whether `figures/gen/` is what the
+how many tables and figures are named a model prediction, and whether `figures/gen/` is what the
 program writes now. `--check` is the same and exits with 1 while a value of
 the model could still reach `main`. `FINISHING.md` is the list of steps from
 this draft to the copy on `main`.
@@ -280,9 +288,10 @@ link baselines (run R1) into the record that the program reads.
 | Section 8.15.2 | written: one reading for each part of the transport, with the summary figure and the figure of the connector path |
 | Abstract, sections 10.1 and 10.3 | the blanks are `\rv` values. Two sentences on the 2,048-token prompt were reworded for the reason given under section 8.14 |
 
-**Pages.** 178 pages, 159 counted, nine over. Built on TeX Live 2026 only
-(December 4, 2026), with no LaTeX or BibTeX warnings and no overfull lines.
-With expected values hidden the same sources give 175 pages, 156 counted.
+**Pages.** 178 pages, 158 counted, eight over (the build of December 4, 2026,
+after the notes, the two placeholder boxes and section 7.4.6 went and section
+2.1.1 came in). Built on TeX Live 2026 only, with no LaTeX or BibTeX warnings
+and no overfull lines.
 About three pages are the eleven figures in place of thirteen smaller boxes,
 about two the four new figures and the longer lists of figures, and about
 four the new text. What can give pages back: the list of symbols (two) and
@@ -359,10 +368,12 @@ that first names it.
 
 The text is written as the finished thesis would read. It has no outline
 section, no section on withdrawn results or corrections, and no paragraph
-that tells the reader what is missing. Where something is missing, the place
-holds a blank, an empty table cell or a placeholder figure, and a note marked
-with a star says what it waits for. **Nothing else in the PDF uses the
-character `*`, so a search for `*` finds every note.** This build has 53.
+that tells the reader what is missing. Since December 4, 2026 the text also
+carries no working notes: a value that no run gave is a model prediction and
+its table or figure says so in the caption, a fact that a note stated is a
+sentence, and the tasks are in `OPEN.md`. Four notes with a star remain, the
+placeholders of the front matter. **Nothing else in the PDF uses the
+character `*`, so a search for `*` finds them.**
 
 | Command | Prints | Used for |
 |---|---|---|
@@ -431,7 +442,7 @@ Chapter 5 states how the parts are connected today, as read from the code:
 - the sender of the connector has one queue for both classes;
 - the decode side does not wait for the end-of-request marker.
 
-A star note in section 5.1 asks for this check. If any of these changes in
+`OPEN.md` (section 5.1) asks for this check. If any of these changes in
 the code, change section 5.1, the subsection "Where the Classes Separate on
 the Serving Path", the limitations in section 8.15 and the first and second
 items of the future work.
@@ -464,7 +475,7 @@ paragraphs of section 5.6, the sentence on NUMA in the limitations (section
 8.15.3) and the last sentence of the third item of the future work. The
 sentence "Servers 2, 3 and 4 have one processor socket each" rests on the
 processors in `tab:servers`; the number of nodes that Linux reports on each
-server is the record the star note waits for.
+server is a record that `OPEN.md` (section 5.6) waits for.
 
 ## Switches
 
@@ -476,10 +487,9 @@ server is the record the star note waits for.
 - The list of symbols (`chapters/00-symbols.tex`, two pages) is included by
   the two lines after the list of terms in `chapters/00-front.tex`. Remove
   them if the pages are needed.
-- `\shownotesfalse` in `thesis-macros.tex` hides the star notes in the text
-  and under the tables. Use it only to check the page count: the blanks, the
-  empty cells and the placeholder figures stay, and so do the stars and the
-  captions of expected values.
+- `\shownotesfalse` in `thesis-macros.tex` hides the star notes, of which
+  only the four placeholders of the front matter are left. The captions of
+  model predictions do not depend on it.
 - `python3 tools/results.py --expected hide` rebuilds `figures/gen/` without
   expected values (see "Version 17").
 - `pdfstandard = ua-1, pdfversion = 1.7` in `thesis.tex`, if a checker only
@@ -509,8 +519,8 @@ server is the record the star note waits for.
   it, in the hardware of the testbed (chapter 7) and in the results
   (chapter 8).
 - No paragraph narrates a missing result, a withdrawn result or a correction.
-  A correction is made in the text; what cannot be settled yet is a blank or
-  an empty cell with a star note.
+  A correction is made in the text; what cannot be settled yet is said in one
+  plain sentence where it matters, and the task is in `OPEN.md`.
 - The machines are server 1 to server 4. Host names appear only inside file
   names.
 - No bold type and no bullet lists in the text. A point is made in a
@@ -601,7 +611,7 @@ cited in sections 4.2.3 and 9.4. Its record was read at OSTI (identifier
 wiki of the UCX project. The slides themselves could not be fetched. Their
 cover sheet, the overview and the slide on the differences between the two
 interfaces were read through a search index, so the thesis says only that
-the two interfaces were compared in the talk, and a star note in section 9.4
+the two interfaces were compared in the talk, and `OPEN.md` (section 9.4)
 asks for the slides to be read in full. They are at
 https://www.osti.gov/servlets/purl/1312637.
 

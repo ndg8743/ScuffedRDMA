@@ -1,18 +1,17 @@
 % Written by tools/results.py. Once this file is edited by hand, the program leaves it as it is (FINISHING.md, section 1).
 \begin{table}[htbp]
   \centering
-  \caption[E7: Split serving on one GPU against a single instance]{E7: Split serving on one GPU against a single instance: agreement of the generated tokens, median time to first token and median inter-token latency in milliseconds, and the time spent in copies and codec per layer. Prompts of 2{,}048 tokens. Expected values, not measured.}
+  \caption[E7, model prediction: Split serving on one GPU against a single instance]{E7, model prediction: Split serving on one GPU against a single instance: agreement of the generated tokens, median time to first token and median inter-token latency in milliseconds, and the time spent in copies and codec per layer. Prompts of 2{,}048 tokens.}
   \label{tab:e7}
   \small
   \begin{tabular}{L{5.2cm}L{2.2cm}L{1.9cm}L{1.9cm}L{2.4cm}}
     \toprule
     Setup & Tokens agree & First token & Inter-token & Copy and codec per layer \\
     \midrule
-    Single instance & reference & 76.6\rvstar & 4.38\rvstar & no transfer \\
-    Split, connector, raw codec & not estimated\rvstar & 240\rvstar & 4.38\rvstar & 7.00\rvstar \\
-    Split, connector, quantizer codec & not estimated\rvstar & 25{,}590\rvstar & not estimated\rvstar & not estimated\rvstar \\
-    Split, NIXL connector & not estimated\rvstar & 135\rvstar & 4.38\rvstar & not estimated\rvstar \\
+    Single instance & reference & 76.6 & 4.38 & no transfer \\
+    Split, connector, raw codec & not estimated & 240 & 4.38 & 7.00 \\
+    Split, connector, quantizer codec & not estimated & 25{,}590 & not estimated & not estimated \\
+    Split, NIXL connector & not estimated & 135 & 4.38 & not estimated \\
     \bottomrule
   \end{tabular}
-  \par\smallskip\fixnote{Waiting for results from E7 (run R6). The values shown are expected values from a model of the testbed, not measurements. Whether the tokens agree has no expected value.}
 \end{table}

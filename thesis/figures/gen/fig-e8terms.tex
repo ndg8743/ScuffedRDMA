@@ -1,9 +1,8 @@
 % Written by tools/results.py. Once this file is edited by hand, the program leaves it as it is (FINISHING.md, section 1).
 \begin{figure}[htbp]
   \centering
-  \thesislognote{Waiting for results from E8 (run R7). (figure with expected values: E8: The three terms of the time to first token)}
   \begin{tikzpicture}[diagram,
-    alt={Stacked bar chart of the three terms of the time to first token in milliseconds for the connector over libfabric verbs, by prompt length: 128, 512, 1,024, 2,048 and 4,096 tokens. Prefill: 42.8, 69.3, 105, 178, 336. Cache transfer: 18.4, 28.4, 42.8, 71.0, 129. First decode step: 7.45, 7.49, 7.55, 7.65, 7.85. A black bar across each column marks the wire time of the cache at 10 gigabits per second: 8.56, 34.2, 68.5, 137, 274. All values in this chart are expected values, not measurements.}]
+    alt={Stacked bar chart of the three terms of the time to first token in milliseconds for the connector over libfabric verbs, by prompt length: 128, 512, 1,024, 2,048 and 4,096 tokens. Prefill: 42.8, 69.3, 105, 178, 336. Cache transfer: 18.4, 28.4, 42.8, 71.0, 129. First decode step: 7.45, 7.49, 7.55, 7.65, 7.85. A black bar across each column marks the wire time of the cache at 10 gigabits per second: 8.56, 34.2, 68.5, 137, 274. All values in this chart are predicted by a model of the testbed; none is measured.}]
   \begin{axis}[thesis chart, height=5.6cm, ybar stacked, bar width=16pt, symbolic x coords={128,512,1024,2048,4096}, xtick=data,
       xticklabels={128, 512, {1,024}, {2,048}, {4,096}}, xlabel={Prompt length (tokens)}, ylabel={Time (ms)},
       ymin=0, enlarge x limits=0.14, legend style={at={(0.5,0)}, anchor=north, yshift=-13.0mm, legend columns=4, /tikz/every even column/.append style={column sep=10pt}}]
@@ -15,9 +14,9 @@
     \addlegendentry{First decode step}
     \addplot[only marks, mark=-, mark size=11pt, line width=1.4pt, draw=dInk, stack plots=false] coordinates {(128,8.55654) (512,34.2262) (1024,68.4524) (2048,136.905) (4096,273.809)};
     \addlegendentry{Wire time of the cache at 10 Gb/s}
-    \node[small text, anchor=north west, fill=white, fill opacity=0.85, text opacity=1] at (rel axis cs:0.015,0.97) {\textbf{*}\,expected, not measured};
+    
   \end{axis}
 \end{tikzpicture}
-  \caption[E8: The three terms of the time to first token]{E8: The three terms of \cref{eq:ttft} for the connector over libfabric verbs, by prompt length. The black bar is the wire time of the cache (\cref{tab:bounds}). The connector sends during the prefill pass, so the bar is read against the whole column. Expected values, not measured.}
+  \caption[E8, model prediction: The three terms of the time to first token]{E8, model prediction: The three terms of \cref{eq:ttft} for the connector over libfabric verbs, by prompt length. The black bar is the wire time of the cache (\cref{tab:bounds}). The connector sends during the prefill pass, so the bar is read against the whole column.}
   \label{fig:e8-terms}
 \end{figure}

@@ -1,19 +1,18 @@
 % Written by tools/results.py. Once this file is edited by hand, the program leaves it as it is (FINISHING.md, section 1).
 \begin{table}[htbp]
   \centering
-  \caption[E3: Tail latency of hot writes with and without a cold stream]{E3: 99th percentile round trip of 64-byte hot writes in microseconds, without and with a stream of 1 MiB cold writes, and the cold throughput. Expected values, not measured.}
+  \caption[E3, model prediction: Tail latency of hot writes with and without a cold stream]{E3, model prediction: 99th percentile round trip of 64-byte hot writes in microseconds, without and with a stream of 1 MiB cold writes, and the cold throughput.}
   \label{tab:e3}
   \small
   \begin{tabular}{L{5.4cm}L{2.2cm}L{2.4cm}L{1.6cm}L{2.0cm}}
     \toprule
     Stack and endpoints & Hot 99th, no cold & Hot 99th, 1 MiB cold & Penalty & Cold MB/s \\
     \midrule
-    Raw verbs, one queue pair & 81.0\rvstar & 6{,}850\rvstar & 90.3\rvstar & 1{,}225\rvstar \\
-    Raw verbs, two queue pairs & 81.0\rvstar & 77.0\rvstar & 0.98\rvstar & 1{,}225\rvstar \\
-    libfabric connected, one endpoint & 81.2\rvstar & 6{,}851\rvstar & 89.8\rvstar & 1{,}225\rvstar \\
-    libfabric connected, two endpoints & 81.2\rvstar & 77.3\rvstar & 0.98\rvstar & 1{,}225\rvstar \\
-    libfabric reliable-datagram (rxm), two endpoints & 82.0\rvstar & 79.7\rvstar & 0.98\rvstar & 1{,}225\rvstar \\
+    Raw verbs, one queue pair & 81.0 & 6{,}850 & 90.3 & 1{,}225 \\
+    Raw verbs, two queue pairs & 81.0 & 77.0 & 0.98 & 1{,}225 \\
+    libfabric connected, one endpoint & 81.2 & 6{,}851 & 89.8 & 1{,}225 \\
+    libfabric connected, two endpoints & 81.2 & 77.3 & 0.98 & 1{,}225 \\
+    libfabric reliable-datagram (rxm), two endpoints & 82.0 & 79.7 & 0.98 & 1{,}225 \\
     \bottomrule
   \end{tabular}
-  \par\smallskip\fixnote{Waiting for results from E3 (run R2). The values shown are expected values from a model of the testbed, not measurements.}
 \end{table}

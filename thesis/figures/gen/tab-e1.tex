@@ -1,19 +1,18 @@
 % Written by tools/results.py. Once this file is edited by hand, the program leaves it as it is (FINISHING.md, section 1).
 \begin{table}[htbp]
   \centering
-  \caption[E1: One-way latency of small writes by stack]{E1: One-way latency of small writes in microseconds. Expected values, not measured.}
+  \caption[E1, model prediction: One-way latency of small writes by stack]{E1, model prediction: One-way latency of small writes in microseconds.}
   \label{tab:e1}
   \small
   \begin{tabular}{L{5.6cm}L{1.6cm}L{1.6cm}L{1.6cm}L{1.6cm}}
     \toprule
     Stack & 64 B median & 64 B 99th & 4 KB median & 4 KB 99th \\
     \midrule
-    Raw verbs, lab pair & 21.8\rvstar & 39.5\rvstar & 26.7\rvstar & 44.3\rvstar \\
-    libfabric, connected endpoints, lab pair & 22.1\rvstar & 39.6\rvstar & 27.0\rvstar & 44.4\rvstar \\
-    libfabric, reliable-datagram endpoints (rxm), lab pair & 22.7\rvstar & 40.3\rvstar & 27.4\rvstar & 45.4\rvstar \\
-    Raw verbs, home pair & 0.89\rvstar & 1.59\rvstar & 1.78\rvstar & 2.46\rvstar \\
-    libfabric, connected endpoints, home pair & 1.16\rvstar & 1.93\rvstar & 2.06\rvstar & 2.90\rvstar \\
+    Raw verbs, lab pair & 21.8 & 39.5 & 26.7 & 44.3 \\
+    libfabric, connected endpoints, lab pair & 22.1 & 39.6 & 27.0 & 44.4 \\
+    libfabric, reliable-datagram endpoints (rxm), lab pair & 22.7 & 40.3 & 27.4 & 45.4 \\
+    Raw verbs, home pair & 0.89 & 1.59 & 1.78 & 2.46 \\
+    libfabric, connected endpoints, home pair & 1.16 & 1.93 & 2.06 & 2.90 \\
     \bottomrule
   \end{tabular}
-  \par\smallskip\fixnote{Waiting for results from E1 (run R2). The values shown are expected values from a model of the testbed, not measurements.}
 \end{table}

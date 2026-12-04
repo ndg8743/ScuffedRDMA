@@ -255,15 +255,17 @@
 % Values, tables and charts of the transport runs, written by tools/results.py
 % into figures/gen/. \rv{name} prints a value that a sentence quotes. While
 % its run has no results file it prints a blank, or, when expected values are
-% shown, the expected value with a star: the star is the mark of the notes, so
-% a search for it finds every value that a run still has to replace.
-\newcommand{\rvstar}{\textsuperscript{\textbf{*}}}
-% In a table the star takes no width, so a cell breaks its lines and a row has
-% its height as if the star were not there. A measured number typed in place
-% of an expected one, with its \rvstar deleted, therefore moves nothing else
-% in the table.
-\newcommand{\rvstarflat}{\leavevmode\rlap{\textsuperscript{\textbf{*}}}}
-\AddToHook{env/tabular/begin}{\let\rvstar\rvstarflat}
+% shown, the value that the model predicts. \ifexpected{block}{A}{B} prints A
+% while the values of that block (R1, E1 to E8) are predictions and B
+% otherwise, so that a sentence which quotes such a value says that the model
+% predicts it. A table or figure of predicted values says so in its caption.
+\newcommand{\rvpickfirst}[2]{#1}
+\newcommand{\rvpicksecond}[2]{#2}
+\makeatletter
+\newcommand{\ifexpected}[1]{%
+  \ifcsname rvif@#1\endcsname\expandafter\@firstoftwo\else\expandafter\@secondoftwo\fi
+  {\csname rvif@#1\endcsname}{\rvpicksecond}}
+\makeatother
 \newcommand{\rv}[1]{\csname rv@#1\endcsname}
 \newcommand{\rf}[1]{\csname rf@#1\endcsname}
 \newcommand{\Rf}[1]{\csname Rf@#1\endcsname}

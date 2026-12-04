@@ -1,19 +1,18 @@
 % Written by tools/results.py. Once this file is edited by hand, the program leaves it as it is (FINISHING.md, section 1).
 \begin{table}[htbp]
   \centering
-  \caption[E5: Latency and instructions per operation for five completion signals]{E5: One-way latency of 64-byte writes in microseconds and user-space instructions per posted operation, for five completion signals. Expected values, not measured.}
+  \caption[E5, model prediction: Latency and instructions per operation for five completion signals]{E5, model prediction: One-way latency of 64-byte writes in microseconds and user-space instructions per posted operation, for five completion signals.}
   \label{tab:e5}
   \small
   \begin{tabular}{L{5.2cm}L{1.7cm}L{1.7cm}L{1.7cm}L{3.0cm}}
     \toprule
     Mechanism & Median & 99th & 99.9th & Instructions per operation \\
     \midrule
-    Completion with immediate data & 22.1\rvstar & 39.6\rvstar & 61.4\rvstar & not estimated\rvstar \\
-    Flag in the payload & 21.8\rvstar & 39.4\rvstar & 61.1\rvstar & not estimated\rvstar \\
-    Sentinel write & 25.8\rvstar & 44.5\rvstar & 64.9\rvstar & not estimated\rvstar \\
+    Completion with immediate data & 22.1 & 39.6 & 61.4 & not estimated \\
+    Flag in the payload & 21.8 & 39.4 & 61.1 & not estimated \\
+    Sentinel write & 25.8 & 44.5 & 64.9 & not estimated \\
     Remote-write counter & \multicolumn{4}{l}{no counter on the verbs provider (\cref{sec:providers})} \\
-    Write, then read & 55.3\rvstar & 84.1\rvstar & 120\rvstar & not estimated\rvstar \\
+    Write, then read & 55.3 & 84.1 & 120 & not estimated \\
     \bottomrule
   \end{tabular}
-  \par\smallskip\fixnote{Waiting for results from E5 (run R2). The values shown are expected values from a model of the testbed, not measurements. The instructions per operation have no expected value.}
 \end{table}

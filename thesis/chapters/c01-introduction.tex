@@ -8,10 +8,10 @@ phases load a GPU in different ways, so serving systems increasingly run them
 on different machines, which means that the cache must cross a network
 between them. In a data center that network is built for the purpose, with
 hundred-gigabit links, network cards that move data without involving the
-operating system, and GPUs into which those cards can write directly. A
-university laboratory with two GPU machines and ordinary Ethernet has none
-of these, and in this thesis we ask what can be achieved in less ideal
-network situations.
+operating system, and GPUs into which those cards can write directly. Two GPU
+servers on commodity Ethernet have none of these. In this thesis we ask:
+when prefill and decode run on separate machines, what does the split cost,
+and how much of that cost can the transport remove?
 
 The question has a history, as each mechanism used in the later chapters
 removes a limit that an earlier generation of machines exposed, and that
@@ -245,6 +245,15 @@ InfiniBand and Hewlett Packard Enterprise through Slingshot, while standard
 Ethernet has taken most of the networks built for machine learning
 \citep{delloro2026ethernet}.
 
+The processor changed in the same years. The graphics card, built to apply
+one small program to millions of pixels, became a general-purpose parallel
+machine when NVIDIA announced CUDA in November 2006 \citep{nvidia2026cuda20},
+and six years later a neural network trained on two such cards won an
+image-recognition benchmark by a wide margin \citep{krizhevsky2017}. The
+arithmetic of machine learning has run on GPUs since then, and the libraries
+built on CUDA have come to include the communication between GPUs as well
+(\cref{sec:cuda-layers}).
+
 What survived every change of fabric is the programming model. The one-sided
 operation that Cray built into the T3D, and that InfiniBand standardized as
 remote direct memory access, was carried over Ethernet almost unchanged, and
@@ -255,9 +264,9 @@ built on those semantics is therefore not tied to one fabric. Language-model
 inference has arrived at the third stage of the bottleneck quickly: a single
 GPU does the arithmetic, the working state of the model lives in the memory
 of that GPU, and when the work is split across two servers the state has to
-cross from one memory to the other. In a national laboratory the link between them is InfiniBand or Slingshot,
-whereas in a university laboratory it is commodity Ethernet between two
-machines that were bought for other reasons, which is the setting we study.
+cross from one memory to the other. In a national laboratory the link between them is InfiniBand or Slingshot.
+Between two servers that were bought for other reasons it is commodity
+Ethernet, which is the setting we study.
 
 \section{Motivation and Contributions}
 \label{sec:contributions}
@@ -270,7 +279,8 @@ complete, the credits that allow the sender to continue, and the small
 updates of a running request. If both kinds share one queue, the short
 messages wait behind the long ones, and a message of a few bytes can be
 delayed by milliseconds on a link that could have delivered it in
-microseconds. We ask whether treating the two kinds differently helps on
+microseconds. The question of the thesis is what the split costs, and
+whether treating the two kinds differently reduces that cost on
 commodity hardware: giving each kind its own connection, choosing a route for
 each transfer, compressing the bulk data when the link is busy, and moving it to disk when memory is short. Three research questions
 follow from it.
@@ -303,8 +313,9 @@ relative to the 16-bit format while the most-attended positions agree 91
 percent of the time, the decompression of that format on a GPU, and the
 storage tier. The second concerns the transport, with eight experiments that
 measure latency and throughput on both pairs of servers, from the cost of a
-single small message to the time to first token of a split request. \waiting{results from E3 and E8: add the two headline
-numbers here} One limit is stated here and again in \cref{sec:overview}: on the serving
+single small message to the time to first token of a split request.\ifexpected{E3}{ For these
+experiments no run on the servers is recorded, and \cref{ch:results} gives what a model of the
+testbed predicts for them, named as such in every table and figure.}{} One limit is stated here and again in \cref{sec:overview}: on the serving
 path the class of a transfer follows from its size, and the learned
 classifier, the rule tree and the storage tier are evaluated separately.
 

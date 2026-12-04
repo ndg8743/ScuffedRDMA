@@ -3,12 +3,15 @@
 
 The results are reported in the order of the argument, under the rules of
 the previous chapter. The first
-sections concern the bytes themselves, and each names the file from which
-its numbers come: the quantizer on the cache of a real model and across
-model families, its decompression on a GPU, and the storage tier. The
+sections concern the bytes themselves: the quantizer on the cache of a real
+model and across model families, its decompression on a GPU, and the storage
+tier. \Cref{tab:files} lists the file from which each takes its numbers. The
 sections that follow concern the transport, from a Python implementation of
 the pool on a loopback device and the baselines of the two links to the
-eight experiments of \cref{sec:experiments}. \Cref{ch:discussion} then
+eight experiments of \cref{sec:experiments}.\ifexpected{E3}{ For the link
+baselines and the eight experiments no run on the servers is recorded. Their
+tables and figures give what the model of \cref{sec:rules} predicts, and each
+is named a model prediction in its caption.}{} \Cref{ch:discussion} then
 discusses what the results allow us to state.
 
 \section{The Quantizer on a Real Model's Cache}
@@ -28,7 +31,7 @@ highest-scoring positions were compared.
 
 \begin{table}[htbp]
   \centering
-  \caption[Quantizer on the Granite 3.3 2B cache at 3 bits per coordinate]{Quantizer on the Granite 3.3 2B cache, 3 bits per coordinate, 256-bit sketch, 40 layers. Source: \nolinkurl{scuffed_quant_llm.json}.}
+  \caption[Quantizer on the Granite 3.3 2B cache at 3 bits per coordinate]{Quantizer on the Granite 3.3 2B cache, 3 bits per coordinate, 256-bit sketch, 40 layers.}
   \label{tab:quant}
   \small
   \begin{tabular}{L{8.6cm}L{4.6cm}}
@@ -62,7 +65,7 @@ highest-scoring positions were compared.
       \node[small text, anchor=south west] at (axis cs:0.5,97.2) {dashed line: mean, 91.1\%};
     \end{axis}
   \end{tikzpicture}
-  \caption[Top-8 overlap by layer after quantization]{Top-8 overlap by layer after quantization. Each point is one layer; the data are in \nolinkurl{scuffed_quant_llm.json}.}
+  \caption[Top-8 overlap by layer after quantization]{Top-8 overlap by layer after quantization. Each point is one layer.}
   \label{fig:quant-layers}
 \end{figure}
 
@@ -82,12 +85,9 @@ is an easier test than top 8 of thousands. The query is a key, not a real
 query vector from a following token. The cache was held in 32-bit floating
 point, while the serving engine uses a 16-bit format. Moreover, overlap of
 attention positions is a proxy for the text that the model then produces.
-\Cref{fig:pending-quant-long} repeats the measurement without the last four
-limits, on prompts of 512 to 4,096 tokens.
-
-\fixnote{Fix in the repository: \nolinkurl{benchmark_scuffed_quant_llm.py} divides the 16-bit size by the ratio against 32-bit, so the field \nolinkurl{kv_compressed_bytes} of \nolinkurl{scuffed_quant_llm.json} is half the true value. The sizes in \cref{tab:quant} are computed from the packed format.}
-
-\pendingfigure{fig:pending-quant-long}{Quantizer on long prompts with real queries}{results from the quantizer on long prompts (run R4)}{Run notebook 05_scuffedquant in cluster mode on server 2, or notebook 08_local_gpu on one GPU machine, with prompts of 512, 2048 and 4096 tokens ;; Use the query vectors of the next tokens, not the last key, and keep the cache in bfloat16 ;; Add one output measure: the fraction of greedy tokens that match the uncompressed run over 256 generated tokens ;; Repeat over at least 20 prompts and report the spread ;; Results go to benchmarks/results/scuffedquant/ and the figure replaces this box}
+A measurement without the last four limits, on prompts of 512 to 4,096
+tokens, is future work (\cref{sec:future}). The sizes in \cref{tab:quant} are
+computed from the packed format.
 
 \FloatBarrier
 \section{The Quantizer Across Model Families}
@@ -98,7 +98,7 @@ families, on servers 1 and 2. \Cref{tab:arch} gives the 3-bit results.
 
 \begin{table}[htbp]
   \centering
-  \caption[Quantizer at 3 bits on four models]{Quantizer at 3 bits on four models. Overlap is top-8 agreement on server 1 and on server 2. Source: \nolinkurl{benchmarks/results/test_arch/}.}
+  \caption[Quantizer at 3 bits on four models]{Quantizer at 3 bits on four models. Overlap is top-8 agreement on server 1 and on server 2.}
   \label{tab:arch}
   \small
   \begin{tabular}{L{4.6cm}L{2.1cm}L{2.0cm}L{2.2cm}L{2.2cm}}
@@ -135,8 +135,6 @@ measure is on a sequence of 18 tokens.
 
 \input{figures/gen/fig-arch}
 
-\fixnote{Fix in the repository: the files behind the last row are named \code{mamba3} and carry that architecture label, although the model that ran was \code{state-spaces/mamba-130m-hf}.}
-
 \FloatBarrier
 \section{Decompression on the GPU}
 \label{sec:res-decomp}
@@ -164,7 +162,7 @@ the GPU with expanding them on the processor.
       \legend{{GPU, server 1}, {GPU, server 2}, {Processor, server 1}, {Processor, server 2}}
     \end{loglogaxis}
   \end{tikzpicture}
-  \caption[Time to decompress 3-bit vectors on the GPU and on the processor]{Time to decompress 3-bit vectors on the GPU and on the processor. Source: \nolinkurl{cerberus_gpu_decompress.json} and \nolinkurl{chimera_gpu_decompress.json} (the files carry host names; they are servers 1 and 2).}
+  \caption[Time to decompress 3-bit vectors on the GPU and on the processor]{Time to decompress 3-bit vectors on the GPU and on the processor.}
   \label{fig:decomp}
 \end{figure}
 
@@ -203,7 +201,7 @@ server 2.
       \legend{Write with flush, Read}
     \end{axis}
   \end{tikzpicture}
-  \caption[Storage tier throughput against batch size on server 2]{Storage tier throughput against batch size on server 2. Source: \nolinkurl{chimera_storage_spill.json}. One run per point.}
+  \caption[Storage tier throughput against batch size on server 2]{Storage tier throughput against batch size on server 2. One run per point.}
   \label{fig:nvme}
 \end{figure}
 
@@ -218,12 +216,10 @@ and not the unbatched one. Reads improve with batching up to 20 blocks
 and then drop by half at 50, which this sweep does not explain.
 
 Each point is one run without a repeat, so the numbers should be read as a
-shape and not as the performance of the drive, and \cref{fig:pending-nvme}
-repeats the sweep with five runs per point.
-
-\fixnote{The sweep above wrote to a temporary directory and did not record the drive or the file system, so it is not certain that the writes reached the NVMe drive. Run R3 replaces it; remove this note with the old figure.}
-
-\pendingfigure{fig:pending-nvme}{Storage tier sweep on the NVMe drive with repeats}{results from the storage sweep on the NVMe drive with repeats (run R3)}{Run notebook 07_storage_tier in cluster mode on server 2 with SPILL_DIR set to a directory on the NVMe drive, for example /mnt/nvme/scuffed-spill ;; Record the drive model, file system and mount options in the result (lsblk, findmnt) ;; Sweep batch sizes 1, 2, 5, 10, 20, 50 for each block size, five runs per point, once with direct I/O and once without ;; Plot the median with the range, and refit the two-parameter model ;; Results go to benchmarks/results/storage_tier/}
+shape and not as the performance of the drive. The sweep wrote to a temporary
+directory and did not record the drive or the file system, so it is not
+certain that the writes reached the NVMe drive. A sweep on the drive itself,
+with five runs per point, is future work (\cref{sec:future}).
 
 \FloatBarrier
 \section{A Python Pool on a Loopback Device}
@@ -235,7 +231,7 @@ operations of which half were 256-byte writes and half were 1 MiB writes.
 
 \begin{table}[htbp]
   \centering
-  \caption[Python pool, Soft-RoCE loopback, 1,000 operations]{Python pool, Soft-RoCE loopback, 1,000 operations. Latency of the 256-byte writes in microseconds, and the median of the 1 MiB writes. Source: \nolinkurl{aggregate_results.json}.}
+  \caption[Python pool, Soft-RoCE loopback, 1,000 operations]{Python pool, Soft-RoCE loopback, 1,000 operations. Latency of the 256-byte writes in microseconds, and the median of the 1 MiB writes.}
   \label{tab:loopback}
   \small
   \begin{tabular}{L{4.6cm}L{1.9cm}L{1.9cm}L{1.9cm}L{2.6cm}}
@@ -247,10 +243,11 @@ operations of which half were 256-byte writes and half were 1 MiB writes.
     Two queue pairs with the controller & 14.51 & 18.47 & 23.18 & 2,769 \\
     \bottomrule
   \end{tabular}
-  \par\smallskip{\raggedright\fixnote{Rerun at the current commit and replace this table: these values were taken before the benchmark checked the status of every completion (\cref{sec:rules}).}\par}
 \end{table}
 
-These numbers describe the cost of one operation on a software RDMA device
+The values of \cref{tab:loopback} were taken before the benchmark checked the
+status of every completion, so they do not meet rule 2 of \cref{sec:rules}
+and are shown as an indication. They describe the cost of one operation on a software RDMA device
 and say nothing about head-of-line blocking, because the benchmark sent one
 operation at a time and waited for it, so no small write ever stood behind a
 large one. Three observations follow from the run. First, a 1 MiB write over a looped-back
@@ -276,7 +273,7 @@ at the level of raw verbs, so that every later result can be read against
 what the link itself delivers. Two baselines are needed, one for each pair
 of servers, and the processor load recorded with them tests the expectation
 that on Soft-RoCE the processor, not the cable, is the limit.
-\Cref{tab:baseline} holds the numbers, and \cref{tab:bounds} gives the lower
+\Cref{tab:baseline} holds \ifexpected{R1}{the values that the model predicts for them}{the numbers}, and \cref{tab:bounds} gives the lower
 bounds that follow from the link rate alone, which are the reference for
 every table that follows.
 
@@ -448,7 +445,7 @@ of the connector, through our connector against NIXL.
 \section{Discussion}
 \label{ch:discussion}
 
-The results are now read together: what they establish, what the transport
+The results are read together here: what they establish, what the transport
 measurements add to them, where the conclusions could be wrong, and what
 follows for a small laboratory.
 
@@ -469,17 +466,16 @@ cache 91 percent of the time on average (\cref{sec:res-quant}). Expanding the
 packed cache on the receiving GPU takes tens of milliseconds for a hundred
 thousand vectors (\cref{sec:res-decomp}). However, agreement of attended
 positions is a proxy for what the model writes, so this result is a bound on
-size, and a recommendation rests on the generated text
-(\cref{fig:pending-quant-long}).
+size, and a recommendation rests on the generated text, which was not
+evaluated.
 
 Order matters in a way that arithmetic can also bound. A 64-byte
 control message that arrives behind four queued 1 MiB blocks on a 10 gigabit
 link waits 3.4 ms in a first-in first-out queue (\cref{eq:fifo}), although
 its own transmission takes microseconds. The dual-endpoint pool exists to
-remove that wait. On the lab pair, the 99th percentile of the 64-byte round
+remove that wait. \ifexpected{E3}{In the model of the lab pair}{On the lab pair}, the 99th percentile of the 64-byte round
 trip under a stream of 1 MiB writes is \rv{e3-one}\us{} on one endpoint and
 \rv{e3-two}\us{} on two, against \rv{e3-none}\us{} with no stream (\cref{tab:e3}).
-\waiting{results from E3}
 
 Host staging is affordable on this link. With no GPU-direct path,
 each transfer is copied through host memory, and under the assumed copy rate
@@ -504,13 +500,13 @@ reached by 20 blocks.
 
 \Rf{summary} places the comparisons of the transport experiments on one
 scale, as the factor by which this work is ahead of or behind what it is
-compared with.\rvexplain{} One reading follows for each part of the transport.
-\waiting{results from E3 and E8: check each reading of this subsection against the measured values}
+compared with.\ifexpected{E3}{ The factors are those of the model, and each
+reading below is a reading of its predictions.}{} One reading follows for each part of the transport.
 
 \input{figures/gen/fig-summary}
 
 The separation of the classes acts on the order in which messages leave, and
-its effect is on the tail of the small messages. Under a stream of 1 MiB
+its effect is on the tail of the small messages. \ifexpected{E3}{In the model, under}{Under} a stream of 1 MiB
 writes, the 99th percentile of the 64-byte round trip on the lab pair is
 \rv{e3-pen-one} times its unloaded value on one endpoint and \rv{e3-pen-two}
 times on two, which puts the pool with two endpoints ahead by a factor of
@@ -525,18 +521,18 @@ the single send queue of the connector still stands above the pool
 (\cref{sec:connector}).
 
 The second implementation of the pool gives the price of a portable
-interface: a 64-byte write takes \rv{e1-fi}\us{} at the median through
+interface: \ifexpected{E1}{in the model }{}a 64-byte write takes \rv{e1-fi}\us{} at the median through
 libfabric and \rv{e1-verbs}\us{} on raw verbs on the lab pair, and
 \rv{e1-home-fi} and \rv{e1-home-verbs}\us{} on the home pair
 (\cref{tab:e1}). That difference is what a deployment pays per write for an
 interface that also runs on providers other than verbs. The blob channel
-adds flow control and reassembly to the cold class, and a 32 MiB blob takes
+adds flow control and reassembly to the cold class, and \ifexpected{E6}{in the model }{}a 32 MiB blob takes
 \rv{e6-blob} ms through it and \rv{e6-tcp} ms over a plain TCP stream, where
 the wire alone needs 27.4 ms (\cref{tab:e6,tab:bounds}).
 
 For the request as a user sees it, the split adds the saving of the layers
 to the prefill pass and the loading of the cache to the decode request, so
-for one request at a time it is a cost against one machine. A 4,096-token
+for one request at a time it is a cost against one machine. \ifexpected{E8}{In the model a}{A} 4,096-token
 prompt reaches its first token in \rv{e8-verbs} ms through the connector and
 in \rv{e8-single} ms on one machine, a factor of \rv{e8-over-single}
 (\cref{tab:e8}), and the transfer term is \rv{e8-share} percent of that time
@@ -566,7 +562,7 @@ shares processor cores with the benchmark. Results on Soft-RoCE therefore
 describe Soft-RoCE, and the home pair is included to bound how much of a
 result is due to the software device, although it has its own limit in the
 eight-lane slot. No experiment exercises the placement of the registered
-memory across NUMA nodes, since the servers recorded so far have one
+memory across NUMA nodes, since the servers of the testbed have one
 processor socket each (\cref{sec:numa}).
 
 The third group concerns the workload. The cache arithmetic and the

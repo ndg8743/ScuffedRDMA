@@ -21,8 +21,10 @@ properties on which the design relies. We also prove that a classifier based on 
 On the cache of a real model, the quantizer halves the number of bytes
 relative to 16-bit floating point, while the eight most-attended positions
 agree 91 percent of the time. GPU decompression and storage batching are
-measured. On the laboratory pair, the 99th percentile of a 64-byte message
+measured. \ifexpected{E3}{For the transport experiments no run on the servers
+is recorded, and the thesis reports what a model of the testbed predicts. In
+the model, on}{On} the laboratory pair, the 99th percentile of a 64-byte message
 under a stream of 1 MiB writes is \rv{e3-two} microseconds with one endpoint per
 class and \rv{e3-one} microseconds on a shared endpoint, and the transfer term
 accounts for \rv{e8m-share} percent of the time to first token for a prompt
-of 2,048 tokens.\rvexplain{} \waiting{results from E3 and E8} The algorithms are given as pseudocode with their proofs, together with the method by which every number is produced.
+of 2,048 tokens. The algorithms are given as pseudocode with their proofs, together with the method by which every number is produced.

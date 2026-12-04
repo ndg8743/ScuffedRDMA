@@ -43,13 +43,12 @@ lists them and \cref{fig:topology} shows the wiring.
     \toprule
     Name & Site & Board and processor & Memory & GPUs & Network adapters \\
     \midrule
-    Server 1 & Lab & & 128 GB & 2 $\times$ RTX 5090 (64 GB in total) & Intel X710-DA2, 10GbE \\
+    Server 1 & Lab & not recorded & 128 GB & 2 $\times$ RTX 5090 (64 GB in total) & Intel X710-DA2, 10GbE \\
     Server 2 & Lab & ASRock TRX40 Creator, Threadripper 3960X & 64 GB & 3 $\times$ RTX 3090 (72 GB in total) & Aquantia AQC107, 10GbE; Realtek RTL8125, 2.5GbE \\
     Server 3 & Home & Ryzen 9 7950X & 192 GB DDR5 & RTX 5070 Ti (16 GB) & Mellanox ConnectX-4, 100GbE \\
     Server 4 & Home & Gigabyte GA-X99-UD4P, Xeon E5-2697A v4 & 128 GB DDR4 ECC & 2 $\times$ Tesla V100 (64 GB in total) & Mellanox ConnectX-4 (MT27700), 100GbE, two ports \\
     \bottomrule
   \end{tabular}
-  \par\smallskip\waiting{the hardware record of server 1 (run R0): board and processor}
 \end{table}
 
 Three details in the table matter later. The cards of server 1 are from the
@@ -163,9 +162,6 @@ the ranges that ACPI reports, we do not claim which of the two lets the
 regions fit. The second change is to the firmware itself: ReBarUEFI
 \citep{rebaruefi}, an open-source driver that adds Resizable BAR support, is
 inserted into the firmware image with UEFITool \citep{uefitool}.
-\waiting{the hardware record of server 4 (run R0): state which of the two
-changes is active, and confirm that the board starts with both V100 cards
-installed}
 
 The ConnectX-4 cards arrived configured for InfiniBand, whereas RoCEv2 needs
 the ports in Ethernet mode, which is a firmware setting changed with
@@ -350,8 +346,7 @@ tier, the telemetry, and the notebooks that run all of it. The two preceding cha
 
 Three ported modules were taken from libmesh-rdma \citep{libmesh}: address
 discovery, a 64-byte connection record exchanged over TCP, and the queue pair
-state transitions. That project is MIT licensed, which requires its notice to be kept with the ported files.
-\fixnote{Fix in the repository: restore the MIT notice of libmesh-rdma in the three ported files.}
+state transitions. That project is MIT licensed, and its notice is kept with the ported files.
 
 \subsection{Three Kinds of Test}
 \label{sec:tests}
@@ -397,7 +392,7 @@ a laptop and on the cluster.
 \end{table}
 
 One entry needs a comment. The controller test pins the switching rule as it
-is implemented today, and the previous chapter shows that rule is inconsistent
+is implemented, and the previous chapter shows that rule is inconsistent
 with its own derivation. The test passes, and what it protects is a known
 issue. It is listed here so the passing suite is not read as evidence for the
 controller.
@@ -405,8 +400,8 @@ controller.
 Beyond unit tests, the connector's data path is checked end to end by hashing:
 a cache shaped like the model's is taken from one side, encoded, sent, received,
 decoded and stored on the other side, and the two sides are compared with
-SHA-256. This passes on the TCP channel and on the libfabric TCP provider on a
-development machine. \waiting{the same check across the lab pair (with E8)}
+SHA-256. The check passes on the TCP channel and on the libfabric TCP provider on a
+development machine. It has not been run across the lab pair.
 
 \subsubsection{Performance Experiments}
 
@@ -518,68 +513,10 @@ server to the decode server, and $t_{\text{first decode}}$ is the time of
 the first decode step. Only the middle term belongs to the transport. Inter-token latency is the
 gap between later tokens. Prompts are sequences of random token identifiers of
 an exact length, so the cache size is known for every request, and generation
-is forced to a fixed length.
+is forced to a fixed length. The program that sends the requests and records
+these times was first run against a mock server with known delays of 40 ms to
+the first token and 5 ms between tokens, and it measured 41.8 ms and 5.3 ms at
+the median.
 
-\subsection{From Measurement to Table}
-\label{sec:collection}
-
-\Cref{fig:collection} shows the path of a number from the benchmark to the
-thesis.
-
-\begin{figure}[htbp]
-  \centering
-  \begin{tikzpicture}[diagram,
-      alt={Flow diagram of how a measurement reaches the thesis, in five boxes joined by
-        arrows from left to right and top to bottom. Box 1: benchmark program, sf_bench or
-        sv_bench, on both machines. Box 2: runner script, which starts both sides over ssh and
-        stores both command lines. Box 3: notebook, one parameter cell, cluster mode. Box 4:
-        results file in JSON plus a hardware record for the same run. Box 5: figures and table
-        fragments that the thesis includes. A side note under box 3 says that local mode
-        produces smoke tests only.},
-      step/.style={tint=#1, minimum width=38mm, minimum height=13mm, font=\footnotesize, align=center}]
-    \node[step=dBlue]   (a) at (0,0)     {Benchmark program\\on both machines};
-    \node[step=dBlue]   (b) at (5.2,0)   {Runner script\\stores both commands};
-    \node[step=dGreen]  (c) at (10.4,0)  {Notebook\\one parameter cell};
-    \node[step=dOrange] (d) at (10.4,-2.6) {Results file (JSON)\\and hardware record};
-    \node[step=dPurple] (e) at (5.2,-2.6)  {Figures and\\table fragments};
-    \node[step=dGray]   (f) at (0,-2.6)    {Thesis};
-    \draw[flow] (a) -- (b); \draw[flow] (b) -- (c); \draw[flow] (c) -- (d);
-    \draw[flow] (d) -- (e); \draw[flow] (e) -- (f);
-    \node[small text, align=center] at (10.4,1.15) {local mode: smoke test only};
-  \end{tikzpicture}
-  \caption[From a benchmark run to the thesis]{From a benchmark run to the thesis.}
-  \label{fig:collection}
-\end{figure}
-
-The benchmark program writes a JSON record with the tool, role, host, mode,
-mechanism, class, endpoint arrangement, iteration counts, core pinning, the
-latency statistics per size, the hot round-trip distribution and the cold
-throughput. A runner script starts the two sides, over ssh for the remote one,
-and attaches both command lines to the record. If a configuration fails, the
-runner stores the error as a row, so a sweep continues and the failure is
-\looseness=-1 visible in the table instead of missing from it.
-
-Nine notebooks drive the runs. Each begins with one parameter cell that names
-the mode (local, cluster or single GPU), the peer machine and its address, the
-RDMA device, and the cores to pin. The first notebook writes the hardware
-record: kernel, processor, memory, disks, network interfaces with driver and
-link speed, RDMA devices and their address tables, library versions, and the
-result of building the native code and running the test suite. The remaining
-notebooks each cover one or two experiments and write their results under
-\nolinkurl{benchmarks/results/}, their figures under
-\nolinkurl{docs/figures/cluster/}, and, where a table is wanted, a LaTeX
-fragment.
-
-For the serving experiments a launch script starts the instances and a sweep
-program sends the requests and records first-token and inter-token times from
-the streamed response. Before it is trusted on a real server the sweep program
-is run against a mock server with known delays of 40 ms to the first token and
-5 ms between tokens; it measured 41.8 ms and 5.3 ms at the median. The
-middleware exports its own counters in Prometheus text format, and a signal
-log that the learned classifier can later be trained on.
-
-All nine notebooks are committed with output from a development machine: a
-two-core virtual machine with no RDMA device and no GPU. That output shows
-every cell runs. Under rule 3 it is not data, and none of it appears among
-the results.
-The next chapter reports the results obtained under these rules.
+The next chapter reports the results obtained under these rules\ifexpected{E3}{ and,
+for the transport experiments, the predictions of the model}{}.

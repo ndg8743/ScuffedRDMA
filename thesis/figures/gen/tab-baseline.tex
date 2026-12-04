@@ -1,19 +1,18 @@
 % Written by tools/results.py. Once this file is edited by hand, the program leaves it as it is (FINISHING.md, section 1).
 \begin{table}[htbp]
   \centering
-  \caption[Link baselines measured with perftest]{Link baselines measured with perftest. Expected values, not measured.}
+  \caption[Model prediction: Link baselines of both pairs]{Model prediction: Link baselines of both pairs, in the quantities that perftest reports.}
   \label{tab:baseline}
   \small
   \begin{tabular}{L{5.2cm}L{2.0cm}L{2.0cm}L{1.8cm}L{2.6cm}}
     \toprule
     Link and transport & Bandwidth, Gb/s & Median latency, \textmu s & 99th, \textmu s & Processor load of the sender, percent \\
     \midrule
-    Lab pair, TCP reference & 9.90\rvstar & 41.1\rvstar & 57.6\rvstar & 46.5\rvstar \\
-    Lab pair, Soft-RoCE, MTU 1500 & 4.02\rvstar & 21.5\rvstar & 40.0\rvstar & 102\rvstar \\
-    Lab pair, Soft-RoCE, MTU 9000 & 9.80\rvstar & 21.5\rvstar & 40.0\rvstar & 83.7\rvstar \\
-    Home pair, RoCEv2, server 3 to server 4 & 55.3\rvstar & 0.88\rvstar & 1.37\rvstar & 1.00\rvstar \\
-    Home pair, RoCEv2, server 4 to server 3 & 55.3\rvstar & 0.88\rvstar & 1.38\rvstar & 2.00\rvstar \\
+    Lab pair, TCP reference & 9.90 & 41.1 & 57.6 & 46.5 \\
+    Lab pair, Soft-RoCE, MTU 1500 & 4.02 & 21.5 & 40.0 & 102 \\
+    Lab pair, Soft-RoCE, MTU 9000 & 9.80 & 21.5 & 40.0 & 83.7 \\
+    Home pair, RoCEv2, server 3 to server 4 & 55.3 & 0.88 & 1.37 & 1.00 \\
+    Home pair, RoCEv2, server 4 to server 3 & 55.3 & 0.88 & 1.38 & 2.00 \\
     \bottomrule
   \end{tabular}
-  \par\smallskip\fixnote{Waiting for results from the link baselines (run R1). The values shown are expected values from a model of the testbed, not measurements.}
 \end{table}

@@ -1,43 +1,42 @@
 # From this draft to the copy on `main`
 
 This branch (`thesis-v17-draft`) holds draft 17 of the thesis. Every table of the transport experiments is
-filled and every chart is drawn, and each value that has no run behind it carries a star and the words
-"expected, not measured". This file is the list of steps that replaces those values, removes the stars, cleans
-up and merges into `main`. Delete it in the last step.
+filled and every chart is drawn. A table or figure whose values have no run behind them is named a model
+prediction in the first words of its caption, and a sentence that quotes such a value says that the model
+predicts it. This file is the list of steps that replaces those values with measured ones, cleans up and
+merges into `main`. Delete it in the last step.
 
 ## 1. The one rule
 
-A star comes off a number when a number you measured stands in its place. There are two ways to put it
-there, and you can use one for some tables and the other for the rest.
+A table or figure of this draft either holds measured values, or its caption starts by naming it a model
+prediction ("E3, model prediction: ..."). Nothing else marks it: there are no stars on the numbers, no notes
+under the tables and no labels inside the plots, so a table or a figure has the same size in both states. The
+words leave a caption when the numbers under it are numbers you measured. There are two ways to get there, and
+you can use one for some tables and the other for the rest.
 
 **The program writes it.** The record of the run is in `benchmarks/results/`, and
 
     python3 thesis/tools/results.py
 
 writes `thesis/figures/gen/` from the records (tables, figures, and the numbers that sentences quote). The
-measured values take the place of the expected ones of that experiment, and its stars are gone. Sections 3
-and 4 follow this way.
+measured values take the place of the predicted ones of that experiment, its captions lose the words, and the
+sentences that quote it lose "In the model". Sections 3 and 4 follow this way.
 
-**You type it.** In the file under `thesis/figures/gen/` you type the measured number over the expected one
-and delete the `\rvstar` behind it. Section 5 starts with the list of files and what goes with the last star
-of a table or a figure. Once you have edited a generated file, the program leaves it as it is: it stops
-before it writes anything and names the file.
+**You type it.** In the file under `thesis/figures/gen/` you type the measured numbers over the predicted ones
+and take the words "model prediction" out of the caption. Section 5 starts with the list of files. Once you
+have edited a generated file, the program leaves it as it is: it stops before it writes anything and names the
+file.
 
-A value that no run gave is taken away with its star: `--expected hide`, or removing
-`thesis/data/expected.json`, makes the cell blank and the figure a placeholder box, as in draft 16.
-
-The marks take no room in a table or a figure. A star in a table has no width, and the words inside a chart
-sit in the plot area. All 27 generated tables and charts were measured with and without their marks on
-December 4, and each has the same size both ways, so deleting a star after you typed a number leaves the
-table where it is. The words in a caption are text: five captions are one line longer with them.
+A value that no run gave is taken away with `--expected hide`, or by removing `thesis/data/expected.json`:
+the cell is then blank and the figure a placeholder box, as in draft 16.
 
 To see where things stand at any time:
 
     python3 thesis/tools/results.py --status
 
-It lists, for every run, whether a record exists, which records were refused and why, how many cells of each
-table are filled, how many stars and labels are left in the files as they are, which files you edited by
-hand, and at the end whether the branch is ready to merge.
+It lists, for every run, whether a record exists, which records were refused and why, how many tables and
+figures are still named a model prediction, which files you edited by hand, and at the end whether the branch
+is ready to merge.
 
 ## 2. Once, before the runs
 
@@ -80,7 +79,7 @@ program takes the median over the repeats, so five repeats are five files.
 | R5 | lab pair | the tests marked `rdma`, then `blob_bench.py` (below) | `benchmarks/results/fabric/<host>_blob_<transport>_<n>.json` | E6 |
 | R6 | server 1 | notebook `08_local_gpu`, `MODE = "gpu"` | `benchmarks/results/local_gpu/<host>_local_gpu.json` | E7 |
 | R7 | lab pair, from server 1 | notebook `06_vllm_disagg_ttft`, `MODE = "cluster"` | `benchmarks/results/vllm_disagg/<host>_ttft_<setup>.json`, one per setup | E8, the summary figure |
-| R3, R4 | server 2; one GPU | notebooks `07` and `05` (or `08`) | `benchmarks/results/storage_tier/`, `scuffedquant/` | the two placeholder boxes of sections 8.1 and 8.4 (section 6) |
+| R3, R4 | server 2; one GPU | notebooks `07` and `05` (or `08`) | `benchmarks/results/storage_tier/`, `scuffedquant/` | two charts that sections 8.1 and 8.4 name as future work (section 6) |
 
 ### R1: link baselines
 
@@ -199,49 +198,47 @@ Nothing in this part needs the program.
 
 `fig-e8.tex` and `fig-e8terms.tex` are drawn for the slides and are not part of the thesis.
 
-A number in a table. In the row, type the measured number over the expected one and delete the `\rvstar`
-behind it: `77.3\rvstar` becomes `112`. A thousands separator is written `1{,}225`. Where a cell says
-`not estimated\rvstar`, type the number over the words.
-
-When no star is left in a table, three more things change in the same file. Delete the words
-` Expected values, not measured.` at the end of the caption and write the file of the run in their place,
-in the form the program uses: ` Source: \nolinkurl{benchmarks/results/fabric/<file>.json}.` Then delete the
-line under the table that starts with `\par\smallskip\fixnote{Waiting for results`.
+A table. In each row, type the measured number over the predicted one. A thousands separator is written
+`1{,}225`. Where a cell says `not estimated`, type the number over the words. When every number of the table
+is measured, take the words out of the line that starts with `\caption[`, in both places: `E3, model
+prediction:` becomes `E3:` in the square brackets (the entry of the list of tables) and in the braces.
 
 A chart. Each line or group of bars is one `\addplot` line with a list `coordinates {(x,y) (x,y) ...}`. Type
 the measured value in place of the value of each point (the second entry for a line chart, the first for a
 chart with horizontal bars). A bar chart also prints the number beside the bar, in square brackets behind the
 point, as in `(274,{On the wire}) [274]`: change both. Make the same change in the numbers of the
-`alt={...}` text at the top of the file, which a screen reader reads in place of the chart.
-
-When every value of a chart is measured, delete in the same file: the line that starts with
-`\node[small text` and ends with `not measured};`, the sentence `All values in this chart are expected
-values, not measurements.` at the end of the alt text, the words ` Expected values, not measured.` at the end
-of the caption, and the line that starts with `\thesislognote{Waiting for results`.
+`alt={...}` text at the top of the file, which a screen reader reads in place of the chart. When every value
+of the chart is measured, take the words out of the `\caption[` line in both places, and delete the sentence
+`All values in this chart are predicted by a model of the testbed; none is measured.` at the end of the alt
+text.
 
 A number in a sentence. In `values.tex` each number has a line such as
-`\expandafter\def\csname rv@e3-two\endcsname{77.3\rvstar}`: type the number and delete `\rvstar`. Some of
-these lines hold a number that follows from others (a factor, a percentage, a difference), and the summary
-figure plots ratios of the same kind: work them out from your numbers.
+`\expandafter\def\csname rv@e3-two\endcsname{77.3}% E3`. The letters behind the percent sign name the block
+of the value. Type the number. Some of these lines hold a number that follows from others (a factor, a
+percentage, a difference), and the summary figure plots ratios of the same kind: work them out from your
+numbers. When every number of a block is measured, change the line of that block that ends in `\rvpickfirst`
+(for E3: `\expandafter\let\csname rvif@E3\endcsname\rvpickfirst`) to end in `\rvpicksecond`. The
+sentences that quote the block then no longer say "In the model", and the status sentences of the abstract and
+of chapters 1, 7, 8 and 10 that belong to it are gone.
 
 Rule 1 of section 7.4.1 of the thesis says that a number has a results file in the repository, written by the
 program that measured it. A number you type still needs that: commit the file of the run under
-`benchmarks/results/` with it. With the file committed the program can also fill the table for you.
+`benchmarks/results/` with it, and add a row for it to the table of files in `chapters/aA-reproduction.tex`.
+With the file committed the program can also fill the table for you, and it writes that row itself.
 
-What moves and what stays. Deleting a star leaves the table as it is, and deleting the label inside a chart
-leaves the figure as it is. Five captions are one line shorter without the words (Figures 8.11, 8.17 and
-8.20, Tables 8.7 and 8.9). A measured number with more digits than the expected one can wrap in a narrow
-column, like any other text.
+What moves and what stays. The label is two words of a caption, so taking it out leaves the table or the plot
+as it is; a caption can become one line shorter. A measured number with more digits than the predicted one can
+wrap in a narrow column, like any other text.
 
 What is left:
 
-    grep -c 'rvstar' thesis/figures/gen/*.tex          # stars in each file
-    grep -l 'not measured' thesis/figures/gen/*.tex    # files that still carry the words
-    python3 thesis/tools/results.py --status           # both counts, and the files you edited
+    grep -l -i 'model prediction' thesis/figures/gen/*.tex    # tables and figures still named a prediction
+    grep 'rvpickfirst' thesis/figures/gen/values.tex          # blocks whose sentences still say "In the model"
+    python3 thesis/tools/results.py --status                  # both, and the files you edited
 
-The status also names a number that stands in a file you edited, equals the expected value of its place and
-has no star. A star that was deleted without its number shows up there. A measured number can equal the
-expected one, and then there is nothing to do.
+The status also names a file that you edited whose caption no longer says "model prediction" while its rows
+or plot lines are unchanged. A caption that lost its words without the numbers being replaced shows up there.
+A measured number can equal the predicted one, and then there is nothing to do.
 
 The program and your edits. `python3 thesis/tools/results.py` stops without writing when a file of
 `figures/gen` was edited by hand, and names it. With `--overwrite` it writes every file again from the records
@@ -258,38 +255,19 @@ and the expected values, and what you typed is gone, so commit before you use it
 | Section 8.15.2 (`c08-results.tex`, lines 507 to 542) | `\rv{...}` for E1, E3, E6, E8 | those runs |
 | Section 10.1 (`c10-conclusion.tex`, lines 24 to 26, 38, 39, 49) | `\rv{...}` | E3; E1 and E2; E8 |
 | Section 10.3 (`c10-conclusion.tex`, lines 126 to 129) | `\rv{e3-two}`, `\rv{e3-one}`, `\rv{e8m-verbs}` | E3, E8 |
-| The sentence "Values with a star are expected values ..." in four places | `\rvexplain` | empty when no star is left |
+| The words "In the model" and the sentences that say no run is recorded (abstract, sections 1.2, 7.4.5, 8, 8.15, 10.1, 10.3, A.2) | `\ifexpected{block}{...}{...}` | gone when the block is measured |
 | The paragraph on expected values at the end of section 7.4.1 | `figures/gen/expected-note.tex` | gone when every run is recorded |
-| The last paragraph of section 8.15.2 ("Read together, the expected values ...") | `figures/gen/impact-reading.tex` | gone with the first measured row of the summary figure |
+| The last paragraph of section 8.15.2 ("Read together, the predictions of the model ...") | `figures/gen/impact-reading.tex` | gone with the first measured row of the summary figure |
 
 The numbers behind `\rv{name}` are listed in `figures/gen/values.tex`. To quote another number in a
 sentence, add a line to the list `want` in the function `values` of `tools/results.py`.
 
 ### Written by you, once the numbers are in
 
-Each of these is a star note in the PDF. `NOTES.md` lists all of them with their pages. Line numbers are
-those of this commit.
-
-| After | File and line | What to write, then delete the note |
-|---|---|---|
-| R0 | `c07-testbed-method.tex` 52, 166; `c05-middleware.tex` 884 | board and processor of server 1; which of the two changes is active on server 4 and that it starts with both V100 cards; the number of NUMA nodes on each server |
-| R2 | `c05-middleware.tex` 311 | whether the ordering difference occurs on the verbs provider |
-| R2 | `c08-results.tex` 482 | check the finding on order against the measured values |
-| R2 | `c10-conclusion.tex` 17, 34 | the answer to the first and to the second research question, one sentence each |
-| R2 | `c10-conclusion.tex` 148 | the closing sentence on what the software network card allowed |
-| R2 | sections 8.7 to 8.11 | each ends on its table and figure: add one sentence that says what they show |
-| R5 | `c05-middleware.tex` 457 | the result of the channel test on the verbs provider and on RXM over verbs |
-| R7 | `c07-testbed-method.tex` 409 | the same check across the lab pair |
-| R7 | `c10-conclusion.tex` 50, 129 | the answer to the first half of the third question; keep "Performance followed." only if the values support it |
-| R7 | `c01-introduction.tex` 306 | the two headline numbers |
-| R7 | `c09-related.tex` 140 | one sentence that places the measured result among the related systems |
-| R7 | `c08-results.tex` 508, and the end of section 8.15.2 | check each reading against the measured values, and write the paragraph that reads them together (the generated one is gone by then) |
-| R7 | `00-abstract.tex` 28 | delete the note; the three numbers are in place |
-
-Not tied to a run: `c06-decisions.tex` 554 (run R8 or keep the analysis), `c08-results.tex` 88 and 138 and
-`c07-testbed-method.tex` 354 (three fixes in the repository), `c08-results.tex` 250 (rerun the loopback
-table; the new figure of the loopback sweep carries the same caveat), `c05-middleware.tex` 166, `c09-related.tex`
-27 and 69, and the four placeholders of `00-front.tex` (committee member, dedication, acknowledgments).
+The notes that draft 17 printed with a star are no longer in the PDF. Those that stated a fact are plain
+sentences of the text now, and those that were tasks are in `thesis/OPEN.md`, with the file and the place of
+each. `NOTES.md` lists what is still printed with a star: the four placeholders of the front matter
+(committee member, department, dedication, acknowledgments).
 
 ## 6. What no run fills yet
 
@@ -301,9 +279,9 @@ table; the new figure of the loopback sweep carries the same caveat), `c05-middl
 - **Table 8.12** (E7): the row of the quantizer codec and the column "Copy and codec per layer". Notebook 08 runs
   the raw codec only and does not record the copies. Add them to the notebook, or remove the row and the column.
 - **E6 and E8 on the home pair.** The thesis runs both on the lab pair only. Nothing to do unless you add them.
-- **R3 and R4** (storage sweep with repeats, quantizer on long prompts). Their two placeholder boxes are
-  written by hand in `c08-results.tex` (lines 90 and 226) and are not built by the program. When the records
-  exist, the two charts are a small addition to `tools/results.py`.
+- **R3 and R4** (storage sweep with repeats, quantizer on long prompts). The two placeholder boxes are gone:
+  sections 8.1 and 8.4 name both as future work, and section 10.2 lists them. When the records exist, the two
+  charts are a small addition to `tools/results.py`.
 
 - **The models behind Table 8.2.** Since December 4 the scripts under `benchmarks/test_arch/` start other models
   by default (the commit "update 5-2" changed `--model` of `bench_granite4_hybrid.py` and `bench_granite4_moe.py`
@@ -314,7 +292,7 @@ table; the new figure of the loopback sweep carries the same caveat), `c05-middl
 
 A table of a recorded run says in a note which rows or columns no record fills, and prints "not recorded" in
 those cells, so none of these can pass unseen. In a table of expected values a cell that the model has no value
-for reads "not estimated" with a star (four cells of E5, six of E7): only the run fills those.
+for reads "not estimated" (four cells of E5, six of E7): only the run fills those.
 
 ## 7. Clean-up before the merge
 
@@ -324,7 +302,7 @@ for reads "not estimated" with a star (four cells of E5, six of E7): only the ru
        python3 thesis/tools/results.py
        python3 thesis/tools/results.py --check        # ends with "Ready to merge into main ...: yes"
 
-   What had a star and still has no run is blank after this, and its figure is a placeholder box. Decide for
+   What was a model prediction and still has no run is blank after this, and its figure is a placeholder box. Decide for
    each such section whether its run is still made or the section is cut. The tests that need the file skip
    themselves once it is gone.
 2. **Notes.** `python3 thesis/tools/notes.py thesis/thesis.aux` after a build: no note that begins with
@@ -363,9 +341,9 @@ for reads "not estimated" with a star (four cells of E5, six of E7): only the ru
     git push origin main
     git push origin --delete thesis-v17-draft        # when nothing else needs the branch
 
-`--check` exits with an error while a star is left, while `thesis/data/expected.json` is in the tree, while a
-record is refused, or while a file of `thesis/figures/gen/` is not what the program writes (stale, or edited
-by hand). If you want `main` to move before the runs are complete, hide the expected values first
+`--check` exits with an error while a table, a figure or a sentence still holds a prediction of the model,
+while `thesis/data/expected.json` is in the tree, while a record is refused, or while a file of
+`thesis/figures/gen/` is stale. A file that you edited by hand is listed and is no error. If you want `main` to move before the runs are complete, hide the expected values first
 (`python3 thesis/tools/results.py --expected hide`, then step 1 of section 7): `main` then gets blank cells for
 the missing runs, as it had in draft 16, and no value of the model.
 
