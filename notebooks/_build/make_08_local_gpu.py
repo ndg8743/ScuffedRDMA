@@ -47,6 +47,12 @@ bash scripts/local_gpu/setup_gpu_env.sh           # apt libfabric/rdma-core, ven
 Pick the "scuffed (CUDA)" kernel and set `MODE = "gpu"`. `setup_gpu_env.sh --check` reports what is installed.
 RTX 50-series (SM_120) needs a vLLM build against CUDA 12.8 or newer; the first cell prints what is installed."""),
 ("code", '''import importlib, signal, shutil, urllib.request
+if MODE == "gpu":
+    # A run on a GPU is the record of E7, so it goes to the results folder of the repository like a cluster
+    # run of the other notebooks. Local mode stays under /tmp: it is a smoke test.
+    RESULTS = ROOT / "benchmarks" / "results" / RESULTS_SUBDIR
+    RESULTS.mkdir(parents=True, exist_ok=True)
+    print("results ->", RESULTS)
 info = {}
 try:
     import torch
