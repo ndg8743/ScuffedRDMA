@@ -6,7 +6,7 @@
 The charts are the ones of the thesis: the same program (thesis/tools/results.py) draws them from the same
 values, and this script only sets them in the font of the slides and cuts each to its own picture. The state of
 each chart travels with it in the manifest. A chart of expected values has the state "expected", and the deck
-names the simulation in the source line at the foot of its slide, as the thesis puts the words "simulation
+names the testbed model in the source line at the foot of its slide, as the thesis puts the words "simulation
 results" into the caption. The deck never gets a number of the model without that state.
 
 Needs lualatex with pgfplots and unicode-math (the TeX Live that builds the thesis), the font Carlito, pdftoppm and Pillow.
@@ -95,7 +95,7 @@ def build(out: Path = OUT) -> dict:
             c = charts[n]
             alt = " ".join(c.alt.split())
             if c.state == "expected":
-                alt += " All values in this chart are simulation results from the testbed model, not measurements."
+                alt += " All values in this chart are model-based results from the testbed model, not measurements."
             manifest["charts"][n] = {"w": round(im.width / DPI, 3), "h": round(im.height / DPI, 3), "state": c.state, "alt": tex(alt),
                                      "title": tex(c.short), "caption": tex(c.caption)}
     for name, f in R.TABLES.items():
@@ -125,7 +125,7 @@ def build(out: Path = OUT) -> dict:
             records = (["thesis/data/results.json"] if state == "expected" else
                        sorted({f for b in blocks for f in S.files.get(b, [])}) if state == "measured" else [])
             prov = dict(run=run, experiment=block, state=state, records=records,
-                        qualification={"expected": "Simulation result; not a recorded measurement.",
+                        qualification={"expected": "Model-based result; not a recorded measurement.",
                                        "measured": "Recorded result; missing rows and columns are not observations.",
                                        "blank": "No matching record."}.get(state, state))
         else:

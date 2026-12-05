@@ -1,5 +1,5 @@
 {
- "label": "simulation results",
+ "label": "model-based results",
  "charts": {
   "quanterr": {
    "w": 5.583,
@@ -69,7 +69,7 @@
    "w": 6.08,
    "h": 2.08,
    "state": "expected",
-   "alt": "Two charts side by side for five links. Left, horizontal bars of bandwidth in gigabits per second: Lab, TCP 9.90; Lab, Soft-RoCE, MTU 1500 4.02; Lab, Soft-RoCE, MTU 9000 9.80; Home, server 3 to 4 55.3; Home, server 4 to 3 55.3. Right, one-way latency of a small message in microseconds on a logarithmic axis, median and 99th percentile: Lab, TCP 41.1 and 57.6; Lab, Soft-RoCE, MTU 1500 21.5 and 40.0; Lab, Soft-RoCE, MTU 9000 21.5 and 40.0; Home, server 3 to 4 0.88 and 1.37; Home, server 4 to 3 0.88 and 1.38. All values in this chart are simulation results from the testbed model, not measurements.",
+   "alt": "Two charts side by side for five links. Left, horizontal bars of bandwidth in gigabits per second: Lab, TCP 9.90; Lab, Soft-RoCE, MTU 1500 4.02; Lab, Soft-RoCE, MTU 9000 9.80; Home, server 3 to 4 55.3; Home, server 4 to 3 55.3. Right, one-way latency of a small message in microseconds on a logarithmic axis, median and 99th percentile: Lab, TCP 41.1 and 57.6; Lab, Soft-RoCE, MTU 1500 21.5 and 40.0; Lab, Soft-RoCE, MTU 9000 21.5 and 40.0; Home, server 3 to 4 0.88 and 1.37; Home, server 4 to 3 0.88 and 1.38. All values in this chart are model-based results from the testbed model, not measurements.",
    "title": "Link baselines of both pairs",
    "caption": "Link baselines of both pairs: bandwidth of a stream of large writes, and one-way latency of a small write.",
    "provenance": {
@@ -79,14 +79,14 @@
     "records": [
      "thesis/data/results.json"
     ],
-    "qualification": "Simulation result; not a recorded measurement."
+    "qualification": "Model-based result; not a recorded measurement."
    }
   },
   "e1": {
    "w": 5.58,
    "h": 2.84,
    "state": "expected",
-   "alt": "Line chart with both axes logarithmic: median one-way latency in microseconds against message size, for 8 B, 64 B, 256 B, 1 KB, 4 KB, 16 KB, 64 KB. Raw verbs, lab pair: 21.7, 21.8, 22.1, 23.1, 26.7, 37.0, 78.5. libfabric connected, lab pair: 22.1, 22.1, 22.3, 23.2, 27.0, 37.2, 78.7. libfabric rxm, lab pair: 22.7, 22.7, 23.0, 23.9, 27.4, 37.9, 79.5. Raw verbs, home pair: 0.88, 0.89, 0.93, 1.10, 1.78, 3.57, 10.7. libfabric connected, home pair: 1.15, 1.16, 1.20, 1.38, 2.06, 3.82, 10.9. All values in this chart are simulation results from the testbed model, not measurements.",
+   "alt": "Line chart with both axes logarithmic: median one-way latency in microseconds against message size, for 8 B, 64 B, 256 B, 1 KB, 4 KB, 16 KB, 64 KB. Raw verbs, lab pair: 21.7, 21.8, 22.1, 23.1, 26.7, 37.0, 78.5. libfabric connected, lab pair: 22.1, 22.1, 22.3, 23.2, 27.0, 37.2, 78.7. libfabric rxm, lab pair: 22.7, 22.7, 23.0, 23.9, 27.4, 37.9, 79.5. Raw verbs, home pair: 0.88, 0.89, 0.93, 1.10, 1.78, 3.57, 10.7. libfabric connected, home pair: 1.15, 1.16, 1.20, 1.38, 2.06, 3.82, 10.9. All values in this chart are model-based results from the testbed model, not measurements.",
    "title": "E1: Latency against message size for each stack",
    "caption": "E1: Median one-way latency of a write against its size, for each stack on both pairs.",
    "provenance": {
@@ -96,14 +96,14 @@
     "records": [
      "thesis/data/results.json"
     ],
-    "qualification": "Simulation result; not a recorded measurement."
+    "qualification": "Model-based result; not a recorded measurement."
    }
   },
   "e2": {
    "w": 5.58,
    "h": 2.413,
    "state": "expected",
-   "alt": "Line chart with both axes logarithmic: throughput of bulk writes in megabytes per second against write size, for 4 KB, 64 KB, 256 KB, 1 MB, 4 MB, 16 MB, with 16 writes in flight. Two dashed reference lines mark the payload rate of a 10 gigabit link, 1,225, and of a 100 gigabit link, 12,255. Raw verbs, lab pair: 1,052, 1,225, 1,225, 1,225, 1,225, 1,225. libfabric connected, blocking wait, lab pair: 948, 1,225, 1,225, 1,225, 1,225, 1,225. Raw verbs, home pair: 6,912, 6,912, 6,912, 6,912, 6,912, 6,912. libfabric connected, blocking wait, home pair: 4,920, 6,912, 6,912, 6,912, 6,912, 6,912. All values in this chart are simulation results from the testbed model, not measurements.",
+   "alt": "Line chart with both axes logarithmic: throughput of bulk writes in megabytes per second against write size, for 4 KB, 64 KB, 256 KB, 1 MB, 4 MB, 16 MB, with 16 writes in flight. Two dashed reference lines mark the payload rate of a 10 gigabit link, 1,225, and of a 100 gigabit link, 12,255. Raw verbs, lab pair: 1,052, 1,225, 1,225, 1,225, 1,225, 1,225. libfabric connected, blocking wait, lab pair: 948, 1,225, 1,225, 1,225, 1,225, 1,225. Raw verbs, home pair: 6,912, 6,912, 6,912, 6,912, 6,912, 6,912. libfabric connected, blocking wait, home pair: 4,920, 6,912, 6,912, 6,912, 6,912, 6,912. All values in this chart are model-based results from the testbed model, not measurements.",
    "title": "E2: Bandwidth of bulk writes against write size",
    "caption": "E2: Throughput of bulk writes against write size with 16 writes in flight. The dashed lines are the payload rates of the table of lower bounds.",
    "provenance": {
@@ -113,14 +113,14 @@
     "records": [
      "thesis/data/results.json"
     ],
-    "qualification": "Simulation result; not a recorded measurement."
+    "qualification": "Model-based result; not a recorded measurement."
    }
   },
   "e3": {
    "w": 5.53,
    "h": 2.723,
    "state": "expected",
-   "alt": "Two line charts with a shared logarithmic vertical axis: the 99th percentile of the round trip of 64-byte hot writes in microseconds, against the size of the cold writes that stream beside them: none, 256 KB, 1 MB and 4 MB. Lab pair, Soft-RoCE: one endpoint, libfabric: 81.2, 1,739, 6,851, 27,350; two endpoints, libfabric: 81.2, 77.9, 77.3, 77.6; two queue pairs, raw verbs: 81.0, 77.6, 77.0, 77.1. Home pair, RoCEv2: one endpoint, libfabric: 4.00, 304, 1,214, 4,853; two endpoints, libfabric: 4.00, 19.3, 19.3, 19.3; two queue pairs, raw verbs: 3.23, 18.4, 18.4, 18.4. All values in this chart are simulation results from the testbed model, not measurements.",
+   "alt": "Two line charts with a shared logarithmic vertical axis: the 99th percentile of the round trip of 64-byte hot writes in microseconds, against the size of the cold writes that stream beside them: none, 256 KB, 1 MB and 4 MB. Lab pair, Soft-RoCE: one endpoint, libfabric: 81.2, 1,739, 6,851, 27,350; two endpoints, libfabric: 81.2, 77.9, 77.3, 77.6; two queue pairs, raw verbs: 81.0, 77.6, 77.0, 77.1. Home pair, RoCEv2: one endpoint, libfabric: 4.00, 304, 1,214, 4,853; two endpoints, libfabric: 4.00, 19.3, 19.3, 19.3; two queue pairs, raw verbs: 3.23, 18.4, 18.4, 18.4. All values in this chart are model-based results from the testbed model, not measurements.",
    "title": "E3: Hot tail latency with one and two endpoints",
    "caption": "E3: The 99th percentile of the 64-byte hot round trip against the size of the cold writes, with both classes on one endpoint and with one endpoint for each class. The libfabric endpoints are connected endpoints.",
    "provenance": {
@@ -130,14 +130,14 @@
     "records": [
      "thesis/data/results.json"
     ],
-    "qualification": "Simulation result; not a recorded measurement."
+    "qualification": "Model-based result; not a recorded measurement."
    }
   },
   "e4": {
    "w": 5.313,
    "h": 2.16,
    "state": "expected",
-   "alt": "Dot chart with a logarithmic horizontal axis: the 99th percentile of the 64-byte hot round trip in microseconds on the lab pair for six configurations of the pool, without a cold stream and under a stream of 1 MiB cold writes. Connected endpoints for both classes: 81.2 and 77.3; Reliable-datagram endpoints for both classes: 82.0 and 79.7; Reliable-datagram hot, connected cold: 82.0 and 79.8; Hot completions through a counter: 82.0 and 79.7; Cold completions through a blocking wait: 81.2 and 77.2; One endpoint for both classes (baseline): 81.2 and 6,851. All values in this chart are simulation results from the testbed model, not measurements.",
+   "alt": "Dot chart with a logarithmic horizontal axis: the 99th percentile of the 64-byte hot round trip in microseconds on the lab pair for six configurations of the pool, without a cold stream and under a stream of 1 MiB cold writes. Connected endpoints for both classes: 81.2 and 77.3; Reliable-datagram endpoints for both classes: 82.0 and 79.7; Reliable-datagram hot, connected cold: 82.0 and 79.8; Hot completions through a counter: 82.0 and 79.7; Cold completions through a blocking wait: 81.2 and 77.2; One endpoint for both classes (baseline): 81.2 and 6,851. All values in this chart are model-based results from the testbed model, not measurements.",
    "title": "E4: Hot tail latency under load for six libfabric configurations",
    "caption": "E4: The 99th percentile of the 64-byte hot round trip on the lab pair for six configurations of the pool, without a cold stream and under one.",
    "provenance": {
@@ -147,14 +147,14 @@
     "records": [
      "thesis/data/results.json"
     ],
-    "qualification": "Simulation result; not a recorded measurement."
+    "qualification": "Model-based result; not a recorded measurement."
    }
   },
   "e5": {
    "w": 5.533,
    "h": 1.913,
    "state": "expected",
-   "alt": "Dot chart with a logarithmic horizontal axis: one-way latency of a 64-byte write in microseconds for four completion signals on libfabric connected endpoints, median and 99th percentile, on the lab pair and on the home pair. Completion with immediate data: lab 22.1 and 39.6, home 1.16 and 1.93; Flag in the payload: lab 21.8 and 39.4, home 1.16 and 1.93; Sentinel write: lab 25.8 and 44.5, home 1.49 and 2.29; Write, then read: lab 55.3 and 84.1, home 2.27 and 2.65. All values in this chart are simulation results from the testbed model, not measurements.",
+   "alt": "Dot chart with a logarithmic horizontal axis: one-way latency of a 64-byte write in microseconds for four completion signals on libfabric connected endpoints, median and 99th percentile, on the lab pair and on the home pair. Completion with immediate data: lab 22.1 and 39.6, home 1.16 and 1.93; Flag in the payload: lab 21.8 and 39.4, home 1.16 and 1.93; Sentinel write: lab 25.8 and 44.5, home 1.49 and 2.29; Write, then read: lab 55.3 and 84.1, home 2.27 and 2.65. All values in this chart are model-based results from the testbed model, not measurements.",
    "title": "E5: Latency for four completion signals",
    "caption": "E5: One-way latency of a 64-byte write for four completion signals on connected endpoints of libfabric.",
    "provenance": {
@@ -164,14 +164,14 @@
     "records": [
      "thesis/data/results.json"
     ],
-    "qualification": "Simulation result; not a recorded measurement."
+    "qualification": "Model-based result; not a recorded measurement."
    }
   },
   "e6": {
    "w": 5.65,
    "h": 2.527,
    "state": "expected",
-   "alt": "Line chart with both axes logarithmic: time to move one blob between server 1 and server 2 in milliseconds against blob size, for 4 KiB, 64 KiB, 1 MiB, 8 MiB and 32 MiB. Blob channel, libfabric verbs provider: 0.13, 0.22, 1.61, 10.1, 34.2. Blob channel, libfabric TCP provider: 0.15, 0.23, 1.58, 9.84, 33.4. Plain TCP channel: 0.11, 0.17, 1.09, 7.95, 31.5. A dashed line gives the wire time at 10 gigabits per second: 0.0033, 0.053, 0.86, 6.85, 27.4. All values in this chart are simulation results from the testbed model, not measurements.",
+   "alt": "Line chart with both axes logarithmic: time to move one blob between server 1 and server 2 in milliseconds against blob size, for 4 KiB, 64 KiB, 1 MiB, 8 MiB and 32 MiB. Blob channel, libfabric verbs provider: 0.13, 0.22, 1.61, 10.1, 34.2. Blob channel, libfabric TCP provider: 0.15, 0.23, 1.58, 9.84, 33.4. Plain TCP channel: 0.11, 0.17, 1.09, 7.95, 31.5. A dashed line gives the wire time at 10 gigabits per second: 0.0033, 0.053, 0.86, 6.85, 27.4. All values in this chart are model-based results from the testbed model, not measurements.",
    "title": "E6: Time to move one blob over the blob channel and over TCP",
    "caption": "E6: Median time to move one blob between server 1 and server 2 against its size, with the wire time of the table of lower bounds as the lower bound.",
    "provenance": {
@@ -181,14 +181,14 @@
     "records": [
      "thesis/data/results.json"
     ],
-    "qualification": "Simulation result; not a recorded measurement."
+    "qualification": "Model-based result; not a recorded measurement."
    }
   },
   "e7": {
    "w": 5.573,
    "h": 2.487,
    "state": "expected",
-   "alt": "Line chart with both axes logarithmic: time to first token in milliseconds on one GPU against prompt length, for 128, 512, 1,024, 2,048 and 4,096 tokens. Single instance: 23.7, 33.2, 46.6, 76.6, 145. Split, connector, raw codec: 64.5, 100, 147, 240, 436. Split, connector, quantizer codec: 1,646, 6,433, 12,820, 25,590, 51,140. Split, NIXL connector: 42.9, 60.8, 84.1, 135, 243. All values in this chart are simulation results from the testbed model, not measurements.",
+   "alt": "Line chart with both axes logarithmic: time to first token in milliseconds on one GPU against prompt length, for 128, 512, 1,024, 2,048 and 4,096 tokens. Single instance: 23.7, 33.2, 46.6, 76.6, 145. Split, connector, raw codec: 64.5, 100, 147, 240, 436. Split, connector, quantizer codec: 1,646, 6,433, 12,820, 25,590, 51,140. Split, NIXL connector: 42.9, 60.8, 84.1, 135, 243. All values in this chart are model-based results from the testbed model, not measurements.",
    "title": "E7: Split serving on a single GPU against a single instance",
    "caption": "E7: Time to first token on one GPU against prompt length, for a single instance and for a prefill and a decode instance that exchange the cache through a connector.",
    "provenance": {
@@ -198,14 +198,14 @@
     "records": [
      "thesis/data/results.json"
     ],
-    "qualification": "Simulation result; not a recorded measurement."
+    "qualification": "Model-based result; not a recorded measurement."
    }
   },
   "e8": {
    "w": 5.573,
    "h": 2.983,
    "state": "expected",
-   "alt": "Line chart with both axes logarithmic: median time to first token in milliseconds against prompt length, for 128, 512, 1,024, 2,048 and 4,096 tokens, with prefill on server 1 and decode on server 2. One machine, no transfer: 23.7, 33.2, 46.6, 76.6, 145. Connector over libfabric verbs: 67.8, 106, 156, 259, 475. Connector over TCP: 67.8, 106, 155, 257, 473. NIXL connector, UCX back end: 54.0, 96.0, 153, 268, 512. NIXL connector, libfabric back end: 53.7, 94.9, 151, 264, 499. All values in this chart are simulation results from the testbed model, not measurements.",
+   "alt": "Line chart with both axes logarithmic: median time to first token in milliseconds against prompt length, for 128, 512, 1,024, 2,048 and 4,096 tokens, with prefill on server 1 and decode on server 2. One machine, no transfer: 23.7, 33.2, 46.6, 76.6, 145. Connector over libfabric verbs: 67.8, 106, 156, 259, 475. Connector over TCP: 67.8, 106, 155, 257, 473. NIXL connector, UCX back end: 54.0, 96.0, 153, 268, 512. NIXL connector, libfabric back end: 53.7, 94.9, 151, 264, 499. All values in this chart are model-based results from the testbed model, not measurements.",
    "title": "E8: Time to first token against prompt length for five setups",
    "caption": "E8: Median time to first token against prompt length for five setups, prefill on server 1 and decode on server 2.",
    "provenance": {
@@ -215,14 +215,14 @@
     "records": [
      "thesis/data/results.json"
     ],
-    "qualification": "Simulation result; not a recorded measurement."
+    "qualification": "Model-based result; not a recorded measurement."
    }
   },
   "e8terms": {
    "w": 5.723,
    "h": 2.47,
    "state": "expected",
-   "alt": "Stacked bar chart of the three terms of the time to first token in milliseconds for the connector over libfabric verbs, by prompt length: 128, 512, 1,024, 2,048 and 4,096 tokens. Prefill: 42.8, 69.3, 105, 178, 336. Cache transfer: 18.4, 28.4, 42.8, 71.0, 129. First decode step: 7.45, 7.49, 7.55, 7.65, 7.85. A black bar across each column marks the wire time of the cache at 10 gigabits per second: 8.56, 34.2, 68.5, 137, 274. All values in this chart are simulation results from the testbed model, not measurements.",
+   "alt": "Stacked bar chart of the three terms of the time to first token in milliseconds for the connector over libfabric verbs, by prompt length: 128, 512, 1,024, 2,048 and 4,096 tokens. Prefill: 42.8, 69.3, 105, 178, 336. Cache transfer: 18.4, 28.4, 42.8, 71.0, 129. First decode step: 7.45, 7.49, 7.55, 7.65, 7.85. A black bar across each column marks the wire time of the cache at 10 gigabits per second: 8.56, 34.2, 68.5, 137, 274. All values in this chart are model-based results from the testbed model, not measurements.",
    "title": "E8: The three terms of the time to first token",
    "caption": "E8: The three terms of the equation of the time to first token for the connector over libfabric verbs, by prompt length. The black bar is the wire time of the cache (the table of lower bounds). The connector sends during the prefill pass, so the bar is read against the whole column.",
    "provenance": {
@@ -232,14 +232,14 @@
     "records": [
      "thesis/data/results.json"
     ],
-    "qualification": "Simulation result; not a recorded measurement."
+    "qualification": "Model-based result; not a recorded measurement."
    }
   },
   "summary": {
    "w": 5.867,
    "h": 2.463,
    "state": "expected",
-   "alt": "Dot chart with a logarithmic horizontal axis that shows, for eight comparisons, by what factor this work is ahead of or behind what it is compared with, on the lab pair and, for the comparisons that run there, on the home pair. A vertical line marks level. A mark is the ratio of the two expected values and its line the 10th to 90th percentile of that ratio. Lab pair: Small write: our pool on libfabric against perftest: 1.03 times behind; Bulk rate: our pool on libfabric against perftest: level; Hot tail under bulk writes: two endpoints against one: 88.6 times ahead; Bulk rate in that test: two endpoints against one: level; 32 MiB blob: our blob channel against plain TCP: 1.09 times behind; First token: split against one machine: 3.27 times behind; First token: our connector against NIXL: 1.08 times ahead; First token: our connector on verbs against on TCP: level. Home pair: Small write: our pool on libfabric against perftest: 1.32 times behind; Bulk rate: our pool on libfabric against perftest: level; Hot tail under bulk writes: two endpoints against one: 62.9 times ahead; Bulk rate in that test: two endpoints against one: level. All values in this chart are simulation results from the testbed model, not measurements.",
+   "alt": "Dot chart with a logarithmic horizontal axis that shows, for eight comparisons, by what factor this work is ahead of or behind what it is compared with, on the lab pair and, for the comparisons that run there, on the home pair. A vertical line marks level. A mark is the ratio of the two expected values and its line the 10th to 90th percentile of that ratio. Lab pair: Small write: our pool on libfabric against perftest: 1.03 times behind; Bulk rate: our pool on libfabric against perftest: level; Hot tail under bulk writes: two endpoints against one: 88.6 times ahead; Bulk rate in that test: two endpoints against one: level; 32 MiB blob: our blob channel against plain TCP: 1.09 times behind; First token: split against one machine: 3.27 times behind; First token: our connector against NIXL: 1.08 times ahead; First token: our connector on verbs against on TCP: level. Home pair: Small write: our pool on libfabric against perftest: 1.32 times behind; Bulk rate: our pool on libfabric against perftest: level; Hot tail under bulk writes: two endpoints against one: 62.9 times ahead; Bulk rate in that test: two endpoints against one: level. All values in this chart are model-based results from the testbed model, not measurements.",
    "title": "What each part of the middleware changes, on one scale",
    "caption": "What each part changes, on one scale. Each row names a quantity, then the part of this work and what it is compared with. A mark right of the line is this work ahead by that factor, and a mark left of it is this work behind. Lines give the 10th to 90th percentile of the model.",
    "provenance": {
@@ -249,14 +249,14 @@
     "records": [
      "thesis/data/results.json"
     ],
-    "qualification": "Simulation result; not a recorded measurement."
+    "qualification": "Model-based result; not a recorded measurement."
    }
   },
   "path": {
    "w": 5.313,
    "h": 2.803,
    "state": "expected",
-   "alt": "Two horizontal bar charts of the time in milliseconds that the nine steps of the connector path take for the 40 layers of a 4,096-token prompt of Granite 3.3 2B, in the order of the path. The first three steps run in the forward pass of the prefill server, the next four beside it, and the last two in the request on the decode server. Lab pair: gather blocks on the gpu 3.91; copy to host memory 59.5; pack 115; copy into a staging slot 40.5; on the wire 274; copy out of the receive slot 110; assemble the blob 42.8; unpack 43.6; copy into the gpu 72.1. Home pair: gather blocks on the gpu 4.42; copy to host memory 56.0; pack 105; copy into a staging slot 36.0; on the wire 48.6; copy out of the receive slot 202; assemble the blob 80.6; unpack 82.0; copy into the gpu 95.4. All values in this chart are simulation results from the testbed model, not measurements.",
+   "alt": "Two horizontal bar charts of the time in milliseconds that the nine steps of the connector path take for the 40 layers of a 4,096-token prompt of Granite 3.3 2B, in the order of the path. The first three steps run in the forward pass of the prefill server, the next four beside it, and the last two in the request on the decode server. Lab pair: gather blocks on the gpu 3.91; copy to host memory 59.5; pack 115; copy into a staging slot 40.5; on the wire 274; copy out of the receive slot 110; assemble the blob 42.8; unpack 43.6; copy into the gpu 72.1. Home pair: gather blocks on the gpu 4.42; copy to host memory 56.0; pack 105; copy into a staging slot 36.0; on the wire 48.6; copy out of the receive slot 202; assemble the blob 80.6; unpack 82.0; copy into the gpu 95.4. All values in this chart are model-based results from the testbed model, not measurements.",
    "title": "Time in each step of the connector path",
    "caption": "The time in each step of the connector path for a 4,096-token prompt, summed over the 40 layers of Granite 3.3 2B, from server 1 to server 2 and from server 3 to server 4. The first three steps run inside the forward pass of the prefill server, the next four in the sender and receiver threads beside it, and the last two when the request reaches the decode server.",
    "provenance": {
@@ -266,7 +266,7 @@
     "records": [
      "thesis/data/results.json"
     ],
-    "qualification": "Simulation result; not a recorded measurement."
+    "qualification": "Model-based result; not a recorded measurement."
    }
   }
  },
@@ -324,7 +324,7 @@
     "records": [
      "thesis/data/results.json"
     ],
-    "qualification": "Simulation result; not a recorded measurement."
+    "qualification": "Model-based result; not a recorded measurement."
    }
   },
   "e1": {
@@ -380,7 +380,7 @@
     "records": [
      "thesis/data/results.json"
     ],
-    "qualification": "Simulation result; not a recorded measurement."
+    "qualification": "Model-based result; not a recorded measurement."
    }
   },
   "e2": {
@@ -436,7 +436,7 @@
     "records": [
      "thesis/data/results.json"
     ],
-    "qualification": "Simulation result; not a recorded measurement."
+    "qualification": "Model-based result; not a recorded measurement."
    }
   },
   "e3": {
@@ -492,7 +492,7 @@
     "records": [
      "thesis/data/results.json"
     ],
-    "qualification": "Simulation result; not a recorded measurement."
+    "qualification": "Model-based result; not a recorded measurement."
    }
   },
   "e4": {
@@ -555,7 +555,7 @@
     "records": [
      "thesis/data/results.json"
     ],
-    "qualification": "Simulation result; not a recorded measurement."
+    "qualification": "Model-based result; not a recorded measurement."
    }
   },
   "e5": {
@@ -604,7 +604,7 @@
     "records": [
      "thesis/data/results.json"
     ],
-    "qualification": "Simulation result; not a recorded measurement."
+    "qualification": "Model-based result; not a recorded measurement."
    }
   },
   "e6": {
@@ -650,7 +650,7 @@
     "records": [
      "thesis/data/results.json"
     ],
-    "qualification": "Simulation result; not a recorded measurement."
+    "qualification": "Model-based result; not a recorded measurement."
    }
   },
   "e7": {
@@ -699,7 +699,7 @@
     "records": [
      "thesis/data/results.json"
     ],
-    "qualification": "Simulation result; not a recorded measurement."
+    "qualification": "Model-based result; not a recorded measurement."
    }
   },
   "e8": {
@@ -761,7 +761,7 @@
     "records": [
      "thesis/data/results.json"
     ],
-    "qualification": "Simulation result; not a recorded measurement."
+    "qualification": "Model-based result; not a recorded measurement."
    }
   },
   "e8split": {
@@ -815,7 +815,7 @@
     "records": [
      "thesis/data/results.json"
     ],
-    "qualification": "Simulation result; not a recorded measurement."
+    "qualification": "Model-based result; not a recorded measurement."
    }
   }
  },
@@ -875,7 +875,7 @@
    "records": [
     "thesis/data/results.json"
    ],
-   "qualification": "Simulation result; not a recorded measurement."
+   "qualification": "Model-based result; not a recorded measurement."
   },
   "e1": {
    "run": "R2",
@@ -884,7 +884,7 @@
    "records": [
     "thesis/data/results.json"
    ],
-   "qualification": "Simulation result; not a recorded measurement."
+   "qualification": "Model-based result; not a recorded measurement."
   },
   "e2": {
    "run": "R2",
@@ -893,7 +893,7 @@
    "records": [
     "thesis/data/results.json"
    ],
-   "qualification": "Simulation result; not a recorded measurement."
+   "qualification": "Model-based result; not a recorded measurement."
   },
   "e3": {
    "run": "R2",
@@ -902,7 +902,7 @@
    "records": [
     "thesis/data/results.json"
    ],
-   "qualification": "Simulation result; not a recorded measurement."
+   "qualification": "Model-based result; not a recorded measurement."
   },
   "e4": {
    "run": "R2",
@@ -911,7 +911,7 @@
    "records": [
     "thesis/data/results.json"
    ],
-   "qualification": "Simulation result; not a recorded measurement."
+   "qualification": "Model-based result; not a recorded measurement."
   },
   "e5": {
    "run": "R2",
@@ -920,7 +920,7 @@
    "records": [
     "thesis/data/results.json"
    ],
-   "qualification": "Simulation result; not a recorded measurement."
+   "qualification": "Model-based result; not a recorded measurement."
   },
   "e6": {
    "run": "R5",
@@ -929,7 +929,7 @@
    "records": [
     "thesis/data/results.json"
    ],
-   "qualification": "Simulation result; not a recorded measurement."
+   "qualification": "Model-based result; not a recorded measurement."
   },
   "e7": {
    "run": "R6",
@@ -938,7 +938,7 @@
    "records": [
     "thesis/data/results.json"
    ],
-   "qualification": "Simulation result; not a recorded measurement."
+   "qualification": "Model-based result; not a recorded measurement."
   },
   "e8": {
    "run": "R7",
@@ -947,7 +947,7 @@
    "records": [
     "thesis/data/results.json"
    ],
-   "qualification": "Simulation result; not a recorded measurement."
+   "qualification": "Model-based result; not a recorded measurement."
   },
   "e8terms": {
    "run": "R7",
@@ -956,7 +956,7 @@
    "records": [
     "thesis/data/results.json"
    ],
-   "qualification": "Simulation result; not a recorded measurement."
+   "qualification": "Model-based result; not a recorded measurement."
   },
   "e8split": {
    "run": "R7",
@@ -965,7 +965,7 @@
    "records": [
     "thesis/data/results.json"
    ],
-   "qualification": "Simulation result; not a recorded measurement."
+   "qualification": "Model-based result; not a recorded measurement."
   },
   "e8pair": {
    "run": "R7",
@@ -974,7 +974,7 @@
    "records": [
     "thesis/data/results.json"
    ],
-   "qualification": "Simulation result; not a recorded measurement."
+   "qualification": "Model-based result; not a recorded measurement."
   },
   "summary": {
    "run": "R1/R2/R5/R7",
@@ -983,7 +983,7 @@
    "records": [
     "thesis/data/results.json"
    ],
-   "qualification": "Simulation result; not a recorded measurement."
+   "qualification": "Model-based result; not a recorded measurement."
   },
   "path": {
    "run": "No instrumented run",
@@ -992,7 +992,7 @@
    "records": [
     "thesis/data/results.json"
    ],
-   "qualification": "Simulation result; not a recorded measurement."
+   "qualification": "Model-based result; not a recorded measurement."
   },
   "quanterr": {
    "run": "Recorded component",
