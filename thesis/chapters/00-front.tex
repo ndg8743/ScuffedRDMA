@@ -80,19 +80,19 @@
 \frontchapter{ABSTRACT}
 \input{chapters/00-abstract}
 
-% --- Dedication --------------------------------------------------------
-% Write the dedication under the heading. A dedication is optional: to
-% drop the page, put a percent sign in front of the heading line and of
-% the note under it.
+% --- Dedication and Acknowledgments --------------------------------------
+% Both pages are optional and are left out until their text is written. To
+% bring them back, write the text in place of the two notes and put \iftrue
+% in place of \iffalse.
+\iffalse
 \frontchapter{DEDICATION}
 
 \fixnote{To be written.}
 
-% --- Acknowledgments -----------------------------------------------------
-% Left empty. Write the text under the heading.
 \frontchapter{ACKNOWLEDGMENTS}
 
 \fixnote{To be written.}
+\fi
 
 % The three lists are set with tighter line spacing than the body text.
 \begingroup

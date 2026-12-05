@@ -259,6 +259,9 @@
 %  BACK MATTER
 % =====================================================================
 \appendix
+% The entries of the bibliography are single-spaced, with 4pt between two entries.
+% Delete the next line to set them double-spaced like the text (nine more pages).
+\AddToHook{env/thebibliography/begin}{\setstretch{1}\setlength{\bibsep}{4pt plus 2pt}}
 \bibliographystyle{plainnat}
 \bibliography{refs}
 
