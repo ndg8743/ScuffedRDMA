@@ -266,7 +266,10 @@
 \bibliography{refs}
 
 \input{chapters/aA-reproduction}
-\input{chapters/aB-calls}
+% The reference of the calls (chapters/aB-calls.tex, four pages) is kept in the repository and
+% left out of the PDF to save pages. To bring it back, take the percent sign off the next line
+% and write \cref{app:calls} where chapters/c05-middleware.tex names the header file.
+%\input{chapters/aB-calls}
 \input{chapters/aC-wire}
 
 \end{document}

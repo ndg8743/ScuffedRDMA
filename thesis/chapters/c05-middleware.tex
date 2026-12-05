@@ -173,7 +173,9 @@ it, from the blob channel to the connector, sends through it.
 
 \subsection{One Interface, Two Libraries}
 
-The interface of the pool is a small C header (\cref{app:calls}). It opens a
+The interface of the pool is a small C header
+(\nolinkurl{middleware/libscuffedfabric/scuffed_fabric.h} in the repository
+\citep{scuffedrdma}). It opens a
 pool with a hot and a cold class, connects or listens, exposes one registered
 memory region per side, and offers write, read and send per class, together
 with calls that poll for arrivals and wait for local completions. Two
