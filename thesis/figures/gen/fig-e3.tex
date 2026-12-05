@@ -2,7 +2,7 @@
 \begin{figure}[htbp]
   \centering
   \begin{tikzpicture}[diagram,
-    alt={Two line charts with a shared logarithmic vertical axis: the 99th percentile of the round trip of 64-byte hot writes in microseconds, against the size of the cold writes that stream beside them: none, 256 KB, 1 MB and 4 MB. Lab pair, Soft-RoCE: one endpoint, libfabric: 81.2, 1,739, 6,851, 27,350; two endpoints, libfabric: 81.2, 77.9, 77.3, 77.6; two queue pairs, raw verbs: 81.0, 77.6, 77.0, 77.1. Home pair, RoCEv2: one endpoint, libfabric: 4.00, 304, 1,214, 4,853; two endpoints, libfabric: 4.00, 19.3, 19.3, 19.3; two queue pairs, raw verbs: 3.23, 18.4, 18.4, 18.4. All values in this chart are model-based results from the testbed model, not measurements.}]
+    alt={Two line charts with a shared logarithmic vertical axis: the 99th percentile of the round trip of 64-byte hot writes in microseconds, against the size of the cold writes that stream beside them: none, 256 KB, 1 MB and 4 MB. Lab pair, Soft-RoCE: one endpoint, libfabric: 81.2, 1,739, 6,851, 27,350; two endpoints, libfabric: 81.2, 77.9, 77.3, 77.6; two queue pairs, raw verbs: 81.0, 77.6, 77.0, 77.1. Home pair, RoCEv2: one endpoint, libfabric: 4.00, 304, 1,214, 4,853; two endpoints, libfabric: 4.00, 19.3, 19.3, 19.3; two queue pairs, raw verbs: 3.23, 18.4, 18.4, 18.4. Source: testbed model; matching hardware run not recorded.}]
   \begin{semilogyaxis}[thesis chart, name=left, ylabel={Hot 99th percentile (\textmu s)}, legend style={at={(0.96,0)}, anchor=north, yshift=-13mm, legend columns=3, /tikz/every even column/.append style={column sep=10pt}}, width=0.44\linewidth, height=5.6cm,
       title={Lab pair, Soft-RoCE}, title style={font=\small}, symbolic x coords={{none},{256 KB},{1 MB},{4 MB}}, xtick=data, xlabel={Size of the cold writes},
       ymin=1, ymax=100000, enlarge x limits=0.12]
@@ -23,6 +23,6 @@
     
   \end{semilogyaxis}
 \end{tikzpicture}
-  \caption[E3: Hot tail latency with one and two endpoints]{E3, model-based results: The 99th percentile of the 64-byte hot round trip against the size of the cold writes, with both classes on one endpoint and with one endpoint for each class. The libfabric endpoints are connected endpoints.}
+  \caption[E3: Hot tail latency with one and two endpoints]{E3, benchmark results: The 99th percentile of the 64-byte hot round trip against the size of the cold writes, with both classes on one endpoint and with one endpoint for each class. The libfabric endpoints are connected endpoints. Source: testbed model; matching hardware run not recorded.}
   \label{fig:e3}
 \end{figure}

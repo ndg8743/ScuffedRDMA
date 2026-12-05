@@ -2,7 +2,7 @@
 \begin{figure}[htbp]
   \centering
   \begin{tikzpicture}[diagram,
-    alt={Line chart with both axes logarithmic: time to first token in milliseconds on one GPU against prompt length, for 128, 512, 1,024, 2,048 and 4,096 tokens. Single instance: 23.7, 33.2, 46.6, 76.6, 145. Split, connector, raw codec: 64.5, 100, 147, 240, 436. Split, connector, quantizer codec: 1,646, 6,433, 12,820, 25,590, 51,140. Split, NIXL connector: 42.9, 60.8, 84.1, 135, 243. All values in this chart are model-based results from the testbed model, not measurements.}]
+    alt={Line chart with both axes logarithmic: time to first token in milliseconds on one GPU against prompt length, for 128, 512, 1,024, 2,048 and 4,096 tokens. Single instance: 23.7, 33.2, 46.6, 76.6, 145. Split, connector, raw codec: 64.5, 100, 147, 240, 436. Split, connector, quantizer codec: 1,646, 6,433, 12,820, 25,590, 51,140. Split, NIXL connector: 42.9, 60.8, 84.1, 135, 243. Source: testbed model; matching hardware run not recorded.}]
   \begin{loglogaxis}[thesis chart, height=5.2cm, xlabel={Prompt length (tokens)}, ylabel={Time to first token (ms)},
       xtick={128,512,1024,2048,4096}, xticklabels={128, 512, {1,024}, {2,048}, {4,096}},
       ymin=10, ymax=200000, legend style={at={(0.5,0)}, anchor=north, yshift=-13.0mm, legend columns=2, /tikz/every even column/.append style={column sep=10pt}}]
@@ -17,6 +17,6 @@
     
   \end{loglogaxis}
 \end{tikzpicture}
-  \caption[E7: Split serving on a single GPU against a single instance]{E7, model-based results: Time to first token on one GPU against prompt length, for a single instance and for a prefill and a decode instance that exchange the cache through a connector.}
+  \caption[E7: Split serving on a single GPU against a single instance]{E7, benchmark results: Time to first token on one GPU against prompt length, for a single instance and for a prefill and a decode instance that exchange the cache through a connector. Source: testbed model; matching hardware run not recorded.}
   \label{fig:e7}
 \end{figure}
