@@ -306,8 +306,7 @@ tensor cores, units that only multiply and accumulate small matrices
 \citep{markidis2018tensor}, and in 2017 Google reported a processor built
 for neural-network inference alone that ran its data-center workloads 15 to
 30 times faster than the processors and GPUs of its time
-\citep{jouppi2017tpu}. The next chapter describes the GPU and its
-generations in the detail that the cache requires.
+\citep{jouppi2017tpu}.
 
 A server is now a set of such devices, each with a memory of its own and a
 way of being programmed of its own, joined by buses. \Cref{tab:roles} lists
@@ -378,13 +377,11 @@ the model that was designed around it.
 \end{table}
 
 Split inference takes one property from each of the two cluster models and
-cannot take the remedy of either. Like MapReduce it is expected to run on
-the hardware that is at hand, which in our case is commodity Ethernet. Like
-a message-passing program it has a part that waits, since a user sees
-nothing until the first token arrives. It cannot avoid the network as
-MapReduce does, because the state is produced on one machine and needed on
-another by design, and it cannot assume the interconnect of a
-supercomputer.
+the remedy of neither. Like MapReduce it runs on the hardware at hand, here
+commodity Ethernet, and like a message-passing program it has a part that
+waits, a user who sees nothing until the first token. It cannot avoid the
+network, because the state is produced on one machine and needed on
+another, and it cannot assume the interconnect of a supercomputer.
 
 \subsection{Why Split Inference Moves State}
 \label{sec:why-split}
@@ -400,23 +397,18 @@ different GPU types for each, and reports the resulting gains in throughput
 at the same cost and power \citep{patel2024splitwise}. DistServe separates
 the phases to remove the interference between them and to meet a target for
 the first token and a target for the later tokens at the same time
-\citep{zhong2024distserve}. Heterogeneous hardware is therefore more than a
-history of faster GPUs: it is the reason why two parts of one request are
-placed on two machines.
+\citep{zhong2024distserve}.
 
 The price is that the cache becomes a dependency between those machines. A
 faster GPU on either side shortens its own phase and leaves the time on the
 link as it is, so the transfer behaves as the sequential fraction of
-\cref{eq:amdahl}, and its share of a request grows as the GPUs improve. On
-commodity hardware the cache also passes through host memory on its way to
-the network card (\cref{tab:roles}), and the two machines may hold GPUs of
-different generations and memory sizes. The three research questions follow
-from this dependency. The first asks whether the small messages on which
-both machines wait can be kept from queueing behind the cache, the second
-what a portable interface to the network card costs on that path, and the
-third how much of the time to first token the transfer takes and what
-routing, compression and spilling change about it (\cref{sec:rq}). The
-middleware studied here addresses the movement of state between specialized
+\cref{eq:amdahl}, and its share of a request grows as the GPUs improve. The
+three research questions follow from this dependency. The first asks
+whether the small messages on which both machines wait can be kept from
+queueing behind the cache, the second what a portable interface costs on
+that path, and the third what share of the time to first token the transfer
+takes and what routing, compression and spilling change (\cref{sec:rq}).
+The middleware addresses the movement of state between specialized
 machines. It does not choose which machine runs which phase.
 
 \section{Motivation and Contributions}

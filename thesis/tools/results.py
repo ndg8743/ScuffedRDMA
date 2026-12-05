@@ -1214,14 +1214,12 @@ def expected_note(S: Source) -> str:
     which = ("the link baselines and the experiments E1 to E8" if len(waiting_for) == len(RUN_OF)
              else "some of the experiments of \\cref{tab:experiments}")
     return (
-        f"For {which} no run on the servers is recorded. For these the next chapter gives analytical estimates:\n"
+        f"For {which} no run on the servers is recorded. The next chapter gives analytical estimates for them:\n"
         "values of a model of the two pairs, built from the link rates, the packet sizes and the published rates of the\n"
         f"cards and processors, each the median of {S.draws} draws of the quantities that are not recorded. An analytical\n"
-        "estimate is not a measurement and is not a result under rule 1. The caption of every table and figure that holds\n"
-        f"such values starts with the words {PREDICTION}, no table or figure holds both kinds, and a sentence that quotes\n"
-        "one says so. Three other kinds of number appear in the next chapter and are named where they stand: a recorded\n"
-        "run, which has a results file (\\cref{tab:files}); arithmetic, such as the wire times of \\cref{tab:bounds}; and\n"
-        "a cell that says not available, for which neither a run nor the model gives a value.\n")
+        "estimate is not a measurement and is not a result under rule 1. The caption of every table and figure of such\n"
+        f"values starts with the words {PREDICTION}, and a sentence that quotes one says so. A recorded run has a results\n"
+        "file (\\cref{tab:files}), and arithmetic is named as such.\n")
 
 
 HEAD = "% Written by tools/results.py. Once this file is edited by hand, the program leaves it as it is (FINISHING.md, section 1).\n"

@@ -68,56 +68,41 @@ class of a transfer follows from its size.
 \label{sec:impact}
 
 A rate in tokens per second describes a serving system from the side of
-its operator. What is built on the system depends on a different quantity,
-the time by which a result is there, and a gain in latency counts for what
-it changes about that time. Four cases show the range.
+its operator. What is built on the system depends on the time by which a
+result is there, and four cases show the range. For a person in a
+conversation the time to first token is the whole wait. For a service with
+an objective, measured as DistServe measures it by the requests per second
+that meet a target for the first token and for the later ones
+\citep{zhong2024distserve}, a request that misses its target counts for
+nothing, so a lower tail latency is capacity: the same GPUs serve more
+requests inside the objective. For a program that calls the model many
+times for one answer, as an agent does, a wait is paid once per call, and
+ten calls turn 100 ms into a second.
 
-The first is a person in a conversation, for whom the time to first token
-is the whole wait, since nothing appears before it. The second is a service
-with an objective. DistServe measures a deployment by its goodput, the
-number of requests per second that meet a target for the first token and a
-target for the later tokens \citep{zhong2024distserve}. Under that measure
-a request that misses its target counts for nothing, so a lower tail
-latency is capacity: the same GPUs serve more requests inside the
-objective, and the cost and the energy of a request fall with it. The third
-is a program that calls the model many times to produce one answer, as an
-agent does. Its calls run one after another, so a wait that is added to
-each call is added to the answer once per call, and ten calls turn 100 ms
-into a second.
+The fourth case is a deadline set by the physical world, where a late
+result has no value. NVIDIA's Aerial Sense platform, presented in December
+2026, turns base stations into sensors by processing the reflections of
+their own radio signals on GPUs, and its authors report about 2.4 ms for
+one range-Doppler map on a DGX Spark, 11 times faster than their processor
+baseline \citep{nvidia2026aerialsense}. By arithmetic on those figures the
+baseline yields fewer than 40 maps a second and the GPU more than 400. For
+a sensor that follows moving objects that number bounds how fast an object
+may move and still be followed, so the gain decides whether the
+application exists.
 
-The fourth is a system with a deadline set by the physical world, where a
-late result has no value at all. Sensing in cellular networks is a current
-example. NVIDIA's Aerial Sense platform, presented in December 2026, turns
-base stations into sensors by processing the reflections of their own radio
-signals on GPUs, and its authors report that one range-Doppler map takes
-about 2.4 ms on a DGX Spark and about 1.6 ms on a GH200, which is 11 and 17
-times faster than their processor baseline \citep{nvidia2026aerialsense}.
-By arithmetic on those figures the processor baseline needs about 27 ms a
-map, or fewer than 40 maps a second, where the GPUs produce more than 400
-and 600. For a sensor that follows moving objects, the number of maps per
-second bounds how fast an object may move and still be followed, so a gain
-of this size is not a faster version of the same application: it decides
-whether the application exists.
-
-The results of the preceding chapters can be read in the same way, and the
-reading states their limits as well. The wire time of the cache is the
-clearest case. A 2,048-token prompt puts 160 MiB on a link of 10 gigabits
-per second for at least 134 ms (\cref{eq:wiretime}), and no transport
-removes that time; only a part of it can be hidden behind the prefill
-pass. A split deployment on such a link can therefore serve a conversation,
-and it cannot serve a loop that needs an answer within tens of
-milliseconds, whatever the middleware does. The quantizer moves this floor,
-since half the bytes need half the time, and that is the sense in which its
-result matters. The separation of the classes acts on the other quantity
-that decides a deadline, the tail. In the analytical estimate of E3 a
-control message behind a stream of 1 MiB writes arrives within
-\rv{e3-two}\us{} at the 99th percentile on its own endpoint and within
-\rv{e3-one}\us{} on a shared one (\cref{tab:e3}), and what waits on such a
-message is the first decode step of a request and every credit of the bulk
-transfer. A bound on that tail is what allows a system to promise a time at
-all. Until the runs of E3 and E8 are recorded, this reading rests on the
-model of the testbed for the transport and on measurements for the bytes,
-and it is offered with that distinction.
+The results of the preceding chapters read the same way. A 2,048-token
+prompt puts 160 MiB on a link of 10 gigabits per second for at least 134 ms
+(\cref{eq:wiretime}), of which only a part can be hidden behind the prefill
+pass. A split deployment on such a link can serve a conversation, and it
+cannot serve a loop that needs an answer within tens of milliseconds,
+whatever the middleware does. The quantizer moves that floor, since half
+the bytes need half the time. The separation of the classes acts on the
+tail: in the analytical estimate of E3 a control message behind a stream of
+1 MiB writes arrives within \rv{e3-two}\us{} at the 99th percentile on its
+own endpoint and within \rv{e3-one}\us{} on a shared one (\cref{tab:e3}),
+and a bound on that tail is what allows a system to promise a time at all.
+Until E3 and E8 are recorded, this reading rests on the model of the
+testbed for the transport and on measurements for the bytes.
 
 \section{Future Work}
 \label{sec:future}
