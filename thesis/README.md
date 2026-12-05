@@ -209,7 +209,7 @@ expected values are hidden.
 | State | When | What the PDF shows |
 |---|---|---|
 | measured | a results file of the run is under `benchmarks/results/` | the measured values, with the folder of the file in the caption |
-| expected | no file, and expected values are shown | the value of `data/expected.json`, with the words "predicted results" at the start of the caption of the table or figure (also in the list of tables or figures); nothing is added to a cell or drawn into a plot |
+| expected | no file, and expected values are shown | the value of `data/expected.json`, with the words "predicted results" at the start of the caption under the table or figure (the lists of tables and figures hold the plain titles); nothing is added to a cell or drawn into a plot |
 | blank | no file, and expected values are hidden | an empty cell, a blank in the text, the placeholder box of version 16 |
 
 `tools/results_measured.py` reads the records that the notebooks and

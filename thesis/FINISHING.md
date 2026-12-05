@@ -200,8 +200,8 @@ Nothing in this part needs the program.
 
 A table. In each row, type the measured number over the predicted one. A thousands separator is written
 `1{,}225`. Where a cell says `not estimated`, type the number over the words. When every number of the table
-is measured, take the words out of the line that starts with `\caption[`, in both places: `E3, model
-prediction:` becomes `E3:` in the square brackets (the entry of the list of tables) and in the braces.
+is measured, take the words out of the line that starts with `\caption[`: `E3, predicted results:` becomes
+`E3:` in the braces. The square brackets hold the entry of the list of tables, which has no such words.
 
 A chart. Each line or group of bars is one `\addplot` line with a list `coordinates {(x,y) (x,y) ...}`. Type
 the measured value in place of the value of each point (the second entry for a line chart, the first for a

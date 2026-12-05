@@ -11,7 +11,7 @@ Where a number comes from. A value is read from a results file under benchmarks/
 benchmark of the repository wrote in cluster mode. A run that has no such file yet is shown in one of
 two ways. With --expected show (the default) its table and chart carry expected values from
 data/expected.json, and the page says so: the caption of each such table and chart starts with the
-words "predicted results", in the text and in the list of tables or figures, and a sentence that quotes
+words "predicted results" under the table or chart (its entry in the list of tables or figures is the plain title), and a sentence that quotes
 such a value says that the model predicts it. With --expected hide
 the table is blank and the chart is a placeholder box that lists the steps of the run. A table is of
 one kind as a whole: as soon as a run has written a file, every cell of its table comes from that
@@ -144,7 +144,8 @@ def coords(pairs: Iterable[Tuple[object, Optional[float]]]) -> str:
 
 def labeled(text: str, state: str) -> str:
     """A caption of a table or chart of expected values says in its first words that the values are a prediction of
-    the model. The short caption gets the same words, so the lists of tables and figures say it too."""
+    the model. The short caption stays the plain title, so the lists of tables and figures hold titles only: the
+    words stand where the numbers are, under the table or chart."""
     if state != "expected":
         return text
     m = re.match(r"(E\d): (.*)$", text, re.S)
@@ -199,7 +200,7 @@ class Chart:
         # The results file of a measured chart is listed in the appendix (table of files), no longer in the caption.
         lead = self.lead + "\n\n" if self.lead else ""
         return (f"{lead}\\begin{{figure}}[htbp]\n  \\centering\n  {self.tikz()}\n"
-                f"  \\caption[{labeled(self.short, self.state)}]{{{labeled(self.caption, self.state)}}}\n"
+                f"  \\caption[{self.short}]{{{labeled(self.caption, self.state)}}}\n"
                 f"  \\label{{{self.label}}}\n\\end{{figure}}\n")
 
 
@@ -938,7 +939,7 @@ def cell(v: Optional[float]) -> str:
 def table(label: str, short: str, caption: str, colspec: str, header: Sequence[str], rows: Sequence[Sequence[str]], block: str,
           state: str, note: str = "", source: str = "", after: str = "") -> str:
     cap = labeled(caption, state)      # the results file of a measured table is listed in the appendix, not in the caption
-    out = ["\\begin{table}[htbp]", "  \\centering", f"  \\caption[{labeled(short, state)}]{{{cap}}}", f"  \\label{{{label}}}", "  \\small",
+    out = ["\\begin{table}[htbp]", "  \\centering", f"  \\caption[{short}]{{{cap}}}", f"  \\label{{{label}}}", "  \\small",
            f"  \\begin{{tabular}}{{{colspec}}}", "    \\toprule", "    " + " & ".join(header) + " \\\\", "    \\midrule"]
     full_width = [len(r) == len(header) and not any(c.startswith("\\multicolumn") for c in r[1:]) for r in rows]
     if state == "expected":

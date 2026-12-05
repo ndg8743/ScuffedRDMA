@@ -106,7 +106,8 @@ def test_every_table_and_chart_of_expected_values_says_so(tmp_path):
     for name, f in R.TABLES.items():
         t = f(S)
         assert R.has_label(t), name
-        assert t.lower().count(R.PREDICTION + ": ") == 2, name     # in the caption and in the entry of the list of tables
+        assert t.lower().count(R.PREDICTION + ": ") == 1, name     # in the caption under the table
+        assert R.PREDICTION not in t.split("\\caption[")[1].split("]{")[0].lower(), name   # the entry of the list of tables is the plain title
         filled = [c for c in cells(t) if c not in R.FIXED_WORDS]
         assert filled and all(filled), name                     # no cell of a results table is left empty
         assert "rvstar" not in t and "\\fixnote" not in t and "Source:" not in t, name
@@ -116,7 +117,7 @@ def test_every_table_and_chart_of_expected_values_says_so(tmp_path):
             continue
         assert c.state == "expected", c.name
         assert R.has_label(c.figure()), c.name
-        assert c.figure().lower().count(R.PREDICTION + ": ") == 2, c.name
+        assert c.figure().lower().count(R.PREDICTION + ": ") == 1, c.name            # under the figure, and not in the list of figures
         assert "All values in this chart are predicted by a model of the testbed; none is measured." in c.tikz(), c.name
         assert "not measured};" not in c.tikz() and "\\thesislognote" not in c.figure(), c.name   # nothing drawn into the plot
     v = R.values(S, charts(S))
