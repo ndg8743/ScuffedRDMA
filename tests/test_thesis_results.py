@@ -339,7 +339,7 @@ def test_a_caption_that_lost_its_words_over_unchanged_numbers_is_listed(tmp_path
     assert len(found) == 1 and found[0].startswith("tab-e3.tex: 4 of 5 row(s)")
     lines, blocks = R.report(S, ch, gen=gen)
     assert "no longer say \"analytical estimates\" while numbers in them are those of the model" in "\n".join(lines)
-    assert any("hold predictions of the model" in b for b in blocks)     # the other tables and figures still do
+    assert any("hold analytical estimates of the model" in b for b in blocks)     # the other tables and figures still do
     v = gen / "values.tex"
     v.write_text(v.read_text(encoding="utf-8").replace("rvif@E3\\endcsname\\rvpickfirst", "rvif@E3\\endcsname\\rvpicksecond"),
                  encoding="utf-8")
@@ -368,13 +368,13 @@ def test_a_prediction_blocks_the_merge_and_a_blank_does_not(tmp_path):
     S = source(tmp_path, show=False)
     R.write_all(S, charts(S), gen=tmp_path / "hidden", data=False)
     lines, blocks = R.report(S, charts(S), gen=tmp_path / "hidden")
-    assert not any("hold predictions of the model" in b for b in blocks)
+    assert not any("hold analytical estimates of the model" in b for b in blocks)
     assert any(line.strip().startswith("0 table(s) and figure(s)") for line in lines)
     if HAS_EXPECTED:
         S = source(tmp_path)
         R.write_all(S, charts(S), gen=tmp_path / "shown", data=False)
         _, blocks = R.report(S, charts(S), gen=tmp_path / "shown")
-        assert any("hold predictions of the model" in b for b in blocks)
+        assert any("hold analytical estimates of the model" in b for b in blocks)
         assert any("expected.json is in the tree" in b for b in blocks)
 
 

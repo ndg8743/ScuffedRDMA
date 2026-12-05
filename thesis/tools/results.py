@@ -1394,7 +1394,7 @@ def report(S: Source, charts: Sequence[Chart], gen: Optional[Path] = None) -> Tu
         st = S.state(b)
         lines.append(f"  {b:3s} {st:9s} {WAIT_FOR[b] if st != 'measured' else ', '.join(S.files[b])}")
         if st != "measured":
-            look.append(f"{b} has no results file: its table and figure are {'predicted by the model' if st == 'expected' else 'blank'} ({RUN_OF[b]})")
+            look.append(f"{b} has no results file: its table and figure are {'analytical estimates of the model' if st == 'expected' else 'blank'} ({RUN_OF[b]})")
     if S.refused:
         lines.append("Records that were refused")
         lines += [f"  {r}" for r in S.refused]
@@ -1423,10 +1423,10 @@ def report(S: Source, charts: Sequence[Chart], gen: Optional[Path] = None) -> Tu
     expected_file = THESIS / "data" / "expected.json"
     lines.append("Expected values")
     lines.append(f"  {len(predicted)} table(s) and figure(s) of figures/gen say \"{PREDICTION}\" in their caption")
-    lines.append(f"  sentences quote predicted values of {len(quoted)} block(s)" + (f": {', '.join(quoted)}" if quoted else ""))
+    lines.append(f"  sentences quote analytical estimates of {len(quoted)} block(s)" + (f": {', '.join(quoted)}" if quoted else ""))
     lines.append(f"  data/expected.json is {'present' if expected_file.exists() else 'absent'}")
     if predicted or quoted:
-        blocks.append(f"{len(predicted)} table(s) and figure(s) and the sentences of {len(quoted)} block(s) hold predictions of the "
+        blocks.append(f"{len(predicted)} table(s) and figure(s) and the sentences of {len(quoted)} block(s) hold analytical estimates of the "
                       f"model: record the runs, or type the measured numbers in and take the words \"{PREDICTION}\" out of "
                       "each caption, or hide the expected values (--expected hide)")
     if expected_file.exists():
@@ -1457,7 +1457,7 @@ def report(S: Source, charts: Sequence[Chart], gen: Optional[Path] = None) -> Tu
         same = unmarked_expected(S, charts, g)
         if same:
             look.append(f"files edited by hand that no longer say \"{PREDICTION}\" while numbers in them are those of the "
-                        "model. A measured number can equal the predicted one; otherwise the words belong back: " + "; ".join(same))
+                        "model. A measured number can equal the estimate; otherwise the words belong back: " + "; ".join(same))
     lines.append("Ready to merge into main (no value of the model left): " + ("yes" if not blocks else "no")
                  + (", as far as the program can tell: it cannot check a value that was typed by hand" if edited and not blocks else ""))
     lines += [f"  - {o}" for o in blocks]

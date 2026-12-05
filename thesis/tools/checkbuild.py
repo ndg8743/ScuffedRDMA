@@ -119,6 +119,19 @@ def main() -> int:
         duplicates = sorted(set(re.findall(r"LaTeX Warning: Label `([^']+)' multiply defined", log)))
         rerun = bool(re.search(r"Rerun to get|Label\(s\) may have changed|Please rerun", log))
         errors = re.findall(r"^(?:! .+|\S+:\d+: (?!warning).+)$", log, re.M)
+        # The LaTeX kernel reads the marks of a page by splitting a copy of the page (ltmarks.dtx). A page that ends
+        # inside a longtable holds glue that can shrink without limit, so TeX reports "Infinite glue shrinkage found
+        # in box being split". The kernel provokes and ignores that report on purpose. Where the engine has
+        # \ignoreprimitiveerror (LuaTeX 1.24, TeX Live 2026) nothing is written; on an older engine the line is in
+        # the log and the page is the same. Such lines are counted apart there, and they fail the build anywhere else.
+        split = "Infinite glue shrinkage found in box"    # the line can be wrapped after this in the log
+        old_lua = bool(engine and engine.group(1).startswith("Lua")
+                       and tuple(int(x) for x in engine.group(2).split(".")[:2]) < (1, 24))
+        ignored = [e for e in errors if split in e] if old_lua else []
+        errors = [e for e in errors if e not in ignored]
+        if ignored:
+            soft.append(f"{len(ignored)} report(s) of infinite shrink in a page that ends in a long table, raised and ignored by the"
+                        f" LaTeX kernel when it reads the marks of the page ({engine.group(1)} {engine.group(2)} has no \\ignoreprimitiveerror)")
         missing_chars = sorted(set(re.findall(r"Missing character: There is no (\S+) ", log)))
         font_warnings = sorted(set(re.findall(r"LaTeX Font Warning: (Font shape `[^']+' undefined)", log)))
         overfull = [float(x) for x in re.findall(r"Overfull \\hbox \(([\d.]+)pt too wide\)", log)]
