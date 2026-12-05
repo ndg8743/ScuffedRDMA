@@ -401,8 +401,9 @@ could also live in the repository only.
 **Waits for the author.**
 
 - The name and the department of the third committee member on the approval page (two notes with a star on
-  page 2).
-- The Dedication and the Acknowledgments, which an earlier commit filled with general text.
+  the second page).
+- The Dedication and the Acknowledgments. Each page holds the note "To be written." with a star (pages iii
+  and iv).
 - Which reading of the page limit applies.
 - The font. `thesis.tex` uses Times New Roman where it is installed (Overleaf, Windows, macOS) and TeX Gyre
   Termes otherwise. The image of the workflow has no Times New Roman, so the committed PDF is set in TeX
