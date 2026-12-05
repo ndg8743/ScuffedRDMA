@@ -31,7 +31,7 @@ Version 15 follows the author's review of version 14 on December 4, 2026.
   in full. `note()` is for remarks only: conditions, symbols, limits.
 - **Evidence from operation is one slide**, "What goes wrong in operation" (p22, 46): training clusters at
   scale, split serving with vLLM and NIXL, and the UCX library, each at a high level with what it means for a
-  measurement. The slide names no single report; the thesis lists them with their references (Table 3.3). The
+  measurement. The slide names no single report; the thesis describes them with their references (Section 3.4). The
   slides p23 and p24 of version 14 are gone.
 - **The home pair** (e21, 137) shows the inside of server 4 with its two Tesla V100 cards in a photograph of
   December 2026, beside the two towers of January. The picture is `assets/photos/sources/server4-inside.jpg`.
