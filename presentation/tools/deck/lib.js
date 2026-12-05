@@ -78,7 +78,7 @@ const PARTS = [
   { key: "d", n: "VI", title: "Decisions per transfer", nav: "Decisions", line: "A classifier, a rule tree, a controller, and what is proved" },
   { key: "c", n: "VII", title: "Compression and storage", nav: "Compression", line: "Fewer bytes on the wire, and a place for them to wait" },
   { key: "e", n: "VIII", title: "Testbed and method", nav: "Method", line: "Four servers, the firmware work, and how a result is taken" },
-  { key: "r", n: "IX", title: "Results", nav: "Results", line: "Measurements, arithmetic, and provisional results" },
+  { key: "r", n: "IX", title: "Results", nav: "Results", line: "Measurements, arithmetic, and benchmark preview results" },
   { key: "z", n: "X", title: "Conclusions", nav: "Conclusions", line: "Related work, answers, limitations, future work" },
 ];
 PARTS.forEach((p) => { p.first = p.first || p.key + "00"; p.section = p.n ? p.n + ". " + p.title : p.title; });
