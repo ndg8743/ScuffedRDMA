@@ -216,7 +216,7 @@
 % The overlay does not consume space in the page layout.
 \AddToHook{shipout/foreground}{%
   \put(0,-\paperheight){\raisebox{14pt}{\makebox[\paperwidth]{%
-    \color{gray}\sffamily\scriptsize LAYOUT PREVIEW -- INCLUDES UNMEASURED VALUES}}}}%
+    \color{gray}\sffamily\scriptsize LAYOUT PREVIEW -- INCLUDES UNMEASURED VALUES}}}%
 }
 \ExplSyntaxOn
 \cs_new_protected:Npn \layoutpreview_caption_optional:nn #1#2
