@@ -2,7 +2,7 @@
 \begin{figure}[htbp]
   \centering
   \begin{tikzpicture}[diagram,
-    alt={Dot chart with a logarithmic horizontal axis: the 99th percentile of the 64-byte hot round trip in microseconds on the lab pair for six configurations of the pool, without a cold stream and under a stream of 1 MiB cold writes. Connected endpoints for both classes: 81.2 and 77.3; Reliable-datagram endpoints for both classes: 82.0 and 79.7; Reliable-datagram hot, connected cold: 82.0 and 79.8; Hot completions through a counter: 82.0 and 79.7; Cold completions through a blocking wait: 81.2 and 77.2; One endpoint for both classes (baseline): 81.2 and 6,851. All values in this chart are predicted by a model of the testbed; none is measured.}]
+    alt={Dot chart with a logarithmic horizontal axis: the 99th percentile of the 64-byte hot round trip in microseconds on the lab pair for six configurations of the pool, without a cold stream and under a stream of 1 MiB cold writes. Connected endpoints for both classes: 81.2 and 77.3; Reliable-datagram endpoints for both classes: 82.0 and 79.7; Reliable-datagram hot, connected cold: 82.0 and 79.8; Hot completions through a counter: 82.0 and 79.7; Cold completions through a blocking wait: 81.2 and 77.2; One endpoint for both classes (baseline): 81.2 and 6,851. All values in this chart are analytical estimates from the testbed model, not measurements.}]
   \begin{semilogxaxis}[thesis chart, width=0.46\linewidth, height=4.8cm,
       symbolic y coords={{Connected endpoints for both classes},{Reliable-datagram endpoints for both classes},{Reliable-datagram hot, connected cold},{Hot completions through a counter},{Cold completions through a blocking wait},{One endpoint for both classes (baseline)}}, ytick={{Connected endpoints for both classes},{Reliable-datagram endpoints for both classes},{Reliable-datagram hot, connected cold},{Hot completions through a counter},{Cold completions through a blocking wait},{One endpoint for both classes (baseline)}}, y dir=reverse,
       yticklabel style={font=\footnotesize, align=right, text width=7.6cm, execute at begin node={\hyphenpenalty=10000 \exhyphenpenalty=10000 }},
@@ -14,6 +14,6 @@
     
   \end{semilogxaxis}
 \end{tikzpicture}
-  \caption[E4: Hot tail latency under load for six libfabric configurations]{E4, predicted results: The 99th percentile of the 64-byte hot round trip on the lab pair for six configurations of the pool, without a cold stream and under one.}
+  \caption[E4: Hot tail latency under load for six libfabric configurations]{E4, analytical estimates: The 99th percentile of the 64-byte hot round trip on the lab pair for six configurations of the pool, without a cold stream and under one.}
   \label{fig:e4}
 \end{figure}
