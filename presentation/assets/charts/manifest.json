@@ -1,5 +1,5 @@
 {
- "label": "benchmark results",
+ "label": "model-based benchmark results",
  "charts": {
   "quanterr": {
    "w": 5.583,

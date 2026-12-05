@@ -6,7 +6,7 @@
 The charts are the ones of the thesis: the same program (thesis/tools/results.py) draws them from the same
 values, and this script only sets them in the font of the slides and cuts each to its own picture. The state of
 each chart travels with it in the manifest. A chart of expected values has the state "expected", and the deck
-names the testbed model in the source line at the foot of its slide, as the thesis puts a benchmark-results heading and a source note into the caption. The deck never gets a number of the model without that state.
+names the testbed model in the source line at the foot of its slide, as the thesis puts a compact model-based benchmark-results heading into the caption. The deck never gets a number of the model without that state.
 
 Needs lualatex with pgfplots and unicode-math (the TeX Live that builds the thesis), the font Carlito, pdftoppm and Pillow.
 """
