@@ -28,8 +28,8 @@ slow. A build from nothing takes several minutes. While editing, change
 `tagging = on` to `tagging = off` near the top of `thesis.tex`, and switch it
 back on for any PDF you check or hand in.
 
-Version 18 has 195 pages, of which 23 are the bibliography, 16 the front
-matter, 146 the ten chapters and 10 the appendices ("Version 18" below has
+Version 18 has 192 pages, of which 23 are the bibliography, 16 the front
+matter, 143 the ten chapters and 10 the appendices ("Version 18" below has
 the count under each reading of the limit). Version 17 had 178 pages, of
 which 20 were the bibliography. The rest of this section describes version
 16, the last draft with 150 pages outside the bibliography.
@@ -332,7 +332,7 @@ and part headings once for each release, chosen by the date of the package
 | 2026-06-01 | TeX Live 2026 | `prefix`, `number-title-sep`, `after-penalty-vspace` without `\topskip` |
 | 2026-11-01 | the weekly TeX Live image | `text`, `separator-b`, `after-penalty-vspace` with `\topskip` |
 
-The workflow builds all three. Each gives 195 pages with every chapter on the same page, a tagged PDF 2.0, no
+The workflow builds all three. Each gives 192 pages with every chapter on the same page, a tagged PDF 2.0, no
 undefined reference or citation, no label defined twice and no overfull line. On TeX Live 2025 the log holds
 five lines "Infinite glue shrinkage found in box being split", one for each page that ends inside a long table.
 The LaTeX kernel raises and ignores that report itself when it reads the marks of such a page (`ltmarks.dtx`);
@@ -344,7 +344,8 @@ goes from Moore's law and Dennard's scaling rule through the memory wall and the
 multicore processors, GPUs, CUDA and tensor cores, and has a table of what the processor, the GPU, the network
 card, the DPU, host memory, GPU memory and NVMe storage each do. "Three Ways to Divide Work Among Machines"
 compares the vector supercomputer, MPI, MapReduce with Hadoop, and split inference. "Why Split Inference Moves
-State" ties both to the research questions. The timeline has seven more entries.
+State" ties both to the research questions. The timeline has seven more entries, and each of its rows is as
+tall as its longest cell.
 
 **Production evidence** (section 3.4). The study of Kokolis et al. is cited in both versions (arXiv 2024, HPCA
 2025) and named as one study, with the numbers read from its Table I, Section II-E and Figures 3, 4, 5, 7 and
@@ -380,20 +381,22 @@ nine blocks hold analytical estimates, and no run was recorded.
 | Part | Pages |
 |---|---|
 | Front matter, from the title page to the list of symbols | 16 |
-| Chapters 1 to 10 | 146 |
+| Chapters 1 to 10 | 143 |
 | Bibliography | 23 |
 | Appendices A to C | 10 |
-| All | 195 |
+| All | 192 |
 
 The limit of 150 pages without the bibliography is the author's. The Library's page for master's theses
 (library.newpaltz.edu/policies/masters.html, read on December 4, 2026) states no page limit, so this pass
 found no written rule on whether front matter and appendices count. By the three readings: the chapters
-alone have 146 pages, chapters and appendices 156, and everything but the bibliography 172. Before this pass
-`main` had 188 pages and 167 without the bibliography. The five pages since are three in chapter 1, two in
-chapter 3, one each in chapters 8 and 10, one fewer in chapter 9, and the abstract back on one page. What
-can give pages back without touching the argument is listed under "Version 17" above (the list of symbols,
-the Dedication page, section A.2, charts that repeat their table); appendices B and C, seven pages of
-reference tables, could also live in the repository only.
+alone have 143 pages, chapters and appendices 153, and everything but the bibliography 169. Before this pass
+`main` had 188 pages and 167 without the bibliography. The two pages since are two more in chapter 1 and one
+more in each of chapters 3, 8 and 10, against one fewer in each of chapters 7 and 9 and the abstract back
+on one page. Chapters 1, 3 and 7 each ended with a page of one to five lines; a few paragraphs that ended
+in a word or two were shortened by a few words, and those three pages closed up. What can give pages back
+without touching the argument is listed under "Version 17" above (the list of symbols, the Dedication
+page, section A.2, charts that repeat their table); appendices B and C, seven pages of reference tables,
+could also live in the repository only.
 
 **Waits for the author.**
 

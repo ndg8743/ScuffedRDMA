@@ -69,7 +69,7 @@ def("z21", () => {
     ["A person", "the time to first token", "nothing appears before it"],
     ["A service with an objective", "requests inside the target, per GPU", "a lower tail is capacity (DistServe)"],
     ["A program that chains calls", "the wait, once per call", "ten calls turn 100 ms into a second"],
-    ["A system with a deadline", "a late result has no value", "cellular sensing: 2.4 ms a map on a GPU, about 27 ms on a processor"],
+    ["A system with a deadline", "a late result has no value", "cellular sensing: 2.4 ms a map on a GPU, about 26 ms on a processor"],
   ], MX, 1.5, CW, [3.4, 3.9, 4.633], { size: 18, rowH: 0.74, name: "four cases of waiting" });
   take(s, "On this link the cache needs at least 134 ms: a conversation fits, a loop of tens of milliseconds does not.", { y: 5.25 });
   note(s, "Zhong et al., DistServe (OSDI 2024); Goh et al., NVIDIA Aerial Sense, NVIDIA Technical Blog (December 1, 2026). The last column of the last row is arithmetic on the reported figures.");
