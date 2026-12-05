@@ -21,7 +21,7 @@ def("a01", () => {
   const s = newSlide("a01", "Title slide", "Adaptive RDMA Middleware for Disaggregated LLM Inference over Commodity Ethernet",
     "Good afternoon, and thank you for coming. This thesis is about serving a large language model on two machines when the network between them is ordinary Ethernet.\n\n" +
     "The strip at the bottom shows the idea, with short urgent messages in orange and bulk data in blue, each in its own lane.\n\n" +
-    "* The third committee member is still to be named on this slide.\n* Confirm that this use of the university logo follows the brand guidelines, or delete it in the slide master.");
+    "Confirm that this use of the university logo follows the brand guidelines, or delete it in the slide master.");
   hline(s, MX, 3.52, CW);
   T(s, "Nathan Gopee", MX, 3.78, 7.4, 0.5, { fontSize: 28, bold: true, objectName: "author" });
   T(s, "M.S. thesis defense, Department of Computer Science", MX, 4.36, 7.6, 0.4, { fontSize: 20, objectName: "occasion" });
@@ -30,8 +30,7 @@ def("a01", () => {
     { text: "Thesis advisor", options: { color: GRAY, fontSize: 16, breakLine: true } },
     { text: "Ashley Suchy", options: { bold: true, breakLine: true, paraSpaceAfter: 10 } },
     { text: "Committee", options: { color: GRAY, fontSize: 16, breakLine: true } },
-    { text: "Wafi Danesh", options: { bold: true, breakLine: true } },
-    { text: "* [third member]", options: { color: ORANGE, italic: true } },
+    { text: "Wafi Danesh", options: { bold: true } },
   ], 8.9, 3.78, 3.73, 1.8, { fontSize: 20, objectName: "committee" });
   s.addImage({ path: A + "/clips/t0_title." + (STATIC ? "first.png" : "gif"), x: 0, y: 5.83, w: W, h: W / 8, objectName: "animation title strip",
     altText: "Animated strip with two lanes. In the upper lane small orange squares, the short urgent messages, move quickly. In the lower lane large blue blocks, the bulk data, move slowly. The small squares pass without waiting behind the blocks." });
@@ -67,7 +66,7 @@ def("a03", () => {
 
 def("a04", () => {
   const s = newSlide("a04", "Statement", "The question of this thesis",
-    "This is the question as the thesis asks it. The rest of the talk is our answer to it: a middleware built in software, what is measured for it, and what a model of the testbed predicts for the experiments that have no recorded run.");
+    "This is the question as the thesis asks it. The rest of the talk is our answer to it: a middleware built in software, the recorded component benchmarks, and analytical estimates for the transport experiments.");
   B(s, [{ t: "When prefill and decode run on separate machines, what does the split cost, and how much of that cost can the transport remove?", plain: true }]);
 });
 
@@ -116,7 +115,7 @@ def("a06", () => {
 
 def("a05", () => {
   const s = newSlide("a05", "Title only", "Outline",
-    "The talk has ten parts. The first four are background, the next three are what we built, and the last three cover how we measured, what we found and what it means.\n\nEach row links to its part, and the same names are in the footer of the slides.\n\nTiming: read in full, the notes take about 82 minutes. Without parts I and IV, the 20 slides with proofs and details, the five completion signals, the NUMA details, the rule tree, the storage tier and the related work, about 59 minutes.");
+    "The talk has ten parts. The first four are background, the next three are what we built, and the last three cover how we measured, what we found and what it means.\n\nEach row links to its part, and the same names are in the footer of the slides.\n\nTiming: read in full, the notes take about 82 minutes. Use the approximately 59-minute route in the presentation README. Skip slides 7–17, 26, 33, 48–61, 68, 70, 75, 76, 79, 81, 85, 89–92, 100, 103–105, 109, 120, 122, 124–126, 130, 137, 145, 153, 173–174. Retain the complete results and research questions.");
   const parts = PARTS.filter((p) => p.n), y0 = 1.5, rh = 0.49;
   hline(s, MX, y0, CW, { color: INK, width: 1.25 });
   parts.forEach((p, k) => {

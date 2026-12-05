@@ -17,8 +17,7 @@ is lost. `python3 thesis/tools/results.py --status` says which runs have a recor
   and on RXM over verbs (run R5). The text says it has not been run there.
 - **Section 5.6, the end of the part on NUMA** (`c05-middleware.tex`): the number of NUMA nodes on each
   server, from the hardware record (run R0).
-- **Table 7.1** (`c07-testbed-method.tex`): board and processor of server 1 (run R0). The cell says "not
-  recorded".
+- **Table 7.1:** server 1 board, CPU and RAM have been supplied by the author; confirm against the R0 hardware record.
 - **Section 7.2** (`c07-testbed-method.tex`): which of the two firmware changes is active on server 4, and
   that the board starts with both V100 cards installed (run R0).
 - **Section 7.4.3** (`c07-testbed-method.tex`): the hash check of the connector across the lab pair, with E8.
@@ -68,8 +67,7 @@ Storage sweep on the NVMe drive with repeats (run R3):
 - **Appendix A.2** (`aA-reproduction.tex`): reduce the table of runs to the commands of each run when the runs
   are complete. R0 to R4 need no change to the code. R5 begins with the tests marked rdma on both servers,
   built from one commit.
-- **Front matter** (`00-front.tex`): name and department of the committee member, the dedication and the
-  acknowledgments. These four are still printed with a star, and `NOTES.md` lists them.
+- **Front matter** (`00-front.tex`): confirm the third committee member's name and department, and approve the draft dedication and acknowledgments. `NOTES.md` lists the two remaining placeholders.
 
 ## Fixed in the repository on December 4, 2026
 

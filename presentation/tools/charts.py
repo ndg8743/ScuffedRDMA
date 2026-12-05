@@ -6,7 +6,7 @@
 The charts are the ones of the thesis: the same program (thesis/tools/results.py) draws them from the same
 values, and this script only sets them in the font of the slides and cuts each to its own picture. The state of
 each chart travels with it in the manifest. A chart of expected values has the state "expected", and the deck
-puts the words "predicted results" into one line above the title of its slide, as the thesis puts them into the
+puts the words "analytical estimates" into one line above the title of its slide, as the thesis puts them into the
 caption. The
 deck never gets a number of the model without that state.
 
@@ -96,7 +96,7 @@ def build(out: Path = OUT) -> dict:
             c = charts[n]
             alt = " ".join(c.alt.split())
             if c.state == "expected":
-                alt += " All values in this chart are predicted by a model of the testbed; none is measured."
+                alt += " All values in this chart are analytical estimates from the testbed model, not measurements."
             manifest["charts"][n] = {"w": round(im.width / DPI, 3), "h": round(im.height / DPI, 3), "state": c.state, "alt": tex(alt),
                                      "title": tex(c.short), "caption": tex(c.caption)}
     for name, f in R.TABLES.items():

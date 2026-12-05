@@ -59,7 +59,7 @@ WAIT_FOR = dict(RUN_OF,
                 P="a record of the time in each step of the connector (no benchmark writes one yet)",
                 ALL="the link baselines and E1, E2, E3, E6 and E8 (runs R1, R2, R5 and R7)")
 PREDICTION = "analytical estimates"  # the words that the caption of a table or chart of expected values starts with
-NO_ESTIMATE = "not estimated"      # a cell of a table of expected values for which the model gives no value
+NO_ESTIMATE = "not available"      # a cell of a table of expected values for which the model gives no value
 NOT_RECORDED = "not recorded"      # a cell of a table of measured values that no record fills
 FIXED_WORDS = ("reference", "no transfer")     # cells that hold a word by design, in every state but the blank one
 

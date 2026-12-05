@@ -33,11 +33,11 @@ def("z02", () => {
 // The second row says Predicted while the experiment has no recorded run.
 function answer(id, n, title, q, est, key, numbers, limit, notes) {
   def(id, () => {
-    const s = newSlide(id, "Title only", title, notes + (expected(key) ? "\n\nNo run on the servers is recorded for this question, so its numbers are those of the model." : ""));
+    const s = newSlide(id, "Title only", title, notes + (expected(key) ? "\n\nThe numerical comparison uses analytical estimates; the established statement and its limits are separate." : ""));
     claim(s, "RQ" + n, q, MX, 1.62, CW, 1.2, { size: 20 });
     tbl(s, null, [
       [bold("Established"), est],
-      [bold(expected(key) ? "Predicted" : "Measured"), numbers],
+      [bold(expected(key) ? "Estimated" : "Measured"), numbers],
       [bold("Limit"), limit],
     ], MX, 3.1, CW, [2.3, 9.633], { size: 19, rowH: 0.95, name: "answer to question " + n });
   });
@@ -50,7 +50,7 @@ answer("z03", 1, "Research question 1: one endpoint per class",
   "For the first question the queue property follows from the design, and the latencies come from E3.");
 answer("z04", 2, "Research question 2: the portable interface",
   "What does a portable transport interface cost against the raw RDMA interface on the path small messages take?",
-  "A controlled comparison is in place: two implementations behind one interface, measured by the same benchmark source.",
+  "A controlled comparison is in place: two implementations behind one interface, testable by the same benchmark source.",
   "e1", `A 64-byte write on the lab pair takes ${val("e1-verbs")} µs on raw verbs and ${val("e1-fi")} µs on libfabric at the median, and 1 MB writes reach ${val("e2-verbs")} and ${val("e2-fi")} MB/s (E1, E2).`,
   "One version of the library and of its verbs provider, on these two pairs of servers.",
   "For the second question the comparison is a controlled one, and its numbers come from E1 and E2.");

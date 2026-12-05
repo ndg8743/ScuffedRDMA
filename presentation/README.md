@@ -21,7 +21,7 @@ Version 13 changes four things.
   built in this work or existing, with the equation that the thesis uses at that layer. The slide on the layers of
   the middleware (63) marks existing software in gray.
 - **A slide of expected values keeps the title it will have with measured ones.** One line above the title says
-  "Predicted results" (slides 157 to 170), and the line under a chart starts with "In the model". Both come from
+  "Analytical estimates" (slides 157 to 170), and the line under a chart starts with "Estimate:". Both come from
   `assets/charts/manifest.json`: when the record of a run is in `benchmarks/results/`, `tools/charts.py` and a
   rebuild turn the slide into a measured one, the line above the title goes, and nothing else on the slide moves.
   Slide 149 gives the status of every result.
@@ -80,7 +80,7 @@ between slides.
 
 Read in full, the speaker notes take about 82 minutes at 130 words a minute. Without parts I and IV, the 20
 slides with proofs and details (listed above), the five completion signals (79), the NUMA details (89 to 92),
-the rule tree (104, 105), the storage tier (124, 125) and the related work (173, 174), about 59 minutes remain. `node tools/deck/words.js` prints both figures and the
+the rule tree (104, 105), the storage tier (124, 125) and the related work (173, 174), about 59 minutes remain. Recommended defense route (version 13 slide numbers; keep the full deck for questions): skip 7–17, 26, 33, 48–61, 68, 70, 75, 76, 79, 81, 85, 89–92, 100, 103–105, 109, 120, 122, 124–126, 130, 137, 145, 153, 173–174. Keep slides 148–171 and 175–177 in full. This is a notes-only estimate; allow additional time for animations and questions. `node tools/deck/words.js` prints both figures and the
 length of each part. A paragraph of the notes that starts with "For questions:" is kept for a question from
 the audience and is not counted (slides 16, 84, 112 and 113 have one).
 
@@ -179,9 +179,7 @@ server pictures of slides 71 and 72 are drawn by `serverHw` in `tools/deck/d4_mi
 
 ## Still open in the deck
 
-A result without a recorded run is a prediction of the model of the testbed, and its slide says "Predicted
-results" in one line above the title (version 13). The only note with a star is on slide 1, where the third committee member is still to be named, and
-`python3 tools/check2.py thesis-defense.pptx` lists it.
+A transport comparison sourced from the testbed model is labeled analytical estimates. The third committee member must be confirmed before the final defense deck and approval page are released; the title slide currently lists the confirmed names only.
 
 The deck passes `tools/check2.py`, and its slides were looked at through LibreOffice in the variant with still
 frames. LibreOffice ran out of memory on the deck itself (it needs more than 6 GB for the eighteen GIFs), so

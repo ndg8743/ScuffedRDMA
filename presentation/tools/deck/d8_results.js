@@ -7,12 +7,12 @@ const bold = (t) => ({ text: t, options: { bold: true } });
 const NXX = 5.75, NWW = W - MX - NXX;
 const OVERLAP = [90.62, 82.81, 90.62, 85.94, 96.88, 92.19, 90.62, 90.62, 89.06, 93.75, 89.06, 87.50, 89.06, 89.06, 93.75, 89.06, 92.19, 89.06, 92.19, 90.62, 96.88, 92.19, 87.50, 87.50, 93.75, 87.50, 87.50, 92.19, 90.62, 89.06, 87.50, 92.19, 89.06, 96.88, 93.75, 93.75, 95.31, 93.75, 96.88, 95.31];
 
-opener("r", "The results come in three kinds: what is measured, what follows from arithmetic, and what a model of the testbed predicts for the experiments without a recorded run.");
+opener("r", "The results come in three kinds: what is measured, what follows from arithmetic, and analytical estimates for the specified transport configurations.");
 
 // What a slide of expected values says first in its notes, and how its status reads in a table. Such a slide keeps
 // the title it will have with measured values, and predicted() writes one line above the title.
-const PRED = "These are predictions of a model of the two pairs of servers. No run on the servers is recorded for this experiment.";
-const status = (key) => bold(expected(key) ? "predicted" : "measured");
+const PRED = "These analytical estimates describe the expected performance of the specified configurations. They are not hardware measurements.";
+const status = (key) => bold(expected(key) ? "estimated" : "measured");
 const rowsOf = (key) => CHARTS.tables[key].rows;
 // a table of the results chapter, as the thesis prints it
 function thesisTable(s, key, colW, o = {}) {
@@ -30,9 +30,9 @@ function chartSlide(id, key, title, takeText, notes, o = {}) {
 }
 
 def("r01", () => {
-  const s = newSlide("r01", "Title only", "What is measured, and what is predicted",
+  const s = newSlide("r01", "Title only", "Measured, calculated, and estimated results",
     "Before the numbers, this slide gives their status. Three results are measured: the quantizer on the cache of a real model, its decompression on a GPU, and the storage tier. The lower bounds are arithmetic." +
-    (expected("e3") ? "\n\nFor the link baselines and the eight transport experiments no run on the servers is recorded. Their slides show what a model of the two pairs of servers predicts, and each of them says predicted results above its title." : ""));
+    (expected("e3") ? "\n\nThe link baselines and E1 to E8 use analytical estimates from the testbed model. Each applicable slide identifies that source. The recorded component benchmarks are separate empirical evidence." : ""));
   tbl(s, ["Result", "Status", "Remark"], [
     ["The quantizer on the cache of a real model", bold("measured"), "one prompt of 58 tokens"],
     ["Decompression on the GPU", bold("measured"), "on two GPU generations"],
@@ -138,7 +138,7 @@ const B0 = rowsOf("baseline"), T4 = rowsOf("e4"), T5 = rowsOf("e5"), T7 = rowsOf
 
 chartSlide("r20", "baseline", "The two links alone",
   said("baseline", `Soft-RoCE with large frames carries ${B0[2][1]} Gb/s on the lab pair, and the home pair ${B0[3][1]} Gb/s.`),
-  "Before any of our code runs, each link is characterized with perftest, the standard tool at the level of raw verbs. The left panel is the bandwidth of a stream of large writes, and the right panel the one-way latency of a small write.\n\nOn the lab pair the RDMA device is software, so the processor is the limit. The home pair stays below its nominal rate, as its card sits in an eight-lane slot.");
+  "The baseline protocol characterizes each link with perftest, the standard tool at the level of raw verbs. The left panel is the bandwidth of a stream of large writes, and the right panel the one-way latency of a small write.\n\nOn the lab pair the RDMA device is software, so the processor is the limit. The home pair stays below its nominal rate, as its card sits in an eight-lane slot.");
 
 chartSlide("r23", "e1", "E1: small writes by stack",
   said("e1", `a 64-byte write takes ${val("e1-fi")} µs through libfabric and ${val("e1-verbs")} µs on raw verbs on the lab pair, at the median.`),
@@ -166,15 +166,15 @@ chartSlide("r22", "e4", "E4: six configurations",
 
 chartSlide("r25", "e5", "E5: completion signals",
   said("e5", `a write followed by a read costs ${T5[3][1]} µs at the median on the lab pair, against ${T5[0][1]} µs for a completion with immediate data.`),
-  "E5 compares the mechanisms by which the receiver learns that a write has landed. The filled marks are medians and the open marks 99th percentiles, for both pairs of servers.\n\nThe instructions per operation, which the thesis also asks for, have no value in the model.");
+  "E5 compares the mechanisms by which the receiver learns that a write has landed. The filled marks are medians and the open marks 99th percentiles, for both pairs of servers.\n\nInstruction counts are unavailable in the current dataset; small differences between the two fastest signals do not establish an empirical winner.");
 
 chartSlide("r26", "e6", "E6: blob channel and TCP",
   said("e6", `a 32 MiB blob takes ${val("e6-blob")} ms through the blob channel and ${val("e6-tcp")} ms over plain TCP, where the wire alone needs 27.4 ms.`),
-  "E6 moves one blob of the size of a cache layer between server 1 and server 2, through our blob channel on two providers and over a plain TCP stream. The dashed line is the wire time, which no transport can beat.\n\nThe blob channel adds flow control and reassembly, and this is what they cost.");
+  "E6 moves one blob of the size of a cache layer between server 1 and server 2, through our blob channel on two providers and over a plain TCP stream. The dashed line is the wire time, which no transport can beat.\n\nThe estimated 32 MiB overhead over plain TCP is about 8.6 percent; the comparison does not establish measured RDMA superiority.");
 
 chartSlide("r27", "e7", "E7: the split on one GPU",
   said("e7", `at 2,048 tokens the first token arrives after ${T7[0][2]} ms on a single instance and after ${T7[1][2]} ms through the connector.`),
-  "E7 runs prefill and decode as two instances on one GPU, so the cache passes through the connector and no network is involved. It isolates the cost of the connector itself against a single instance.");
+  "E7 compares prefill and decode as two instances on one GPU, so the cache passes through the connector and no network is involved. It isolates the cost of the connector itself against a single instance.");
 
 def("r10", () => {
   const s = newSlide("r10", "Title only", "E8: time to first token",
@@ -199,12 +199,12 @@ chartSlide("r30", "summary", "What each part changes",
 
 chartSlide("r31", "path", "Steps of one transfer",
   said("path", "the wire is the longest of the nine steps on the lab pair, and it runs beside the forward pass."),
-  "This follows the cache of one 4,096-token prompt through the nine steps of the connector. The first three steps run inside the forward pass of the prefill server, the next four beside it, and the last two when the request reaches the decode server.\n\nNo benchmark records these steps, so this chart exists as a prediction only.");
+  "This follows the cache of one 4,096-token prompt through the nine steps of the connector. The first three steps run inside the forward pass of the prefill server, the next four beside it, and the last two when the request reaches the decode server.\n\nThe nine step timings are analytical estimates, not recorded component timings.");
 
 def("r11", () => {
   const s = newSlide("r11", "Title and text", "Findings",
-    "Five findings are established: two from arithmetic, one from a proof, and two from measurements with stated limits." +
-    (expected("e3") ? "\n\nThe last line is what the model predicts for the transport. The runs on the servers test it." : ""));
+    "The first five findings follow from arithmetic, a proof, or measured component results; the final comparison is an analytical estimate." +
+    (expected("e3") ? "\n\nThe final line is an analytical estimate of queue isolation, to be tested against matching transport observations." : ""));
   B(s, ["The size of the problem follows from arithmetic",
     "What can be changed is the number of bytes and the order in which they are sent",
     "The byte count can be halved at a measured cost",

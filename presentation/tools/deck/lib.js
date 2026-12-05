@@ -76,7 +76,7 @@ const PARTS = [
   { key: "d", n: "VI", title: "Decisions per transfer", nav: "Decisions", line: "A classifier, a rule tree, a controller, and what is proved" },
   { key: "c", n: "VII", title: "Compression and storage", nav: "Compression", line: "Fewer bytes on the wire, and a place for them to wait" },
   { key: "e", n: "VIII", title: "Testbed and method", nav: "Method", line: "Four servers, the firmware work, and how a result is taken" },
-  { key: "r", n: "IX", title: "Results", nav: "Results", line: "What is measured, what is arithmetic, what the model predicts" },
+  { key: "r", n: "IX", title: "Results", nav: "Results", line: "Measurements, arithmetic, and analytical estimates" },
   { key: "z", n: "X", title: "Conclusions", nav: "Conclusions", line: "Related work, answers, limitations, future work" },
 ];
 PARTS.forEach((p) => { p.first = p.first || p.key + "00"; p.section = p.n ? p.n + ". " + p.title : p.title; });
@@ -409,16 +409,16 @@ const CH = {
 // assets/charts is written by tools/charts.py from the program that draws the charts of the thesis, so a slide shows
 // the same chart as the results chapter. Each chart and table carries its state. A slide of expected values keeps the
 // title it will have with measured ones: predicted() writes one line above the title that says what the numbers are,
-// and said() starts a sentence that quotes such a value with "In the model".
+// and said() starts a sentence that quotes such a value with "Estimate:".
 const CHARTS = fs.existsSync(A + "/charts/manifest.json") ? JSON.parse(fs.readFileSync(A + "/charts/manifest.json", "utf8"))
-  : { label: "predicted results", charts: {}, tables: {}, values: {}, states: {} };
+  : { label: "analytical estimates", charts: {}, tables: {}, values: {}, states: {} };
 const expected = (key) => ((CHARTS.charts[key] || CHARTS.tables[key] || { state: CHARTS.states[key] }).state) === "expected";
 const LABEL = CHARTS.label[0].toUpperCase() + CHARTS.label.slice(1);
 function predicted(s, key) {
   if (!expected(key)) return;
   T(s, LABEL, MX, 0.15, 5, 0.27, { fontSize: 14, bold: true, color: NAVY, valign: "middle", objectName: "status of the numbers" });
 }
-const said = (key, text) => (expected(key) ? "In the model, " + text : text[0].toUpperCase() + text.slice(1));
+const said = (key, text) => (expected(key) ? "Estimate: " + text : text[0].toUpperCase() + text.slice(1));
 const val = (k) => { if (!(k in CHARTS.values)) throw new Error("no value " + k); return CHARTS.values[k]; };
 // a chart of the thesis, fitted into a box and centered in it
 function chart(s, name, o = {}) {
