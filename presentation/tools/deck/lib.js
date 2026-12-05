@@ -154,13 +154,23 @@ function finish() {
     const s = open_.shift();
     if (s._layout !== "Title slide") tracker(s, s._part);
     let notes = s._notes;
-    // not counted as spoken: star notes, the timing line of the Outline, and lines kept for a question from the audience
-    const spoken = notes.split(/\n+/).filter((p) => !/^(\*|Timing:|For questions:)/.test(p.trim())).join(" ").split(/\s+/).filter(Boolean).length;
+    // not counted as spoken: star notes, the timing line of the Outline, lines kept for a question from the audience,
+    // and the paragraph that lists the sources of a slide
+    const spoken = notes.split(/\n+/).filter((p) => !/^(\*|Timing:|For questions:|Sources?:)/.test(p.trim())).join(" ").split(/\s+/).filter(Boolean).length;
     wordsBy[s._id] = spoken;
     words += spoken;
     if (s._anim && DUR[s._anim]) notes += "\n\nAnimation: one pass takes about " + Math.round(DUR[s._anim]) + " seconds, then it repeats.";
+    // The Outline gives the length of the talk, which is known only when every slide is built: its notes wait.
+    if (notes.includes(TIMING)) { s._late = notes; late.push(s); continue; }
     if (notes) s.addNotes(notes);
   }
+}
+// Called once after the last slide: writes the notes that hold the timing line (route.js counts the words).
+const TIMING = "{{TIMING}}";
+const late = [];
+function finishLate() {
+  const line = require("./route").timingLine(SL.map((x) => x.id), wordsBy);
+  while (late.length) { const s = late.shift(); s.addNotes(s._late.replace(TIMING, line)); }
 }
 // the part names as plain text in the footer; the current part is bold navy; every name is a link
 function tracker(s, part) {
@@ -439,4 +449,4 @@ function chart(s, name, o = {}) {
 
 module.exports = { CHARTS, expected, resultState, resultStatus, sourceNote, said, val, chart, pres, THEME, H, ROOT, STATIC, A, C, MATH, INK, NAVY, WHITE, PANEL, BLUE, ORANGE, RULE, HAIR, GRAY, BRIGHT,
   W, MX, CW, Y0, Y1, FX, FW, NX, NW, SL, def, num, PARTS, partOf, defineLayouts, newSlide, finish, opener, B, B2, T, L, note, take, star, claim, stat,
-  node, arrow, hline, vline, rect, eq, gif, pic, dia, caption, code, tbl, CH, runs, textW, linesOf, wordCount: () => words, wordsBy };
+  node, arrow, hline, vline, rect, eq, gif, pic, dia, caption, code, tbl, CH, runs, textW, linesOf, wordCount: () => words, wordsBy, TIMING, finishLate };

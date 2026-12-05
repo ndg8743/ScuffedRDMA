@@ -32,13 +32,13 @@ function chartSlide(id, key, title, takeText, notes, o = {}) {
 
 def("r01", () => {
   const s = newSlide("r01", "Title only", "Measured, calculated, and estimated results",
-    "Before the numbers, this slide gives their status. The recorded component results are from the quantizer, GPU decompression and storage sweep. Earlier transport observations are recorded but exploratory, with missing validation. Lower bounds are arithmetic." +
+    "Before the numbers, this slide gives their status. Three kinds appear. A recorded result has a results file in the repository: the quantizer, the decompression on the GPU and the storage sweep, and two earlier runs of the Python pool that were taken before completions were checked. The lower bounds are arithmetic. The link baselines and the eight transport experiments are analytical estimates from a model of the testbed until their runs are recorded, and each such slide says so above its title." +
     ("\n\n" + ["baseline","e1","e2","e3","e4","e5","e6","e7","e8"].map(k=>k.toUpperCase()+": "+sourceNote(k)).join("\n")));
   tbl(s, ["Result", "Status", "Remark"], [
     ["Quantizer on a real cache", bold("recorded"), "58-token prompt"],
     ["GPU decompression", bold("recorded"), "servers 1 and 2"],
     ["Storage sweep", bold("recorded"), "drive not identified"],
-    ["Earlier loopback and remote runs", bold("exploratory"), "completion validation absent"],
+    ["Python pool: loopback and remote runs", bold("recorded"), "before completions were checked"],
     ["Cache transfer lower bounds", bold("arithmetic"), "sizes and link rate"],
     ["R1: link baselines", status("baseline"), "both server pairs"],
     ["R2: E1-E5 transport pool", groupStatus(["e1","e2","e3","e4","e5"]), "both server pairs"],
@@ -206,26 +206,35 @@ chartSlide("r31", "path", "Steps of one transfer",
   "This follows the cache of one 4,096-token prompt through the nine steps of the connector. The first three steps run inside the forward pass of the prefill server, the next four beside it, and the last two when the request reaches the decode server.\n\nThe nine step timings are analytical estimates, not recorded component timings.");
 
 // These observations come directly from the archived remote benchmark, not E3.
+// The one recorded run of the Python pool between two machines. A negative finding, traced in the code:
+// thesis section "A Recorded Remote Run of the Python Pool". The numbers are read from the results file.
 def("r32", () => {
   const remote = require("fs").readFileSync(require("path").join(require("./lib").ROOT, "..", "benchmarks", "results", "dual_qp_remote_benchmark.json"), "utf8");
   const d = JSON.parse(remote);
   const rows = ["scenario_A", "scenario_B", "scenario_C"].map(k => d[k]);
-  const labels = ["One QP", "Two QPs", "Two + controller"];
+  const labels = ["One queue pair", "Two, static classifier", "Two, with controller"];
   const round = x => Number(x.toFixed(2));
-  const med = rows.map(r => round(r.decode_stats.p50));
-  const p99 = rows.map(r => round(r.decode_stats.p99));
-  const s = newSlide("r32", "Title only", "Recorded remote transport observations",
-    "Source: benchmarks/results/dual_qp_remote_benchmark.json. Each configuration records 32 prefill and 32 decode timings. The decode median increases from " + med[0] + " to " + med[1] + " and " + med[2] + " microseconds, about 13.4 times. The reported 99th percentiles are effectively maxima with 32 observations. Both dual-queue configurations sent every operation to the cold queue; the controller made no switches. This negative result establishes the routing symptom, not a causal latency penalty or a controlled E3 result. Host, exact command and checked completion metadata are missing.");
-  T(s, "Recorded exploratory benchmark | not E3", MX, 0.15, 8, 0.27, {fontSize:14,bold:true,color:NAVY,objectName:"status of the numbers"});
-  s.addChart(pres.charts.BAR, [{name:"Median",labels,values:med},{name:"99th percentile",labels,values:p99}], Object.assign({},CH,{
-    x:MX,y:1.55,w:7.1,h:4.62,barDir:"col",chartColors:[H.dk2,H.accent3],barGapWidthPct:50,
-    valAxisMinVal:0,valAxisMaxVal:140,valAxisMajorUnit:35,showLegend:true,legendPos:"b",
-    title:"Decode latency (µs)",showValue:true,dataLabelPosition:"outEnd",dataLabelFormatCode:"0.00",
-    altText:"Recorded remote benchmark decode median and 99th percentile in microseconds: " + labels.map((l,i)=>l+": "+med[i]+", "+p99[i]).join("; ") + ". 32 observations per configuration; completion status and host are not verified."
+  const layer = rows.map(r => round(r.prefill_stats.p50));
+  const token = rows.map(r => round(r.decode_stats.p50));
+  const cold = rows.slice(1).map(r => r.classifier_stats.cold_count + " of " + r.classifier_stats.total_classifications);
+  const phases = rows[1].classifier_stats.phase_distribution, pmp = rows[2].pmp_stats;
+  const wire = 8 * 8 * 1048576 / 1e10 * 1e3;           // ms that 8 MiB need on a link of 10 gigabits per second
+  const s = newSlide("r32", "Title only", "A recorded remote run, and what it does not show",
+    "This is the one record of the Python pool between two machines, from April 2026. It sends 32 writes of 8 megabytes, the layers of a prompt, and then 32 writes of 8 kilobytes, the update of one token in each layer, one write at a time. It is a negative result in three respects.\n\nRouting: both dual configurations sent " + cold[0] + " writes to the cold queue. A token write of 8 kilobytes lies between the two thresholds of the static classifier, and the phase detector labeled " + phases.prefill + " writes as prefill, " + phases.unknown + " as unknown and " + phases.decode + " as decode. That is the case that Proposition 6.1 proves.\n\nControl: the controller made " + pmp.total_decisions + " decisions and " + pmp.switches + " switches. Each write had completed before the next was posted, so both queues were empty each time it looked.\n\nTiming: the values are not transfer times. On one queue pair the 8 megabyte writes have a median of " + layer[0] + " microseconds, and the link needs at least " + wire.toFixed(1) + " milliseconds for them. The run predates the check of completion status, so a failed write was counted as a fast one. In the dual configurations every write takes about 109 microseconds, large or small, which is one sleep of the poller of the cold queue.\n\nSo the record shows the routing failure and what it costs a small write, " + token[0] + " against " + token[1] + " microseconds. It says nothing about head-of-line blocking. That is experiment E3.\n\nSource: benchmarks/results/dual_qp_remote_benchmark.json. The file names no host, device or command.");
+  T(s, "Recorded run, before completions were checked. Not E3.", MX, 0.15, 8, 0.27, { fontSize: 14, bold: true, color: NAVY, objectName: "status of the numbers" });
+  s.addChart(pres.charts.BAR, [{ name: "8 MiB layer write", labels, values: layer }, { name: "8 KiB token write", labels, values: token }], Object.assign({}, CH, {
+    x: MX, y: 1.5, w: 6.6, h: 4.55, barDir: "col", chartColors: [H.accent3, H.dk2], barGapWidthPct: 60,
+    valAxisMinVal: 0, valAxisMaxVal: 140, valAxisMajorUnit: 35, showLegend: true, legendPos: "b",
+    showTitle: true, title: "Median recorded per write (µs)", titleFontSize: 14, showValue: true, dataLabelPosition: "outEnd", dataLabelFormatCode: "0.00", dataLabelFontSize: 12,
+    altText: "Column chart of the median time recorded per write in microseconds, for 8 MiB layer writes and 8 KiB token writes. " + labels.map((l, i) => l + ": " + layer[i] + " and " + token[i]).join("; ") + ". The link needs at least " + (wire * 1000).toFixed(0) + " microseconds for 8 MiB, far above every column, so the values are not transfer times."
   }));
-  T(s,"64/64 operations used the cold queue in both dual-queue configurations.",8.08,1.76,4.4,1.18,{fontSize:23,bold:true,color:NAVY,objectName:"routing result"});
-  T(s,"Decode latency increased; no hot-path improvement was observed. This was an alternating-transfer run, not concurrent E3.",8.08,3.10,4.4,1.63,{fontSize:20,objectName:"interpretation"});
-  note(s,"Source: dual_qp_remote_benchmark.json; host and completion status unverified.",{x:8.08,y:5.0,w:4.4,h:0.85,size:15});
+  tbl(s, ["Respect", "What the record shows"], [
+    [bold("Routing"), cold[0] + " writes to the cold queue; the detector found " + phases.decode + " decode writes"],
+    [bold("Control"), pmp.total_decisions + " decisions, " + pmp.switches + " switches: both queues were empty each time"],
+    [bold("Timing"), "8 MiB in " + layer[0] + " µs, where the link needs " + wire.toFixed(1) + " ms: completions were not checked"],
+  ], 7.55, 1.6, 5.083, [1.3, 3.783], { size: 16, rowH: 0.92, name: "three respects of the negative result" });
+  T(s, "It shows the routing failure and its cost for a small write. It does not test head-of-line blocking.", 7.55, 5.05, 5.083, 1.0, { fontSize: 18, color: NAVY, objectName: "reading" });
+  note(s, "Source: dual_qp_remote_benchmark.json, 32 writes per column. The file names no host, device or command.");
 });
 
 def("r11", () => {

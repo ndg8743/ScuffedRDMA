@@ -61,6 +61,20 @@ answer("z05", 3, "Research question 3: the cost of the transfer",
   "One model and random prompts. On the serving path the class follows from the size, and the second half of the question is answered per component.",
   "For the third question the arithmetic bound and the quantizer results are established, and the share of the transfer in the time to first token comes from E8.");
 
+// What a gain in latency is worth to what is built on a model: the reading that the conclusion of the thesis gives.
+def("z21", () => {
+  const s = newSlide("z21", "Title only", "What a latency gain is worth",
+    "Tokens per second describe a serving system from the side of its operator. What is built on it depends on the time by which a result is there. Four cases show the range.\n\nFor a person, the time to first token is the whole wait. For a service with an objective, a request that misses its target counts for nothing, so a lower tail is capacity: the same GPUs serve more requests inside the target. For a program that chains calls, as an agent does, a wait is paid once per call, and ten calls turn 100 milliseconds into a second.\n\nThe fourth case is a deadline set by the physical world. NVIDIA's Aerial Sense platform, presented on December 1, 2026, turns base stations into sensors. Its authors report about 2.4 milliseconds for one range-Doppler map on a GPU, 11 times faster than their processor baseline. By arithmetic that baseline produces fewer than 40 maps a second and the GPU more than 400, which decides how fast an object may move and still be followed.\n\nOur results read the same way. On this link the cache of a 2,048-token prompt needs at least 134 milliseconds. A conversation fits in that, and a loop that needs an answer in tens of milliseconds does not, whatever the middleware does. Fewer bytes move that floor, and separate queues bound the tail. For the transport this reading rests on the model of the testbed until E3 and E8 are recorded.\n\nSources: Zhong et al., DistServe, OSDI 2024; Goh et al., NVIDIA Aerial Sense, NVIDIA Technical Blog, December 1, 2026.");
+  tbl(s, ["Who waits", "What counts", "Example"], [
+    ["A person", "the time to first token", "nothing appears before it"],
+    ["A service with an objective", "requests inside the target, per GPU", "a lower tail is capacity (DistServe)"],
+    ["A program that chains calls", "the wait, once per call", "ten calls turn 100 ms into a second"],
+    ["A system with a deadline", "a late result has no value", "cellular sensing: 2.4 ms a map on a GPU, about 27 ms on a processor"],
+  ], MX, 1.5, CW, [3.4, 3.9, 4.633], { size: 18, rowH: 0.74, name: "four cases of waiting" });
+  take(s, "On this link the cache needs at least 134 ms: a conversation fits, a loop of tens of milliseconds does not.", { y: 5.25 });
+  note(s, "Zhong et al., DistServe (OSDI 2024); Goh et al., NVIDIA Aerial Sense, NVIDIA Technical Blog (December 1, 2026). The last column of the last row is arithmetic on the reported figures.");
+}, { after: "z05" });
+
 def("z06", () => {
   const s = newSlide("z06", "Two columns", "Limitations: the serving path and the testbed",
     "The limitations fall into four groups. On the serving path, the components that decide are not called by the connector, and its sender still serializes both classes. The testbed is one pair of machines and one cable, and the servers recorded so far have one processor socket each, so memory placement is not evaluated.");

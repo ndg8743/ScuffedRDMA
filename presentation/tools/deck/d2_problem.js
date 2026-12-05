@@ -142,28 +142,46 @@ def("p11", () => {
   ], MX, 1.7, CW, [0.8, 3.0, 8.133], { size: 19, rowH: 0.74, name: "five gaps" });
 });
 
+// Evidence from operation, in three slides: a study of two training clusters, reports from the serving stack, and
+// what this work does about each kind of failure. Every number is from the source named on the slide.
 def("p22", () => {
-  const s = newSlide("p22", "Title only", "What goes wrong in production",
-    "Kokolis et al. report 50 to 75 percent bandwidth loss during Meta RSC-1 bring-up, a training-cluster example rather than inference. Their adaptive routing mitigates fabric faults and contention; two queues on a single cable cannot do that. In vLLM issue 27055, the reporter observed incorrect output and missing KV tensors with NIXL libfabric, without an obvious server error. Issue 50765 reports a failed handshake with prefill TP2 and decode TP4. Mistral AI traced host-memory growth to UCX hooks and registration-cache cleanup. These are documented cases, not our measurements or claims that our system repairs those bugs. Sources: arXiv:2410.21680v1, section IV-B; github.com/vllm-project/vllm/issues/27055; github.com/vllm-project/vllm/issues/50765; mistral.ai/news/debugging-memory-leak-in-vllm.");
-  tbl(s,["Documented case","Operational consequence","Evidence"],
-    [["Meta RSC-1 link degradation","50-75% bandwidth loss during bring-up","Kokolis et al. (2024)"],
-     ["Missing KV transfer","Incorrect output without obvious server error","vLLM #27055 (2025)"],
-     ["Asymmetric TP handshake","Cache path cannot start","vLLM #50765 (2026)"],
-     ["UCX memory registration","Host memory grows during serving","Mistral AI (2026)"]],
-    MX,1.55,CW,[4.0,5.3,2.633],{size:18,rowH:0.73,name:"production cases"});
-  note(s,"Training-cluster evidence and inference issue reports; not our experimental results.",{y:5.7,h:0.45});
+  const s = newSlide("p22", "Title only", "Evidence from two training clusters",
+    "The arithmetic so far assumes a link that delivers its rate. A study of two research clusters at Meta measures what happens in operation: eleven months, 24,000 GPUs, four million jobs. It appeared as a preprint in 2024 and at HPCA in 2025, and the two are one study.\n\nFailures of the infrastructure touch 0.2 percent of the jobs and 18.7 percent of the GPU runtime, because the large jobs are the ones they reach. Affected runtime is not lost work, since a training job resumes from its checkpoint. During the bring-up of the larger cluster, degraded links cost as much as 50 to 75 percent of the bandwidth. And a symptom does not name its cause: a timeout of the collective library can be a failed link, a deadlock, or a peer that did not start.\n\nThis is training on InfiniBand, not inference on Ethernet. What carries over is that the rate printed on a link is not the rate it delivers, so every experiment here starts with a baseline of the link. Our single cable has no second path, so adaptive routing has no counterpart in this testbed.\n\nSources: Kokolis et al., Revisiting Reliability in Large-Scale Machine Learning Research Clusters, arXiv:2410.21680 (2024), and HPCA 2025, pages 1259 to 1274, doi:10.1109/HPCA61900.2025.00096. Section, table and figure numbers are those of the preprint.");
+  tbl(s, ["Finding", "What the study reports", "Where"], [
+    ["Scope", "11 months, 2 clusters, 24,000 A100 GPUs, 4 million jobs, 150 million GPU-hours", "Sections I and II"],
+    ["Few jobs, much runtime", "infrastructure failures: 0.2% of jobs, 18.7% of GPU runtime", "Figure 3"],
+    ["Larger jobs fail sooner", "mean time to failure: 47.7 days on 8 GPUs, 7.9 hours on 1,024", "Figure 7"],
+    ["Links degrade", "as much as 50 to 75% of the bandwidth lost during bring-up", "Section IV-B"],
+    ["A symptom is not a cause", "a library timeout: a failed link, a deadlock, or a stuck peer", "Table I"],
+  ], MX, 1.5, CW, [3.1, 6.7, 2.133], { size: 17, rowH: 0.68, name: "findings of the reliability study" });
+  take(s, "The rate printed on a link is not the rate it delivers.", { y: 5.45 });
+  note(s, "Kokolis et al., arXiv:2410.21680 (2024) and HPCA 2025: one study in two versions. Training on InfiniBand, not inference.");
 });
 
+def("p24", () => {
+  const s = newSlide("p24", "Title only", "Reports from the serving stack",
+    "These five reports come from the software on which split serving runs today. Each describes one configuration and gives no rate.\n\nThe first is the most serious kind. Split serving over one back end of the transfer library produced garbage output, and the fix shows why: every read began at the start of the registered region. The cache arrived, and it was the wrong cache. The second fails for exactly the deployment that motivates the split, with a different degree of parallelism on each side. The third is recovery: after one worker restarted, both had to be redeployed.\n\nThe last two are costs that build up inside the transport library while each transfer looks fast: host memory that grew by about 400 megabytes a minute, and a lock that stops eight workers from scaling.\n\nSources: github.com/vllm-project/vllm/issues/27055, with the fix in github.com/ai-dynamo/nixl/pull/883; vllm issues 50765 and 38840; mistral.ai/news/debugging-memory-leak-in-vllm (January 21, 2026); github.com/openucx/ucx/issues/11034. Each was read at its source in December 2026.");
+  tbl(s, ["Report", "What a deployment saw", "Cause, as far as documented"], [
+    ["vLLM issue 27055 (2025)", "garbage output on one back end of NIXL; the other worked", "every read began at offset 0 (NIXL pull request 883)"],
+    ["vLLM issue 50765 (2026)", "the handshake fails with prefill on 2 GPUs and decode on 4", "not established; 211 against 113 blocks in the log"],
+    ["vLLM issue 38840 (2026)", "after one worker restarted, both had to be redeployed", "a stale entry, per the reporter; closed without a fix"],
+    ["Mistral AI (2026)", "host memory grew about 400 MB a minute", "memory hooks and registration cache of UCX"],
+    ["UCX issue 11034", "eight workers on one context do not scale", "not established; time is spent in a spin lock"],
+  ], MX, 1.5, CW, [3.0, 4.75, 4.183], { size: 17, rowH: 0.7, name: "failure reports of the serving stack" });
+  note(s, "Each report is one configuration, read at its source in December 2026. None gives a rate of occurrence.", { y: 5.75, h: 0.45 });
+}, { after: "p22" });
+
 def("p23", () => {
-  const s = newSlide("p23", "Title only", "Why these failures matter to our design",
-    "DistServe evaluates goodput subject to time-to-first-token and subsequent-token latency objectives. A bulk cache can delay a request, while shared resources can interfere with ongoing decode. Our tests must measure latency distributions, verify completions and transferred bytes, record configuration and distinguish resource lifetime from steady-state transfer time. Queue isolation cannot repair a physical link or upstream registration bug. Sources: Zhong et al., DistServe, OSDI 2024, arXiv:2401.09670; Kokolis et al., arXiv:2410.21680v1; vLLM issues 27055 and 50765; Mistral AI engineering report.");
-  tbl(s,["Failure mode","Design or measurement response"],
-    [["Urgent traffic behind bulk","Separate queues; compare loaded tail latency (E3/E4)"],
-     ["Missing or incorrect bytes","Check completion status and data integrity"],
-     ["Heterogeneous endpoint setup","Record provider, hardware and configuration"],
-     ["Transfer on request path","Separate transfer cost from first-token latency (E8)"]],
-    MX,1.55,CW,[4.3,7.633],{size:19,rowH:0.73,name:"failure to design mapping"});
-  note(s,"DistServe (OSDI 2024); operational reports on the preceding slide.",{y:5.7,h:0.45});
+  const s = newSlide("p23", "Title only", "What this work does about them",
+    "This slide says for each kind of failure what our middleware does, and where it does nothing. None of the reported issues is repaired by this work, and only one is avoided by its construction.\n\nWrong contents are not repaired. The tests of the channel compare the bytes received on each provider, and experiment E7 compares the tokens with a single instance, but a blob carries no checksum on the link. Unequal parallelism is outside the scope: our connector expects one layout on both sides and checks it when a cache is loaded. Recovery is covered in part: the receiver listens again after it loses the sender, and a transfer in flight is lost. The memory growth cannot occur in the same way, because the pool registers one region when it opens and installs no hooks. A degraded link is not addressed at all.\n\nWhat the reports do set is the standard for a measurement, and DistServe gives the reason: a service is judged by the requests that meet a target for the first token and for the later ones.\n\nSources: Zhong et al., DistServe, OSDI 2024, arXiv:2401.09670; the reports of the two preceding slides.");
+  tbl(s, ["Kind of failure", "In this work"], [
+    ["Wrong contents (issue 27055)", "not repaired; tests compare the received bytes, E7 compares the tokens"],
+    ["Unequal parallelism (issue 50765)", "outside the scope; one layout on both sides, checked on load"],
+    ["Recovery (issue 38840)", "in part: the receiver listens again; a transfer in flight is lost"],
+    ["Cost inside the library (Mistral AI, UCX)", "one registration at open, no hooks; an endpoint and a queue per class"],
+    ["Degraded link (Meta)", "not addressed; a baseline of the link before every experiment"],
+  ], MX, 1.5, CW, [4.5, 7.433], { size: 18, rowH: 0.68, name: "failures and this work" });
+  take(s, "The standard for a result: distributions, checked completions, compared bytes, recorded configuration.", { y: 5.5 });
 });
 
 def("p12", () => {

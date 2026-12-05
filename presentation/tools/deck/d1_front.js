@@ -1,6 +1,7 @@
 // Opening, Part I (the moving bottleneck) and Part II (a language model and its cache).
 const { pres, A, STATIC, H, INK, NAVY, WHITE, PANEL, BLUE, ORANGE, RULE, HAIR, GRAY, BRIGHT, W, MX, CW, Y0, Y1, FX, FW, PARTS, num, def,
-  newSlide, opener, B, B2, T, L, note, take, star, claim, stat, node, arrow, hline, vline, rect, eq, gif, tbl, CH, MATH, textW } = require("./lib");
+  newSlide, opener, B, B2, T, L, note, take, star, claim, stat, node, arrow, hline, vline, rect, eq, gif, tbl, CH, MATH, textW, TIMING } = require("./lib");
+const bold = (t) => ({ text: t, options: { bold: true } });
 
 // dated events along one line: [label, text]
 function timeline(s, events, y, o = {}) {
@@ -115,7 +116,7 @@ def("a06", () => {
 
 def("a05", () => {
   const s = newSlide("a05", "Title only", "Outline",
-    "The talk has ten parts. The first four are background, the next three are what we built, and the last three cover how we measured, what we found and what it means.\n\nEach row links to its part, and the same names are in the footer of the slides.\n\nTiming: read in full, the notes take about 82 minutes. Use the approximately 59-minute route in the presentation README. Skip slides 7-17, 26, 33, 48-61, 68, 70, 75, 76, 79, 81, 85, 89-92, 100, 103-105, 109, 120, 122, 124-126, 130, 137, 145, 153, 174-175. Retain the complete results and research questions.");
+    "The talk has ten parts. The first four are background, the next three are what we built, and the last three cover how we measured, what we found and what it means.\n\nEach row links to its part, and the same names are in the footer of the slides.\n\n" + TIMING);
   const parts = PARTS.filter((p) => p.n), y0 = 1.5, rh = 0.49;
   hline(s, MX, y0, CW, { color: INK, width: 1.25 });
   parts.forEach((p, k) => {
@@ -270,17 +271,47 @@ def("h24", () => {
   note(s, "NCCL is the library of collective operations that runs over all three levels. The transfer we study is at the third.", { y: 5.55, h: 0.6, size: 18 });
 });
 
+// Why the limit left arithmetic: Moore, Dennard, the memory wall, power. Stands before the two slides on GPUs.
+def("h26", () => {
+  const s = newSlide("h26", "Title only", "When speed stopped being free",
+    "The limit left arithmetic for a physical reason. Moore observed in 1965 that the number of components on a chip doubled every year, and in 1975 he revised that to every two years. More transistors alone do not make a processor faster. The speed came from the rule that Dennard and his colleagues at IBM published in 1974: shrink a transistor and its voltage by the same factor, and it switches faster by that factor at the same power per area. For three decades a program became faster without being changed.\n\nTwo limits ended this. Memory improved more slowly than processors, which Wulf and McKee called the memory wall in 1995. And the voltage stopped falling, so power per area rose: Dennard scaling slowed from 2007 and had almost ended by 2012. The gain of a single core fell from about 52 percent a year to a few percent.\n\nThe first response was more cores, which Amdahl's law and the power budget both bound. The response that lasted is specialization, and the next slides show it for the GPU.\n\nSources: Moore, Electronics 38(8), 1965; Dennard et al., IEEE Journal of Solid-State Circuits 9(5), 1974; Wulf and McKee, Computer Architecture News 23(1), 1995; Hennessy and Patterson, Communications of the ACM 62(2), 2019; Esmaeilzadeh et al., ISCA 2011.");
+  tbl(s, ["Year", "What was observed", "What it meant"], [
+    ["1965", "Moore: the components on a chip double every year, from 1975 every two years", "more transistors, which is not yet more speed"],
+    ["1974", "Dennard: a smaller transistor at a lower voltage switches faster at the same power per area", "each generation faster and no hotter; programs speed up unchanged"],
+    ["1995", "Wulf and McKee: processors improve faster than memory", "the memory wall: a faster processor waits for its data"],
+    ["2007 to 2012", "the voltage stops falling, and power per area rises", "single-core gain falls from 52 percent a year to a few percent"],
+    ["since", "more cores, then devices built for one kind of work", "GPUs, tensor cores, processors for neural networks"],
+  ], MX, 1.45, CW, [1.75, 5.5, 4.683], { size: 17, rowH: 0.7, name: "from Moore's law to specialization" });
+  take(s, "Specialization makes each step fast, and makes moving data between devices a cost of its own.", { y: 5.72, h: 0.45 });
+  note(s, "Moore (1965); Dennard et al. (1974); Wulf and McKee (1995); Hennessy and Patterson (2019); Esmaeilzadeh et al. (2011).");
+}, { after: "h05" });
+
 def("h25", () => {
-  const s = newSlide("h25", "Title only", "Heterogeneous computing drives data movement",
-    "The end of easy frequency and energy scaling encouraged specialized processors. CPUs handle control, GPUs supply parallel arithmetic and memory bandwidth, NICs move data, and storage supplies capacity. Each has its own memory or interface. Splitwise extends this idea to inference phases: prefill often benefits from arithmetic throughput while low-batch decode is often memory-bound. Different accelerator generations can serve the phases independently, but the KV cache must cross the boundary. Sources: Hennessy and Patterson, CACM 2019, doi:10.1145/3282307; Horowitz, ISSCC 2014, doi:10.1109/ISSCC.2014.6757323; Patel et al., Splitwise, ISCA 2024, arXiv:2311.18677.");
-  tbl(s, ["Resource", "Strength", "Boundary cost"], [
-    ["CPU", "Control and irregular work", "Scheduling and host copies"],
-    ["GPU", "Parallel arithmetic, memory bandwidth", "Device memory and cache state"],
-    ["NIC", "Transfer and protocol offload", "Registration and queueing"],
-    ["NVMe", "Capacity", "I/O and retrieval latency"]
-  ], MX, 1.55, CW, [2.0,4.6,5.333], {size:19,rowH:0.65,name:"heterogeneous resources"});
-  T(s,"Prefill and decode can use different hardware; the KV cache connects them.",MX,5.15,CW,0.75,{fontSize:23,bold:true,color:NAVY});
-  note(s,"Hennessy & Patterson (2019); Horowitz (2014); Patel et al., Splitwise (ISCA 2024).");
+  const s = newSlide("h25", "Title only", "A server is a set of specialized devices",
+    "A server is now a set of devices, each with a memory of its own and a way of being programmed of its own. The processor handles control. The GPU does one arithmetic step on many elements and keeps the cache in its own memory. The network card moves bytes between machines, and an RDMA card does so without the operating system. A data processing unit is a network card with processors of its own. The NVMe drive supplies capacity beyond memory.\n\nInference carries this division from the device to the cluster. Prefill is limited by arithmetic and decode by how fast a GPU reads its memory, so Splitwise provisions the two phases on different machines, and DistServe separates them to meet a target for the first token and for the later ones. The price is that the cache has to cross from one machine to the other.\n\nSources: Hennessy and Patterson, Communications of the ACM 62(2), 2019, doi:10.1145/3282307; Horowitz, ISSCC 2014, doi:10.1109/ISSCC.2014.6757323; Patel et al., Splitwise, ISCA 2024, doi:10.1109/ISCA59077.2024.00019; Zhong et al., DistServe, OSDI 2024.");
+  tbl(s, ["Device", "Specialized for", "Its part when a cache moves"], [
+    ["Processor", "control: operating system, scheduling, protocols", "runs the engine, copies, and with software RoCE builds every packet"],
+    ["System memory", "capacity that every device can reach", "holds the registered staging buffers"],
+    ["GPU and its memory", "one arithmetic step on many elements", "computes the cache and holds it"],
+    ["Network card", "moving bytes between machines", "carries the link; no RDMA hardware on the laboratory pair"],
+    ["NVMe drive", "capacity beyond memory", "takes the blocks that memory cannot hold"],
+  ], MX, 1.5, CW, [2.6, 4.5, 4.833], { size: 17, rowH: 0.68, name: "devices of a GPU server" });
+  take(s, "Prefill and decode can run on different hardware. The cache is what connects them.", { y: 5.45 });
+  note(s, "Hennessy and Patterson (2019); Horowitz (2014); Patel et al., Splitwise (ISCA 2024); Zhong et al., DistServe (OSDI 2024).");
+});
+
+// The models of parallel computing beside split inference: the comparison with Hadoop that the history needs.
+def("h27", () => {
+  const s = newSlide("h27", "Title only", "Three ways to divide work, and a fourth",
+    "How much the path between machines costs depends on how a program is divided. A vector supercomputer kept the work in one machine, so nothing crossed a network. Message passing divides one computation into processes that exchange small messages often, and each exchange delays the computation, which is why that community built InfiniBand and RDMA.\n\nMapReduce and Hadoop made the opposite choice. They run on thousands of commodity machines with ordinary Ethernet, and they tolerate that network by avoiding it: a task is started on the machine that already stores its data, and a failed task is run again. A job takes minutes or hours, so latency was not its measure. Even so, the file system of Hadoop became faster when it was rebuilt on RDMA.\n\nSplit inference takes one property from each. It runs on the hardware at hand, as Hadoop does, and a user waits for it, as a computation waits for a message. It cannot keep the data where it is, because the cache is produced on one machine and needed on the other.\n\nSources: Dean and Ghemawat, OSDI 2004; Shvachko et al., MSST 2010; Islam et al., SC 2012.");
+  tbl(s, ["Model", "What crosses the network", "What waits for it", "Network assumed"], [
+    ["Vector supercomputer (1976)", "nothing: one machine, one memory", "nothing", "none"],
+    ["Message passing, MPI (1994)", "small messages, often", "the computation, at every exchange", "InfiniBand with RDMA"],
+    ["MapReduce and Hadoop (2004)", "little: tasks are sent to the data", "a batch job of minutes or hours", "commodity Ethernet, TCP"],
+    [bold("Split inference"), "the whole cache of a request", "a user, for the first token", "here: commodity Ethernet"],
+  ], MX, 1.5, CW, [3.2, 3.3, 3.0, 2.433], { size: 17, rowH: 0.78, name: "models of parallel computing" });
+  take(s, "The hardware of Hadoop, the latency demand of MPI, and data that cannot stay where it is.", { y: 5.45 });
+  note(s, "Dean and Ghemawat (OSDI 2004); Shvachko et al. (MSST 2010); Islam et al. (SC 2012).");
 });
 
 def("h06", () => {

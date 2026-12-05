@@ -19,7 +19,10 @@ for (const m of MODULES) if (fs.existsSync(path.join(__dirname, m + ".js"))) req
   for (const { id, fn } of SL) {
     try { fn(); finish(); } catch (e) { console.error("slide " + id + ": " + e.message); throw e; }
   }
+  lib.finishLate();                             // the timing line in the notes of the Outline
   fs.mkdirSync(path.dirname(out), { recursive: true });
   await pres.writeFile({ fileName: out });
-  console.log("wrote", out, "| slides", SL.length, "| spoken words in the notes:", lib.wordCount(), "| next: post.py");
+  const t = require("./route").summarize(SL.map((x) => x.id), lib.wordsBy);
+  console.log("wrote", out, "| slides", SL.length, "| spoken words in the notes:", lib.wordCount(),
+    "| defense route:", t.route.slides, "slides,", t.route.minutes.toFixed(1), "min | next: post.py");
 })().catch((e) => { console.error(e); process.exit(1); });
