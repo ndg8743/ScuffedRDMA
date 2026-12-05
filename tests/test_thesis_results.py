@@ -50,8 +50,8 @@ def write(folder: Path, name: str, record: dict) -> None:
 
 
 HOSTS = {"s1": 1, "s2": 2, "s3": 3, "s4": 4}
-HAS_EXPECTED = (ROOT / "thesis" / "data" / "expected.json").exists()
-needs_expected = pytest.mark.skipif(not HAS_EXPECTED, reason="thesis/data/expected.json is removed once every run is recorded")
+HAS_EXPECTED = (ROOT / "thesis" / "data" / "results.json").exists()
+needs_expected = pytest.mark.skipif(not HAS_EXPECTED, reason="thesis/data/results.json is removed once every run is recorded")
 
 
 def source(tmp_path: Path, show=True) -> R.Source:
@@ -375,7 +375,7 @@ def test_a_prediction_blocks_the_merge_and_a_blank_does_not(tmp_path):
         R.write_all(S, charts(S), gen=tmp_path / "shown", data=False)
         _, blocks = R.report(S, charts(S), gen=tmp_path / "shown")
         assert any("hold simulation results of the model" in b for b in blocks)
-        assert any("expected.json is in the tree" in b for b in blocks)
+        assert any("results.json is in the tree" in b for b in blocks)
 
 
 def test_a_refused_record_blocks_the_merge(tmp_path):

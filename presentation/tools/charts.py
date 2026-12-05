@@ -123,7 +123,7 @@ def build(out: Path = OUT) -> dict:
         elif name in by_key:
             run, block = by_key[name]
             blocks = ("R1", "E1", "E2", "E3", "E6", "E8") if block == "ALL" else (block,)
-            records = (["thesis/data/expected.json"] if state == "expected" else
+            records = (["thesis/data/results.json"] if state == "expected" else
                        sorted({f for b in blocks for f in S.files.get(b, [])}) if state == "measured" else [])
             prov = dict(run=run, experiment=block, state=state, records=records,
                         qualification={"expected": "Simulation result; not a recorded measurement.",

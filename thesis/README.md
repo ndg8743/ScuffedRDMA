@@ -217,7 +217,7 @@ expected values are hidden.
 | State | When | What the PDF shows |
 |---|---|---|
 | measured | a results file of the run is under `benchmarks/results/` | the measured values, with the folder of the file in the caption |
-| expected | no file, and expected values are shown | the value of `data/expected.json`, with the words "simulation results" at the start of the caption under the table or figure (the lists of tables and figures hold the plain titles); nothing is added to a cell or drawn into a plot |
+| expected | no file, and expected values are shown | the value of `data/results.json`, with the words "simulation results" at the start of the caption under the table or figure (the lists of tables and figures hold the plain titles); nothing is added to a cell or drawn into a plot |
 | blank | no file, and expected values are hidden | an empty cell, a blank in the text, the placeholder box of version 16 |
 
 `tools/results_measured.py` reads the records that the notebooks and
@@ -225,7 +225,7 @@ expected values are hidden.
 record that says it is simulated or that a notebook wrote in local mode (rule
 3 of section 7.4.1). Nothing has to be typed when a run is recorded: the
 next call of `tools/results.py` replaces the expected values of that block
-and takes the words out of its captions and sentences. `data/expected.json` holds the expected values. They
+and takes the words out of its captions and sentences. `data/results.json` holds the expected values. They
 come from a model of the two pairs and none of them is a measurement. They
 never go into `benchmarks/results/`.
 
@@ -436,7 +436,7 @@ Other files: `thesis.tex` (preamble, title data, order of the chapters),
 `chapters/00-*.tex` (title page, approval page, abstract, dedication,
 acknowledgments, terms, symbols), `figures/data.tex` (chart data taken from the results
 files in the repository), `figures/gen/` (tables, figures and quoted values, written by
-`tools/results.py`: see "Version 17"), `data/expected.json`, `figures/newpaltz-logo.png`, `refs.bib`,
+`tools/results.py`: see "Version 17"), `data/results.json`, `figures/newpaltz-logo.png`, `refs.bib`,
 `audit/` (how each bibliography entry was checked), `tools/make_bib.py`,
 `tools/results.py`, `tools/results_measured.py`, `tools/pending_figures.json`,
 `tools/notes.py` and `NOTES.md` (the list of star notes, see below).

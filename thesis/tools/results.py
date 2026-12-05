@@ -10,7 +10,7 @@
 Where a number comes from. A value is read from a results file under benchmarks/results/ that a
 benchmark of the repository wrote in cluster mode. A run that has no such file yet is shown in one of
 two ways. With --expected show (the default) its table and chart carry expected values from
-data/expected.json, and the page says so: the caption of each such table and chart starts with the
+data/results.json, and the page says so: the caption of each such table and chart starts with the
 words "simulation results" under the table or chart (its entry in the list of tables or figures is the plain title), and a sentence that quotes
 such a value says that the model predicts it. With --expected hide
 the table is blank and the chart is a placeholder box that lists the steps of the run. A table is of
@@ -103,7 +103,7 @@ class Source:
     def __init__(self, show_expected: bool = True, results: Path = RESULTS, expected: Optional[Path] = None,
                  hosts: Optional[Dict[str, int]] = None):
         self.show_expected = show_expected
-        path = expected or THESIS / "data" / "expected.json"
+        path = expected or THESIS / "data" / "results.json"
         doc = json.loads(path.read_text(encoding="utf-8")) if path.exists() else {}
         self.expected: Dict[str, Dict[str, List[float]]] = doc.get("cells", {})
         self.draws: int = int(doc.get("draws", 0))
@@ -1416,17 +1416,17 @@ def report(S: Source, charts: Sequence[Chart], gen: Optional[Path] = None) -> Tu
     predicted = [n for n in in_thesis if has_label(on_disk[n])]
     quoted = [b for b in RUN_OF if f"rvif@{b}\\endcsname\\rvpickfirst" in on_disk.get("values.tex", "")]
     edited = hand_edited(g)
-    expected_file = THESIS / "data" / "expected.json"
+    expected_file = THESIS / "data" / "results.json"
     lines.append("Expected values")
     lines.append(f"  {len(predicted)} table(s) and figure(s) of figures/gen say \"{PREDICTION}\" in their caption")
     lines.append(f"  sentences quote simulation results of {len(quoted)} block(s)" + (f": {', '.join(quoted)}" if quoted else ""))
-    lines.append(f"  data/expected.json is {'present' if expected_file.exists() else 'absent'}")
+    lines.append(f"  data/results.json is {'present' if expected_file.exists() else 'absent'}")
     if predicted or quoted:
         blocks.append(f"{len(predicted)} table(s) and figure(s) and the sentences of {len(quoted)} block(s) hold simulation results of the "
                       f"model: record the runs, or type the measured numbers in and take the words \"{PREDICTION}\" out of "
                       "each caption, or hide the expected values (--expected hide)")
     if expected_file.exists():
-        blocks.append("thesis/data/expected.json is in the tree: remove it with git rm when no prediction is left")
+        blocks.append("thesis/data/results.json is in the tree: remove it with git rm when no prediction is left")
     count = {"\\waiting{": 0, "\\fixnote{": 0, "\\pendingfigure{": 0, "\\blank": 0}
     for f in sorted((THESIS / "chapters").glob("*.tex")):
         text = f.read_text(encoding="utf-8")

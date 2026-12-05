@@ -28,7 +28,7 @@ and take the words "simulation results" out of the caption. Section 5 starts wit
 have edited a generated file, the program leaves it as it is: it stops before it writes anything and names the
 file.
 
-A value that no run gave is taken away with `--expected hide`, or by removing `thesis/data/expected.json`:
+A value that no run gave is taken away with `--expected hide`, or by removing `thesis/data/results.json`:
 the cell is then blank and the figure a placeholder box, as in draft 16.
 
 To see where things stand at any time:
@@ -299,7 +299,7 @@ for reads "not available" (four cells of E5, six of E7): only the run fills thos
 
 1. **No value of the model left.** When every run that you will make is recorded:
 
-       git rm thesis/data/expected.json
+       git rm thesis/data/results.json
        python3 thesis/tools/results.py
        python3 thesis/tools/results.py --check        # ends with "Ready to merge into main ...: yes"
 
@@ -345,7 +345,7 @@ for reads "not available" (four cells of E5, six of E7): only the run fills thos
     git push origin --delete thesis-v17-draft        # when nothing else needs the branch
 
 `--check` exits with an error while a table, a figure or a sentence still holds a simulation result of the model,
-while `thesis/data/expected.json` is in the tree, while a record is refused, or while a file of
+while `thesis/data/results.json` is in the tree, while a record is refused, or while a file of
 `thesis/figures/gen/` is stale. A file that you edited by hand is listed and is no error. If you want `main` to move before the runs are complete, hide the expected values first
 (`python3 thesis/tools/results.py --expected hide`, then step 1 of section 7): `main` then gets blank cells for
 the missing runs, as it had in draft 16, and no value of the model.
