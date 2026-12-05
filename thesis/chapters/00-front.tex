@@ -80,24 +80,31 @@
 \frontchapter{ABSTRACT}
 \input{chapters/00-abstract}
 
-% --- Dedication --------------------------------------------------------
-% Write the dedication under the heading. A dedication is optional: to
-% drop the page, put a percent sign in front of the heading line and of
-% the note under it.
+% --- Dedication and Acknowledgments --------------------------------------
+% The Dedication is optional and is left out until its text is written. To
+% bring it back, write the text in place of the note and put \iftrue in
+% place of \iffalse. The Acknowledgments page is in the PDF with its heading
+% and waits for its text.
+\iffalse
 \frontchapter{DEDICATION}
 
 \fixnote{To be written.}
+\fi
 
-% --- Acknowledgments -----------------------------------------------------
-% Left empty. Write the text under the heading.
 \frontchapter{ACKNOWLEDGMENTS}
 
-\fixnote{To be written.}
+% The text of the Acknowledgments goes here.
 
 % The three lists are set with tighter line spacing than the body text.
 \begingroup
 \setstretch{1.15}
 \tableofcontents
+% In the two lists the gap between the entries of two chapters is 4pt, where the class
+% leaves 10pt, so that the list of figures ends on its first page.
+\makeatletter
+\let\thesis@addvspace\addvspace
+\renewcommand{\addvspace}[1]{\skip@=#1\relax\thesis@addvspace{0.4\skip@}}
+\makeatother
 \listoffigures
 \listoftables
 \clearpage

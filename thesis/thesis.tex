@@ -213,11 +213,6 @@
 \setcounter{tocdepth}{1}
 
 % Layout preview only: preserve archived data and release checks.
-% The overlay does not consume space in the page layout.
-\AddToHook{shipout/foreground}{%
-  \put(0,-\paperheight){\raisebox{14pt}{\makebox[\paperwidth]{%
-    \color{gray}\sffamily\scriptsize LAYOUT PREVIEW -- INCLUDES UNMEASURED VALUES}}}%
-}
 \ExplSyntaxOn
 \cs_new_protected:Npn \layoutpreview_caption_optional:nn #1#2
   { \layoutpreview_original_caption [#1] {#2} }
@@ -259,11 +254,16 @@
 %  BACK MATTER
 % =====================================================================
 \appendix
+% The entries of the bibliography are single-spaced, with 4pt between two entries.
+% Delete the next line to set them double-spaced like the text (nine more pages).
+\AddToHook{env/thebibliography/begin}{\setstretch{1}\setlength{\bibsep}{4pt plus 2pt}}
 \bibliographystyle{plainnat}
 \bibliography{refs}
 
-\input{chapters/aA-reproduction}
-\input{chapters/aB-calls}
+% The reference of the calls (chapters/aB-calls.tex, four pages) is kept in the repository and
+% left out of the PDF to save pages. To bring it back, take the percent sign off the next line
+% and write \cref{app:calls} where chapters/c05-middleware.tex names the header file.
+%\input{chapters/aB-calls}
 \input{chapters/aC-wire}
 
 \end{document}

@@ -5,7 +5,7 @@ The results are reported in the order of the argument, under the rules of
 the previous chapter. The first
 sections concern the bytes themselves: the quantizer on the cache of a real
 model and across model families, its decompression on a GPU, and the storage
-tier. \Cref{tab:files} lists the file from which each takes its numbers. The
+tier. The
 sections that follow concern the transport, from a Python implementation of
 the pool on a loopback device and the baselines of the two links to the
 eight experiments of \cref{sec:experiments}. Each section names the kind
@@ -89,7 +89,6 @@ A measurement without the last four limits, on prompts of 512 to 4,096
 tokens, is future work (\cref{sec:future}). The sizes in \cref{tab:quant} are
 computed from the packed format.
 
-\FloatBarrier
 \section{The Quantizer Across Model Families}
 \label{sec:res-arch}
 
@@ -125,7 +124,7 @@ of sketch and norms weigh most on the 16-dimensional state of Mamba, the
 the rotation, and the value for the Micro model is a mean over its attention
 and state-space blocks. The first row gives 83 percent where
 \cref{tab:quant} gives 91 percent for the same model, as it uses a different
-prompt and four of the forty layers.
+\looseness=-1 prompt and four of the forty layers.
 
 \Cref{fig:arch} adds the runs at 8 and 4 bits per coordinate. Along each
 line the size falls from 8 to 3 bits, and the overlap falls with it for three
@@ -135,7 +134,6 @@ measure is on a sequence of 18 tokens.
 
 \input{figures/gen/fig-arch}
 
-\FloatBarrier
 \section{Decompression on the GPU}
 \label{sec:res-decomp}
 
@@ -176,15 +174,13 @@ worth compiling.
 
 \input{figures/gen/fig-autokernel}
 
-\FloatBarrier
 \section{The Storage Tier}
 \label{sec:res-nvme}
 
 When memory fills, cache blocks spill to an NVMe drive (\cref{ch:shrink}).
 Each write is followed by a flush to stable storage, and the flush has a cost
 that does not depend on how much was written, so batching several blocks into
-one write should help. \Cref{fig:nvme} shows a sweep over the batch size on
-server 2.
+one write should help. \Cref{fig:nvme} shows a sweep over the batch size.
 
 \begin{figure}[htbp]
   \centering
@@ -221,7 +217,6 @@ directory and did not record the drive or the file system, so it is not
 certain that the writes reached the NVMe drive. A sweep on the drive itself,
 with five runs per point, is future work (\cref{sec:future}).
 
-\FloatBarrier
 \section{A Python Pool on a Loopback Device}
 \label{sec:res-loopback}
 
@@ -263,7 +258,7 @@ companion sweep of one write size from 64 bytes to 1 MiB on the same device
 gives medians from 12.6\us{} at 64 bytes to 2.8 ms at 1 MiB, with no sudden
 step between neighboring sizes (\cref{fig:loopback}). The file of that
 sweep was meant to hold the same sizes over UCX and holds no UCX timings,
-so it supports no comparison with UCX.
+\looseness=-1 so it supports no comparison with UCX.
 
 \input{figures/gen/fig-loopback}
 
@@ -318,7 +313,6 @@ sample. The experiment that tests the separation is E3.
 
 \input{figures/remote-observations}
 
-\FloatBarrier
 \section{Link Baselines}
 \label{sec:first-links}
 
@@ -408,7 +402,7 @@ two questions: how close each stack comes to the ceiling of
 blocking wait that protects the hot poller (\cref{alg:pool}) costs the cold
 class any throughput. On Soft-RoCE the expected limit is the processor and
 not the cable, so the processor load recorded with each run is part of the
-result.
+\looseness=-1 result.
 
 \input{figures/gen/tab-e2}
 
@@ -469,7 +463,7 @@ configured on libfabric, as the endpoint type and the completion handling of
 each class are options of the pool and not constants of the design. The row
 of \cref{tab:e4} with the lowest loaded tail at no loss of cold throughput
 becomes the default of the pool, and the single-endpoint row is the baseline
-against which every other row is read.
+\looseness=-1 against which every other row is read.
 
 \input{figures/gen/tab-e4}
 
@@ -582,7 +576,7 @@ still in flight and the loading of the cache into the GPU. \Rf{e8pair}
 sets the three terms beside the wire time. The comparison
 between the rows of \cref{tab:e8} then separates the effect of the transport,
 through the connector on verbs against the connector on TCP, from the effect
-of the connector, through our connector against NIXL.
+\looseness=-1 of the connector, through our connector against NIXL.
 
 \input{figures/gen/tab-e8}
 
@@ -631,7 +625,7 @@ packed cache on the receiving GPU takes tens of milliseconds for a hundred
 thousand vectors (\cref{sec:res-decomp}). However, agreement of attended
 positions is a proxy for what the model writes, so this result is a bound on
 size, and a recommendation rests on the generated text, which was not
-evaluated.
+\looseness=-1 evaluated.
 
 Order matters in a way that arithmetic can also bound. A 64-byte
 control message that arrives behind four queued 1 MiB blocks on a 10 gigabit
@@ -665,7 +659,7 @@ reached by 20 blocks.
 \Rf{summary} places the comparisons of the transport experiments on one
 scale, as the factor by which this work is ahead of or behind what it is
 compared with.\ifexpected{E3}{ The factors are those of the model, and each
-reading below interprets its benchmark preview results.}{} One reading follows for each part of the transport.
+reading below interprets its benchmark preview results.}{} One reading follows for each part.
 
 \input{figures/gen/fig-summary}
 
@@ -752,5 +746,3 @@ practical outcome is a method and a set of working parts. Such a laboratory
 can create RDMA devices in software, run the same benchmark used here, and determine in an afternoon whether a second endpoint isolates small messages on
 its own hardware. The library, the benchmark, the notebooks and the hardware
 record are built so that the answer comes with the commands that produced it.
-The next chapter places these results beside the systems that address
-neighboring problems.

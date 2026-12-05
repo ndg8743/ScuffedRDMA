@@ -317,47 +317,29 @@ nothing against a faulty link.
 
 \subsection{Reports from the Serving Stack}
 
-\Cref{tab:failures} collects five reports from the software on which split
-serving runs today, with the cause of each as far as it is documented and
-what this work does about it.
+Operators of the software of split serving report failures of three kinds.
+A report describes one configuration and gives no rate of occurrence; each
+was read in December 2026.
 
-\begin{table}[htbp]
-  \centering
-  \caption[Failure reports from the software of split serving]{Failure reports from the software of split serving, each read at its source in December 2026. A report describes one configuration and gives no rate of occurrence.}
-  \label{tab:failures}
-  \small
-  \begin{tabular}{L{2.3cm}L{4.4cm}L{4.0cm}L{3.8cm}}
-    \toprule
-    Report & What failed, and what a deployment saw & Cause, as far as documented & In this work \\
-    \midrule
-    vLLM issue 27055 \citep{vllm27055} & Split serving through the libfabric back end of NIXL 0.6.1 produced garbage output, and the report names no error; the same setup on the UCX back end worked & The fix named in the issue: every descriptor of a transfer used the base address of the registered region, so each read began at offset 0 \citep{nixl883} & Not repaired. The channel tests compare the bytes received on each provider, and E7 compares tokens with a single instance; a blob carries no checksum on the link \\
-    vLLM issue 50765 \citep{vllm50765} & The NIXL handshake fails when prefill runs with tensor-parallel degree 2 and decode with 4; the decode worker stops before any transfer & Not established. The log shows 211 local against 113 remote blocks, and symmetric degrees work & Outside the scope. Our connector expects one layout on both sides, checks block size and tensor shape on load, and reports both values \\
-    vLLM issue 38840 \citep{vllm38840} & A worker that restarts under a new engine identifier fails the next handshake; both workers had to be redeployed & The reporter's analysis: an entry of the old identifier is kept. Closed without a fix & In part. Our receiver closes a lost channel and listens again; a transfer in flight is not resumed, and no test injects a fault \\
-    Mistral AI \citep{mistral2026leak} & Host memory of the decode side grew by about 400 MB a minute until the process ran out of memory & UCX intercepts memory mapping for its registration cache, and unmapped regions queued without bound; resolved by turning the hook off & Avoided by construction: the pool registers one region when it opens and installs no hooks. Not measured over hours \\
-    UCX issue 11034 \citep{ucx11034} & Eight workers on one context do not scale, with the time spent in a spin lock; a context per worker raised 4 KB operations from about 1.3 to 2.4 million a second & Not established. The reporter suspects the lock of the registration cache & Related only: each class has its own endpoint and completion queue, and the connector has one sender thread \\
-    \bottomrule
-  \end{tabular}
-\end{table}
+The first kind is failures of correctness and of setup, in split serving
+with vLLM and NIXL. A cache has arrived with wrong contents, so that the
+decode server produced garbage output without an error
+\citep{vllm27055,nixl883}, and the handshake has failed when prefill and
+decode ran with different degrees of tensor parallelism \citep{vllm50765}.
+Wrong contents are worse than no cache, since the decode server generates
+fluent text from them, and unequal degrees of parallelism are the case that
+motivates the split (\cref{sec:why-split}). The second kind is a failure
+of recovery: a worker that restarted under a new identifier failed the next
+handshake, and both sides had to be redeployed \citep{vllm38840}. The third
+kind is costs that build up inside the transport library while each transfer
+looks fast. In UCX, memory held for the registration cache grew until the
+decode process ran out of memory \citep{mistral2026leak}, and workers that
+share one context contend for a lock \citep{ucx11034}.
 
-The rows are of three kinds. The first two are failures of correctness and
-of setup. A cache that arrives with wrong contents is worse than one that
-does not arrive, since the decode server generates fluent text from it and
-nothing reports an error, and a handshake that fails for unequal degrees of
-parallelism fails for the deployment that motivates the split, in which the
-two phases are provisioned differently (\cref{sec:why-split}). The third is
-a failure of recovery, which a service that runs for weeks cannot avoid.
-The last two are costs that build up inside the transport library while
-each transfer looks fast. The field record of the parallel file system in
-the next chapter adds a case of wrong data and one of failed recovery
-\citep{ibm_ij44629,ibm_iv61625}.
-
-None of these issues is repaired by the middleware presented here, and only
-the registration issue is avoided by its construction. The reports set the
-standard for a measurement of such a system: latency as a distribution, the
-status of every completion checked, the bytes or the tokens compared with a
-reference, and the hardware, back end and parallelism of both sides
-recorded with every number (\cref{sec:rules}).
-The research questions that follow are narrower than these failures.
+This work does not set out to repair these failures. They set the standard
+for a measurement: latency as a distribution, every completion checked,
+bytes or tokens compared with a reference, and the configuration of both
+sides recorded with every number (\cref{sec:rules}).
 
 \section{The Gap and the Research Questions}
 \label{sec:rq}
@@ -378,4 +360,4 @@ The first half of RQ3 is measured on the serving path, whereas the decisions
 of its second half are made by components evaluated separately
 (\cref{sec:overview}). All three questions concern what happens
 between a program and its network card, so the next chapter describes that
-interface from the bottom up.
+interface.

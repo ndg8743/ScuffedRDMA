@@ -7,9 +7,9 @@ cache arises inside a language model, and on the software that reads it. The
 background follows the order in which the later chapters use it: the GPU and
 its generations, the arithmetic and number
 formats of a model, the transformer and its attention mechanism, the kernels
-that compute attention on each generation of hardware, and finally inference
-as a systems problem, where the cache and the idea of splitting the work
-across machines appear.
+that compute attention on each generation of hardware, and inference
+as a systems problem, where the cache and the split of the work across
+machines appear.
 
 \section{Graphics Processors and Their Generations}
 \label{ch:gpu}
@@ -41,8 +41,8 @@ trained on GPUs won a major image-recognition benchmark by a wide margin
 much arithmetic and memory GPUs can supply. Two properties follow for this
 thesis. The memory of a GPU is separate from that of the host, fast and
 limited, so the cache lives there and moving it to another machine means
-leaving that memory (\cref{ch:compat}). In addition, the hardware changes
-with every generation, so software is compiled for a generation.
+leaving that memory (\cref{ch:compat}). The hardware also changes
+with every generation, so software is compiled for one.
 
 NVIDIA identifies each architecture by a compute capability number, and a
 kernel compiled for one number may use instructions that an older number does
@@ -92,8 +92,7 @@ of a stack of libraries. Three layers of that stack appear in this thesis.
 The lowest is CUDA itself: the driver, the runtime and the compiler that turn
 a function written for one thread into a kernel that runs on thousands of
 them \citep{nickolls2008}. The kernels of the FlashAttention line are written
-at this level (\cref{ch:kernels}), and each is compiled for one compute
-capability.
+at this level (\cref{ch:kernels}), each for one compute capability.
 
 The second layer raises the unit in which a kernel is written. Triton is a
 language and compiler in which a program is expressed over tiles of an array,
@@ -103,9 +102,9 @@ serving engine carries an attention back end written in Triton beside the one
 that is compiled from CUDA source \citep{vllm_repo}, and the back ends do not
 all store the cache in the same block layout, which is why the connector
 supports three layouts (\cref{ch:kernels}). The compiler of the
-machine-learning framework also generates its GPU code as Triton kernels
+machine-learning framework generates its GPU code as Triton kernels
 \citep{pytorch_compiler}, and \cref{sec:res-decomp} reports what it gained
-for the one GPU routine written for this work.
+for the GPU routine of this work.
 
 The third layer is communication between GPUs. When a model does not fit in
 the memory of one GPU, its parts exchange data during the computation, and
@@ -215,8 +214,7 @@ position is turned into a score for every word in the vocabulary.
 
 Inside a layer, positions exchange information through attention. Each position computes three vectors from its current vector by three learned
 matrices: a query, which expresses what the position is looking for, a key,
-which expresses what the position offers, and a value, which is what it hands
-over.
+which expresses what the position offers, and a value, which it hands over.
 
 For a position with query $q$, the score of an earlier position with key $k$
 is their dot product. The scores over all earlier positions are passed
@@ -355,7 +353,7 @@ of \cref{sec:history} moves from memory to the link.
 To answer a prompt the model predicts the first token of the answer, appends
 it to the sequence, predicts the next, and so on. Done naively, each step
 would run the whole sequence through every layer again, and the work to
-produce an answer would grow with the square of its length in every layer.
+produce an answer would grow with the square of its length.
 
 \subsection{The Key-Value Cache}
 
@@ -387,9 +385,9 @@ at positions $1$ to $t$ are identical in both runs. Keys and values are
 computed from each position's own input vector, so they are identical at
 those positions, which is the claim for this layer. Attention at a position
 $i \le t$ reads only keys and values at positions up to $i$, because of the
-mask, so its result is identical as well, and the remaining steps of the
+mask, so its result is identical too, and the remaining steps of the
 layer act on each position separately. Hence the output vectors at positions
-$1$ to $t$, which are the input vectors of the next layer, are identical, and
+$1$ to $t$, the input vectors of the next layer, are identical, and
 the induction continues.
 \end{proof}
 
@@ -421,8 +419,8 @@ A serving engine handles many requests of unpredictable length, and giving
 each a contiguous piece of GPU memory for its cache would waste most of it.
 The engine used here divides cache memory into fixed blocks of 16
 tokens and gives each request a list of blocks, as an operating system gives
-a process pages \citep{kwon2023vllm}. Whatever moves the cache between
-machines therefore moves blocks, not one tensor.
+a process pages \citep{kwon2023vllm}. A transfer between machines
+therefore moves blocks, not one tensor.
 
 \subsection{User-Visible Latency}
 
@@ -444,5 +442,4 @@ a transfer library underneath \citep{vllm_disagg,nixl}.
 The split adds one term to the time to first token: the transfer
 (\cref{eq:ttft}). For a 2,048-token prompt on the model used here that is 160 MiB.
 The next chapter computes what those bytes cost on commodity Ethernet,
-examines what else crosses the link with them, and shows why the order in
-which they are sent matters.
+what else crosses the link, and why their order matters.
