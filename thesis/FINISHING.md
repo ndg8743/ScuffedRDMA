@@ -1,15 +1,16 @@
-# From this draft to the copy on `main`
+# From analytical estimates to measured values
 
-This branch (`thesis-v17-draft`) holds draft 17 of the thesis. Every table of the transport experiments is
-filled and every chart is drawn. A table or figure whose values have no run behind them is named a model
-prediction in the first words of its caption, and a sentence that quotes such a value says that the model
-predicts it. This file is the list of steps that replaces those values with measured ones, cleans up and
-merges into `main`. Delete it in the last step.
+This file was written for the branch `thesis-v17-draft`, which was merged into `main` on December 4, 2026, so
+`main` now holds what the file describes: every table of the transport experiments is filled and every chart
+is drawn, a table or figure whose values have no run behind them says "analytical estimates" in the first
+words of its caption, and a sentence that quotes such a value says "In the model". This file is the list of
+steps that replaces those values with measured ones and cleans up. Section 8 describes the merge that has
+been made and is kept for the record. Delete the file when the last run is recorded.
 
 ## 1. The one rule
 
-A table or figure of this draft either holds measured values, or its caption starts with the words predicted
-results ("E3, analytical estimates: ..."). Nothing else marks it: there are no stars on the numbers, no notes
+A table or figure either holds measured values, or its caption starts with the name of the block and the words
+analytical estimates ("E3, analytical estimates: ..."). Nothing else marks it: there are no stars on the numbers, no notes
 under the tables and no labels inside the plots, so a table or a figure has the same size in both states. The
 words leave a caption when the numbers under it are numbers you measured. There are two ways to get there, and
 you can use one for some tables and the other for the rest.
@@ -19,10 +20,10 @@ you can use one for some tables and the other for the rest.
     python3 thesis/tools/results.py
 
 writes `thesis/figures/gen/` from the records (tables, figures, and the numbers that sentences quote). The
-measured values take the place of the predicted ones of that experiment, its captions lose the words, and the
+measured values take the place of the estimates of that experiment, its captions lose the words, and the
 sentences that quote it lose "In the model". Sections 3 and 4 follow this way.
 
-**You type it.** In the file under `thesis/figures/gen/` you type the measured numbers over the predicted ones
+**You type it.** In the file under `thesis/figures/gen/` you type the measured numbers over the estimates
 and take the words "analytical estimates" out of the caption. Section 5 starts with the list of files. Once you
 have edited a generated file, the program leaves it as it is: it stops before it writes anything and names the
 file.
@@ -198,7 +199,7 @@ Nothing in this part needs the program.
 
 `fig-e8.tex` and `fig-e8terms.tex` are drawn for the slides and are not part of the thesis.
 
-A table. In each row, type the measured number over the predicted one. A thousands separator is written
+A table. In each row, type the measured number over the estimate. A thousands separator is written
 `1{,}225`. Where a cell says `not available`, type the number over the words. When every number of the table
 is measured, take the words out of the line that starts with `\caption[`: `E3, analytical estimates:` becomes
 `E3:` in the braces. The square brackets hold the entry of the list of tables, which has no such words.
@@ -227,7 +228,7 @@ program that measured it. A number you type still needs that: commit the file of
 With the file committed the program can also fill the table for you, and it writes that row itself.
 
 What moves and what stays. The label is two words of a caption, so taking it out leaves the table or the plot
-as it is; a caption can become one line shorter. A measured number with more digits than the predicted one can
+as it is; a caption can become one line shorter. A measured number with more digits than the estimate can
 wrap in a narrow column, like any other text.
 
 What is left:
@@ -238,7 +239,7 @@ What is left:
 
 The status also names a file that you edited whose caption no longer says "analytical estimates" while its rows
 or plot lines are unchanged. A caption that lost its words without the numbers being replaced shows up there.
-A measured number can equal the predicted one, and then there is nothing to do.
+A measured number can equal the estimate, and then there is nothing to do.
 
 The program and your edits. `python3 thesis/tools/results.py` stops without writing when a file of
 `figures/gen` was edited by hand, and names it. With `--overwrite` it writes every file again from the records
@@ -257,7 +258,7 @@ and the expected values, and what you typed is gone, so commit before you use it
 | Section 10.3 (`c10-conclusion.tex`, lines 126 to 129) | `\rv{e3-two}`, `\rv{e3-one}`, `\rv{e8m-verbs}` | E3, E8 |
 | The words "In the model" and the sentences that say no run is recorded (abstract, sections 1.2, 7.4.5, 8, 8.15, 10.1, 10.3, A.2) | `\ifexpected{block}{...}{...}` | gone when the block is measured |
 | The paragraph on expected values at the end of section 7.4.1 | `figures/gen/expected-note.tex` | gone when every run is recorded |
-| The last paragraph of section 8.15.2 ("Read together, the predictions of the model ...") | `figures/gen/impact-reading.tex` | gone with the first measured row of the summary figure |
+| The last paragraph of section 8.15.2 ("Read together, the analytical estimates ...") | `figures/gen/impact-reading.tex` | gone with the first measured row of the summary figure |
 
 The numbers behind `\rv{name}` are listed in `figures/gen/values.tex`. To quote another number in a
 sentence, add a line to the list `want` in the function `values` of `tools/results.py`.
@@ -302,7 +303,7 @@ for reads "not available" (four cells of E5, six of E7): only the run fills thos
        python3 thesis/tools/results.py
        python3 thesis/tools/results.py --check        # ends with "Ready to merge into main ...: yes"
 
-   What was a predicted result and still has no run is blank after this, and its figure is a placeholder box. Decide for
+   What was an analytical estimate and still has no run is blank after this, and its figure is a placeholder box. Decide for
    each such section whether its run is still made or the section is cut. The tests that need the file skip
    themselves once it is gone.
 2. **Notes.** `python3 thesis/tools/notes.py thesis/thesis.aux` after a build: no note that begins with
@@ -324,15 +325,17 @@ for reads "not available" (four cells of E5, six of E7): only the run fills thos
 5. **Checks.**
 
        python3 -m pytest -q
-       ( cd thesis && latexmk -lualatex thesis.tex )    # on TeX Live 2026 and on TeX Live 2025; no warning, no overfull line
-       pdfinfo thesis/thesis.pdf | grep Pages           # minus the pages of the bibliography: at most 150
+       ( cd thesis && latexmk -lualatex -file-line-error -halt-on-error -interaction=nonstopmode thesis.tex \
+         && python3 tools/checkbuild.py . )             # pages by part, references, labels, overfull lines, wording
+
+   The workflow runs the same on a push, on three LaTeX releases, and commits `thesis.pdf` on `main`.
 
 6. **Files.** `thesis/thesis.pdf` is the build. `thesis/NOTES.md` is regenerated. In `thesis/README.md` the
    first lines name the version and the page count. Delete this file:
 
        git rm thesis/FINISHING.md
 
-## 8. The merge
+## 8. The merge (made on December 4, 2026; kept for the record)
 
     git checkout thesis-v17-draft && git pull
     python3 thesis/tools/results.py --check && python3 -m pytest -q
@@ -341,10 +344,11 @@ for reads "not available" (four cells of E5, six of E7): only the run fills thos
     git push origin main
     git push origin --delete thesis-v17-draft        # when nothing else needs the branch
 
-`--check` exits with an error while a table, a figure or a sentence still holds a prediction of the model,
+`--check` exits with an error while a table, a figure or a sentence still holds an analytical estimate of the model,
 while `thesis/data/expected.json` is in the tree, while a record is refused, or while a file of
 `thesis/figures/gen/` is stale. A file that you edited by hand is listed and is no error. If you want `main` to move before the runs are complete, hide the expected values first
 (`python3 thesis/tools/results.py --expected hide`, then step 1 of section 7): `main` then gets blank cells for
 the missing runs, as it had in draft 16, and no value of the model.
 
-The slides follow the thesis: the deck on `main` is version 11 and still shows no transport results.
+The slides follow the thesis: the deck on `main` is version 14, and its slides of transport results say
+"Analytical estimates" above the title until the record of the run is in `benchmarks/results/`.

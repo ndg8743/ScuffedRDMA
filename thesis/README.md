@@ -1,14 +1,21 @@
 # Thesis source
 
 Adaptive RDMA Middleware for Disaggregated LLM Inference over Commodity Ethernet.
-Nathan Gopee, M.S. Computer Science, SUNY New Paltz. Working draft of December 4, 2026 (version 17), which follows the draft of
-December 2, 2026 (version 16) and is over the page limit: see "Version 17" below.
+Nathan Gopee, M.S. Computer Science, SUNY New Paltz. Version 18 of December 4, 2026, which follows the working
+draft of the same day (version 17). "Version 18" below says what changed, how many pages each part has, and what
+waits for the author.
 
 ## Build
 
 LuaLaTeX with TeX Live 2025 or later.
 
-    latexmk -lualatex thesis.tex
+    latexmk -C
+    latexmk -lualatex -file-line-error -halt-on-error -interaction=nonstopmode thesis.tex
+    python3 tools/checkbuild.py .     # pages by part, references, labels, overfull lines, retired wording
+
+The workflow `.github/workflows/build-thesis-defense.yml` runs these three commands on every push, on TeX Live
+2026 as the build that counts and on two more LaTeX releases as a check ("Version 18" below), and commits
+`thesis.pdf` after a push to `main`.
 
 By hand: `lualatex thesis`, `bibtex thesis`, then `lualatex thesis` until the
 "Rerun" warning is gone (three more runs on TeX Live 2026, four on TeX Live 2025).
@@ -21,10 +28,11 @@ slow. A build from nothing takes several minutes. While editing, change
 `tagging = on` to `tagging = off` near the top of `thesis.tex`, and switch it
 back on for any PDF you check or hand in.
 
-Version 17 has 178 pages, of which 20 are the bibliography, so 158 pages
-count against the limit of 150: eight too many ("Version 17" below says where
-they come from and what can give them back). The rest of this section
-describes version 16, the last draft that met the limit.
+Version 18 has 195 pages, of which 23 are the bibliography, 16 the front
+matter, 146 the ten chapters and 10 the appendices ("Version 18" below has
+the count under each reading of the limit). Version 17 had 178 pages, of
+which 20 were the bibliography. The rest of this section describes version
+16, the last draft with 150 pages outside the bibliography.
 
 Version 16 has 169 pages, of which 19 are the bibliography, so 150 pages
 count against the limit of 150 and no page is spare. Version 13 added
@@ -309,6 +317,95 @@ page budget were not rechecked for this draft.
 **Open.** Whether values without a run are shown as starred expected values
 or stay blank until the run exists, and which of the cuts above are taken.
 
+### Version 18
+
+Version 18 is the engineering pass of December 4, 2026 on the text, the build and the checks.
+
+**Headings on three LaTeX releases.** The heading templates of LaTeX changed their key names twice in 2026,
+which is why the build stopped with "Unknown template key 'text'". `thesis-macros.tex` now sets the chapter
+and part headings once for each release, chosen by the date of the package
+`latex-lab-testphase-sec-template`, and the comment above the code says where each key was read.
+
+| LaTeX release | Where | Keys of the chapter heading |
+|---|---|---|
+| 2025-11-01 | TeX Live 2025 | no heading templates: the macros of the report class |
+| 2026-06-01 | TeX Live 2026 | `prefix`, `number-title-sep`, `after-penalty-vspace` without `\topskip` |
+| 2026-11-01 | the weekly TeX Live image | `text`, `separator-b`, `after-penalty-vspace` with `\topskip` |
+
+The workflow builds all three. Each gives 195 pages with every chapter on the same page, a tagged PDF 2.0, no
+undefined reference or citation, no label defined twice and no overfull line. On TeX Live 2025 the log holds
+five lines "Infinite glue shrinkage found in box being split", one for each page that ends inside a long table.
+The LaTeX kernel raises and ignores that report itself when it reads the marks of such a page (`ltmarks.dtx`);
+an engine with `\ignoreprimitiveerror` (LuaTeX 1.24, TeX Live 2026) writes nothing. `tools/checkbuild.py`
+counts these lines apart on the older engine and fails on them anywhere else.
+
+**The history is an argument** (sections 1.1.1 to 1.1.3). "From Faster Transistors to Specialized Hardware"
+goes from Moore's law and Dennard's scaling rule through the memory wall and the end of frequency scaling to
+multicore processors, GPUs, CUDA and tensor cores, and has a table of what the processor, the GPU, the network
+card, the DPU, host memory, GPU memory and NVMe storage each do. "Three Ways to Divide Work Among Machines"
+compares the vector supercomputer, MPI, MapReduce with Hadoop, and split inference. "Why Split Inference Moves
+State" ties both to the research questions. The timeline has seven more entries.
+
+**Production evidence** (section 3.4). The study of Kokolis et al. is cited in both versions (arXiv 2024, HPCA
+2025) and named as one study, with the numbers read from its Table I, Section II-E and Figures 3, 4, 5, 7 and
+12, and with what carries over from training to inference. A table gives five reports from the serving stack:
+what failed, the cause as far as it is documented, and what this work does about it. The text says that this
+work repairs none of them and avoids one by its construction. A sentence of the earlier text about one of the
+reports had no support in the report and is gone.
+
+**The recorded remote run is a negative finding** (section 8.5.1). All 64 writes went to the cold queue because
+8 KiB lies between the two thresholds of the classifier, the phase detector reported no decode, the controller
+made 64 decisions and no switch, and the time of an 8 MiB write (8.31 µs at the median) is below the 6.7 ms
+that the bytes need on the wire, because the record predates the completion check. The figure is drawn from
+the raw record.
+
+**The nine blocks of estimates are analyzed** (R1 and E1 to E8): each paragraph gives the mechanism, the
+absolute and the relative difference, the range over the 200 draws, and what a run would decide. They are
+still analytical estimates and say so. No run was added.
+
+**"What a Latency Gain Is Worth"** (section 10.2) is new in the conclusion: a person, a service objective, a chain
+of calls and a physical deadline, with one published example for the last.
+
+**Bibliography.** 181 entries, of which 164 are cited and printed. The entries added in this pass were read
+at the publisher or at Crossref, and the notes of the two Kokolis entries say that they are one study.
+
+**Checks.** `tools/checkbuild.py` reads the PDF and the log after a build and stops the workflow on an
+undefined reference or citation, a label defined twice, an error line, a missing character, a line more than
+1 pt too wide, or a retired phrase. `tools/wording.py` rejects the retired phrases in the sources. The guard
+`tools/results.py --check` still ends with status 1, as it should: 21 tables and figures and the sentences of
+nine blocks hold analytical estimates, and no run was recorded.
+
+**Pages.**
+
+| Part | Pages |
+|---|---|
+| Front matter, from the title page to the list of symbols | 16 |
+| Chapters 1 to 10 | 146 |
+| Bibliography | 23 |
+| Appendices A to C | 10 |
+| All | 195 |
+
+The limit of 150 pages without the bibliography is the author's. The Library's page for master's theses
+(library.newpaltz.edu/policies/masters.html, read on December 4, 2026) states no page limit, so this pass
+found no written rule on whether front matter and appendices count. By the three readings: the chapters
+alone have 146 pages, chapters and appendices 156, and everything but the bibliography 172. Before this pass
+`main` had 188 pages and 167 without the bibliography. The five pages since are three in chapter 1, two in
+chapter 3, one each in chapters 8 and 10, one fewer in chapter 9, and the abstract back on one page. What
+can give pages back without touching the argument is listed under "Version 17" above (the list of symbols,
+the Dedication page, section A.2, charts that repeat their table); appendices B and C, seven pages of
+reference tables, could also live in the repository only.
+
+**Waits for the author.**
+
+- The name and the department of the third committee member on the approval page (two notes with a star on
+  page 2).
+- The Dedication and the Acknowledgments, which an earlier commit filled with general text.
+- Which reading of the page limit applies.
+- The font. `thesis.tex` uses Times New Roman where it is installed (Overleaf, Windows, macOS) and TeX Gyre
+  Termes otherwise. The image of the workflow has no Times New Roman, so the committed PDF is set in TeX
+  Gyre Termes.
+- The runs R0 to R8 (`OPEN.md`, `FINISHING.md`).
+
 ## Structure
 
 Ten chapters and three appendices, no parts. The contents list shows chapters
@@ -369,8 +466,8 @@ that first names it.
 The text is written as the finished thesis would read. It has no outline
 section, no section on withdrawn results or corrections, and no paragraph
 that tells the reader what is missing. Since December 4, 2026 the text also
-carries no working notes: a value that no run gave is predicted by the model and
-its table or figure says so in the caption, a fact that a note stated is a
+carries no working notes: a value that no run gave is an analytical estimate of the
+model and its table or figure says so in the caption, a fact that a note stated is a
 sentence, and the tasks are in `OPEN.md`. Four notes with a star remain, the
 placeholders of the front matter. **Nothing else in the PDF uses the
 character `*`, so a search for `*` finds them.**

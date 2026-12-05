@@ -5,13 +5,376 @@ Commodity Ethernet" (Nathan Gopee, SUNY New Paltz, December 2026), with everythi
 
 | File | What it is |
 |---|---|
-| `thesis-defense.pptx` | The deck: 185 slides in the existing version 13 binary, 16:9, speaker notes on every slide, 18 looping animations |
+| `thesis-defense.pptx` | The deck: 194 slides, 16:9, speaker notes on every slide, 18 looping animations |
 | `thesis-defense-handout.pdf` | The same slides as a tagged PDF, with a still frame in place of every animation |
 
-The checked-in binary is version 13, built on December 4, 2026. The revised source adds a recorded remote benchmark slide before Findings, a heterogeneous-computing history slide (h25), and two production-evidence slides (p22 and p23) (189 slides after rebuilding, including heterogeneous computing and two production-evidence slides); the existing PowerPoint and PDF handout are stale until the build/export steps below are run. The run provenance is in ../thesis/RESULTS-PROVENANCE.md. It follows the clean copy of thesis draft 17 on the
-branch `thesis-v17-draft`.
+Both files are version 14. The workflow `.github/workflows/build-thesis-defense.yml` builds them from the sources
+in this folder and commits them after a push to `main`, so a binary in this folder is the one its sources give.
+Where each result on the slides comes from is in `../thesis/RESULTS-PROVENANCE.md`.
 
-Version 13 changes four things.
+A slide is named by its id (`h26`, `p22`). The id is the first argument of `def` in `tools/deck/d*.js` and stays
+the same when slides are added or moved. Slide numbers in this file are those of version 14, and
+`node tools/deck/words.js --route` prints the number of every id.
+
+## Version 14
+
+Version 14 follows the engineering pass on the thesis of December 4, 2026.
+
+- **Why hardware became specialized** is an argument in part I. "When speed stopped being free" (h26, slide 15)
+  explains Moore's law, Dennard's scaling rule, the memory wall and the end of frequency scaling. "A server is a
+  set of specialized devices" (h25, 18) gives the role of the processor, the GPU, the network card, the DPU, host
+  memory, GPU memory and NVMe storage. "Three ways to divide work, and a fourth" (h27, 19) sets split inference
+  beside the vector supercomputer, MPI, and MapReduce with Hadoop.
+- **Evidence from production** has three slides in part III. "Evidence from two training clusters" (p22, 46)
+  gives the study of Kokolis et al., which appeared as a preprint in 2024 and at HPCA in 2025 and is one study.
+  "Reports from the serving stack" (p24, 47) lists five reports with what failed and the cause as far as it is
+  documented. "What this work does about them" (p23, 48) says that this work repairs none of them and avoids one
+  by its construction.
+- **The recorded remote run** (r32, 178) is shown as a negative finding: every write went to the cold queue, the
+  controller did not switch, and the time of a write was taken before the transfer was complete.
+- **"What a latency gain is worth"** (z21, 186) says what lower latency changes for a person, for a service
+  objective, for a chain of calls and for a physical deadline.
+- **The cost of the hardware** has two slides: "What the home pair cost" (e40, 137) and "What similar systems
+  cost" (e44, 138). See "The cost comparison" below.
+- **The hardware slide** (e02, 135) gives the memory as recorded: 64 GB DDR5 ECC, 256 GB DDR4, 192 GB DDR5 and
+  128 GB DDR4 ECC for servers 1 to 4.
+- **The defense route** is defined by slide id in `tools/deck/route.js`. See "The talk".
+- **Wording.** No slide says "predicted". A value that no run gave is an analytical estimate of the model and is
+  labeled so on its slide, and "Measured, calculated, and estimated results" (r01, 156) gives the status of
+  every result. `../thesis/tools/wording.py` rejects the retired phrases in the sources of the deck.
+- **Checks.** `tools/validate.py` is new. It opens the built files and checks that every relationship of a slide
+  resolves, that every slide has notes, the frames and the loop flag of each animation, and that the handout has
+  one tagged page for each slide.
+
+## The talk
+
+| Part | Slides | In the defense route |
+|---|---|---|
+| Opening | 1 to 6 | 6 of 6 |
+| I. The moving bottleneck | 7 to 20 | 6 of 14 |
+| II. A language model and its cache | 21 to 31 | 10 of 11 |
+| III. The problem | 32 to 53 | 20 of 22 |
+| IV. RDMA at a low level | 54 to 67 | 1 of 14 |
+| V. The middleware | 68 to 99 | 15 of 32 |
+| VI. Decisions per transfer | 100 to 115 | 11 of 16 |
+| VII. Compression and storage | 116 to 132 | 8 of 17 |
+| VIII. Testbed and method | 133 to 154 | 12 of 22 |
+| IX. Results | 155 to 179 | 16 of 25 |
+| X. Conclusions | 180 to 194 | 12 of 15 |
+
+Every part is linked from the Outline (slide 6) and from the footer of each slide. The deck has no other links
+between slides.
+
+Read in full, the speaker notes take about 95 minutes at 130 words a minute (12,414 words). The deck is kept
+whole so that a proof or a detail is at hand when the committee asks for it.
+
+The defense route is the deck without the slides listed in `SKIP` in `tools/deck/route.js`: 117 slides, 7,376
+spoken words, about 57 minutes. It keeps one line of argument and leaves out
+
+- in part I, the dated milestones (h02 to h05), Amdahl's law and its example (h21, h22), and the two slides on
+  GPUs (h23, h24);
+- in part III, the picture of the post office (p21);
+- part IV except the portable interface (n10), which research question 2 is about;
+- in part V, the parcel lockers (m21), the fourth design choice (m15), the five completion signals (m11), two
+  of the three slides on the path from GPU memory to the network card (m42, m43), and NUMA (m31 to m36);
+- in part VI, the rule tree (d08, d09);
+- in part VII, the comparison with TurboQuant (c22, c23), the construction of the rotation (c03, c21, c05), and
+  the batching of the storage tier (c10);
+- in part VIII, the firmware work on server 4 (e21 to e27) except its summary (e20);
+- in part IX, the estimates that the main line does not need (r20, r24, r22, r25 to r28, r31);
+- in part X, related work (z01, z02) and the further future work (z09);
+- the 20 slides with proofs and details (k31, p31, n21, n22, m51 to m56, d21 to d23, c31 to c33, e41 to e43,
+  r41), each of which stands right after the slide it belongs to.
+
+`node tools/deck/words.js` prints the table above with words and minutes, for the deck and for the route, and
+`node tools/deck/words.js --route` lists the slides that are kept and left out. `build.js` and `words.js` stop
+with an error when `route.js` names an id that is not in the deck, and the notes of the Outline state both
+lengths.
+
+The minutes count the notes only. A paragraph of the notes that starts with "For questions:" is kept for a
+question from the audience, and one that starts with "Sources:" names the sources of the slide; neither is
+counted. Animations and questions take time on top, so 57 minutes of notes leave little room in an hour. To
+shorten the route, add ids to `SKIP`: the two cost slides (e40, e44) are 1.7 minutes together.
+
+## The cost comparison (slides e40 and e44)
+
+Slide e40 is the table "Hardware Cost Breakdown" of the first progress report
+(`../Updates/Update1-HardwareSetup/update1.tex`, January 2026): what was paid for each part of the home pair,
+and its list or market price at that time.
+
+Slide e44 sets the home pair beside the four systems that the report compared it with. The rows of the report's
+table "Cost Efficiency Comparison" were read against the sources on December 4, 2026. Three of them paired a
+price with the memory of another configuration, and one price was out of date:
+
+| Row of the report | What the sources say | On the slide |
+|---|---|---|
+| NVIDIA DGX A100, $199,000, 640 GB | $199,000 was the list price at the release in May 2020, for eight A100 cards with 320 GB of GPU memory in all. 640 GB is the memory of a configuration with cards of 80 GB, which is not the one this price was announced for | $199,000, 320 GB |
+| AWS p4d.24xlarge for one year, $285,000, 320 GB | $32.77 an hour was the on-demand price at the release in November 2020, about $287,000 a year. AWS lowered the on-demand price of P4d by 33 percent on June 1, 2025, to $21.96 an hour in US East | about $192,300, 320 GB |
+| Lambda Labs for one year, $87,600, 80 GB | $87,600 is $10 an hour. Lambda's pricing page lists no instance with 80 GB at that price; on December 4, 2026 it lists an A100 with 80 GB at $3.19 a GPU-hour | about $27,900, 80 GB |
+| Mac Studio M2 Ultra, $4,000, 192 GB | $3,999 was the list price with 64 GB at the release in June 2023, and 192 GB cost $1,600 more | $5,599, 192 GB |
+
+The report also estimated tokens per second on a 70B model for each system and divided the cost by that rate.
+The rates were estimates made before any run, for systems this work does not own, so the slide leaves them out.
+It compares the cost of a gigabyte of GPU memory, which is arithmetic on the two columns beside it, and the
+note under the table says that token rates were not measured. Rental prices change: the Lambda price is the one
+read on the day named, and the AWS price is the one in effect since June 2025. The sources are in the notes of
+the slide.
+
+## Pictures from everyday life
+
+Six slides explain a hard point with a picture before the slide that states it. Each is one animation with a
+legend that says what stands for what, and each is marked as an illustration under the picture.
+
+| Slide | Picture | It prepares |
+|---|---|---|
+| 11 (h22) | one hole, ten workers, one or ten shovels | Amdahl's law (10, h21) |
+| 27 (k21) | a bank statement: a new line changes no earlier balance | Proposition 2.1 (28, k06) |
+| 42 (p21) | a post office: one letter behind customers with forty parcels | the three waits of the queueing model (43, p09) |
+| 79 (m21) | eight parcel lockers, a courier with one token for each | Propositions 5.1 to 5.4 (80, m09) |
+| 94 (m31) | two sorting halls and one corridor | the NUMA slides (95 to 99, m32 to m36) |
+| 122 (c21) | a stick along a wall of a room, turned onto the diagonal | the rotation and Lemmas 6.7 and 6.8 (123 and 124, c04 and c05) |
+
+## TurboQuant and ours (slides 118 and 119, c22 and c23)
+
+The two slides have the same three panels at the same places (rotate, round, signs of the error), so that going
+from 118 to 119 shows what differs.
+
+| Step | TurboQuant, as on slide 118 | Ours, as on slide 119 |
+|---|---|---|
+| Rotate | a random rotation matrix (64 by 64 numbers for a vector of 64 coordinates) | a diagonal of 64 random signs, then a Hadamard matrix |
+| Round | in polar coordinates: two coordinates become a radius and an angle, the radii are paired again until one is left, and the angles are rounded on a fixed grid | each coordinate to one of eight fixed levels (3 bits), and the length of the vector stored once |
+| Signs of the error | one sign per coordinate | 256 signs per vector |
+
+What the slides rest on, each read at the source on November 27, 2026:
+
+- The Google Research post "TurboQuant: Redefining AI efficiency with extreme compression" (March 24, 2026)
+  presents TurboQuant in two stages: a random rotation followed by "the PolarQuant method", and one bit of QJL
+  for the remaining error. It describes PolarQuant as the conversion to polar coordinates by pairs, repeated on
+  the radii until one radius and a set of angles remain. Slide 118 follows this post.
+- The TurboQuant paper (Zandieh, Daliri, Hadian and Mirrokni, arXiv 2504.19874, version 1): Algorithm 1 draws a
+  rotation matrix from the QR decomposition of a matrix of normal entries and rounds each rotated coordinate to
+  the nearest of 2^b levels of a codebook of the Lloyd and Max kind; Algorithm 2 runs it at b - 1 bits and adds
+  the signs of a Gaussian projection of the residual, one per coordinate, and the length of the residual. Its
+  algorithms use no polar coordinates and no Hadamard matrix, and PolarQuant appears in it as a method it is
+  compared with. This is why the note on slide 118 says that in the paper the second step rounds each
+  coordinate, and why slide 119 says "as here".
+- The PolarQuant paper (Han, Kacham, Karbasi, Mirrokni and Zandieh, arXiv 2502.02617, version 1): the recursive
+  polar transformation, d - 1 angles and one radius for d coordinates, a fixed codebook because the distribution
+  of the angles is known after the random preconditioning, so that no scale and zero point are stored for a
+  block; in practice four levels, with 4 bits for an angle of the first level and 2 bits above.
+- Ours is the module `middleware/rdma_tensor_cache/scuffed_quant.py` with the settings of the tests (64
+  coordinates, 3 bits, 256 signs, seed 42).
+
+The pictures are computed, with one synthetic vector of 64 coordinates that has three large channels. For
+slide 119 the vector goes through the module of this repository. For slide 118 `tools/quant_figures.py` contains
+our reading of the published steps (the rotation matrix, the polar transformation with 16 sectors for an angle
+of the first level and 2 bits above, and the signs); it was written for the picture and is not the authors'
+code. Two seeds were chosen for the look of the pictures and for nothing else, and the script says how: the
+first two rotated coordinates sit clear of a grid line, and the largest coordinate after the rotation is about
+the same in both pictures (0.26 and 0.25), so that the pictures suggest no difference in quality. The slides
+compare how the steps are built. They compare no quality, and the thesis ran no such comparison.
+
+## From GPU memory to the network card (slides 89 to 92: m41, m42, m56, m43)
+
+Until version 11 the deck said in words that the cache is staged through host memory and showed RDMA between
+two hosts (n02). No picture showed where the GPU is on that path. Three slides before the slide on the cost of
+staging (m14, 93) do that now, and one slide with the detail stands between them.
+
+| Slide | What it shows |
+|---|---|
+| 89 (m41) | One server: the processor and host memory above the PCI Express bus, the GPU and the network card below it. A GPU has no network port, so the bytes leave through the card |
+| 90 (m42) | The two routes side by side: through host memory, which every transfer measured here takes, and GPUDirect RDMA, where the card reads GPU memory over PCI Express and which this testbed does not offer |
+| 92 (m43) | The route of one layer in our code, in six steps from the GPU of the prefill server to the GPU of the decode server. Four steps are copies that a processor makes, and two are the one RDMA write |
+| 91 (m56) | Detail, after slide 90: the five types of communication between servers from the survey, and the type of this work, which is the first |
+
+What the slides rest on:
+
+- The survey by Unat, Turimbetov, Issa, Sağbili, Vella, De Sensi and Ismayilov, "The Landscape of GPU-Centric
+  Communication" (arXiv 2409.09874, version 2, September 23, 2024), read on November 28, 2026. Its Table 2
+  sorts communication between nodes into five types: by the data path to the network card, by who registers
+  and constructs the messages, and by who triggers a transfer. Slide 91 gives these three columns and the
+  examples, and leaves out the column on the API. Section 3.2.1 describes the step from type 1 to type 2 (the
+  GPU and the card share one pinned region), section 3.2.3 describes GPUDirect RDMA (GPU memory is exposed
+  through a base address register of PCI Express, and the card reads and writes it without a pass through the
+  host), and section 3.5.3 says that in type 3 the processor still registers the GPU memory with the card and
+  starts the transfers. "direct, with type 3" on slide 91 stands for "Depends on 3" in the table: the survey
+  notes that without RDMA the data path involves host memory even when the GPU controls the transfer.
+- Chapter 7 of the thesis for what GPUDirect RDMA needs and for why no server of the testbed offers it
+  (consumer cards on servers 1 to 3, the kernel module on server 4), with the NVIDIA documentation that the
+  thesis cites there (`gpudirect`, read on November 23, 2026). Slide 147 (e27) has the state on server 4.
+- The code of this repository for slide 92. `save_kv_layer` in `middleware/vllm_plugin/core.py` gathers the
+  blocks on the GPU (`take_blocks` in `kv_layout.py`), and `encode_kv` in `kv_codec.py` copies them to host
+  memory and packs one byte string for the layer. The blob channel in `middleware/fabric/pool.py` copies each
+  chunk into a staging slot of the registered region and sends it with one RDMA write into a receive slot of
+  the peer, where the receiver copies it out. `decode_kv` and `put_blocks` bring the blocks into the block
+  table on the GPU. A step on the slide can be more than one copy in the code: step 1 is the gather on the
+  GPU, the copy to host memory and the packing.
+
+The slides give no numbers. Slide 93 has the model of the cost, and experiment E7 times the real copies. The
+server pictures of slides 89 and 90 are drawn by `serverHw` in `tools/deck/d4_middleware.js`.
+
+## Still open in the deck
+
+- The third committee member is not on the title slide, which lists the confirmed names only. The name and the
+  department are the author's to add (slide a01 in `tools/deck/d1_front.js`), together with the approval page of
+  the thesis.
+- The transport results (the link baselines and E1 to E8) are analytical estimates of a model and are labeled so
+  on each slide. A slide becomes a measured one when the record of its run is in `benchmarks/results/` (see
+  Rebuild).
+- The deck was not opened in PowerPoint. `tools/validate.py` reads each animation as a file (frames, length of
+  one pass, loop flag), and the slides were looked at as the handout that LibreOffice renders. Before the
+  defense, run the slide show in PowerPoint once and check that the animations move and that the dashed and
+  dotted lines of the chart on slide 10 show. An animated GIF moves in PowerPoint's slide show; the editing view,
+  previews and the handout show a still picture. Each animation is also in `assets/clips` as an MP4 file, for a
+  program that does not play GIFs.
+- The file has 63 MB. GitHub takes it and prints a warning for a file above 50 MB.
+- The prices on slide e44 carry their dates. A rental price can have changed by the day of the defense.
+
+## What is here
+
+    thesis-defense.pptx           the deck
+    thesis-defense-handout.pdf    the handout
+    manim/                the eighteen animations (Manim Community edition 0.22.1)
+      style.py            colors, type sizes, caption helper, and the pace of every animation
+      grid.py             a matrix drawn as a grid of cells
+      figures.py          pictograms and the legend of the pictures from everyday life
+      x1_statement.py     slide 27      x2_post_office.py   slide 42      x3_lockers.py   slide 79
+      x4_stick.py         slide 122     x5_numa_halls.py    slide 94
+    tools/
+      charts.py           the charts of the thesis as pictures -> assets/charts/<name>.png and manifest.json
+                          (needs the TeX Live that builds the thesis, the font Carlito, pdftoppm and Pillow)
+      render.sh           one animation  -> assets/clips/<name>.gif, .mp4, first and last frame
+      render_all.sh       all eighteen, then durations.py
+      durations.py        length of one pass of each animation -> assets/clips/durations.json (for the notes)
+      formulas.py         the formulas   -> assets/math/<name>.png and manifest.json (sizes, spoken alt text)
+      quant_figures.py    the six pictures of slides 118 and 119 -> assets/diagrams/<name>.png and manifest.json
+                          (sizes in inches, alt text, the numbers of the example)
+      photos.py           the pictures of Updates/Update1-HardwareSetup -> assets/photos (cropped, one leveled,
+                          reduced, without camera metadata)
+      post.py             theme colors, fade transitions, header rows of tables, paragraph
+                          clean-up, and dash styles for the series of a line chart
+      check2.py           checks of the built file: titles, notes, alt text, links, wording, smallest type
+      validate.py         checks of the deck, the static deck and the handout as files: relationships, notes,
+                          retired wording, frames and loop flag of each animation, one tagged page per slide
+      deck/               the slide generator (Node, pptxgenjs 4.0.1)
+        lib.js            theme, layouts, parts, text and table helpers
+        d1_front.js       opening, part I (history), part II (model and cache)
+        d2_problem.js     part III (problem, research questions, contributions, scope)
+        d3_rdma.js        part IV (RDMA at a low level)
+        d4_middleware.js  part V (pool, blob channel, connector, from GPU memory to the network card, NUMA)
+        d5_decisions.js   part VI (classifier, rule tree, controller)
+        d6_compression.js part VII (quantizer, storage tier)
+        d7_method.js      part VIII (testbed, cost, the firmware work on server 4, method)
+        d8_results.js     part IX (results)
+        d9_closing.js     part X (related work, answers, limitations, future work, closing)
+        d10_details.js    proofs and details, each placed after the slide it belongs to
+        build.js          writes the deck
+        route.js          the defense route: the slides left out of a talk of 50 to 60 minutes, by id
+        words.js          spoken words in the notes, by part, for the deck and for the route
+        theme.json        colors and fonts (Cambria for titles, Calibri for text)
+        metrics.json      character widths of the body font, used to check that text fits its box
+    assets/img            logo
+    assets/math           rendered formulas
+    assets/diagrams       the pictures of slides 118 and 119, drawn at the size they have on the slide
+    assets/photos         the prepared pictures and manifest.json (sizes, source file, crop box, rotation)
+    assets/clips          rendered animations: <name>.gif is in the deck, a still frame (.png) in the handout
+
+The folder is called `tools` because the repository ignores every folder named `build`.
+
+## Rebuild
+
+The workflow does all of it on a push: the tests and the provenance check, the thesis with LuaLaTeX, and the
+deck with its handout, each in a job of its own. On `main` it then commits `thesis/thesis.pdf`,
+`thesis-defense.pptx` and `thesis-defense-handout.pdf` when their sources are newer than the file. On a branch
+named `ci/...` it builds and checks without committing, and the files are artifacts of the run.
+
+By hand, after a new results file or a change to the expected values, draw the charts again first:
+
+    python3 presentation/tools/charts.py        # from the root of the repository
+
+The deck needs Node and Python 3. Nothing has to be rendered again for it: the animations, formulas and
+pictures are in `assets`.
+
+    cd presentation/tools/deck
+    npm install                                 # once: pptxgenjs 4.0.1, as named in package.json
+    node build.js ../../out/deck_raw.pptx
+    python3 ../post.py ../../out/deck_raw.pptx ../../out/deck.pptx theme.json
+    python3 ../check2.py ../../out/deck.pptx
+    node words.js                               # length of the deck and of the defense route, from the notes
+
+Handout, with a still frame of every animation (the last frame; the first for the title strip):
+
+    DECK_STATIC=1 node build.js ../../out/static_raw.pptx
+    python3 ../post.py ../../out/static_raw.pptx ../../out/static.pptx theme.json
+    cd ../../out
+    libreoffice --headless --convert-to 'pdf:impress_pdf_Export:{"UseTaggedPDF":{"type":"boolean","value":"true"}}' static.pptx
+
+Then check the three files together, from the root of the repository:
+
+    python3 presentation/tools/validate.py presentation/out/deck.pptx presentation/out/static.pptx presentation/out/static.pdf
+
+LibreOffice is used for this one export and for nothing else, and Carlito and Caladea stand in for Calibri and
+Cambria in the handout. PowerPoint can export the handout as well. The folder `out` is not tracked.
+
+Only after a change to their sources, from the folder `presentation`:
+
+    sh tools/render_all.sh                      # animations: needs manim, LaTeX, ffmpeg, ffprobe and the fonts
+                                                # Carlito and DejaVu Sans Mono; several minutes; log in
+                                                # tools/render_all.log
+    python3 tools/formulas.py                   # formulas: needs pdflatex and pdftocairo
+    python3 tools/quant_figures.py              # pictures of slides 118 and 119: needs numpy, matplotlib, the font
+                                                # Carlito, and middleware/rdma_tensor_cache/scuffed_quant.py
+    python3 tools/photos.py ../Updates/Update1-HardwareSetup    # pictures: needs Pillow
+
+## Changing things
+
+- A slide: every slide is one `def("id", () => { ... })` block in a `d*.js` file, in deck order. Its notes are
+  the last argument of `newSlide`. Links use slide ids, so slides can be added or removed without renumbering.
+- Bullets: `B(s, [...])` fills the body placeholder of the layout. A nested array is the second level,
+  `**term**` is bold, `{ t, num: true }` is a numbered item. The build prints a warning when text does not fit
+  its box.
+- Tables: `tbl(...)` draws rules only (heavy above and below, a thin rule under the header).
+- Pictures: `pic(s, name, altText, {x, y, w})` places a picture of `assets/photos`, `caption(...)` writes the
+  line under it, and `code(s, lines, x, y, w)` sets source text in a fixed-width font on the gray panel.
+- Diagrams: `dia(s, name, x, y)` places a picture of `assets/diagrams` at the size it was drawn for, so a label
+  of 14 pt inside the picture is 14 pt on the slide. Change the picture in `tools/quant_figures.py`.
+- Pace of the animations: `Clip.SPEED` (every movement), `Clip.PAUSE` (every pause) and `Clip.HOLD` (seconds
+  the last frame stays) in `manim/style.py`, then render again. The GIFs are written at 10 frames per second
+  with 64 colors; `COLORS=96 sh tools/render.sh ...` raises the number of colors.
+- The example on slide 11 (h22): `T1`, `P` and `N` at the top of `manim/h1_amdahl_dig.py` set every number and bar.
+- The other pictures from everyday life: the values at the top of each `manim/x*.py` set what is drawn (the
+  amounts of the statement, the customers and parcels, the number of lockers, the length of the ruler), and
+  the docstring of each file says what stands for what.
+
+## Rules the deck follows
+
+- The numbers come from the thesis. A result that no run gave is an analytical estimate of the model: one line
+  above the title says so, and the line under a chart starts with "Estimate:". Nothing is shown as measured
+  that was not measured, and arithmetic is named as arithmetic.
+- Six slides are labeled illustrations: the example of Amdahl's law on slide 11, which has an assumed value,
+  and the pictures on slides 27, 42, 79, 94 and 122, whose amounts and counts are made up for the picture.
+  Slides 118 and 119 are labeled illustrations as well: one synthetic vector, computed and not made up.
+- A slide that reports someone else's result names the source on the slide, and its notes end with a paragraph
+  that starts with "Sources:".
+- Colors: navy for titles and emphasis, gray for secondary text and rules. Orange and blue appear only for the
+  two traffic classes (orange: urgent, blue: bulk) and for the cache and its path in diagrams.
+- Type: titles 32 pt, bullets 22 to 24 pt (second level 19 to 21 pt), tables 17 to 20 pt, and 14 pt as the
+  smallest size outside the footer and the link buttons.
+- Animations are looping GIFs on a white background, 1280 x 720, one pass of 23 to 45 seconds (59 for the
+  lockers, which show four propositions), the last frame held for five seconds. Each has a caption line inside
+  the picture, and its first frame already shows its main picture.
+- Photographs and screenshots come from the first update report (January 2026): the two towers, the V100
+  cards, the vendor's firmware list, the firmware setup screen and a status report of server 4. A picture
+  shows only the part that the slide talks about. The machines are server 1 to server 4.
+- Every picture, chart and formula has alternative text. Every slide has a title and speaker notes.
+- Wording: plain sentences. Statements with "never" or "always", and slogans of the form "X, not Y", are
+  avoided; a proposition says "does not". `check2.py` rejects the phrases that were retired.
+
+## Earlier versions
+
+The slide numbers in this section are those of the version it describes.
+
+Version 13, built on December 4, 2026 from the clean copy of thesis draft 17, changed four things.
 
 - **There is no backup part any more.** The 20 slides with proofs and details stand in the talk, each right after
   the slide it belongs to (26, 33, 59, 61, 68, 70, 75, 76, 81, 85, 100, 103, 109, 120, 122, 126, 130, 137, 145 and
@@ -34,9 +397,6 @@ added two history slides (15 and 16: from the graphics card to CUDA and Triton, 
 GPUs exchange data) and the cost of the home pair (131, from `Updates/Update1-HardwareSetup`), and turned the
 notes with a star into plain lines, except on slide 1 (the third committee member).
 
-The table of parts and the timing below are those of version 13; other slide numbers further down in this file
-are still those of version 11.
-
 Version 11 was built on November 28, 2026 and followed version 14 of the thesis draft. The draft
 in `thesis/` is now version 16: versions 15 and 16 added Little's law (section 3.2), the five types of GPU
 communication (section 3.3, which backup slide 170 already shows) and seven places that draw on the course notes
@@ -58,263 +418,3 @@ Version 9 added ten slides. Four are pictures from everyday life that stand befo
 six are on NUMA (75 to 80), which follow section 5.6 of the thesis: where the registered memory of the pool
 lies on a server with two processor sockets, what a NUMA-aware pool would do, and why this cannot be measured
 on the four servers. Like the thesis, they describe a design that is not implemented.
-
-## The talk
-
-| Part | Slides |
-|---|---|
-| Opening | 1 to 6 |
-| I. The moving bottleneck | 7 to 17 |
-| II. A language model and its cache | 18 to 28 |
-| III. The problem | 29 to 47 |
-| IV. RDMA at a low level | 48 to 61 |
-| V. The middleware | 62 to 93 |
-| VI. Decisions per transfer | 94 to 109 |
-| VII. Compression and storage | 110 to 126 |
-| VIII. Testbed and method | 127 to 147 |
-| IX. Results | 148 to 171 (version 13); 148 to 172 (revised source) |
-| X. Conclusions | 172 to 185 (version 13); 173 to 186 (revised source) |
-
-Every part is linked from the Outline (slide 6) and from the footer of each slide. The deck has no other links
-between slides.
-
-Read in full, the speaker notes take about 82 minutes at 130 words a minute. Without parts I and IV, the 20
-slides with proofs and details (listed above), the five completion signals (79), the NUMA details (89 to 92),
-the rule tree (104, 105), the storage tier (124, 125) and the related work (173, 174), about 59 minutes remain. Recommended defense route (version 13 slide numbers; keep the full deck for questions): skip 7–17, 26, 33, 48–61, 68, 70, 75, 76, 79, 81, 85, 89–92, 100, 103–105, 109, 120, 122, 124–126, 130, 137, 145, 153, 173–174. Use the stable slide IDs in tools/deck/words.js for the shorter path; retain p22 and p23, and explain the heterogeneous hardware motivation in the opening. Slide numbers below refer to version 13 until the rebuild is verified. This is a notes-only estimate; allow additional time for animations and questions. `node tools/deck/words.js` prints both figures and the
-length of each part. A paragraph of the notes that starts with "For questions:" is kept for a question from
-the audience and is not counted (slides 16, 84, 112 and 113 have one).
-
-## Pictures from everyday life
-
-Six slides explain a hard point with a picture before the slide that states it. Each is one animation with a
-legend that says what stands for what, and each is marked as an illustration under the picture.
-
-| Slide | Picture | It prepares |
-|---|---|---|
-| 10 | one hole, ten workers, one or ten shovels | Amdahl's law (9) |
-| 21 | a bank statement: a new line changes no earlier balance | Proposition 2.1 (22) |
-| 34 | a post office: one letter behind customers with forty parcels | the three waits of the queueing model (35) |
-| 64 | eight parcel lockers, a courier with one token for each | Propositions 5.1 to 5.4 (65) |
-| 75 | two sorting halls and one corridor | the NUMA slides (76 to 80) |
-| 100 | a stick along a wall of a room, turned onto the diagonal | the rotation and Lemmas 6.7 and 6.8 (101, 102) |
-
-## TurboQuant and ours (slides 96 and 97)
-
-The two slides have the same three panels at the same places (rotate, round, signs of the error), so that going
-from 96 to 97 shows what differs.
-
-| Step | TurboQuant, as on slide 96 | Ours, as on slide 97 |
-|---|---|---|
-| Rotate | a random rotation matrix (64 by 64 numbers for a vector of 64 coordinates) | a diagonal of 64 random signs, then a Hadamard matrix |
-| Round | in polar coordinates: two coordinates become a radius and an angle, the radii are paired again until one is left, and the angles are rounded on a fixed grid | each coordinate to one of eight fixed levels (3 bits), and the length of the vector stored once |
-| Signs of the error | one sign per coordinate | 256 signs per vector |
-
-What the slides rest on, each read at the source on November 27, 2026:
-
-- The Google Research post "TurboQuant: Redefining AI efficiency with extreme compression" (March 24, 2026)
-  presents TurboQuant in two stages: a random rotation followed by "the PolarQuant method", and one bit of QJL
-  for the remaining error. It describes PolarQuant as the conversion to polar coordinates by pairs, repeated on
-  the radii until one radius and a set of angles remain. Slide 96 follows this post.
-- The TurboQuant paper (Zandieh, Daliri, Hadian and Mirrokni, arXiv 2504.19874, version 1): Algorithm 1 draws a
-  rotation matrix from the QR decomposition of a matrix of normal entries and rounds each rotated coordinate to
-  the nearest of 2^b levels of a codebook of the Lloyd and Max kind; Algorithm 2 runs it at b - 1 bits and adds
-  the signs of a Gaussian projection of the residual, one per coordinate, and the length of the residual. Its
-  algorithms use no polar coordinates and no Hadamard matrix, and PolarQuant appears in it as a method it is
-  compared with. This is why the note on slide 96 says that in the paper the second step rounds each
-  coordinate, and why slide 97 says "as here".
-- The PolarQuant paper (Han, Kacham, Karbasi, Mirrokni and Zandieh, arXiv 2502.02617, version 1): the recursive
-  polar transformation, d - 1 angles and one radius for d coordinates, a fixed codebook because the distribution
-  of the angles is known after the random preconditioning, so that no scale and zero point are stored for a
-  block; in practice four levels, with 4 bits for an angle of the first level and 2 bits above.
-- Ours is the module `middleware/rdma_tensor_cache/scuffed_quant.py` with the settings of the tests (64
-  coordinates, 3 bits, 256 signs, seed 42).
-
-The pictures are computed, with one synthetic vector of 64 coordinates that has three large channels. For
-slide 97 the vector goes through the module of this repository. For slide 96 `tools/quant_figures.py` contains
-our reading of the published steps (the rotation matrix, the polar transformation with 16 sectors for an angle
-of the first level and 2 bits above, and the signs); it was written for the picture and is not the authors'
-code. Two seeds were chosen for the look of the pictures and for nothing else, and the script says how: the
-first two rotated coordinates sit clear of a grid line, and the largest coordinate after the rotation is about
-the same in both pictures (0.26 and 0.25), so that the pictures suggest no difference in quality. The slides
-compare how the steps are built. They compare no quality, and the thesis ran no such comparison.
-
-## From GPU memory to the network card (slides 71 to 73 and 170)
-
-Until version 11 the deck said in words that the cache is staged through host memory (slides 69, 74 and 118)
-and showed RDMA between two hosts (slide 45). No picture showed where the GPU is on that path. Three slides
-before the slide on the cost of staging do that now, and one backup slide stands behind them.
-
-| Slide | What it shows |
-|---|---|
-| 71 | One server: the processor and host memory above the PCI Express bus, the GPU and the network card below it. A GPU has no network port, so the bytes leave through the card |
-| 72 | The two routes side by side: through host memory, which every transfer measured here takes, and GPUDirect RDMA, where the card reads GPU memory over PCI Express and which this testbed does not offer |
-| 73 | The route of one layer in our code, in six steps from the GPU of the prefill server to the GPU of the decode server. Four steps are copies that a processor makes, and two are the one RDMA write |
-| 170 | Backup, behind the Detail button of slide 72: the five types of communication between servers from the survey, and the type of this work, which is the first |
-
-What the slides rest on:
-
-- The survey by Unat, Turimbetov, Issa, Sağbili, Vella, De Sensi and Ismayilov, "The Landscape of GPU-Centric
-  Communication" (arXiv 2409.09874, version 2, September 23, 2024), read on November 28, 2026. Its Table 2
-  sorts communication between nodes into five types: by the data path to the network card, by who registers
-  and constructs the messages, and by who triggers a transfer. Slide 170 gives these three columns and the
-  examples, and leaves out the column on the API. Section 3.2.1 describes the step from type 1 to type 2 (the
-  GPU and the card share one pinned region), section 3.2.3 describes GPUDirect RDMA (GPU memory is exposed
-  through a base address register of PCI Express, and the card reads and writes it without a pass through the
-  host), and section 3.5.3 says that in type 3 the processor still registers the GPU memory with the card and
-  starts the transfers. "direct, with type 3" on slide 170 stands for "Depends on 3" in the table: the survey
-  notes that without RDMA the data path involves host memory even when the GPU controls the transfer.
-- Chapter 7 of the thesis for what GPUDirect RDMA needs and for why no server of the testbed offers it
-  (consumer cards on servers 1 to 3, the kernel module on server 4), with the NVIDIA documentation that the
-  thesis cites there (`gpudirect`, read on November 23, 2026). Slide 118 has the state on server 4.
-- The code of this repository for slide 73. `save_kv_layer` in `middleware/vllm_plugin/core.py` gathers the
-  blocks on the GPU (`take_blocks` in `kv_layout.py`), and `encode_kv` in `kv_codec.py` copies them to host
-  memory and packs one byte string for the layer. The blob channel in `middleware/fabric/pool.py` copies each
-  chunk into a staging slot of the registered region and sends it with one RDMA write into a receive slot of
-  the peer, where the receiver copies it out. `decode_kv` and `put_blocks` bring the blocks into the block
-  table on the GPU. A step on the slide can be more than one copy in the code: step 1 is the gather on the
-  GPU, the copy to host memory and the packing.
-
-The slides give no numbers. Slide 74 has the model of the cost, and experiment E7 times the real copies. The
-server pictures of slides 71 and 72 are drawn by `serverHw` in `tools/deck/d4_middleware.js`.
-
-## Still open in the deck
-
-A transport comparison sourced from the testbed model is labeled analytical estimates. The third committee member must be confirmed before the final defense deck and approval page are released; the title slide currently lists the confirmed names only.
-
-The deck passes `tools/check2.py`, and its slides were looked at through LibreOffice in the variant with still
-frames. LibreOffice ran out of memory on the deck itself (it needs more than 6 GB for the eighteen GIFs), so
-the moving pictures were checked as rendered frames and not inside the deck. The file has 62 MB; GitHub takes
-it and prints a warning for a file above 50 MB. It has not been opened in PowerPoint
-yet. Before the defense, run the slide show there once and check that the animations move, that the Back
-buttons return, and that the dashed and dotted lines of the chart on slide 9 show. An animated GIF moves in
-PowerPoint's slide show; the editing view, previews and the handout show a still picture. Each animation is
-also in `assets/clips` as an MP4 file, for a program that does not play GIFs.
-
-## What is here
-
-    thesis-defense.pptx           the deck
-    thesis-defense-handout.pdf    the handout
-    manim/                the eighteen animations (Manim Community edition 0.22.1)
-      style.py            colors, type sizes, caption helper, and the pace of every animation
-      grid.py             a matrix drawn as a grid of cells
-      figures.py          pictograms and the legend of the pictures from everyday life
-      x1_statement.py     slide 21      x2_post_office.py   slide 34      x3_lockers.py   slide 64
-      x4_stick.py         slide 100     x5_numa_halls.py    slide 75
-    tools/
-      charts.py           the charts of the thesis as pictures -> assets/charts/<name>.png and manifest.json
-                          (needs the TeX Live that builds the thesis, the font Carlito, pdftoppm and Pillow)
-      render.sh           one animation  -> assets/clips/<name>.gif, .mp4, first and last frame
-      render_all.sh       all eighteen, then durations.py
-      durations.py        length of one pass of each animation -> assets/clips/durations.json (for the notes)
-      formulas.py         the formulas   -> assets/math/<name>.png and manifest.json (sizes, spoken alt text)
-      quant_figures.py    the six pictures of slides 96 and 97 -> assets/diagrams/<name>.png and manifest.json
-                          (sizes in inches, alt text, the numbers of the example)
-      photos.py           the pictures of Updates/Update1-HardwareSetup -> assets/photos (cropped, one leveled,
-                          reduced, without camera metadata)
-      post.py             theme colors, fade transitions, header rows of tables, paragraph
-                          clean-up, and dash styles for the series of a line chart
-      check2.py           checks of the built file: titles, notes, alt text, links, wording, smallest type
-      deck/               the slide generator (Node, pptxgenjs 4.0.1)
-        lib.js            theme, layouts, parts, text and table helpers
-        d1_front.js       opening, part I (history), part II (model and cache)
-        d2_problem.js     part III (problem, research questions, contributions, scope)
-        d3_rdma.js        part IV (RDMA at a low level)
-        d4_middleware.js  part V (pool, blob channel, connector, from GPU memory to the network card, NUMA)
-        d5_decisions.js   part VI (classifier, rule tree, controller)
-        d6_compression.js part VII (quantizer, storage tier)
-        d7_method.js      part VIII (testbed, the firmware work on server 4, method)
-        d8_results.js     part IX (results)
-        d9_closing.js     part X (related work, answers, limitations, future work, closing)
-        d10_details.js    proofs and details, each placed after the slide it belongs to
-        build.js          writes the deck
-        words.js          spoken words in the notes, by part
-        theme.json        colors and fonts (Cambria for titles, Calibri for text)
-        metrics.json      character widths of the body font, used to check that text fits its box
-    assets/img            logo
-    assets/math           rendered formulas
-    assets/diagrams       the pictures of slides 96 and 97, drawn at the size they have on the slide
-    assets/photos         the prepared pictures and manifest.json (sizes, source file, crop box, rotation)
-    assets/clips          rendered animations: <name>.gif is in the deck, a still frame (.png) in the handout
-
-The folder is called `tools` because the repository ignores every folder named `build`.
-
-## Rebuild
-
-After a new results file or a change to the expected values, draw the charts again first:
-
-    python3 presentation/tools/charts.py        # from the root of the repository
-
-The deck needs Node and Python 3. Nothing has to be rendered again for it: the animations, formulas and
-pictures are in `assets`.
-
-    cd presentation/tools/deck
-    npm install                                 # once: pptxgenjs 4.0.1, as named in package.json
-    node build.js ../../out/deck_raw.pptx
-    python3 ../post.py ../../out/deck_raw.pptx ../../out/deck.pptx theme.json
-    python3 ../check2.py ../../out/deck.pptx
-    node words.js                               # length of the talk from the notes
-
-`out/deck.pptx` then differs from `thesis-defense.pptx` only in its time stamps and section identifiers. Copy
-it over `thesis-defense.pptx` to publish a change. The folder `out` is not tracked.
-
-Handout, with a still frame of every animation (the last frame; the first for the title strip):
-
-    DECK_STATIC=1 node build.js ../../out/static_raw.pptx
-    python3 ../post.py ../../out/static_raw.pptx ../../out/static.pptx theme.json
-    # then export static.pptx to PDF from PowerPoint or LibreOffice (tagged PDF)
-
-The handout in this folder was exported with LibreOffice, where Carlito and Caladea stand in for Calibri and
-Cambria.
-
-Only after a change to their sources, from the folder `presentation`:
-
-    sh tools/render_all.sh                      # animations: needs manim, LaTeX, ffmpeg, ffprobe and the fonts
-                                                # Carlito and DejaVu Sans Mono; several minutes; log in
-                                                # tools/render_all.log
-    python3 tools/formulas.py                   # formulas: needs pdflatex and pdftocairo
-    python3 tools/quant_figures.py              # pictures of slides 96 and 97: needs numpy, matplotlib, the font
-                                                # Carlito, and middleware/rdma_tensor_cache/scuffed_quant.py
-    python3 tools/photos.py ../Updates/Update1-HardwareSetup    # pictures: needs Pillow
-
-## Changing things
-
-- A slide: every slide is one `def("id", () => { ... })` block in a `d*.js` file, in deck order. Its notes are
-  the last argument of `newSlide`. Links use slide ids, so slides can be added or removed without renumbering.
-- Bullets: `B(s, [...])` fills the body placeholder of the layout. A nested array is the second level,
-  `**term**` is bold, `{ t, num: true }` is a numbered item. The build prints a warning when text does not fit
-  its box.
-- Tables: `tbl(...)` draws rules only (heavy above and below, a thin rule under the header).
-- Pictures: `pic(s, name, altText, {x, y, w})` places a picture of `assets/photos`, `caption(...)` writes the
-  line under it, and `code(s, lines, x, y, w)` sets source text in a fixed-width font on the gray panel.
-- Diagrams: `dia(s, name, x, y)` places a picture of `assets/diagrams` at the size it was drawn for, so a label
-  of 14 pt inside the picture is 14 pt on the slide. Change the picture in `tools/quant_figures.py`.
-- Pace of the animations: `Clip.SPEED` (every movement), `Clip.PAUSE` (every pause) and `Clip.HOLD` (seconds
-  the last frame stays) in `manim/style.py`, then render again. The GIFs are written at 10 frames per second
-  with 64 colors; `COLORS=96 sh tools/render.sh ...` raises the number of colors.
-- The example on slide 10: `T1`, `P` and `N` at the top of `manim/h1_amdahl_dig.py` set every number and bar.
-- The other pictures from everyday life: the values at the top of each `manim/x*.py` set what is drawn (the
-  amounts of the statement, the customers and parcels, the number of lockers, the length of the ruler), and
-  the docstring of each file says what stands for what.
-
-## Rules the deck follows
-
-- The numbers come from the thesis. Results that are not measured yet are empty table cells with a star note.
-  Six slides are labeled illustrations: the example of Amdahl's law on slide 10, which has an assumed value,
-  and the pictures on slides 21, 34, 64, 75 and 100, whose amounts and counts are made up for the picture.
-  Slides 96 and 97 are labeled illustrations as well: one synthetic vector, computed and not made up.
-- Models and arithmetic are labeled as such on the slide. A test run on a development machine is named as a
-  test, without numbers.
-- Colors: navy for titles and emphasis, gray for secondary text and rules. Orange and blue appear only for the
-  two traffic classes (orange: urgent, blue: bulk) and for the cache and its path in diagrams. Star notes are
-  dark orange italic.
-- Type: titles 32 pt, bullets 22 to 24 pt (second level 19 to 21 pt), tables 17 to 20 pt, and 14 pt as the
-  smallest size outside the footer and the link buttons.
-- Animations are looping GIFs on a white background, 1280 x 720, one pass of 23 to 45 seconds (59 for the
-  lockers, which show four propositions), the last frame held for five seconds. Each has a caption line inside the picture, and its first frame already shows its
-  main picture.
-- Photographs and screenshots come from the first update report (January 2026): the two towers, the V100
-  cards, the vendor's firmware list, the firmware setup screen and a status report of server 4. A picture
-  shows only the part that the slide talks about. The machines are server 1 to server 4.
-- Every picture, chart and formula has alternative text. Every slide has a title and speaker notes.
-- Wording: plain sentences. Statements with "never" or "always", and slogans of the form "X, not Y", are
-  avoided; a proposition says "does not". `check2.py` rejects the phrases that were retired.
