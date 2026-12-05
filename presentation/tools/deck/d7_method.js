@@ -34,7 +34,7 @@ def("e02", () => {
     "This table lists the four machines. The laboratory pair has the newer GPUs and ordinary network cards. The home pair has older or smaller GPUs and network cards with RDMA in hardware.");
   const bottom = tbl(s, ["Server", "Site", "Processor and board", "Memory", "GPUs", "Network card"], [
     [bold("1"), "Laboratory", "Threadripper 9960X, ASUS Pro WS TRX50-SAGE WIFI", "64 GB ECC", "2 × RTX 5090, 64 GB in total", "Intel X710-DA2, 10 GbE"],
-    [bold("2"), "Laboratory", "Threadripper 3960X, ASRock TRX40 Creator", "256 GB DDR4 (verify)", "3 × RTX 3090, 72 GB in total", "Aquantia AQC107, 10 GbE"],
+    [bold("2"), "Laboratory", "Threadripper 3960X, ASRock TRX40 Creator", "256 GB DDR4", "3 × RTX 3090, 72 GB in total", "Aquantia AQC107, 10 GbE"],
     [bold("3"), "Home", "Ryzen 9 7950X", "192 GB", "RTX 5070 Ti, 16 GB", "Mellanox ConnectX-4, 100 GbE"],
     [bold("4"), "Home", "Xeon E5-2697A v4, Gigabyte GA-X99-UD4P", "128 GB", "2 × Tesla V100, 32 GB each", "Mellanox ConnectX-4, 100 GbE"],
   ], MX, 1.7, CW, [0.95, 1.5, 3.2, 1.25, 2.6, 2.433], { size: 17, rowH: 0.82, name: "hardware" });

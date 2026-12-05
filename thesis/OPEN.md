@@ -6,8 +6,6 @@ is lost. `python3 thesis/tools/results.py --status` says which runs have a recor
 
 ## Waiting for a run or a record
 
-- **Server 2 (Chimera):** author recalls 256 GB DDR4; verify installed capacity on the host (`sudo dmidecode -t memory` or `free -h`) before final release.
-
 - **The transport experiments (runs R1, R2, R5, R6, R7).** Their tables and figures are named model
   predictions in their captions, and the abstract, sections 1.2, 7.4.5, 8, 8.15, 10.1 and 10.3 and appendix
   A.2 say that no run is recorded and that the values are the model's. `FINISHING.md` (sections 3 to 5) has
