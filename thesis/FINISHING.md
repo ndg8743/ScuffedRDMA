@@ -1,8 +1,8 @@
-# From simulation results to measured values
+# From model-based results to measured values
 
 This file was written for the branch `thesis-v17-draft`, which was merged into `main` on December 4, 2026, so
 `main` now holds what the file describes: every table of the transport experiments is filled and every chart
-is drawn, a table or figure whose values have no run behind them says "simulation results" in the first
+is drawn, a table or figure whose values have no run behind them says "model-based results" in the first
 words of its caption, and a sentence that quotes such a value says "In the model". This file is the list of
 steps that replaces those values with measured ones and cleans up. Section 8 describes the merge that has
 been made and is kept for the record. Delete the file when the last run is recorded.
@@ -10,7 +10,7 @@ been made and is kept for the record. Delete the file when the last run is recor
 ## 1. The one rule
 
 A table or figure either holds measured values, or its caption starts with the name of the block and the words
-simulation results ("E3, simulation results: ..."). Nothing else marks it: there are no stars on the numbers, no notes
+model-based results ("E3, model-based results: ..."). Nothing else marks it: there are no stars on the numbers, no notes
 under the tables and no labels inside the plots, so a table or a figure has the same size in both states. The
 words leave a caption when the numbers under it are numbers you measured. There are two ways to get there, and
 you can use one for some tables and the other for the rest.
@@ -24,7 +24,7 @@ measured values take the place of the estimates of that experiment, its captions
 sentences that quote it lose "In the model". Sections 3 and 4 follow this way.
 
 **You type it.** In the file under `thesis/figures/gen/` you type the measured numbers over the estimates
-and take the words "simulation results" out of the caption. Section 5 starts with the list of files. Once you
+and take the words "model-based results" out of the caption. Section 5 starts with the list of files. Once you
 have edited a generated file, the program leaves it as it is: it stops before it writes anything and names the
 file.
 
@@ -36,7 +36,7 @@ To see where things stand at any time:
     python3 thesis/tools/results.py --status
 
 It lists, for every run, whether a record exists, which records were refused and why, how many tables and
-figures still say simulation results, which files you edited by hand, and at the end whether the branch
+figures still say model-based results, which files you edited by hand, and at the end whether the branch
 is ready to merge.
 
 ## 2. Once, before the runs
@@ -201,7 +201,7 @@ Nothing in this part needs the program.
 
 A table. In each row, type the measured number over the estimate. A thousands separator is written
 `1{,}225`. Where a cell says `not available`, type the number over the words. When every number of the table
-is measured, take the words out of the line that starts with `\caption[`: `E3, simulation results:` becomes
+is measured, take the words out of the line that starts with `\caption[`: `E3, model-based results:` becomes
 `E3:` in the braces. The square brackets hold the entry of the list of tables, which has no such words.
 
 A chart. Each line or group of bars is one `\addplot` line with a list `coordinates {(x,y) (x,y) ...}`. Type
@@ -210,7 +210,7 @@ chart with horizontal bars). A bar chart also prints the number beside the bar, 
 point, as in `(274,{On the wire}) [274]`: change both. Make the same change in the numbers of the
 `alt={...}` text at the top of the file, which a screen reader reads in place of the chart. When every value
 of the chart is measured, take the words out of the `\caption[` line in both places, and delete the sentence
-`All values in this chart are simulation results from the testbed model, not measurements.` at the end of the alt
+`All values in this chart are model-based results from the testbed model, not measurements.` at the end of the alt
 text.
 
 A number in a sentence. In `values.tex` each number has a line such as
@@ -233,11 +233,11 @@ wrap in a narrow column, like any other text.
 
 What is left:
 
-    grep -l -i 'simulation results' thesis/figures/gen/*.tex   # tables and figures whose caption still says so
+    grep -l -i 'model-based results' thesis/figures/gen/*.tex   # tables and figures whose caption still says so
     grep 'rvpickfirst' thesis/figures/gen/values.tex          # blocks whose sentences still say "In the model"
     python3 thesis/tools/results.py --status                  # both, and the files you edited
 
-The status also names a file that you edited whose caption no longer says "simulation results" while its rows
+The status also names a file that you edited whose caption no longer says "model-based results" while its rows
 or plot lines are unchanged. A caption that lost its words without the numbers being replaced shows up there.
 A measured number can equal the estimate, and then there is nothing to do.
 
@@ -258,7 +258,7 @@ and the expected values, and what you typed is gone, so commit before you use it
 | Section 10.3 (`c10-conclusion.tex`, lines 126 to 129) | `\rv{e3-two}`, `\rv{e3-one}`, `\rv{e8m-verbs}` | E3, E8 |
 | The words "In the model" and the sentences that say no run is recorded (abstract, sections 1.2, 7.4.5, 8, 8.15, 10.1, 10.3, A.2) | `\ifexpected{block}{...}{...}` | gone when the block is measured |
 | The paragraph on expected values at the end of section 7.4.1 | `figures/gen/expected-note.tex` | gone when every run is recorded |
-| The last paragraph of section 8.15.2 ("Read together, the simulation results ...") | `figures/gen/impact-reading.tex` | gone with the first measured row of the summary figure |
+| The last paragraph of section 8.15.2 ("Read together, the model-based results ...") | `figures/gen/impact-reading.tex` | gone with the first measured row of the summary figure |
 
 The numbers behind `\rv{name}` are listed in `figures/gen/values.tex`. To quote another number in a
 sentence, add a line to the list `want` in the function `values` of `tools/results.py`.
@@ -303,7 +303,7 @@ for reads "not available" (four cells of E5, six of E7): only the run fills thos
        python3 thesis/tools/results.py
        python3 thesis/tools/results.py --check        # ends with "Ready to merge into main ...: yes"
 
-   What was a simulation result and still has no run is blank after this, and its figure is a placeholder box. Decide for
+   What was a model-based result and still has no run is blank after this, and its figure is a placeholder box. Decide for
    each such section whether its run is still made or the section is cut. The tests that need the file skip
    themselves once it is gone.
 2. **Notes.** `python3 thesis/tools/notes.py thesis/thesis.aux` after a build: no note that begins with
@@ -344,11 +344,11 @@ for reads "not available" (four cells of E5, six of E7): only the run fills thos
     git push origin main
     git push origin --delete thesis-v17-draft        # when nothing else needs the branch
 
-`--check` exits with an error while a table, a figure or a sentence still holds a simulation result of the model,
+`--check` exits with an error while a table, a figure or a sentence still holds a model-based result of the model,
 while `thesis/data/results.json` is in the tree, while a record is refused, or while a file of
 `thesis/figures/gen/` is stale. A file that you edited by hand is listed and is no error. If you want `main` to move before the runs are complete, hide the expected values first
 (`python3 thesis/tools/results.py --expected hide`, then step 1 of section 7): `main` then gets blank cells for
 the missing runs, as it had in draft 16, and no value of the model.
 
 The slides follow the thesis: the deck on `main` is version 14, and its slides of transport results say
-"Simulation results" above the title until the record of the run is in `benchmarks/results/`.
+"Model-based results" above the title until the record of the run is in `benchmarks/results/`.

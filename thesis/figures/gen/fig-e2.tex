@@ -2,7 +2,7 @@
 \begin{figure}[htbp]
   \centering
   \begin{tikzpicture}[diagram,
-    alt={Line chart with both axes logarithmic: throughput of bulk writes in megabytes per second against write size, for 4 KB, 64 KB, 256 KB, 1 MB, 4 MB, 16 MB, with 16 writes in flight. Two dashed reference lines mark the payload rate of a 10 gigabit link, 1,225, and of a 100 gigabit link, 12,255. Raw verbs, lab pair: 1,052, 1,225, 1,225, 1,225, 1,225, 1,225. libfabric connected, blocking wait, lab pair: 948, 1,225, 1,225, 1,225, 1,225, 1,225. Raw verbs, home pair: 6,912, 6,912, 6,912, 6,912, 6,912, 6,912. libfabric connected, blocking wait, home pair: 4,920, 6,912, 6,912, 6,912, 6,912, 6,912. All values in this chart are simulation results from the testbed model, not measurements.}]
+    alt={Line chart with both axes logarithmic: throughput of bulk writes in megabytes per second against write size, for 4 KB, 64 KB, 256 KB, 1 MB, 4 MB, 16 MB, with 16 writes in flight. Two dashed reference lines mark the payload rate of a 10 gigabit link, 1,225, and of a 100 gigabit link, 12,255. Raw verbs, lab pair: 1,052, 1,225, 1,225, 1,225, 1,225, 1,225. libfabric connected, blocking wait, lab pair: 948, 1,225, 1,225, 1,225, 1,225, 1,225. Raw verbs, home pair: 6,912, 6,912, 6,912, 6,912, 6,912, 6,912. libfabric connected, blocking wait, home pair: 4,920, 6,912, 6,912, 6,912, 6,912, 6,912. Source: testbed model; matching hardware run not recorded.}]
   \begin{loglogaxis}[thesis chart, height=5.0cm, xlabel={Write size}, ylabel={Throughput (MB/s)},
       xtick={4096,65536,262144,1048576,4194304,16777216}, xticklabels={4 KB,64 KB,256 KB,1 MB,4 MB,16 MB},
       ymin=300, ymax=30000, legend style={at={(0.5,0)}, anchor=north, yshift=-13.0mm, legend columns=2, /tikz/every even column/.append style={column sep=10pt}}]
@@ -21,6 +21,6 @@
     
   \end{loglogaxis}
 \end{tikzpicture}
-  \caption[E2: Bandwidth of bulk writes against write size]{E2, simulation results: Throughput of bulk writes against write size with 16 writes in flight. The dashed lines are the payload rates of \cref{tab:bounds}.}
+  \caption[E2: Bandwidth of bulk writes against write size]{E2, model-based benchmark results: Throughput of bulk writes against write size with 16 writes in flight. The dashed lines are the payload rates of \cref{tab:bounds}.}
   \label{fig:e2}
 \end{figure}

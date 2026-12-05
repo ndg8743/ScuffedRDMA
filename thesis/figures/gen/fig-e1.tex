@@ -2,7 +2,7 @@
 \begin{figure}[htbp]
   \centering
   \begin{tikzpicture}[diagram,
-    alt={Line chart with both axes logarithmic: median one-way latency in microseconds against message size, for 8 B, 64 B, 256 B, 1 KB, 4 KB, 16 KB, 64 KB. Raw verbs, lab pair: 21.7, 21.8, 22.1, 23.1, 26.7, 37.0, 78.5. libfabric connected, lab pair: 22.1, 22.1, 22.3, 23.2, 27.0, 37.2, 78.7. libfabric rxm, lab pair: 22.7, 22.7, 23.0, 23.9, 27.4, 37.9, 79.5. Raw verbs, home pair: 0.88, 0.89, 0.93, 1.10, 1.78, 3.57, 10.7. libfabric connected, home pair: 1.15, 1.16, 1.20, 1.38, 2.06, 3.82, 10.9. All values in this chart are simulation results from the testbed model, not measurements.}]
+    alt={Line chart with both axes logarithmic: median one-way latency in microseconds against message size, for 8 B, 64 B, 256 B, 1 KB, 4 KB, 16 KB, 64 KB. Raw verbs, lab pair: 21.7, 21.8, 22.1, 23.1, 26.7, 37.0, 78.5. libfabric connected, lab pair: 22.1, 22.1, 22.3, 23.2, 27.0, 37.2, 78.7. libfabric rxm, lab pair: 22.7, 22.7, 23.0, 23.9, 27.4, 37.9, 79.5. Raw verbs, home pair: 0.88, 0.89, 0.93, 1.10, 1.78, 3.57, 10.7. libfabric connected, home pair: 1.15, 1.16, 1.20, 1.38, 2.06, 3.82, 10.9. Source: testbed model; matching hardware run not recorded.}]
   \begin{loglogaxis}[thesis chart, height=5.2cm, xlabel={Message size}, ylabel={Median one-way latency (\textmu s)},
       xtick={8,64,256,1024,4096,16384,65536}, xticklabels={8 B,64 B,256 B,1 KB,4 KB,16 KB,64 KB},
       ymin=0.5, ymax=200, legend style={at={(0.5,0)}, anchor=north, yshift=-13.0mm, legend columns=2, /tikz/every even column/.append style={column sep=10pt}}]
@@ -19,6 +19,6 @@
     
   \end{loglogaxis}
 \end{tikzpicture}
-  \caption[E1: Latency against message size for each stack]{E1, simulation results: Median one-way latency of a write against its size, for each stack on both pairs.}
+  \caption[E1: Latency against message size for each stack]{E1, model-based benchmark results: Median one-way latency of a write against its size, for each stack on both pairs.}
   \label{fig:e1}
 \end{figure}

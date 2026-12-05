@@ -6,7 +6,7 @@ is lost. `python3 thesis/tools/results.py --status` says which runs have a recor
 
 ## Waiting for a run or a record
 
-- **The transport experiments (runs R1, R2, R5, R6, R7).** The current tables and figures identify simulation results wherever matching observations are absent. `RESULTS-PROVENANCE.md` maps each block to the required record and documents the separate recorded benchmarks; `FINISHING.md` gives the import and build procedure.
+- **The transport experiments (runs R1, R2, R5, R6, R7).** The current tables and figures identify model-based results wherever matching observations are absent. `RESULTS-PROVENANCE.md` maps each block to the required record and documents the separate recorded benchmarks; `FINISHING.md` gives the import and build procedure.
 - **Section 1.2** (`c01-introduction.tex`): add the two headline numbers of E3 and E8 when they are measured.
 - **Section 5.2, Differences Between Providers** (`c05-middleware.tex`): state whether the difference in
   ordering occurs on the verbs provider (E1 to E5 on that provider). The text says it has not been measured.

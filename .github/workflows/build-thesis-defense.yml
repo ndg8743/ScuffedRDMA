@@ -62,7 +62,7 @@ jobs:
           fi
       - name: Results provenance guard (reported, not bypassed)
         # --check exits with 1 while a table, figure or sentence of the thesis
-        # holds a simulation result in place of a recorded run. That is the
+        # holds a model-based result in place of a recorded run. That is the
         # documented state of the transport experiments, so the result is
         # reported on the run page and does not stop the document builds. The
         # tool is not changed to make this step pass.
@@ -76,7 +76,7 @@ jobs:
             if [ "$code" -eq 0 ]; then
               echo 'Every value of the results chapter comes from a recorded run.'
             else
-              echo 'The guard `thesis/tools/results.py --check` exits with 1: simulation results stand in for runs that are not recorded.'
+              echo 'The guard `thesis/tools/results.py --check` exits with 1: model-based results stand in for runs that are not recorded.'
               echo
               echo '```'
               sed -n '/^Expected values/,$p' out/results-check.txt
@@ -84,7 +84,7 @@ jobs:
             fi
           } >> "$GITHUB_STEP_SUMMARY"
           if [ "$code" -ne 0 ]; then
-            echo '::warning title=Results provenance::Simulation results stand in for unrecorded runs (see the job summary and thesis/RESULTS-PROVENANCE.md).'
+            echo '::warning title=Results provenance::Model-based results stand in for unrecorded runs (see the job summary and thesis/RESULTS-PROVENANCE.md).'
           fi
       - name: No obsolete results wording in the sources
         run: python3 thesis/tools/wording.py

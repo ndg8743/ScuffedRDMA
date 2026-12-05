@@ -67,7 +67,7 @@ def("a03", () => {
 
 def("a04", () => {
   const s = newSlide("a04", "Statement", "The question of this thesis",
-    "This is the question as the thesis asks it. The rest of the talk is our answer to it: a middleware built in software, the recorded component benchmarks, and simulation results for the transport experiments.");
+    "This is the question as the thesis asks it. The rest of the talk is our answer to it: a middleware built in software, the recorded component benchmarks, and model-based results for the transport experiments.");
   B(s, [{ t: "When prefill and decode run on separate machines, what does the split cost, and how much of that cost can the transport remove?", plain: true }]);
 });
 

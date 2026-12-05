@@ -78,7 +78,7 @@ const PARTS = [
   { key: "d", n: "VI", title: "Decisions per transfer", nav: "Decisions", line: "A classifier, a rule tree, a controller, and what is proved" },
   { key: "c", n: "VII", title: "Compression and storage", nav: "Compression", line: "Fewer bytes on the wire, and a place for them to wait" },
   { key: "e", n: "VIII", title: "Testbed and method", nav: "Method", line: "Four servers, the firmware work, and how a result is taken" },
-  { key: "r", n: "IX", title: "Results", nav: "Results", line: "Measurements, arithmetic, and simulation results" },
+  { key: "r", n: "IX", title: "Results", nav: "Results", line: "Measurements, arithmetic, and model-based results" },
   { key: "z", n: "X", title: "Conclusions", nav: "Conclusions", line: "Related work, answers, limitations, future work" },
 ];
 PARTS.forEach((p) => { p.first = p.first || p.key + "00"; p.section = p.n ? p.n + ". " + p.title : p.title; });
@@ -444,13 +444,13 @@ const CH = {
 // ---------------------------------------------------------------- the charts and tables of the thesis
 // assets/charts is written by tools/charts.py from the program that draws the charts of the thesis, so a slide shows
 // the same chart as the results chapter. Each chart and table carries its state, and sourceOf() gives the source line
-// of its slide: the record of a run, or the simulation of the testbed while no run is recorded.
+// of its slide: the record of a run, or the testbed model of the testbed while no run is recorded.
 const CHARTS = fs.existsSync(A + "/charts/manifest.json") ? JSON.parse(fs.readFileSync(A + "/charts/manifest.json", "utf8"))
-  : { label: "simulation results", charts: {}, tables: {}, values: {}, states: {} };
+  : { label: "model-based benchmark results", charts: {}, tables: {}, values: {}, states: {} };
 const expected = (key) => ((CHARTS.charts[key] || CHARTS.tables[key] || { state: CHARTS.states[key] }).state) === "expected";
 const provenance = (key) => (CHARTS.provenance || {})[key] || {};
 const resultState = (key) => (CHARTS.charts[key] || CHARTS.tables[key] || {state: CHARTS.states[key]}).state;
-const MODEL = "simulation of the testbed (thesis, Chapter 8)";
+const MODEL = "testbed model (thesis, Chapter 8)";
 function sourceOf(key) {
   const p = provenance(key), state = resultState(key);
   if (state === "expected") return MODEL;

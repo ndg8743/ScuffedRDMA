@@ -105,7 +105,7 @@ def("d23", () => {
   T(s, "Consistent with the model: send cold when", 6.88, 3.15, 5.75, 0.4, { fontSize: 18, bold: true, objectName: "label consistent" });
   eq(s, "consistent", 6.88, 3.6, { size: 16, maxW: 5.75 });
   vline(s, 6.66, 3.15, 1.3);
-  T(s, [{ text: "Evidence.  ", options: { bold: true } }, { text: "One recorded run: 1,000 decisions, all of them cold. Synthetic grid of queue lengths: hot in 6 % of cases against 79 %. Simulation with Poisson arrivals: mean wait 1.76 ms against 0.28 ms. The simulation is synthetic, so we take the ordering as the finding." }],
+  T(s, [{ text: "Evidence.  ", options: { bold: true } }, { text: "One recorded run: 1,000 decisions, all of them cold. Synthetic grid of queue lengths: hot in 6 % of cases against 79 %. Synthetic queueing model with Poisson arrivals: mean wait 1.76 ms against 0.28 ms. The synthetic workload supports the relative ordering, not a hardware latency claim." }],
     MX, 4.7, CW, 1.0, { fontSize: 17, valign: "middle", objectName: "evidence" });
   note(s, "Two consistent repairs: keep it a router and use the consistent rule, or make it allocate service and correct the sign.", { y: 5.85, h: 0.6, size: 17 });
 }, { after: "d12" });

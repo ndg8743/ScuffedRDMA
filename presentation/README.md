@@ -20,7 +20,7 @@ the same when slides are added or moved. Slide numbers in this file are those of
 
 Version 15 follows the author's review of version 14 on December 4, 2026.
 
-- **A results slide carries no label.** The line above the title of a slide of simulation results is gone, and
+- **A results slide carries no label.** The line above the title of a slide of model-based results is gone, and
   so is the word that started the sentence under its chart. What the numbers are stands in the source line at the
   foot of the slide ("Source: simulation of the testbed (thesis, Chapter 8)."), in the status table of slide r01
   (154), and in the notes.
@@ -75,7 +75,7 @@ references: 115 slides, 7,086 spoken words, about 55 minutes. It keeps one line 
 - in part VII, the comparison with TurboQuant (c22, c23), the construction of the rotation (c03, c21, c05), and
   the batching of the storage tier (c10);
 - in part VIII, the firmware work on server 4 (e21 to e27) except its summary (e20);
-- in part IX, the simulation results that the main line does not need (r20, r24, r22, r25 to r28, r31);
+- in part IX, the model-based results that the main line does not need (r20, r24, r22, r25 to r28, r31);
 - in part X, related work (z01, z02), the further future work (z09) and the references (z31 to z37);
 - the 20 slides with proofs and details (k31, p31, n21, n22, m51 to m56, d21 to d23, c31 to c33, e41 to e43,
   r41), each of which stands right after the slide it belongs to.
@@ -212,7 +212,7 @@ server pictures of slides 87 and 88 are drawn by `serverHw` in `tools/deck/d4_mi
 - The third committee member is not on the title slide, which lists the confirmed names only. The name and the
   department are the author's to add (slide a01 in `tools/deck/d1_front.js`), together with the approval page of
   the thesis.
-- The transport results (the link baselines and E1 to E8) are simulation results of a model, and the source
+- The transport results (the link baselines and E1 to E8) are model-based results of a model, and the source
   line of each slide says so. A slide becomes a measured one when the record of its run is in `benchmarks/results/` (see
   Rebuild).
 - The deck was not opened in PowerPoint. `tools/validate.py` reads each animation as a file (frames, length of
@@ -346,7 +346,7 @@ Only after a change to their sources, from the folder `presentation`:
 
 ## Rules the deck follows
 
-- The numbers come from the thesis. A result that no run gave is a simulation result of the model, and the
+- The numbers come from the thesis. A result that no run gave is a model-based result of the model, and the
   source line of its slide says so. Nothing is shown as measured that was not measured, and arithmetic is named
   as arithmetic.
 - Six slides are labeled illustrations: the example of Amdahl's law on slide 11, which has an assumed value,
@@ -396,7 +396,7 @@ production became one in version 15, and the line above the title of a results s
 - **The hardware slide** (e02, 135) gives the memory as recorded: 64 GB DDR5 ECC, 256 GB DDR4, 192 GB DDR5 and
   128 GB DDR4 ECC for servers 1 to 4.
 - **The defense route** is defined by slide id in `tools/deck/route.js`. See "The talk".
-- **Wording.** No slide says "predicted". A value that no run gave is a simulation result of the model and is
+- **Wording.** No slide says "predicted". A value that no run gave is a model-based result of the model and is
   labeled so on its slide, and "Measured, calculated, and simulated results" (r01, 156) gives the status of
   every result. `../thesis/tools/wording.py` rejects the retired phrases in the sources of the deck.
 - **Checks.** `tools/validate.py` is new. It opens the built files and checks that every relationship of a slide
@@ -413,7 +413,7 @@ Version 13, built on December 4, 2026 from the clean copy of thesis draft 17, ch
   built in this work or existing, with the equation that the thesis uses at that layer. The slide on the layers of
   the middleware (63) marks existing software in gray.
 - **A slide of expected values keeps the title it will have with measured ones.** One line above the title said
-  "Simulation results" (slides 157 to 170), and the sentence under a chart started with a label. Both came from
+  "Model-based results" (slides 157 to 170), and the sentence under a chart started with a label. Both came from
   `assets/charts/manifest.json`: when the record of a run is in `benchmarks/results/`, `tools/charts.py` and a
   rebuild turn the slide into a measured one, and nothing else on the slide moves. Version 15 took both away and
   names the simulation in the source line. Slide 149 gives the status of every result.

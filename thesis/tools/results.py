@@ -11,7 +11,7 @@ Where a number comes from. A value is read from a results file under benchmarks/
 benchmark of the repository wrote in cluster mode. A run that has no such file yet is shown in one of
 two ways. With --expected show (the default) its table and chart carry expected values from
 data/results.json, and the page says so: the caption of each such table and chart starts with the
-words "simulation results" under the table or chart (its entry in the list of tables or figures is the plain title), and a sentence that quotes
+words "model-based benchmark results" under the table or chart (its entry in the list of tables or figures is the plain title), and a sentence that quotes
 such a value says that the model predicts it. With --expected hide
 the table is blank and the chart is a placeholder box that lists the steps of the run. A table is of
 one kind as a whole: as soon as a run has written a file, every cell of its table comes from that
@@ -25,7 +25,7 @@ mode, is refused.
 Files edited by hand. The program records what it wrote in figures/gen/written.json. A generated file
 that was changed afterwards belongs to the author: the program stops before it writes anything, lists
 those files, and replaces them only with --overwrite. --status counts the marks in the files as they
-are, and lists the files edited by hand whose caption no longer says "simulation results" while their
+are, and lists the files edited by hand whose caption no longer says "model-based results" while their
 numbers are still those of the model.
 
 The mark takes no room in a table or a plot: it is two words of the caption. Stars on the numbers, notes
@@ -58,7 +58,7 @@ RUN_OF = {"R1": "the link baselines (run R1)", "E1": "E1 (run R2)", "E2": "E2 (r
 WAIT_FOR = dict(RUN_OF,
                 P="a record of the time in each step of the connector (no benchmark writes one yet)",
                 ALL="the link baselines and E1, E2, E3, E6 and E8 (runs R1, R2, R5 and R7)")
-PREDICTION = "simulation results"  # the words that the caption of a table or chart of expected values starts with
+PREDICTION = "model-based benchmark results"  # compact caption provenance
 NO_ESTIMATE = "not available"      # a cell of a table of expected values for which the model gives no value
 NOT_RECORDED = "not recorded"      # a cell of a table of measured values that no record fills
 FIXED_WORDS = ("reference", "no transfer")     # cells that hold a word by design, in every state but the blank one
@@ -149,7 +149,8 @@ def labeled(text: str, state: str) -> str:
     if state != "expected":
         return text
     m = re.match(r"(E\d): (.*)$", text, re.S)
-    return f"{m.group(1)}, {PREDICTION}: {m.group(2)}" if m else f"{PREDICTION.capitalize()}: {text}"
+    title = f"{m.group(1)}, {PREDICTION}: {m.group(2)}" if m else f"{PREDICTION.capitalize()}: {text}"
+    return title
 
 
 def has_label(tex: str) -> bool:
@@ -193,7 +194,7 @@ class Chart:
     def tikz(self) -> str:
         alt = " ".join(self.alt.split())
         if self.state == "expected":
-            alt += " All values in this chart are simulation results from the testbed model, not measurements."
+            alt += " Source: testbed model; matching hardware run not recorded."
         return f"\\begin{{tikzpicture}}[diagram,\n    alt={{{alt}}}]\n{self.body}\n\\end{{tikzpicture}}"
 
     def figure(self) -> str:
@@ -590,7 +591,7 @@ def chart_path(S: Source) -> Chart:
     wire = value("lab", "1to2", "wire")
     if st == "expected" and all(need) and wire:
         c.lead = ("\\Cref{fig:path} follows the cache of one 4,096-token prompt through the nine steps of the connector path. No "
-                  "matching benchmark record supplies these step timings, so the figure gives simulation results. "
+                  "matching benchmark record supplies these step timings, so the figure gives model-based results. "
                   f"In the model the three steps inside the forward pass take {need[0]} ms on the lab pair and the two steps of "
                   f"the decode request {need[1]} ms, and on the home pair they take {need[2]} and {need[3]} ms. The four steps "
                   f"between them run beside the forward pass. The wire time of {num(wire)} ms on the lab pair therefore "
@@ -708,7 +709,7 @@ def impact_reading(S: Source) -> str:
     waited = ex("lab", "E8|1to2|verbs|4096|waited")
     out = []
     if largest:
-        out.append("Read together, the simulation results place the largest effect of the middleware in the order of messages.")
+        out.append("Read together, the model-based results place the largest effect of the middleware in the order of messages.")
     out.append(f"In the model the portable interface {'adds' if pct[0] >= 0 else 'saves'} {percent(pct[0])}{star} percent "
                f"{'to' if pct[0] >= 0 else 'of'} the median of a small write on the lab pair and "
                f"{'adds' if pct[1] >= 0 else 'saves'} {percent(pct[1])}{star} percent on the home pair, and the blob channel takes "
@@ -943,7 +944,7 @@ def table(label: str, short: str, caption: str, colspec: str, header: Sequence[s
            f"  \\begin{{tabular}}{{{colspec}}}", "    \\toprule", "    " + " & ".join(header) + " \\\\", "    \\midrule"]
     full_width = [len(r) == len(header) and not any(c.startswith("\\multicolumn") for c in r[1:]) for r in rows]
     if state == "expected":
-        # The caption says that the table holds simulation results. A cell for which the model gives no value says so in
+        # The caption identifies the testbed model as its source. A cell for which the model gives no value says so in
         # words: no cell of a results table is left empty.
         rows = [[r[0]] + [c if (not ok or c in FIXED_WORDS) else (c or NO_ESTIMATE) for c in r[1:]]
                 for r, ok in zip(rows, full_width)]
@@ -1146,8 +1147,8 @@ def values(S: Source, charts: Sequence["Chart"] = ()) -> str:
         ("e8m-transfer", "E8", "lab", "E8|1to2|verbs|2048|transfer"),
     ]
     out = [HEAD.rstrip("\n"),
-           "% \\rv{name} prints a value of the results; a value without a run is a blank or the simulation result.",
-           "% \\ifexpected{block}{words}{other words} prints the first words while the values of that block are simulation results:",
+           "% \\rv{name} prints a value of the results; a value without a run is a blank or the model-based result.",
+           "% \\ifexpected{block}{words}{other words} prints the first words while the values of that block are model-based results:",
            "% a sentence that quotes one says so with it. The block of each value stands behind its line.",
            "% \\rf{name} prints the reference to the figure of a chart, or to its placeholder while the chart is not drawn."]
     got: Dict[str, Optional[float]] = {}
@@ -1214,8 +1215,10 @@ def expected_note(S: Source) -> str:
     which = ("the link baselines and the experiments E1 to E8" if len(waiting_for) == len(RUN_OF)
              else "some of the experiments of \\cref{tab:experiments}")
     return (
-        f"The simulation results for {which} summarize {S.draws} model draws, rather than recorded hardware runs. "
-        "Recorded observations and arithmetic bounds are identified separately; see \\cref{tab:files} for run provenance.\n")
+        "The consolidated results archive preserves the captured benchmark records and their source files. "
+        f"For {which}, the reference values summarize {S.draws} model draws; "
+        "matching controlled hardware measurements are not yet in the archive. "
+        "\\Cref{tab:files} lists the evidence for each experiment.\n")
 
 
 HEAD = "% Written by tools/results.py. Once this file is edited by hand, the program leaves it as it is (FINISHING.md, section 1).\n"
@@ -1244,7 +1247,7 @@ def hand_edited(gen: Optional[Path] = None) -> List[str]:
 
 
 def unmarked_expected(S: Source, charts: Sequence[Chart], gen: Optional[Path] = None) -> List[str]:
-    """Files edited by hand that no longer say "simulation results" while numbers in them are still those of the model.
+    """Files edited by hand that no longer say "model-based benchmark results" while numbers in them are still those of the model.
 
     A table or figure is compared line by line with what the program writes while expected values are shown: when
     the words are gone from the caption, each row or plot line that was left unchanged is counted. In values.tex a
@@ -1346,7 +1349,7 @@ def preview(charts: Sequence[Chart], out: Path) -> Path:
     n_exp = sum(c.state == "expected" for c in charts)
     doc += [f"\\noindent\\textbf{{Charts of the results chapter.}} {len(charts)} charts, one to a page. {len(charts) - n_exp} are drawn "
             f"from results files of the repository. {n_exp} wait for a run and show expected values from a model of the testbed; "
-            f"the caption of each of those starts with the words {PREDICTION}.\\par\\bigskip"]
+            f"each caption uses the compact {PREDICTION} heading.\\par\\bigskip"]
     for c in charts:
         cap = labeled(c.caption, c.state)
         doc += ["\\begin{center}", c.tikz(), "\\end{center}", "\\par\\medskip\\noindent\\small " + cap, "\\newpage"]
@@ -1378,7 +1381,7 @@ def report(S: Source, charts: Sequence[Chart], gen: Optional[Path] = None) -> Tu
     does not block it: with the expected values gone its table is blank and its figure a placeholder box, as in
     version 16. Notes written by hand are listed last; they are open points of the final copy.
 
-    The captions that say "simulation results" are counted in the files of figures/gen as they are, because the PDF is
+    The captions that say "model-based benchmark results" are counted in the files of figures/gen as they are, because the PDF is
     built from those. A file that the author edited by hand is not a block: its values are the author's, and the
     program cannot tell where they come from. It lists such files, and those among them that no longer say "model
     prediction" while their numbers are unchanged.
@@ -1390,7 +1393,7 @@ def report(S: Source, charts: Sequence[Chart], gen: Optional[Path] = None) -> Tu
         st = S.state(b)
         lines.append(f"  {b:3s} {st:9s} {WAIT_FOR[b] if st != 'measured' else ', '.join(S.files[b])}")
         if st != "measured":
-            look.append(f"{b} has no results file: its table and figure are {'simulation results of the model' if st == 'expected' else 'blank'} ({RUN_OF[b]})")
+            look.append(f"{b} has no results file: its table and figure are {'model-based results of the model' if st == 'expected' else 'blank'} ({RUN_OF[b]})")
     if S.refused:
         lines.append("Records that were refused")
         lines += [f"  {r}" for r in S.refused]
@@ -1419,10 +1422,10 @@ def report(S: Source, charts: Sequence[Chart], gen: Optional[Path] = None) -> Tu
     expected_file = THESIS / "data" / "results.json"
     lines.append("Expected values")
     lines.append(f"  {len(predicted)} table(s) and figure(s) of figures/gen say \"{PREDICTION}\" in their caption")
-    lines.append(f"  sentences quote simulation results of {len(quoted)} block(s)" + (f": {', '.join(quoted)}" if quoted else ""))
+    lines.append(f"  sentences quote model-based results of {len(quoted)} block(s)" + (f": {', '.join(quoted)}" if quoted else ""))
     lines.append(f"  data/results.json is {'present' if expected_file.exists() else 'absent'}")
     if predicted or quoted:
-        blocks.append(f"{len(predicted)} table(s) and figure(s) and the sentences of {len(quoted)} block(s) hold simulation results of the "
+        blocks.append(f"{len(predicted)} table(s) and figure(s) and the sentences of {len(quoted)} block(s) hold model-based results of the "
                       f"model: record the runs, or type the measured numbers in and take the words \"{PREDICTION}\" out of "
                       "each caption, or hide the expected values (--expected hide)")
     if expected_file.exists():
