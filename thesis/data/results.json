@@ -14965,6 +14965,7 @@
       "id": 3,
       "hostname": null,
       "site": "home",
+      "motherboard": "Gigabyte B850 AI TOP",
       "cpu": "AMD Ryzen 9 7950X",
       "ram_GB": 192,
       "ram_type": "DDR5",
