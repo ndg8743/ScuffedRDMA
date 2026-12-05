@@ -66,5 +66,18 @@
    817
   ],
   "rotation": 0
+ },
+ "server4_inside": {
+  "file": "server4_inside.jpg",
+  "w": 1189,
+  "h": 1200,
+  "source": "server4-inside.jpg",
+  "crop": [
+   0,
+   560,
+   1189,
+   1760
+  ],
+  "rotation": 0
  }
 }
