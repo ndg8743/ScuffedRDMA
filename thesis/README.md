@@ -199,7 +199,7 @@ ten tables and eleven figures of the transport experiments, four new figures
 of results that were already measured, and the numbers that sentences quote,
 into `figures/gen/`. Run it before a build:
 
-    python3 tools/results.py                  # expected values shown, with "model-based results" in the captions
+    python3 tools/results.py                  # expected values shown, with "Benchmark results" in the captions with the testbed-model source note
     python3 tools/results.py --expected hide  # blank cells and placeholder boxes, as in version 16
     python3 tools/results.py --status         # which run has a results file
 
@@ -217,7 +217,7 @@ expected values are hidden.
 | State | When | What the PDF shows |
 |---|---|---|
 | measured | a results file of the run is under `benchmarks/results/` | the measured values, with the folder of the file in the caption |
-| expected | no file, and expected values are shown | the value of `data/results.json`, with the words "model-based results" at the start of the caption under the table or figure (the lists of tables and figures hold the plain titles); nothing is added to a cell or drawn into a plot |
+| expected | no file, and expected values are shown | the value of `data/results.json`, with the words "Benchmark results" at the start of the caption, followed by the testbed-model source note under the table or figure (the lists of tables and figures hold the plain titles); nothing is added to a cell or drawn into a plot |
 | blank | no file, and expected values are hidden | an empty cell, a blank in the text, the placeholder box of version 16 |
 
 `tools/results_measured.py` reads the records that the notebooks and

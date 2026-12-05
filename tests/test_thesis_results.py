@@ -111,15 +111,15 @@ def test_every_table_and_chart_of_expected_values_says_so(tmp_path):
         assert R.PREDICTION not in t.split("\\caption[")[1].split("]{")[0].lower(), name   # the entry of the list of tables is the plain title
         filled = [c for c in cells(t) if c not in R.FIXED_WORDS]
         assert filled and all(filled), name                     # no cell of a results table is left empty
-        assert "rvstar" not in t and "\\fixnote" not in t and "Source:" not in t, name
+        assert "rvstar" not in t and "\\fixnote" not in t and "Source: testbed model" in t, name
     for c in charts(S):
         if not c.block:                      # drawn from a results file of the repository
-            assert c.state == "measured" and not R.has_label(c.figure()) and "model-based results from the testbed model" not in c.tikz()
+            assert c.state == "measured" and not R.has_label(c.figure()) and "Source: testbed model; matching hardware run not recorded." not in c.tikz()
             continue
         assert c.state == "expected", c.name
         assert R.has_label(c.figure()), c.name
         assert c.figure().lower().count(R.PREDICTION + ": ") == 1, c.name            # under the figure, and not in the list of figures
-        assert "All values in this chart are model-based results from the testbed model, not measurements." in c.tikz(), c.name
+        assert "Source: testbed model; matching hardware run not recorded." in c.tikz(), c.name
         assert "not measured};" not in c.tikz() and "\\thesislognote" not in c.figure(), c.name   # nothing drawn into the plot
     v = R.values(S, charts(S))
     assert "rvstar" not in v
@@ -136,7 +136,7 @@ def test_generated_text_has_one_name_for_the_values_of_the_model(tmp_path):
     S = source(tmp_path)
     text = "".join(f(S) for f in R.TABLES.values()) + "".join(c.figure() for c in charts(S)) + R.values(S, charts(S))
     text += R.expected_note(S) + R.impact_reading(S)
-    assert R.PREDICTION == "model-based results" and R.PREDICTION in text.lower()
+    assert R.PREDICTION == "benchmark results" and R.PREDICTION in text.lower()
     for phrase in W.RETIRED:                 # the names that thesis/tools/wording.py refuses in the sources
         assert not re.search(phrase, text, re.I), phrase
 
@@ -337,11 +337,11 @@ def test_a_caption_that_lost_its_words_over_unchanged_numbers_is_listed(tmp_path
     typed = t.replace(row, row.replace("81.2", "84.9", 1))               # one row holds a typed number, the caption still says it
     f.write_text(typed, encoding="utf-8")
     assert R.unmarked_expected(S, ch, gen=gen) == []                     # edited by hand, and still named a prediction
-    f.write_text(typed.replace("E3, model-based results: ", "E3: "), encoding="utf-8")
+    f.write_text(typed.replace("E3, benchmark results: ", "E3: "), encoding="utf-8")
     found = R.unmarked_expected(S, ch, gen=gen)
     assert len(found) == 1 and found[0].startswith("tab-e3.tex: 4 of 5 row(s)")
     lines, blocks = R.report(S, ch, gen=gen)
-    assert "no longer say \"model-based results\" while numbers in them are those of the model" in "\n".join(lines)
+    assert "no longer say \"benchmark results\" while numbers in them are those of the model" in "\n".join(lines)
     assert any("hold model-based results of the model" in b for b in blocks)     # the other tables and figures still do
     v = gen / "values.tex"
     v.write_text(v.read_text(encoding="utf-8").replace("rvif@E3\\endcsname\\rvpickfirst", "rvif@E3\\endcsname\\rvpicksecond"),
@@ -362,8 +362,8 @@ def test_the_label_is_in_the_caption_and_nowhere_in_the_table_or_plot(tmp_path):
         assert "*" not in body and "rvstar" not in body, name
     macros = (ROOT / "thesis" / "thesis-macros.tex").read_text(encoding="utf-8")
     assert "\\newcommand{\\ifexpected}[1]" in macros and "rvstar" not in macros
-    assert R.labeled("E3: Tail latency", "expected") == "E3, model-based results: Tail latency"
-    assert R.labeled("Link baselines", "expected") == "Model-based results: Link baselines"
+    assert R.labeled("E3: Tail latency", "expected") == "E3, benchmark results: Tail latency. Source: testbed model; matching hardware run not recorded."
+    assert R.labeled("Link baselines", "expected") == "Benchmark results: Link baselines. Source: testbed model; matching hardware run not recorded."
     assert R.labeled("E3: Tail latency", "measured") == "E3: Tail latency"
 
 

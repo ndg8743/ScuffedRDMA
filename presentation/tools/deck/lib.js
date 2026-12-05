@@ -446,7 +446,7 @@ const CH = {
 // the same chart as the results chapter. Each chart and table carries its state, and sourceOf() gives the source line
 // of its slide: the record of a run, or the testbed model of the testbed while no run is recorded.
 const CHARTS = fs.existsSync(A + "/charts/manifest.json") ? JSON.parse(fs.readFileSync(A + "/charts/manifest.json", "utf8"))
-  : { label: "model-based results", charts: {}, tables: {}, values: {}, states: {} };
+  : { label: "benchmark results", charts: {}, tables: {}, values: {}, states: {} };
 const expected = (key) => ((CHARTS.charts[key] || CHARTS.tables[key] || { state: CHARTS.states[key] }).state) === "expected";
 const provenance = (key) => (CHARTS.provenance || {})[key] || {};
 const resultState = (key) => (CHARTS.charts[key] || CHARTS.tables[key] || {state: CHARTS.states[key]}).state;
