@@ -21,6 +21,7 @@ ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "thesis" / "tools"))
 
 import results as R  # noqa: E402
+import wording as W  # noqa: E402
 
 STACKS = ("libibverbs RC (native)", "libfabric verbs MSG", "libfabric verbs;ofi_rxm RDM")
 RAW = [{"tool": "sf_bench", "hot": "prov=verbs ep=msg domain=rxe0 fabric=10.0.0.0/24"}]
@@ -130,12 +131,14 @@ def test_every_table_and_chart_of_expected_values_says_so(tmp_path):
 
 
 @needs_expected
-def test_no_generated_text_uses_the_word_for_the_method_behind_the_values(tmp_path):
-    """The thesis calls them expected values from a model; the files that it includes say nothing else."""
+def test_generated_text_has_one_name_for_the_values_of_the_model(tmp_path):
+    """The thesis calls them simulation results; the files that it includes use none of the names of earlier drafts."""
     S = source(tmp_path)
     text = "".join(f(S) for f in R.TABLES.values()) + "".join(c.figure() for c in charts(S)) + R.values(S, charts(S))
     text += R.expected_note(S) + R.impact_reading(S)
-    assert "simulat" not in text.lower()
+    assert R.PREDICTION == "simulation results" and R.PREDICTION in text.lower()
+    for phrase in W.RETIRED:                 # the names that thesis/tools/wording.py refuses in the sources
+        assert not re.search(phrase, text, re.I), phrase
 
 
 # ----------------------------------------------------------------------------- a run replaces its block, and only its block
