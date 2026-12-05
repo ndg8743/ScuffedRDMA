@@ -180,8 +180,7 @@ worth compiling.
 When memory fills, cache blocks spill to an NVMe drive (\cref{ch:shrink}).
 Each write is followed by a flush to stable storage, and the flush has a cost
 that does not depend on how much was written, so batching several blocks into
-one write should help. \Cref{fig:nvme} shows a sweep over the batch size on
-\looseness=-1 server 2.
+one write should help. \Cref{fig:nvme} shows a sweep over the batch size.
 
 \begin{figure}[htbp]
   \centering
@@ -259,7 +258,7 @@ companion sweep of one write size from 64 bytes to 1 MiB on the same device
 gives medians from 12.6\us{} at 64 bytes to 2.8 ms at 1 MiB, with no sudden
 step between neighboring sizes (\cref{fig:loopback}). The file of that
 sweep was meant to hold the same sizes over UCX and holds no UCX timings,
-so it supports no comparison with UCX.
+\looseness=-1 so it supports no comparison with UCX.
 
 \input{figures/gen/fig-loopback}
 
@@ -577,7 +576,7 @@ still in flight and the loading of the cache into the GPU. \Rf{e8pair}
 sets the three terms beside the wire time. The comparison
 between the rows of \cref{tab:e8} then separates the effect of the transport,
 through the connector on verbs against the connector on TCP, from the effect
-of the connector, through our connector against NIXL.
+\looseness=-1 of the connector, through our connector against NIXL.
 
 \input{figures/gen/tab-e8}
 
@@ -660,7 +659,7 @@ reached by 20 blocks.
 \Rf{summary} places the comparisons of the transport experiments on one
 scale, as the factor by which this work is ahead of or behind what it is
 compared with.\ifexpected{E3}{ The factors are those of the model, and each
-reading below interprets its benchmark preview results.}{} \looseness=-1 One reading follows for each part of the transport.
+reading below interprets its benchmark preview results.}{} One reading follows for each part.
 
 \input{figures/gen/fig-summary}
 
@@ -747,5 +746,3 @@ practical outcome is a method and a set of working parts. Such a laboratory
 can create RDMA devices in software, run the same benchmark used here, and determine in an afternoon whether a second endpoint isolates small messages on
 its own hardware. The library, the benchmark, the notebooks and the hardware
 record are built so that the answer comes with the commands that produced it.
-The next chapter places these results beside the systems that address
-neighboring problems.
