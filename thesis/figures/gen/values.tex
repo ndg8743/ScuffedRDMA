@@ -1,0 +1,91 @@
+% Written by tools/results.py. Once this file is edited by hand, the program leaves it as it is (FINISHING.md, section 1).
+% \rv{name} prints a value of the results; a value without a run is a blank or the analytical estimate.
+% \ifexpected{block}{words}{other words} prints the first words while the values of that block are analytical estimates:
+% a sentence that quotes one says so with it. The block of each value stands behind its line.
+% \rf{name} prints the reference to the figure of a chart, or to its placeholder while the chart is not drawn.
+\expandafter\def\csname rv@e3-one\endcsname{6{,}851}% E3
+\expandafter\def\csname rv@e3-two\endcsname{77.3}% E3
+\expandafter\def\csname rv@e3-none\endcsname{81.2}% E3
+\expandafter\def\csname rv@e3-home-one\endcsname{1{,}214}% E3
+\expandafter\def\csname rv@e3-home-two\endcsname{19.3}% E3
+\expandafter\def\csname rv@e3-home-none\endcsname{4.00}% E3
+\expandafter\def\csname rv@e3-pen-one\endcsname{89.8}% E3
+\expandafter\def\csname rv@e3-pen-two\endcsname{0.98}% E3
+\expandafter\def\csname rv@e3-cold-one\endcsname{1{,}225}% E3
+\expandafter\def\csname rv@e3-cold-two\endcsname{1{,}225}% E3
+\expandafter\def\csname rv@e1-verbs\endcsname{21.8}% E1
+\expandafter\def\csname rv@e1-fi\endcsname{22.1}% E1
+\expandafter\def\csname rv@e1-home-verbs\endcsname{0.89}% E1
+\expandafter\def\csname rv@e1-home-fi\endcsname{1.16}% E1
+\expandafter\def\csname rv@e2-verbs\endcsname{1{,}225}% E2
+\expandafter\def\csname rv@e2-fi\endcsname{1{,}225}% E2
+\expandafter\def\csname rv@e6-blob\endcsname{34.2}% E6
+\expandafter\def\csname rv@e6-tcp\endcsname{31.5}% E6
+\expandafter\def\csname rv@e8-single\endcsname{145}% E8
+\expandafter\def\csname rv@e8-verbs\endcsname{475}% E8
+\expandafter\def\csname rv@e8-tcp\endcsname{473}% E8
+\expandafter\def\csname rv@e8-nixl\endcsname{512}% E8
+\expandafter\def\csname rv@e8-prefill\endcsname{336}% E8
+\expandafter\def\csname rv@e8-transfer\endcsname{129}% E8
+\expandafter\def\csname rv@e8-decode\endcsname{7.85}% E8
+\expandafter\def\csname rv@e8-single-s\endcsname{23.7}% E8
+\expandafter\def\csname rv@e8-verbs-s\endcsname{67.8}% E8
+\expandafter\def\csname rv@e8m-single\endcsname{76.6}% E8
+\expandafter\def\csname rv@e8m-verbs\endcsname{259}% E8
+\expandafter\def\csname rv@e8m-transfer\endcsname{71.0}% E8
+\expandafter\def\csname rv@e3-factor\endcsname{88.6}% E3
+\expandafter\def\csname rv@e3-home-factor\endcsname{62.9}% E3
+\expandafter\def\csname rv@e8-share\endcsname{27.3}% E8
+\expandafter\def\csname rv@e8m-share\endcsname{27.4}% E8
+\expandafter\def\csname rv@e8-over-single\endcsname{3.27}% E8
+\expandafter\def\csname rs@R1\endcsname{expected}
+\expandafter\let\csname rvif@R1\endcsname\rvpickfirst
+\expandafter\def\csname rs@E1\endcsname{expected}
+\expandafter\let\csname rvif@E1\endcsname\rvpickfirst
+\expandafter\def\csname rs@E2\endcsname{expected}
+\expandafter\let\csname rvif@E2\endcsname\rvpickfirst
+\expandafter\def\csname rs@E3\endcsname{expected}
+\expandafter\let\csname rvif@E3\endcsname\rvpickfirst
+\expandafter\def\csname rs@E4\endcsname{expected}
+\expandafter\let\csname rvif@E4\endcsname\rvpickfirst
+\expandafter\def\csname rs@E5\endcsname{expected}
+\expandafter\let\csname rvif@E5\endcsname\rvpickfirst
+\expandafter\def\csname rs@E6\endcsname{expected}
+\expandafter\let\csname rvif@E6\endcsname\rvpickfirst
+\expandafter\def\csname rs@E7\endcsname{expected}
+\expandafter\let\csname rvif@E7\endcsname\rvpickfirst
+\expandafter\def\csname rs@E8\endcsname{expected}
+\expandafter\let\csname rvif@E8\endcsname\rvpickfirst
+\newcommand{\rvexplain}{}
+\newcommand{\rvsourcerows}{}
+\expandafter\def\csname rf@quanterr\endcsname{\cref{fig:quant-error}}
+\expandafter\def\csname Rf@quanterr\endcsname{\Cref{fig:quant-error}}
+\expandafter\def\csname rf@arch\endcsname{\cref{fig:arch}}
+\expandafter\def\csname Rf@arch\endcsname{\Cref{fig:arch}}
+\expandafter\def\csname rf@autokernel\endcsname{\cref{fig:autokernel}}
+\expandafter\def\csname Rf@autokernel\endcsname{\Cref{fig:autokernel}}
+\expandafter\def\csname rf@loopback\endcsname{\cref{fig:loopback}}
+\expandafter\def\csname Rf@loopback\endcsname{\Cref{fig:loopback}}
+\expandafter\def\csname rf@baseline\endcsname{\cref{fig:baseline}}
+\expandafter\def\csname Rf@baseline\endcsname{\Cref{fig:baseline}}
+\expandafter\def\csname rf@e1\endcsname{\cref{fig:e1}}
+\expandafter\def\csname Rf@e1\endcsname{\Cref{fig:e1}}
+\expandafter\def\csname rf@e2\endcsname{\cref{fig:e2}}
+\expandafter\def\csname Rf@e2\endcsname{\Cref{fig:e2}}
+\expandafter\def\csname rf@e3\endcsname{\cref{fig:e3}}
+\expandafter\def\csname Rf@e3\endcsname{\Cref{fig:e3}}
+\expandafter\def\csname rf@e4\endcsname{\cref{fig:e4}}
+\expandafter\def\csname Rf@e4\endcsname{\Cref{fig:e4}}
+\expandafter\def\csname rf@e5\endcsname{\cref{fig:e5}}
+\expandafter\def\csname Rf@e5\endcsname{\Cref{fig:e5}}
+\expandafter\def\csname rf@e6\endcsname{\cref{fig:e6}}
+\expandafter\def\csname Rf@e6\endcsname{\Cref{fig:e6}}
+\expandafter\def\csname rf@e7\endcsname{\cref{fig:e7}}
+\expandafter\def\csname Rf@e7\endcsname{\Cref{fig:e7}}
+\expandafter\def\csname rf@e8pair\endcsname{\cref{fig:e8}}
+\expandafter\def\csname Rf@e8pair\endcsname{\Cref{fig:e8}}
+\expandafter\def\csname rf@path\endcsname{\cref{fig:path}}
+\expandafter\def\csname Rf@path\endcsname{\Cref{fig:path}}
+\expandafter\def\csname rf@summary\endcsname{\cref{fig:summary}}
+\expandafter\def\csname Rf@summary\endcsname{\Cref{fig:summary}}
+\newcommand{\refbaselinefigs}{\rf{baseline}}

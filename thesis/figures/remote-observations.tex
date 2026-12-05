@@ -1,0 +1,21 @@
+% Source: benchmarks/results/dual_qp_remote_benchmark.json; recorded exploratory benchmark, not E3.
+\begin{figure}[htbp]
+  \centering
+  \begin{tikzpicture}[diagram,
+    alt={Recorded remote alternating-transfer benchmark. Decode median and 99th percentile in microseconds: one queue pair, 8.11 and 11.74; two queue pairs, 109.01 and 111.26; two queue pairs with controller, 109.06 and 109.82. All 64 operations in each dual-queue configuration went to the cold queue. Each percentile is based on 32 decode observations. Host and completion-status metadata are absent.}]
+    \begin{axis}[thesis chart, ybar, bar width=12pt, height=4.9cm, width=0.85\linewidth,
+      ymin=0, ymax=130, ylabel={Decode latency (\textmu s)},
+      xtick={1,2,3}, xticklabels={One queue pair,Two queue pairs,Two with controller},
+      xticklabel style={font=\footnotesize}, enlarge x limits=0.25,
+      legend style={at={(0.5,-0.18)}, anchor=north, legend columns=2},
+      nodes near coords, nodes near coords style={font=\scriptsize},
+      point meta=y, /pgf/number format/fixed, /pgf/number format/precision=2]
+      \addplot[draw=dBlue,fill=dBlue!55] coordinates {(1,8.11) (2,109.01) (3,109.06)};
+      \addlegendentry{Median}
+      \addplot[draw=dOrange,fill=dOrange!55] coordinates {(1,11.74) (2,111.26) (3,109.82)};
+      \addlegendentry{99th percentile}
+    \end{axis}
+  \end{tikzpicture}
+  \caption[Recorded remote decode latencies]{Recorded exploratory remote benchmark: decode latency for three queue configurations, 32 observations per configuration. Source: \nolinkurl{dual_qp_remote_benchmark.json}. These are the recorded timings of alternating transfers, not the concurrent-stream experiment E3. The host pair and completion status are unverified.}
+  \label{fig:remote-legacy}
+\end{figure}

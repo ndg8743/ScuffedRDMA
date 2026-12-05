@@ -186,7 +186,7 @@ of transfers routed as the oracle routes them, on a model shape that was not
   \end{tabular}
 \end{table}
 
-The static classifier is correct when the traffic is prefill and incorrect in proportion to the amount of decode traffic, as \cref{prop:nodecode} predicts.
+The static classifier is correct when the traffic is prefill and incorrect in proportion to the amount of decode traffic, as follows from \cref{prop:nodecode}.
 The learned classifier's score is partly by construction, because the oracle
 that labels the test data is the same kind of rule that generated the
 training data. What the table shows is that the model can represent the
@@ -550,8 +550,6 @@ and correct the sign. The unit test of the controller pins the rule as
 implemented (\cref{sec:tests}), and no result depends on it. The controller also has an extension that adds storage as a
 third choice under GPU memory pressure by picking the smallest of three
 costs, to which the same repair applies.
-
-\fixnote{Decide before submission: apply one of the two repairs in the code and measure it (run R8), or keep this section as the analysis of the rule as implemented.}
 
 \section{The Quantizer}
 \label{ch:shrink}

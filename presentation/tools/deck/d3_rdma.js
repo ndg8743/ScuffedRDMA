@@ -1,6 +1,6 @@
 // Part IV: RDMA at a low level.
 const { pres, H, INK, NAVY, WHITE, PANEL, BLUE, ORANGE, RULE, HAIR, GRAY, BRIGHT, W, MX, CW, Y0, Y1, FX, FW, num, def,
-  newSlide, opener, B, B2, T, L, note, take, star, claim, stat, more, node, arrow, hline, vline, rect, eq, gif, tbl, CH } = require("./lib");
+  newSlide, opener, B, B2, T, L, note, take, star, claim, stat, node, arrow, hline, vline, rect, eq, gif, tbl, CH } = require("./lib");
 
 const two = (a, b, size) => [{ text: a, options: { bold: true, breakLine: true } }, { text: b, options: { fontSize: size || 15 } }];
 const bold = (t) => ({ text: t, options: { bold: true } });
@@ -178,16 +178,15 @@ def("n10", () => {
     ["One-sided write", "post send, write opcode", mono("fi_write, fi_writedata")],
   ], NXX, 1.68, NWW, [2.2, 2.3, 2.383], { size: 17, rowH: 0.6, name: "verbs and libfabric" });
   note(s, "The pool is also implemented on raw verbs, so that the cost of the portable layer can be measured.", { x: NXX, y: bottom + 0.15, w: NWW, h: 0.7, size: 17 });
-  more(s, [["Detail", "b15"]]);
 });
 
 def("n11", () => {
   const s = newSlide("n11", "Text and figure", "The same interface reaches the next transport",
-    "Ultra Ethernet is the transport designed to follow RoCE. It is connectionless, it uses many paths at once, and it adopts libfabric as its interface.\n\nOur software has not run on it yet. What would have to change is on a backup slide.");
+    "Ultra Ethernet is the transport designed to follow RoCE. It is connectionless, it uses many paths at once, and it adopts libfabric as its interface.\n\nOur software has not run on it yet. What would have to change is on the next slide.");
   B(s, ["Ultra Ethernet Specification 1.0, June 2025: a transport designed to follow RoCE",
     "Connectionless, many paths at once, four kinds of delivery",
     "It adopts libfabric as its interface",
-    "This software has not run on Ultra Ethernet yet. A port needs four changes"]);
+    "This software has not run on Ultra Ethernet. A port needs four changes"]);
   const cx = FX + FW / 2;
   node(s, cx - 1.6, 1.75, 3.2, 0.6, "the middleware", { size: 18, bold: true });
   arrow(s, cx, 2.37, cx, 2.75);
@@ -198,5 +197,4 @@ def("n11", () => {
     arrow(s, cx + (k - 1) * 0.9, 3.39, px[k] + pw / 2, 3.98, { dash: k === 2 ? "dash" : "solid" });
     node(s, px[k], 4.0, pw, 1.25, two(a, b, 15), { size: 16, dash: k === 2 ? "dash" : "solid", color: k === 2 ? GRAY : INK, name: a });
   });
-  more(s, [["Detail", "b17"]]);
 });

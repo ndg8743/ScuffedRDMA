@@ -6,11 +6,11 @@ Most scripts write JSON into `results/`. `aggregate_results.py` reads that direc
 
 ## Dual QP pool
 
-- `benchmark_dual_qp.py` - Loopback on a single rxe0 device, two `DualQPPool`s in-process. Measures head-of-line blocking elimination under mixed 256B/1MB traffic with WFA and PMP enabled.
+- `benchmark_dual_qp.py` - Loopback on a single rxe0 device, two `DualQPPool`s in-process. Records operation latency for alternating 256 B and 1 MiB traffic with WFA and PMP enabled. The archived sequential run does not test concurrent head-of-line blocking.
   ```
   python benchmark_dual_qp.py --iterations 1000 --output results/dual_qp_benchmark.json
   ```
-- `benchmark_dual_qp_remote.py` - Cross-node version (chimera <-> cerberus over 10GbE). Simulates a 32-layer KV cache transfer.
+- `benchmark_dual_qp_remote.py` - Cross-node version (chimera <-> cerberus over 10GbE). Runs an alternating synthetic 32-layer KV-cache-shaped transfer workload; the archived timings are observations, not the controlled E3 protocol. The documented host pair describes the intended setup, but the archived JSON does not record the actual hosts or checked completion status.
   ```
   # cerberus
   python benchmark_dual_qp_remote.py --role server --port 19877
@@ -20,7 +20,7 @@ Most scripts write JSON into `results/`. `aggregate_results.py` reads that direc
 
 ## UCX comparison
 
-- `benchmark_ucx_comparison.py` - Drives `ucx_perftest` across eager/RNDV boundaries and compares against the dual QP pool. References UCX issues #10552, #10486, #10532, #11091.
+- `benchmark_ucx_comparison.py` - Drives `ucx_perftest` across eager/RNDV boundaries and compares against the dual QP pool. The checked-in file contains dual-pool timings but no UCX timing rows, so it cannot establish a UCX comparison. References UCX issues #10552, #10486, #10532, #11091.
   ```
   python benchmark_ucx_comparison.py --output results/ucx_comparison.json
   ```
@@ -53,5 +53,5 @@ Most scripts write JSON into `results/`. `aggregate_results.py` reads that direc
 
 ## results/
 
-JSON output plus generated `.tex` fragments. Most recent runs are `dual_qp_remote_benchmark.json` (Apr 3), `scuffed_quant_llm.json` (Apr 3), `scuffed_quant_benchmark.json` (Apr 2). The UCX comparison output (`ucx_comparison.json`) and aggregate tables are from Mar 30. `infra_report.json` at the top level is from the same Mar 30 run.
+JSON output plus generated `.tex` fragments. See [`thesis/RESULTS-PROVENANCE.md`](../thesis/RESULTS-PROVENANCE.md) for per-run evidence and interpretation; do not combine the 50-operation and 500-operation-per-size loopback records. Most recent runs are `dual_qp_remote_benchmark.json` (Apr 3), `scuffed_quant_llm.json` (Apr 3), `scuffed_quant_benchmark.json` (Apr 2). The UCX comparison output (`ucx_comparison.json`) and aggregate tables are from Mar 30. `infra_report.json` at the top level is from the same Mar 30 run.
 

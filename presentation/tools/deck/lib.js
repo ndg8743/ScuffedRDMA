@@ -53,9 +53,18 @@ const FX = 6.95, FW = W - MX - FX;             // figure column beside a text co
 const NX = 5.75, NW = W - MX - NX;             // figure column beside a narrow text column
 
 // ---------------------------------------------------------------- slides and parts
-const SL = [];                                 // {id, fn} in deck order, filled by def()
-function def(id, fn) { if (SL.some((x) => x.id === id)) throw new Error("slide id used twice: " + id); SL.push({ id, fn }); }
 const LOOSE = !!process.env.DECK_LOOSE;       // partial builds: a link to a slide that is not built points at slide 1
+const SL = [];                                 // {id, fn} in deck order, filled by def()
+// def(id, fn) appends a slide. def(id, fn, { after: "m06" }) places it right after that slide: the proofs and details
+// of d10_details.js stand next to the slide they belong to. The first letter of an id is the key of its part.
+function def(id, fn, o = {}) {
+  if (SL.some((x) => x.id === id)) throw new Error("slide id used twice: " + id);
+  if (!o.after) { SL.push({ id, fn }); return; }
+  const k = SL.findIndex((x) => x.id === o.after);
+  if (k < 0) { if (LOOSE) { SL.push({ id, fn }); return; } throw new Error("slide " + id + ": no slide " + o.after + " to follow"); }
+  if (o.after[0] !== id[0]) throw new Error("slide " + id + " would follow " + o.after + ", which is in another part");
+  SL.splice(k + 1, 0, { id, fn });
+}
 const num = (id) => { const k = SL.findIndex((x) => x.id === id); if (k < 0) { if (LOOSE) return 1; throw new Error("unknown slide id " + id); } return k + 1; };
 const PARTS = [
   { key: "a", n: "", title: "Opening", nav: "Outline", first: "a05" },
@@ -67,9 +76,8 @@ const PARTS = [
   { key: "d", n: "VI", title: "Decisions per transfer", nav: "Decisions", line: "A classifier, a rule tree, a controller, and what is proved" },
   { key: "c", n: "VII", title: "Compression and storage", nav: "Compression", line: "Fewer bytes on the wire, and a place for them to wait" },
   { key: "e", n: "VIII", title: "Testbed and method", nav: "Method", line: "Four servers, the firmware work, and how a result is taken" },
-  { key: "r", n: "IX", title: "Results", nav: "Results", line: "What is measured, what is arithmetic, what is pending" },
+  { key: "r", n: "IX", title: "Results", nav: "Results", line: "Measurements, arithmetic, and analytical estimates" },
   { key: "z", n: "X", title: "Conclusions", nav: "Conclusions", line: "Related work, answers, limitations, future work" },
-  { key: "b", n: "", title: "Backup slides", nav: "Backup", first: "z13" },
 ];
 PARTS.forEach((p) => { p.first = p.first || p.key + "00"; p.section = p.n ? p.n + ". " + p.title : p.title; });
 const partOf = (id) => PARTS.find((p) => p.key === id[0]);
@@ -113,19 +121,15 @@ function defineLayouts() {
     ]),
     slideNumber: Object.assign({}, SLIDE_NO),
   });
-  for (const backup of [false, true]) {
-    for (const [name, body] of Object.entries(LAYOUTS)) {
-      if (backup && name === "Statement") continue;
-      const objects = footer();
-      objects.push({ placeholder: { options: Object.assign({ name: "title", type: "title", fontSize: 32, bold: true, color: NAVY, align: "left", valign: "middle", margin: 0 }, TITLE_BOX), text: "" } });
-      if (body) {
-        const b1 = Object.assign({ name: "body", type: "body", color: INK, align: "left", valign: "top", margin: 0 }, body); delete b1.second;
-        objects.push({ placeholder: { options: b1, text: "" } });
-        if (body.second) objects.push({ placeholder: { options: Object.assign({ name: "body2", type: "body", color: INK, align: "left", valign: "top", margin: 0 }, body.second), text: "" } });
-      }
-      if (backup) objects.push({ text: { text: "BACKUP", options: { x: MX, y: 0.2, w: 2, h: 0.24, fontSize: 11, bold: true, color: GRAY, margin: 0, charSpacing: 2 } } });
-      pres.defineSlideMaster({ title: (backup ? "Backup: " : "") + name, background: { color: WHITE }, objects, slideNumber: Object.assign({}, SLIDE_NO) });
+  for (const [name, body] of Object.entries(LAYOUTS)) {
+    const objects = footer();
+    objects.push({ placeholder: { options: Object.assign({ name: "title", type: "title", fontSize: 32, bold: true, color: NAVY, align: "left", valign: "middle", margin: 0 }, TITLE_BOX), text: "" } });
+    if (body) {
+      const b1 = Object.assign({ name: "body", type: "body", color: INK, align: "left", valign: "top", margin: 0 }, body); delete b1.second;
+      objects.push({ placeholder: { options: b1, text: "" } });
+      if (body.second) objects.push({ placeholder: { options: Object.assign({ name: "body2", type: "body", color: INK, align: "left", valign: "top", margin: 0 }, body.second), text: "" } });
     }
+    pres.defineSlideMaster({ title: name, background: { color: WHITE }, objects, slideNumber: Object.assign({}, SLIDE_NO) });
   }
 }
 
@@ -137,8 +141,7 @@ const wordsBy = {};                            // spoken words in the notes, by 
 function newSlide(id, layout, title, notes) {
   const part = partOf(id);
   if (!declared.has(part.section)) { pres.addSection({ title: part.section }); declared.add(part.section); }
-  const master = id[0] === "b" ? "Backup: " + layout : layout;
-  const s = pres.addSlide({ masterName: master, sectionTitle: part.section });
+  const s = pres.addSlide({ masterName: layout, sectionTitle: part.section });
   s._id = id; s._layout = layout; s._notes = notes || ""; s._part = part;
   s.addText(title, { placeholder: "title" });
   open_.push(s);
@@ -154,7 +157,7 @@ function finish() {
     // not counted as spoken: star notes, the timing line of the Outline, and lines kept for a question from the audience
     const spoken = notes.split(/\n+/).filter((p) => !/^(\*|Timing:|For questions:)/.test(p.trim())).join(" ").split(/\s+/).filter(Boolean).length;
     wordsBy[s._id] = spoken;
-    if (s._id[0] !== "b") words += spoken;
+    words += spoken;
     if (s._anim && DUR[s._anim]) notes += "\n\nAnimation: one pass takes about " + Math.round(DUR[s._anim]) + " seconds, then it repeats.";
     if (notes) s.addNotes(notes);
   }
@@ -289,14 +292,6 @@ function stat(s, value, label, x, y, w, o = {}) {
   T(s, label, x, y + 0.98, w, o.lh || 0.8, { fontSize: o.ls || 18, color: GRAY, objectName: "label" });
 }
 
-// ---------------------------------------------------------------- links to backup slides
-function linkBox(s, label, k, target, tip, name) {
-  s.addText(label, { x: 11.45, y: 0.5 + k * 0.42, w: 1.18, h: 0.34, shape: pres.ShapeType.rect, fill: { color: WHITE }, line: { color: NAVY, width: 0.75 },
-    fontSize: 13, bold: true, color: NAVY, align: "center", valign: "middle", margin: 0, hyperlink: { slide: num(target), tooltip: tip }, objectName: name, isTextBox: true });
-}
-function more(s, list) { list.forEach(([label, target], k) => linkBox(s, label + " ›", k, target, label + " (backup slide)", "link " + label)); }
-function back(s, origin) { linkBox(s, "‹ Back", 0, origin, "Back to the slide you came from", "back-button"); }
-
 // ---------------------------------------------------------------- drawing
 // node of a diagram: a rectangle with centered label; kind: "plain" | "hot" | "cold" | "panel" | "navy" | "none"
 function node(s, x, y, w, h, text, o = {}) {
@@ -410,6 +405,38 @@ const CH = {
   legendFontSize: 14, legendColor: H.dk1,
 };
 
-module.exports = { pres, THEME, H, ROOT, STATIC, A, C, MATH, INK, NAVY, WHITE, PANEL, BLUE, ORANGE, RULE, HAIR, GRAY, BRIGHT,
-  W, MX, CW, Y0, Y1, FX, FW, NX, NW, SL, def, num, PARTS, partOf, defineLayouts, newSlide, finish, opener, B, B2, T, L, note, take, star, claim, stat, more, back,
+// ---------------------------------------------------------------- the charts and tables of the thesis
+// assets/charts is written by tools/charts.py from the program that draws the charts of the thesis, so a slide shows
+// the same chart as the results chapter. Each chart and table carries its state. A slide of expected values keeps the
+// title it will have with measured ones: resultStatus() writes one line above the title that says what the numbers are,
+// and said() starts a sentence that quotes such a value with "Estimate:".
+const CHARTS = fs.existsSync(A + "/charts/manifest.json") ? JSON.parse(fs.readFileSync(A + "/charts/manifest.json", "utf8"))
+  : { label: "analytical estimates", charts: {}, tables: {}, values: {}, states: {} };
+const expected = (key) => ((CHARTS.charts[key] || CHARTS.tables[key] || { state: CHARTS.states[key] }).state) === "expected";
+const LABEL = CHARTS.label[0].toUpperCase() + CHARTS.label.slice(1);
+const provenance = (key) => (CHARTS.provenance || {})[key] || {};
+const resultState = (key) => (CHARTS.charts[key] || CHARTS.tables[key] || {state: CHARTS.states[key]}).state;
+function resultStatus(s, key) {
+  const p = provenance(key), state = resultState(key);
+  const label = state === "expected" ? LABEL : state === "measured" ? "Recorded results" : "No matching record";
+  T(s, label + (p.run ? " | " + p.run : ""), MX, 0.15, 8, 0.27, { fontSize: 14, bold: true, color: NAVY, valign: "middle", objectName: "status of the numbers" });
+}
+function sourceNote(key) {
+  const p = provenance(key);
+  return (p.run ? "Run: " + p.run + ". " : "") + (p.records && p.records.length ? "Source: " + p.records.join("; ") + ". " : "") + (p.qualification || "");
+}
+const said = (key, text) => (expected(key) ? "Estimate: " + text : text[0].toUpperCase() + text.slice(1));
+const val = (k) => { if (!(k in CHARTS.values)) throw new Error("no value " + k); return CHARTS.values[k]; };
+// a chart of the thesis, fitted into a box and centered in it
+function chart(s, name, o = {}) {
+  const m = CHARTS.charts[name]; if (!m) throw new Error("no chart " + name);
+  const bx = o.x === undefined ? MX : o.x, by = o.y === undefined ? 1.42 : o.y, bw = o.w || CW, bh = o.h || 4.72;
+  const k = Math.min(bw / m.w, bh / m.h), w = m.w * k, h = m.h * k;
+  const x = bx + (bw - w) / 2, y = by + (bh - h) / 2;
+  s.addImage({ path: `${A}/charts/${name}.png`, x, y, w, h, altText: m.alt, objectName: "chart " + name });
+  return { x, y, w, h };
+}
+
+module.exports = { CHARTS, expected, resultState, resultStatus, sourceNote, said, val, chart, pres, THEME, H, ROOT, STATIC, A, C, MATH, INK, NAVY, WHITE, PANEL, BLUE, ORANGE, RULE, HAIR, GRAY, BRIGHT,
+  W, MX, CW, Y0, Y1, FX, FW, NX, NW, SL, def, num, PARTS, partOf, defineLayouts, newSlide, finish, opener, B, B2, T, L, note, take, star, claim, stat,
   node, arrow, hline, vline, rect, eq, gif, pic, dia, caption, code, tbl, CH, runs, textW, linesOf, wordCount: () => words, wordsBy };

@@ -1,0 +1,26 @@
+% Written by tools/results.py. Once this file is edited by hand, the program leaves it as it is (FINISHING.md, section 1).
+\begin{figure}[htbp]
+  \centering
+  \begin{tikzpicture}[diagram,
+    alt={Line chart with both axes logarithmic: throughput of bulk writes in megabytes per second against write size, for 4 KB, 64 KB, 256 KB, 1 MB, 4 MB, 16 MB, with 16 writes in flight. Two dashed reference lines mark the payload rate of a 10 gigabit link, 1,225, and of a 100 gigabit link, 12,255. Raw verbs, lab pair: 1,052, 1,225, 1,225, 1,225, 1,225, 1,225. libfabric connected, blocking wait, lab pair: 948, 1,225, 1,225, 1,225, 1,225, 1,225. Raw verbs, home pair: 6,912, 6,912, 6,912, 6,912, 6,912, 6,912. libfabric connected, blocking wait, home pair: 4,920, 6,912, 6,912, 6,912, 6,912, 6,912. All values in this chart are analytical estimates from the testbed model, not measurements.}]
+  \begin{loglogaxis}[thesis chart, height=5.0cm, xlabel={Write size}, ylabel={Throughput (MB/s)},
+      xtick={4096,65536,262144,1048576,4194304,16777216}, xticklabels={4 KB,64 KB,256 KB,1 MB,4 MB,16 MB},
+      ymin=300, ymax=30000, legend style={at={(0.5,0)}, anchor=north, yshift=-13.0mm, legend columns=2, /tikz/every even column/.append style={column sep=10pt}}]
+    \addplot[draw=dGray, densely dashed, line width=0.7pt, forget plot] coordinates {(4096,1225) (16777216,1225)};
+    \addplot[draw=dGray, densely dashed, line width=0.7pt, forget plot] coordinates {(4096,12255) (16777216,12255)};
+    \node[small text, anchor=south east] at (axis cs:16777216,1260) {payload rate of a 10 Gb/s link};
+    \node[small text, anchor=south east] at (axis cs:16777216,12600) {payload rate of a 100 Gb/s link};
+    \addplot[draw=dBlue, line width=0.9pt, mark=*, mark size=1.8pt, mark options={fill=dBlue, solid}] coordinates {(4096,1052) (65536,1225) (262144,1225) (1048576,1225) (4194304,1225) (16777216,1225)};
+    \addlegendentry{Raw verbs, lab pair}
+    \addplot[draw=dOrange, line width=0.9pt, mark=square*, mark size=1.8pt, mark options={fill=dOrange, solid}] coordinates {(4096,948) (65536,1225) (262144,1225) (1048576,1225) (4194304,1225) (16777216,1225)};
+    \addlegendentry{libfabric connected, blocking wait, lab pair}
+    \addplot[draw=dPurple, line width=0.9pt, mark=diamond*, mark size=2.2pt, mark options={fill=dPurple, solid}] coordinates {(4096,6912) (65536,6912) (262144,6912) (1048576,6912) (4194304,6912) (16777216,6912)};
+    \addlegendentry{Raw verbs, home pair}
+    \addplot[draw=dGray, line width=0.9pt, mark=o, mark size=1.8pt, mark options={solid}] coordinates {(4096,4920) (65536,6912) (262144,6912) (1048576,6912) (4194304,6912) (16777216,6912)};
+    \addlegendentry{libfabric connected, blocking wait, home pair}
+    
+  \end{loglogaxis}
+\end{tikzpicture}
+  \caption[E2: Bandwidth of bulk writes against write size]{E2, analytical estimates: Throughput of bulk writes against write size with 16 writes in flight. The dashed lines are the payload rates of \cref{tab:bounds}.}
+  \label{fig:e2}
+\end{figure}

@@ -252,6 +252,25 @@
 % Plot data generated from the results files in the repository.
 \input{figures/data}
 
+% Values, tables and charts of the transport runs, written by tools/results.py
+% into figures/gen/. \rv{name} prints a value that a sentence quotes. While
+% its run has no results file it prints a blank, or, when expected values are
+% shown, the analytical estimate. \ifexpected{block}{A}{B} prints A
+% while the values of that block (R1, E1 to E8) are analytical estimates and B
+% otherwise, so that a sentence which quotes such a value says that the model
+% provides an estimate. A table or figure of analytical estimates says so in its caption.
+\newcommand{\rvpickfirst}[2]{#1}
+\newcommand{\rvpicksecond}[2]{#2}
+\makeatletter
+\newcommand{\ifexpected}[1]{%
+  \ifcsname rvif@#1\endcsname\expandafter\@firstoftwo\else\expandafter\@secondoftwo\fi
+  {\csname rvif@#1\endcsname}{\rvpicksecond}}
+\makeatother
+\newcommand{\rv}[1]{\csname rv@#1\endcsname}
+\newcommand{\rf}[1]{\csname rf@#1\endcsname}
+\newcommand{\Rf}[1]{\csname Rf@#1\endcsname}
+\input{figures/gen/values}
+
 % \plotcoords[plot options]{\macroHoldingCoordinates}: an \addplot whose
 % coordinate list is stored in a macro (see figures/data.tex).
 \makeatletter

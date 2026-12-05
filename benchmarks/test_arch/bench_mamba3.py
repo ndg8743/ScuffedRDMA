@@ -36,8 +36,8 @@ def try_load(name, device, dtype):
 def main():
     p = argparse.ArgumentParser()
     p.add_argument("--model", default="state-spaces/mamba-3-1b")
-    p.add_argument("--fallback", default="state-spaces/mamba-130m-hf",
-                   help="HF-compatible Mamba v1 (smallest) used when mamba-3 is unavailable.")
+    p.add_argument("--fallback", default="state-spaces/mamba-2.8b-slimpj",
+                   help="HF-compatible Mamba-2.8B used when mamba-3 is unavailable.")
     p.add_argument("--device", default="auto", choices=["cuda", "cpu", "auto"])
     p.add_argument("--bits", nargs="+", type=int, default=[8, 4, 3])
     p.add_argument("--qjl-dim", type=int, default=256)

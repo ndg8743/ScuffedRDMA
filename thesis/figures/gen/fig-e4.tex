@@ -1,0 +1,19 @@
+% Written by tools/results.py. Once this file is edited by hand, the program leaves it as it is (FINISHING.md, section 1).
+\begin{figure}[htbp]
+  \centering
+  \begin{tikzpicture}[diagram,
+    alt={Dot chart with a logarithmic horizontal axis: the 99th percentile of the 64-byte hot round trip in microseconds on the lab pair for six configurations of the pool, without a cold stream and under a stream of 1 MiB cold writes. Connected endpoints for both classes: 81.2 and 77.3; Reliable-datagram endpoints for both classes: 82.0 and 79.7; Reliable-datagram hot, connected cold: 82.0 and 79.8; Hot completions through a counter: 82.0 and 79.7; Cold completions through a blocking wait: 81.2 and 77.2; One endpoint for both classes (baseline): 81.2 and 6,851. All values in this chart are analytical estimates from the testbed model, not measurements.}]
+  \begin{semilogxaxis}[thesis chart, width=0.46\linewidth, height=4.8cm,
+      symbolic y coords={{Connected endpoints for both classes},{Reliable-datagram endpoints for both classes},{Reliable-datagram hot, connected cold},{Hot completions through a counter},{Cold completions through a blocking wait},{One endpoint for both classes (baseline)}}, ytick={{Connected endpoints for both classes},{Reliable-datagram endpoints for both classes},{Reliable-datagram hot, connected cold},{Hot completions through a counter},{Cold completions through a blocking wait},{One endpoint for both classes (baseline)}}, y dir=reverse,
+      yticklabel style={font=\footnotesize, align=right, text width=7.6cm, execute at begin node={\hyphenpenalty=10000 \exhyphenpenalty=10000 }},
+      xmin=10, xmax=100000, xlabel={Hot 99th percentile (\textmu s)}, xmajorgrids, ymajorgrids=false, enlarge y limits=0.12,
+      legend style={at={(0.5,1.04)}, anchor=south, legend columns=2, /tikz/every even column/.append style={column sep=10pt}}]
+    \addplot[only marks, mark=o, mark size=3.6pt, draw=dInk, line width=0.8pt] coordinates {(81.17,{Connected endpoints for both classes}) (81.98,{Reliable-datagram endpoints for both classes}) (81.98,{Reliable-datagram hot, connected cold}) (81.98,{Hot completions through a counter}) (81.17,{Cold completions through a blocking wait}) (81.17,{One endpoint for both classes (baseline)})};
+    \addplot[only marks, mark=*, mark size=1.9pt, draw=dOrange, fill=dOrange] coordinates {(77.31,{Connected endpoints for both classes}) (79.7,{Reliable-datagram endpoints for both classes}) (79.82,{Reliable-datagram hot, connected cold}) (79.7,{Hot completions through a counter}) (77.25,{Cold completions through a blocking wait}) (6851,{One endpoint for both classes (baseline)})};
+    \legend{No cold stream, Under 1 MiB cold writes}
+    
+  \end{semilogxaxis}
+\end{tikzpicture}
+  \caption[E4: Hot tail latency under load for six libfabric configurations]{E4, analytical estimates: The 99th percentile of the 64-byte hot round trip on the lab pair for six configurations of the pool, without a cold stream and under one.}
+  \label{fig:e4}
+\end{figure}

@@ -5,10 +5,39 @@ Commodity Ethernet" (Nathan Gopee, SUNY New Paltz, December 2026), with everythi
 
 | File | What it is |
 |---|---|
-| `thesis-defense.pptx` | The deck: 170 slides (150 in the talk, 20 backup slides), 16:9, speaker notes on every slide, 18 looping animations |
+| `thesis-defense.pptx` | The deck: 185 slides in the existing version 13 binary, 16:9, speaker notes on every slide, 18 looping animations |
 | `thesis-defense-handout.pdf` | The same slides as a tagged PDF, with a still frame in place of every animation |
 
-This is version 11 of the deck, built on November 28, 2026. It follows version 14 of the thesis draft. The draft
+The checked-in binary is version 13, built on December 4, 2026. The revised source adds a recorded remote benchmark slide before Findings (186 slides after rebuilding); the existing PowerPoint and PDF handout are stale until the build/export steps below are run. The run provenance is in ../thesis/RESULTS-PROVENANCE.md. It follows the clean copy of thesis draft 17 on the
+branch `thesis-v17-draft`.
+
+Version 13 changes four things.
+
+- **There is no backup part any more.** The 20 slides with proofs and details stand in the talk, each right after
+  the slide it belongs to (26, 33, 59, 61, 68, 70, 75, 76, 81, 85, 100, 103, 109, 120, 122, 126, 130, 137, 145 and
+  153). The Proof, Detail and Back buttons are gone, and so is the Backup entry of the footer. The slides are in
+  `tools/deck/d10_details.js`, and the second argument of `def` names the slide each one follows.
+- **A slide on the full stack** is new (5): the layers from the serving engine down to the cable, each marked as
+  built in this work or existing, with the equation that the thesis uses at that layer. The slide on the layers of
+  the middleware (63) marks existing software in gray.
+- **A slide of expected values keeps the title it will have with measured ones.** One line above the title says
+  "Analytical estimates" (slides 157 to 170), and the line under a chart starts with "Estimate:". Both come from
+  `assets/charts/manifest.json`: when the record of a run is in `benchmarks/results/`, `tools/charts.py` and a
+  rebuild turn the slide into a measured one, the line above the title goes, and nothing else on the slide moves.
+  Slide 149 gives the status of every result.
+- **"The wire time, from arithmetic"** (156) is titled "The wire time". The slide still says that the values are
+  lower bounds, and slide 149 that they are arithmetic.
+
+Version 12, earlier the same day, put the charts of the results chapter on the slides as the same pictures
+(`tools/charts.py` draws them with `thesis/tools/results.py`), reworded the question of the thesis (slide 4),
+added two history slides (15 and 16: from the graphics card to CUDA and Triton, and the three levels at which
+GPUs exchange data) and the cost of the home pair (131, from `Updates/Update1-HardwareSetup`), and turned the
+notes with a star into plain lines, except on slide 1 (the third committee member).
+
+The table of parts and the timing below are those of version 13; other slide numbers further down in this file
+are still those of version 11.
+
+Version 11 was built on November 28, 2026 and followed version 14 of the thesis draft. The draft
 in `thesis/` is now version 16: versions 15 and 16 added Little's law (section 3.2), the five types of GPU
 communication (section 3.3, which backup slide 170 already shows) and seven places that draw on the course notes
 of the UCCL project. The slides on NIXL, on GPUDirect RDMA and on the queueing example were compared with the new
@@ -34,27 +63,26 @@ on the four servers. Like the thesis, they describe a design that is not impleme
 
 | Part | Slides |
 |---|---|
-| Opening | 1 to 5 |
-| I. The moving bottleneck | 6 to 14 |
-| II. A language model and its cache | 15 to 24 |
-| III. The problem | 25 to 42 |
-| IV. RDMA at a low level | 43 to 54 |
-| V. The middleware | 55 to 80 |
-| VI. Decisions per transfer | 81 to 93 |
-| VII. Compression and storage | 94 to 107 |
-| VIII. Testbed and method | 108 to 124 |
-| IX. Results | 125 to 136 |
-| X. Conclusions | 137 to 150 |
-| Backup slides | 151 to 170 |
+| Opening | 1 to 6 |
+| I. The moving bottleneck | 7 to 17 |
+| II. A language model and its cache | 18 to 28 |
+| III. The problem | 29 to 47 |
+| IV. RDMA at a low level | 48 to 61 |
+| V. The middleware | 62 to 93 |
+| VI. Decisions per transfer | 94 to 109 |
+| VII. Compression and storage | 110 to 126 |
+| VIII. Testbed and method | 127 to 147 |
+| IX. Results | 148 to 171 (version 13); 148 to 172 (revised source) |
+| X. Conclusions | 172 to 185 (version 13); 173 to 186 (revised source) |
 
-Every part is linked from the Outline (slide 5) and from the footer of each slide. The backup slides are reached
-through the Proof and Detail buttons, and Back returns to the slide that was shown before.
+Every part is linked from the Outline (slide 6) and from the footer of each slide. The deck has no other links
+between slides.
 
-Read in full, the speaker notes take about 62 minutes at 130 words a minute. Without parts I and IV, the five
-completion signals (68), the NUMA details (76 to 79), the rule tree (89, 90), the storage tier (106, 107) and
-the related work (138, 139), about 48 minutes remain. `node tools/deck/words.js` prints both figures and the
+Read in full, the speaker notes take about 82 minutes at 130 words a minute. Without parts I and IV, the 20
+slides with proofs and details (listed above), the five completion signals (79), the NUMA details (89 to 92),
+the rule tree (104, 105), the storage tier (124, 125) and the related work (173, 174), about 59 minutes remain. Recommended defense route (version 13 slide numbers; keep the full deck for questions): skip 7–17, 26, 33, 48–61, 68, 70, 75, 76, 79, 81, 85, 89–92, 100, 103–105, 109, 120, 122, 124–126, 130, 137, 145, 153, 173–174. Keep slides 148–172 and 176–178 in the revised source (the related-work slides move to 174–175). This is a notes-only estimate; allow additional time for animations and questions. `node tools/deck/words.js` prints both figures and the
 length of each part. A paragraph of the notes that starts with "For questions:" is kept for a question from
-the audience and is not counted (slides 72, 96 and 97 have one).
+the audience and is not counted (slides 16, 84, 112 and 113 have one).
 
 ## Pictures from everyday life
 
@@ -151,9 +179,7 @@ server pictures of slides 71 and 72 are drawn by `serverHw` in `tools/deck/d4_mi
 
 ## Still open in the deck
 
-A result that is not measured yet is an empty table cell with a note that starts with a star, for example
-"* Waiting for results from E3 (run R2)". The star notes are on slides 1, 67, 80, 93, 109, 110, 116, 126, 128,
-131, 133, 134, 135, 140, 141, 142, 157 and 160, and `python3 tools/check2.py thesis-defense.pptx` lists them.
+A transport comparison sourced from the testbed model is labeled analytical estimates. The third committee member must be confirmed before the final defense deck and approval page are released; the title slide currently lists the confirmed names only.
 
 The deck passes `tools/check2.py`, and its slides were looked at through LibreOffice in the variant with still
 frames. LibreOffice ran out of memory on the deck itself (it needs more than 6 GB for the eighteen GIFs), so
@@ -175,6 +201,8 @@ also in `assets/clips` as an MP4 file, for a program that does not play GIFs.
       x1_statement.py     slide 21      x2_post_office.py   slide 34      x3_lockers.py   slide 64
       x4_stick.py         slide 100     x5_numa_halls.py    slide 75
     tools/
+      charts.py           the charts of the thesis as pictures -> assets/charts/<name>.png and manifest.json
+                          (needs the TeX Live that builds the thesis, the font Carlito, pdftoppm and Pillow)
       render.sh           one animation  -> assets/clips/<name>.gif, .mp4, first and last frame
       render_all.sh       all eighteen, then durations.py
       durations.py        length of one pass of each animation -> assets/clips/durations.json (for the notes)
@@ -183,7 +211,7 @@ also in `assets/clips` as an MP4 file, for a program that does not play GIFs.
                           (sizes in inches, alt text, the numbers of the example)
       photos.py           the pictures of Updates/Update1-HardwareSetup -> assets/photos (cropped, one leveled,
                           reduced, without camera metadata)
-      post.py             theme colors, fade transitions, Back buttons, header rows of tables, paragraph
+      post.py             theme colors, fade transitions, header rows of tables, paragraph
                           clean-up, and dash styles for the series of a line chart
       check2.py           checks of the built file: titles, notes, alt text, links, wording, smallest type
       deck/               the slide generator (Node, pptxgenjs 4.0.1)
@@ -197,7 +225,7 @@ also in `assets/clips` as an MP4 file, for a program that does not play GIFs.
         d7_method.js      part VIII (testbed, the firmware work on server 4, method)
         d8_results.js     part IX (results)
         d9_closing.js     part X (related work, answers, limitations, future work, closing)
-        d10_backup.js     backup slides
+        d10_details.js    proofs and details, each placed after the slide it belongs to
         build.js          writes the deck
         words.js          spoken words in the notes, by part
         theme.json        colors and fonts (Cambria for titles, Calibri for text)
@@ -211,6 +239,10 @@ also in `assets/clips` as an MP4 file, for a program that does not play GIFs.
 The folder is called `tools` because the repository ignores every folder named `build`.
 
 ## Rebuild
+
+After a new results file or a change to the expected values, draw the charts again first:
+
+    python3 presentation/tools/charts.py        # from the root of the repository
 
 The deck needs Node and Python 3. Nothing has to be rendered again for it: the animations, formulas and
 pictures are in `assets`.

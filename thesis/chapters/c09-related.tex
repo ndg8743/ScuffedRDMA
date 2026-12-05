@@ -24,7 +24,6 @@ on hardware without the data-center network they assume.
 NIXL \citep{nixl} is the transfer library under the serving engine's standard
 connector. Its back ends include UCX and libfabric, the two baselines of E8,
 and UCCL.
-\fixnote{Decide before run R7 whether E8 also runs NIXL on its UCCL back end.}
 fabric-lib \citep{licker2026fabriclib} is the closest work in spirit: a
 point-to-point RDMA library written for language-model systems, which makes
 the choice of completion signal part of the design; the counter mechanism in
@@ -66,7 +65,6 @@ portable interfaces over RDMA. A per-operation study of UCX over InfiniBand
 E5, and the two have been compared as interfaces in a workshop talk
 \citep{pritchard2016ucxofi} and across applications on a production
 supercomputer \citep{bareford2022}.
-\fixnote{Read the slides of Pritchard's talk in full before submission: so far only the cover, the overview and the slide on the differences between the two interfaces have been read.}
 An engineering report on a memory leak caused by a transport library's hooks
 in a production split-serving system \citep{mistral2026leak} is a reminder
 that the interface chosen brings its side effects with it.
@@ -137,5 +135,3 @@ Taken together: the existing systems move the cache as one kind of traffic,
 over hardware built for it. The present work treats the traffic as mixed, on
 commodity Ethernet with a software RDMA device and no GPU-direct path, and
 asks whether classification and scheduling help there.
-\waiting{results from E3 and E8: add one sentence that places the measured
-result among these systems}

@@ -238,5 +238,30 @@
   "w": 107.794,
   "h": 25.474,
   "alt": "S of N equals 1 divided by the sum of 1 minus P and P over N"
+ },
+ "stk_packed": {
+  "w": 149.051,
+  "h": 13.311,
+  "alt": "s packed equals 4 plus 4 plus the ceiling of d times b over 8, plus the ceiling of m over 8"
+ },
+ "stk_class": {
+  "w": 141.31,
+  "h": 14.944,
+  "alt": "the probability of next state s prime, given state s and transfer x, is proportional to the exponential of W s s prime dot phi of x"
+ },
+ "stk_bound": {
+  "w": 82.015,
+  "h": 12.951,
+  "alt": "X is at most N times B divided by t credit"
+ },
+ "stk_hol": {
+  "w": 116.706,
+  "h": 12.951,
+  "alt": "W equals 8 over C, times the sum of s 1 to s k"
+ },
+ "stk_wire": {
+  "w": 81.695,
+  "h": 12.951,
+  "alt": "t wire equals 8 times s cache divided by C"
  }
 }

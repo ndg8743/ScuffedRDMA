@@ -1,6 +1,6 @@
 // Part V: the middleware (pool, blob channel, connector).
 const { pres, H, INK, NAVY, WHITE, PANEL, BLUE, ORANGE, RULE, HAIR, GRAY, BRIGHT, W, MX, CW, Y0, Y1, FX, FW, num, def,
-  newSlide, opener, B, B2, T, L, note, take, star, claim, stat, more, node, arrow, hline, vline, rect, eq, gif, tbl, CH } = require("./lib");
+  newSlide, opener, B, B2, T, L, note, take, star, claim, stat, node, arrow, hline, vline, rect, eq, gif, tbl, CH } = require("./lib");
 
 const two = (a, b, size) => [{ text: a, options: { bold: true, breakLine: true } }, { text: b, options: { fontSize: size || 15 } }];
 const bold = (t) => ({ text: t, options: { bold: true } });
@@ -10,14 +10,14 @@ opener("m", "This is what we built: a pool with one endpoint per class, a channe
 
 def("m01", () => {
   const s = newSlide("m01", "Title only", "The layers of the middleware",
-    "This is the middleware as the connector executes it. The engine calls the connector once per layer, the codec packs the blocks or leaves them raw, the sender chooses a class, and the blob channel cuts the layer into chunks.\n\nThe marker and the credits travel on the hot endpoint, the chunks on the cold endpoint.");
+    "This is the middleware as the connector executes it. The gray boxes are existing software, which are the serving engine and the RDMA library, and the other boxes were built in this work. The engine calls the connector once per layer, the codec packs the blocks or leaves them raw, the sender chooses a class, and the blob channel cuts the layer into chunks.\n\nThe marker and the credits travel on the hot endpoint, the chunks on the cold endpoint.");
   const left = [["serving engine", "prefill pass, called per layer"], ["connector", "gather blocks, copy to host memory"], ["codec", "raw, or packed by the quantizer"], ["sender", "class from the static classifier"], ["blob channel", "chunks, credits, staging slots"]];
   const right = [["serving engine", "decode steps"], ["connector", "write blocks into the block table"], ["codec", "unpack, reconstruct"], ["receiver", "staging area, by key"], ["blob channel", "reassembly, return of credits"]];
   const xL = MX, xR = W - MX - 4.6, Wd = 4.6, y0 = 1.9, rh = 0.48, pitch = 0.55;
   T(s, "Prefill side", xL, 1.45, Wd, 0.38, { fontSize: 18, bold: true, color: NAVY, objectName: "heading prefill side" });
   T(s, "Decode side", xR, 1.45, Wd, 0.38, { fontSize: 18, bold: true, color: NAVY, objectName: "heading decode side" });
   [[left, xL], [right, xR]].forEach(([rows, x]) => {
-    rows.forEach(([name, what], k) => node(s, x, y0 + k * pitch, Wd, rh, row(name, what), { size: 17, align: "left", margin: 9, name: name }));
+    rows.forEach(([name, what], k) => node(s, x, y0 + k * pitch, Wd, rh, row(name, what), { size: 17, align: "left", margin: 9, kind: k === 0 ? "panel" : "plain", name: name }));
     const yp = y0 + 5 * pitch;
     node(s, x, yp, Wd / 2 - 0.04, 0.62, two("hot endpoint", "depth 64, busy polling", 14), { size: 16, kind: "hot", color: ORANGE, name: "hot endpoint" });
     node(s, x + Wd / 2 + 0.04, yp, Wd / 2 - 0.04, 0.62, two("cold endpoint", "depth 512, blocking wait", 14), { size: 16, kind: "cold", color: BLUE, name: "cold endpoint" });
@@ -28,13 +28,14 @@ def("m01", () => {
   T(s, "marker, credits", xa, yp - 0.2, xb - xa, 0.3, { fontSize: 15, bold: true, color: ORANGE, align: "center", objectName: "label hot traffic" });
   arrow(s, xa, yp + 0.46, xb, yp + 0.46, { color: BLUE, width: 4, name: "cold traffic" });
   T(s, "chunks", xa, yp + 0.54, xb - xa, 0.3, { fontSize: 15, bold: true, color: BLUE, align: "center", objectName: "label cold traffic" });
-  T(s, "one link: Soft-RoCE on commodity Ethernet, or RoCEv2 on 100 GbE", xa + 0.1, y0 + 0.6, xb - xa - 0.2, 1.5, { fontSize: 16, color: GRAY, align: "center", valign: "middle", objectName: "label link" });
+  T(s, "one link: Soft-RoCE on commodity Ethernet, or RoCEv2 on 100 GbE", xa + 0.1, y0 + 0.75, xb - xa - 0.2, 1.5, { fontSize: 16, color: GRAY, align: "center", valign: "middle", objectName: "label link" });
+  T(s, "Gray boxes: existing software. The other boxes were built in this work.", xa + 0.1, 1.42, xb - xa - 0.2, 0.95, { fontSize: 15, color: NAVY, bold: true, align: "center", valign: "middle", objectName: "legend" });
   node(s, MX, 6.03, CW, 0.5, [{ text: "Evaluated separately from this path:  ", options: { bold: true } }, { text: "learned classifier, rule tree and controller, storage tier" }], { size: 17, dash: "dash", align: "left", margin: 11, name: "evaluated separately" });
 });
 
 def("m02", () => {
   const s = newSlide("m02", "Two columns", "What runs on the serving path",
-    "This slide separates two things. The left column is what the connector executes today. The right column lists components that have defined entry points and are evaluated on their own.");
+    "This slide separates two things. The left column is what the connector executes. The right column lists components that have defined entry points and are evaluated on their own.");
   B(s, [{ t: "On the serving path", plain: true, bold: true, color: NAVY, size: 24 },
     "The class of a transfer is chosen by the static classifier, by size",
     "The marker and the credits use the hot endpoint",
@@ -105,7 +106,6 @@ def("m06", () => {
   }
   T(s, "8 receive slots", FX, 5.1, 2.9, 0.34, { fontSize: 16, objectName: "label receive slots" });
   T(s, "8 staging slots", FX + 3.1, 5.1, 2.5, 0.34, { fontSize: 16, objectName: "label staging slots" });
-  more(s, [["Detail", "b02"]]);
 });
 
 def("m07", () => {
@@ -141,7 +141,6 @@ def("m09", () => {
     [bold("5.3"), "Reassembly does not depend on arrival order", "each chunk carries blob identifier, total length, offset and length"],
     [bold("5.4"), "The throughput is bounded", "two writes to one slot are separated by one round trip of its credit"],
   ], MX, 1.7, CW, [1.6, 4.7, 5.633], { size: 19, rowH: 0.8, name: "propositions" });
-  more(s, [["Proofs", "b03"], ["Bound", "b04"]]);
 });
 
 def("m10", () => {
@@ -160,8 +159,7 @@ def("m15", () => {
   const s = newSlide("m15", "Text and figure", "A fourth choice: sending waits for completion",
     "The fourth choice was made after a test failed. Blobs larger than one slot stalled at times when the channel ran on the TCP provider.\n\n" +
     "An earlier version of sending returned as soon as its chunks were posted. A sender with nothing else to do then made no further call into the library, and in our tests queued data advanced only during such calls. The part of a write that the socket had not accepted stayed in the queue of the provider.\n\n" +
-    "Sending now returns when every chunk has completed, and it serves both endpoints while it waits. The time we record for a blob therefore ends at completion. The tests pass with two versions of libfabric on the three software providers.\n\n" +
-    "* Waiting for the same test on the verbs provider (run R5).");
+    "Sending now returns when every chunk has completed, and it serves both endpoints while it waits. The time we record for a blob therefore ends at completion. The tests pass with two versions of libfabric on the three software providers. The test has not been run on the verbs provider.");
   B(s, ["Blobs larger than one slot stalled at times on the TCP provider",
     "**The cause.** Sending returned once the chunks were posted, and queued data advanced only during calls into the library",
     "**The change.** Sending returns when every chunk has completed, and it serves both endpoints while it waits"], { gap: 14 });
@@ -178,7 +176,7 @@ def("m15", () => {
   arrow(s, FX, 4.72, FX + FW, 4.72, { name: "time axis" });
   T(s, "time", FX + FW - 0.8, 4.76, 0.8, 0.3, { fontSize: 14, color: GRAY, align: "right", objectName: "label time" });
   note(s, "The tests pass with libfabric 1.17.0 and 2.7.0 on the TCP, RXM and shared-memory providers.", { x: FX, y: 5.05, w: FW, h: 0.62 });
-  star(s, "Waiting for the same test on the verbs provider and on RXM over verbs (run R5).", MX, 5.85, CW, 0.5);
+  note(s, "The test has not been run on the verbs provider or on RXM over verbs.", { y: 5.85, h: 0.5, size: 17 });
 });
 
 def("m11", () => {
@@ -207,7 +205,6 @@ def("m12", () => {
     { t: "Its worker waits for each layer, decodes, and writes the block table on the GPU", num: true },
     { t: "Decoding starts and tokens stream", num: true }], { gap: 14, start: 5 });
   vline(s, 6.66, Y0 + 0.05, 3.9);
-  more(s, [["Detail", "b18"]]);
 });
 
 def("m13", () => {
@@ -271,8 +268,7 @@ def("m42", () => {
   const s = newSlide("m42", "Title only", "Two routes from GPU memory to the network card",
     "There are two routes. On the left, the bytes are copied from GPU memory into host memory, and the network card sends that host memory. This works with any GPU and any card, and every transfer measured in this thesis takes it. Its price is the copies, which the processor makes.\n\n" +
     "On the right, the network card reads GPU memory itself, device to device over PCI Express. This is GPUDirect RDMA. It needs a data-center or workstation GPU, an RDMA network card and a kernel module. No server of this testbed offers it: three have consumer GPUs, and on server 4 the module does not load.\n\n" +
-    "For questions: on the direct route the processor still registers the GPU memory with the card and starts each transfer. The backup slide lists five types from the literature, and this work is of the first.");
-  more(s, [["Detail", "b20"]]);
+    "For questions: on the direct route the processor still registers the GPU memory with the card and starts each transfer.");
   const PW = 5.55, y0 = 2.0, xs = [MX, MX + CW - PW];
   ["Through host memory", "Direct: GPUDirect RDMA"].forEach((t, k) => T(s, t, xs[k], 1.55, PW, 0.4, { fontSize: 18, bold: true, color: NAVY, valign: "middle", objectName: "heading route " + (k + 1) }));
   const lab = (t, x, y) => T(s, t, x, y, 0.3, 0.3, { fontSize: 16, bold: true, color: BLUE, align: "center", valign: "middle", objectName: "step " + t });
@@ -352,7 +348,7 @@ def("m31", () => {
     "The last topic of this part is where the registered memory lies inside one server. A server with two processor sockets is like a sorting center with two halls and one corridor. A hall is a NUMA node, the corridor is the interconnect, and the loading bay is the network card, which is attached to one hall. The shelf is the registered memory of the pool, and the worker is the thread that copies.\n\n" +
     "With shelf and worker in the hall of the bay, no trip goes through the corridor. With the worker in the other hall, every copy does. With the shelf in the other hall, every delivery does. Today the shelf goes up in the hall where the worker first fills it.");
   gif(s, "x5_numa_halls", "Animation with three floor plans of two sorting halls, A and B, joined by one corridor, with a loading bay at hall A. First plan: the shelf and the worker are in hall A; parcels go from the bay to the shelf and from the shelf to the worker, and no trip goes through the corridor. Second plan: the shelf is in hall A and the worker in hall B; every copy goes through the corridor. Third plan: the shelf is in hall B; every delivery goes through the corridor, wherever the worker stands. A legend maps a hall to a NUMA node, the corridor to the interconnect, the loading bay to the network card, the shelf to the registered memory, and the worker to the thread that copies. The last caption reads: today the shelf goes up in the hall where the worker first fills it.");
-  note(s, "Illustration. The network card is attached to one node, and the pool does not choose the node of its memory today.", { align: "center", y: 6.28 });
+  note(s, "Illustration. The network card is attached to one node, and the pool does not choose the node of its memory.", { align: "center", y: 6.28 });
 });
 
 def("m32", () => {
@@ -376,8 +372,8 @@ def("m32", () => {
 });
 
 def("m33", () => {
-  const s = newSlide("m33", "Text and figure", "NUMA: where the arena lands today",
-    "Where does the arena of the pool lie today? Linux allocates a page on the node of the processor on which the allocating thread runs, unless a policy says otherwise. The pool maps its arena and writes zeros to it in the thread that opens the pool, so the arena lies where that thread happened to run. Registration then pins the pages, and the scheduler remains free to move the thread.");
+  const s = newSlide("m33", "Text and figure", "NUMA: where the arena lands",
+    "Where does the arena of the pool lie? Linux allocates a page on the node of the processor on which the allocating thread runs, unless a policy says otherwise. The pool maps its arena and writes zeros to it in the thread that opens the pool, so the arena lies where that thread happened to run. Registration then pins the pages, and the scheduler remains free to move the thread.");
   B(s, ["Unless a policy says otherwise, Linux allocates a page on the node of the processor on which the allocating thread runs",
     "The pool maps its arena and writes zeros to all of it in the thread that opens the pool",
     "So the arena lies on the node where that thread happened to run",
@@ -420,7 +416,7 @@ def("m35", () => {
     node(s, FX, ys[k], bw, 0.6, t, { size: 17, bold: isNew, color: isNew ? NAVY : INK, dash: isNew ? "dash" : "solid", name: "call " + (k + 1) });
     if (k < 3) arrow(s, FX + bw / 2, ys[k] + 0.62, FX + bw / 2, ys[k + 1] - 0.02, { color: NAVY, width: 2 });
   });
-  T(s, "the step that is not in the code today", FX + bw + 0.2, ys[1], FW - bw - 0.2, 0.6, { fontSize: 15, color: GRAY, valign: "middle", objectName: "label new step" });
+  T(s, "the step that is not in the code", FX + bw + 0.2, ys[1], FW - bw - 0.2, 0.6, { fontSize: 15, color: GRAY, valign: "middle", objectName: "label new step" });
   claim(s, "", "Planned at the start of the work, and not implemented.", FX, 5.55, FW, 0.7, { size: 18 });
   note(s, "The benchmark already pins its two threads. The pool and the connector do not.", { x: MX, y: 5.72, w: 5.8, h: 0.6, size: 16 });
 });
@@ -436,6 +432,6 @@ def("m36", () => {
   const bottom = tbl(s, ["Server", "Processor sockets", "Nodes that Linux reports"], [
     ["1", "", ""], ["2", "1", ""], ["3", "1", ""], ["4", "1", ""],
   ], FX, 1.72, FW, [1.2, 2.1, 2.383], { size: 18, rowH: 0.5, align: ["left", "center", "center"], name: "sockets and nodes" });
-  star(s, "Waiting for the hardware record (run R0): the number of nodes on each server, and the board of server 1.", FX, bottom + 0.12, FW, 0.75);
+  note(s, "The number of NUMA nodes on each server is not recorded.", { x: FX, y: bottom + 0.12, w: FW, h: 0.6, size: 17 });
   note(s, "Vendor statement: NVIDIA, performance tuning notes for ConnectX-4 and later adapter cards.", { x: FX, y: bottom + 1.0, w: FW, h: 0.6, size: 15 });
 });

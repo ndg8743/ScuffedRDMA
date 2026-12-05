@@ -8,46 +8,46 @@ stands in relation to high-performance computing.
 \section{Answers to the Research Questions}
 \label{sec:answers}
 
-We asked whether treating the traffic of split inference as mixed, that is,
-as small urgent messages and large patient ones, helps on commodity hardware.
+We asked what the split costs when prefill and decode run on separate
+machines, and how much of that cost the transport can remove by treating the
+traffic between them as mixed, that is, as small urgent messages and large
+patient ones.
 The three research questions that made this precise are repeated here as
 posed, each with its answer, the evidence for it, and its limit.
 
 The first question concerned the separation itself. \emph{\rqone}
-\waiting{results from E3 and E4: state the answer for each stack in one
-sentence and fill the blanks} Part of the evidence needs no measurement,
+Part of the evidence needs no measurement,
 since with one endpoint per class no cold message is ever ahead of a hot
-message in the send queue of the hot class (\cref{sec:pool}). The rest is
-measured, as the packets of both endpoints still meet on one device and one
-cable. On the lab
+message in the send queue of the hot class (\cref{sec:pool}). The rest \ifexpected{E3}{is a
+matter of measurement}{is measured}, as the packets of both endpoints still meet on one device and one
+cable. \ifexpected{E3}{For the analytical comparison of queue separation on}{On} the lab
 pair, the 99th percentile of a 64-byte round trip under a stream of 1 MiB
-writes is \blank\us{} with one endpoint per class and \blank\us{} on a shared
-endpoint, against \blank\us{} with no stream, and on the home pair the three
-values are \blank, \blank{} and \blank\us{} (\cref{tab:e3,tab:e4}). The
-answer is limited to
+writes is \rv{e3-two}\us{} with one endpoint per class and \rv{e3-one}\us{} on a shared
+endpoint, against \rv{e3-none}\us{} with no stream, and on the home pair the three
+values are \rv{e3-home-two}, \rv{e3-home-one} and \rv{e3-home-none}\us{} (\cref{tab:e3,tab:e4}). The
+earlier recorded remote experiment gives a separate, negative result: all operations in the two-queue configurations used the cold queue, and the recorded decode median rose from 8.11 to 109 microseconds (\cref{sec:res-remote-legacy}). That record does not test the concurrent-stream criterion. The controlled comparison is limited to
 one pair of machines on one cable, with one sender and without a switch or
 packet loss, and it is an answer for the pool: on the serving path the sender
 of the connector still serializes both classes in one queue
 (\cref{sec:connector}).
 
 The second question concerned the price of portability. \emph{\rqtwo}
-\waiting{results from E1, E2 and E5: state the answer in one sentence and
-fill the blanks} The comparison is a controlled one, as the two implementations stand behind
-one interface and are measured by the same benchmark source
-(\cref{sec:pool,sec:sfbench}). On the lab pair, a 64-byte write takes
-\blank\us{} at the median on raw verbs and \blank\us{} on libfabric with
-connected endpoints, and the cold class reaches \blank{} and \blank{} MB/s on
+The comparison is a controlled one, as the two implementations stand behind
+one interface and can be tested by the same benchmark source
+(\cref{sec:pool,sec:sfbench}). \ifexpected{E1}{For the E1 analytical estimate on}{On} the lab pair, a 64-byte write takes
+\rv{e1-verbs}\us{} at the median on raw verbs and \rv{e1-fi}\us{} on libfabric with
+connected endpoints. \ifexpected{E2}{For the E2 analytical estimate,}{For the E2 measurement,} the cold class reaches \rv{e2-verbs} and \rv{e2-fi} MB/s on
 the two stacks for 1 MB writes (\cref{tab:e1,tab:e2}), while \cref{tab:e5}
-gives the cost of each completion signal in instructions per operation. The
+compares completion latency; instruction counts require a matching counter record. The
 answer holds for one version of the library and for its verbs provider on
 these two pairs of machines.
 
 The third question concerned the request as a user sees it. \emph{\rqthree}
-Arithmetic bounds the transfer at no less than 134 ms for a 2,048-token prompt on the laboratory link
-(\cref{eq:wiretime}), and for that prompt the measured transfer takes
-\blank{} ms, which is \blank{} percent of the time to first token
-(\cref{tab:e8split}). \waiting{results from E8: state the answer to the
-first half and fill the blanks} Its second half is answered for
+Arithmetic puts the wire time of the cache of a 2,048-token prompt at no less than 134 ms on the laboratory link
+(\cref{eq:wiretime}). The connector sends during the prefill pass, so only a part of that time
+follows it: for that prompt \ifexpected{E8}{the E8 analytical estimate places the transfer term at}{the transfer term is}
+\rv{e8m-transfer} ms, which is \rv{e8m-share} percent of a time to first token of \rv{e8m-verbs} ms
+(\cref{tab:e8split}). Its second half is answered for
 each component separately and not for the three together, as the components
 that decide on routing, compression and spilling are evaluated outside the
 serving path (\cref{sec:overview}). The quantizer halves the number of bytes
@@ -59,12 +59,13 @@ rests on one model, on random prompts, and on a serving path in which the
 class of a transfer follows from its size.
 
 \section{Future Work}
+\label{sec:future}
 
 The work can be extended in four directions, given here from the nearest to
 the furthest. The nearest is to complete the serving path. The decision of the rule tree
 can be passed to the sender as the class of each blob and to the storage
 tier as its spill decision, so that E8 can compare routing, compression and
-spilling against the size-based path measured first (\cref{sec:overview}).
+spilling against the size-based reference path (\cref{sec:overview}).
 The sender of the connector serializes both classes in one queue, and a
 queue per class would carry the separation of the pool up to the connector
 (\cref{sec:connector}).
@@ -77,7 +78,10 @@ the cluster, labeled by measured latency, and the thresholds of the default
 policy, which are initial values, should be set from measured traffic. The
 sketch should be either used or removed: either the receiving side applies
 the correction, or the sender stops sending 32 bytes per vector that nothing
-reads, with the quality of each choice measured on generated text.
+reads, with the quality of each choice measured on generated text. Two
+measurements of the existing components also remain: the quantizer on prompts
+of 512 to 4,096 tokens with the queries of the following tokens, and the
+storage sweep on the NVMe drive itself with repeated runs.
 
 The third direction is the hardware. On server 4, installing the rebuilt
 kernel and loading the peer memory module would open the GPU-direct path,
@@ -117,17 +121,16 @@ flow-controlled channel whose properties are proved, together with a
 connector into a production serving engine and a method in which every
 number carries the commands that produced it.
 
-Performance followed. In the bytes that are sent, the quantizer halves a
+\ifexpected{E3}{The measured part of the performance is in the bytes that are sent:}{Performance followed. In the bytes that are sent,} the quantizer halves a
 real cache relative to 16-bit floating point while the eight most-attended
 positions agree 91 percent of the time, and batching raises the write
-throughput of the storage tier by 25 percent. In the order in which they
-are sent, a 64-byte message under a stream of 1 MiB writes has a 99th
-percentile of \blank\us{} with one endpoint per class against \blank\us{} on
-a shared endpoint on the laboratory pair, and the cache of a 2,048-token
-prompt, which cannot cross the laboratory link in less than 134 ms, reaches
-the decode server in \blank{} ms. \waiting{results from E3 and E8:
-fill the blanks, and keep the opening sentence of this paragraph only if
-they support it} The analysis also removed
+throughput of the storage tier by 25 percent. The earlier remote record exposes the cold-only routing failure rather than demonstrating a reduction in decode latency. \ifexpected{E3}{For the order in which they
+are sent the analytical comparison indicates that}{In the order in which they
+are sent,} a 64-byte message under a stream of 1 MiB writes has a 99th
+percentile of \rv{e3-two}\us{} with one endpoint per class against \rv{e3-one}\us{} on
+a shared endpoint on the laboratory pair, and \ifexpected{E8}{that }{}a 2,048-token
+prompt, whose cache cannot cross the laboratory link in less than 134 ms, reaches
+its first token on the decode server in \rv{e8m-verbs} ms. The analysis also removed
 two components from the list of those that can be trusted, as we proved that
 a classifier built on size thresholds cannot recognize decode traffic and
 showed that the switching rule of the controller contradicts its own
@@ -144,5 +147,4 @@ interface of the largest machines. For a laboratory with the same hardware
 and the same question, the library, the benchmark, the proofs and the record
 of what it took to make the machines work are meant to serve as a reference
 in turn. The idea itself is simple: a message of eight bytes should not
-wait behind a block of four megabytes. \waiting{results from E3: close with
-what the software network card allowed}
+wait behind a block of four megabytes.

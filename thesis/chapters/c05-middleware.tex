@@ -163,8 +163,6 @@ solid path, whereas the decision components, the quantizer and the storage
 tier are evaluated separately, on synthetic traffic, on caches taken from the
 model, and on an NVMe drive.
 
-\fixnote{Confirm against the connector at the commit used for the runs: the two statements above, the single send queue of the sender, and the marker that the decode side does not wait for (\cref{sec:connector}). If the decision components are connected to the serving path first, rewrite this paragraph and the dashed box of \cref{fig:architecture}.}
-
 \section{The Dual-Endpoint Pool}
 \label{sec:pool}
 
@@ -308,8 +306,8 @@ remotely originated writes in either release, so the counter signal of
 \cref{tab:signals} cannot run on it, and a counter for the hot completions
 exists there on reliable-datagram endpoints, through the RXM layer.
 
-\waiting{results from E1 to E5 on the verbs provider: state whether the
-ordering difference occurs there}
+The three differences were observed on the software providers. Whether the
+difference in ordering occurs on the verbs provider has not been measured.
 
 \section{The Blob Channel}
 \label{sec:channel}
@@ -449,12 +447,12 @@ the progress rule of \cref{sec:providers}, the part of a write that the
 socket had not accepted stayed in the queue of the provider. With the wait,
 the reproducer of the stall passes with both library versions on a
 development machine, and the suite tests a sender that stays idle after each
-blob. The time recorded for a blob now ends when its last chunk has
+blob. The time recorded for a blob ends when its last chunk has
 completed, and two blobs no longer overlap on the wire unless the caller
 posts without the wait and flushes later. The sender of the connector also
 polls its channel every 2 ms while it is idle, so that credits are served.
 
-\waiting{run R5: this test on the verbs provider and on RXM over verbs}
+The test has not been run on the verbs provider or on RXM over verbs.
 
 \subsection{Proved Properties}
 
@@ -881,7 +879,6 @@ that is set for a program when it is started is inherited by it
 \citep{kernel_mempolicy}: the benchmark is started with its memory bound to
 one node and its two threads pinned to processors of either. The binding is
 the first addition to make before the pool runs on such a server.
-\waiting{the hardware record (run R0): the number of nodes on each server}
 
 The path of a transfer is thereby fixed from the engine of one server to the
 engine of the other, and the next chapter turns to the choices that can be

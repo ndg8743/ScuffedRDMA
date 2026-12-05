@@ -1,11 +1,12 @@
 // Part X: conclusions (related work, answers, limitations, future work, closing).
 const { pres, A, STATIC, H, INK, NAVY, WHITE, PANEL, BLUE, ORANGE, RULE, HAIR, GRAY, BRIGHT, W, MX, CW, Y0, Y1, FX, FW, num, def,
-  newSlide, opener, B, B2, T, L, note, take, star, claim, stat, more, node, arrow, hline, vline, rect, eq, gif, tbl, CH } = require("./lib");
+  newSlide, opener, B, B2, T, L, note, take, star, claim, stat, node, arrow, hline, vline, rect, eq, gif, tbl, CH,
+  expected, val } = require("./lib");
 
 const bold = (t) => ({ text: t, options: { bold: true } });
 const head = (t) => ({ t, plain: true, bold: true, color: NAVY, size: 24 });
 
-opener("z", "What remains is to place the work among others, to answer the three questions as far as today's evidence allows, and to say what is still open.");
+opener("z", "What remains is to place the work among others, to answer the three questions as far as the evidence allows, and to say what is open.");
 
 def("z01", () => {
   const s = newSlide("z01", "Title only", "Related work: serving and transfer",
@@ -28,14 +29,15 @@ def("z02", () => {
   ], MX, 1.7, CW, [3.3, 3.5, 5.133], { size: 19, rowH: 0.95, name: "related work, second part" });
 });
 
-// one research question: the question, what is established, what is waiting, the limit
-function answer(id, n, title, q, est, waiting, limit, notes) {
+// one research question: the question, what is established, what the experiment gives, the limit.
+// The second row identifies an estimate until a matching record is available.
+function answer(id, n, title, q, est, key, numbers, limit, notes) {
   def(id, () => {
-    const s = newSlide(id, "Title only", title, notes);
+    const s = newSlide(id, "Title only", title, notes + (expected(key) ? "\n\nThe numerical comparison uses analytical estimates; the established statement and its limits are separate." : ""));
     claim(s, "RQ" + n, q, MX, 1.62, CW, 1.2, { size: 20 });
     tbl(s, null, [
       [bold("Established"), est],
-      [{ text: "* Waiting", options: { bold: true, italic: true, color: ORANGE } }, { text: waiting, options: { italic: true, color: ORANGE } }],
+      [bold(expected(key) ? "Estimated" : "Measured"), numbers],
       [bold("Limit"), limit],
     ], MX, 3.1, CW, [2.3, 9.633], { size: 19, rowH: 0.95, name: "answer to question " + n });
   });
@@ -43,21 +45,21 @@ function answer(id, n, title, q, est, waiting, limit, notes) {
 answer("z03", 1, "Research question 1: one endpoint per class",
   "Does giving each traffic class its own endpoint keep the tail latency of small messages flat while bulk transfers run, on software RoCE and on hardware RoCE?",
   "With one endpoint per class, the hot class has its own send queue, so cold messages do not queue ahead of hot ones there. This follows from the design.",
-  "The p99 of a 64-byte round trip under 1 MiB writes: shared endpoint, separate endpoints and no stream, on both pairs of servers (E3, run R2).",
+  "e3", `The 99th percentile of a 64-byte round trip under 1 MiB writes on the lab pair: ${val("e3-two")} µs with separate endpoints, ${val("e3-one")} µs on a shared endpoint, and ${val("e3-none")} µs with no stream (E3).`,
   "One pair, one cable and one sender, without a switch and without loss. The answer is for the pool, since the connector's sender still serializes both classes.",
-  "For the first question the queue property is established and the latencies are waiting.\n\n* Fill this answer when run R2 is in.");
+  "For the first question the queue property follows from the design. The earlier remote record shows a cold-only routing failure and increased decode latency, not an E3 result. The controlled comparison has its own provenance.");
 answer("z04", 2, "Research question 2: the portable interface",
   "What does a portable transport interface cost against the raw RDMA interface on the path small messages take?",
-  "A controlled comparison is in place: two implementations behind one interface, measured by the same benchmark source.",
-  "Medians and p99 on raw verbs and on libfabric, the bandwidth for 1 MB writes, and instructions per operation (E1, E2, E5, run R2).",
+  "A controlled comparison is in place: two implementations behind one interface, testable by the same benchmark source.",
+  "e1", `A 64-byte write on the lab pair takes ${val("e1-verbs")} µs on raw verbs and ${val("e1-fi")} µs on libfabric at the median, and 1 MB writes reach ${val("e2-verbs")} and ${val("e2-fi")} MB/s (E1, E2).`,
   "One version of the library and of its verbs provider, on these two pairs of servers.",
-  "For the second question the controlled comparison is in place and its numbers are waiting.\n\n* Fill this answer when run R2 is in.");
+  "For the second question the comparison is a controlled one, and its numbers come from E1 and E2.");
 answer("z05", 3, "Research question 3: the cost of the transfer",
   "How much of the time to first token is cache transfer, and do per-transfer routing, compression and spilling reduce it against a transport that treats every transfer alike?",
   "By arithmetic the transfer takes at least 134 ms for 2,048 tokens on the laboratory link. The quantizer halves the bytes at a measured cost in attention agreement.",
-  "The measured transfer, and its share of the time to first token (E7 and E8, runs R6 and R7).",
+  "e8", `For 2,048 tokens the transfer term is ${val("e8m-transfer")} ms, which is ${val("e8m-share")} % of a time to first token of ${val("e8m-verbs")} ms (E8).`,
   "One model and random prompts. On the serving path the class follows from the size, and the second half of the question is answered per component.",
-  "For the third question the arithmetic bound and the quantizer results are established, and the share of the transfer in the time to first token is waiting.\n\n* Fill this answer when runs R6 and R7 are in.");
+  "For the third question the arithmetic bound and the quantizer results are established, and the share of the transfer in the time to first token comes from E8.");
 
 def("z06", () => {
   const s = newSlide("z06", "Two columns", "Limitations: the serving path and the testbed",
@@ -119,24 +121,10 @@ def("z12", () => {
     altText: "Animated strip with two lanes. In the upper lane small orange squares, the short urgent messages, move quickly. In the lower lane large blue blocks, the bulk data, move slowly. The small squares pass without waiting behind the blocks." });
 });
 
-const BACKUPS = [["b01", "Proof: Proposition 2.1"], ["b02", "One chunk on the wire"], ["b03", "Proofs: slots and notification"], ["b04", "Proof: the throughput bound"],
-  ["b05", "Proof: Proposition 6.1"], ["b06", "The learned classifier"], ["b07", "The controller in detail"], ["b08", "Rotation and sketch lemmas"],
-  ["b09", "Packed sizes"], ["b10", "Storage tier properties"], ["b11", "The replacement ACPI table"], ["b12", "Capabilities of the servers"],
-  ["b13", "Other model families"], ["b14", "Lower bounds in full"], ["b15", "libfabric providers"], ["b16", "Opening the pool"],
-  ["b17", "Ultra Ethernet: four changes"], ["b18", "One request, eight steps"], ["b19", "Benchmark and definitions"]];
-
 def("z13", () => {
   const s = newSlide("z13", "Title only", "Questions",
-    "Thank you. I am glad to take questions.\n\nThe lines on this slide open the backup slides, and Back on a backup slide returns to where we were.");
+    "Thank you. I am glad to take questions.\n\nThe names in the footer open the parts of the talk, for a slide that a question refers to.");
   T(s, "Thank you.", MX, 1.55, 6, 0.6, { fontSize: 30, bold: true, color: NAVY, valign: "middle", objectName: "thanks" });
   T(s, [{ text: "Source, results files and the thesis:  " }, { text: "github.com/ndg8743/ScuffedRDMA", options: { bold: true, color: NAVY, hyperlink: { url: "https://github.com/ndg8743/ScuffedRDMA", tooltip: "Open the repository" } } }], MX, 2.2, CW, 0.45, { fontSize: 19, valign: "middle", objectName: "repository" });
-  hline(s, MX, 2.88, CW);
-  T(s, "Backup slides", MX, 3.0, 5, 0.42, { fontSize: 19, bold: true, color: NAVY, valign: "middle", objectName: "heading backup" });
-  const per = 7, cw = CW / 3;
-  BACKUPS.forEach(([id, label], k) => {
-    const x = MX + Math.floor(k / per) * cw, y = 3.5 + (k % per) * 0.42;
-    s.addText(label, { x, y, w: cw - 0.2, h: 0.38, fontSize: 17, color: NAVY, valign: "middle", align: "left", margin: 0,
-      hyperlink: { slide: num(id), tooltip: "Backup slide: " + label }, objectName: "link " + label, isTextBox: true });
-  });
 });
-module.exports = { BACKUPS };
+

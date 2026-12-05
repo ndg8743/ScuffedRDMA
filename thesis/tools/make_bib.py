@@ -206,6 +206,17 @@ web('ibm_iv61625', '{IBM}', 'IV61625: RDMA Reconnection Problem with Commit 1705
 web('ibm_ij44629', '{IBM}', 'IJ44629: RDMA Scale Client Reads Incorrect Data from Files', '2023', 'IBM Support, APAR, January 17, 2023', 'https://www.ibm.com/support/pages/apar/IJ44629', 'Date the APAR was closed', 'page title and APAR dates fetched 2026-11-23')
 
 # --- added for the history section of the ten-chapter version (checked 2026-11-23) ---
+# read on December 4, 2026 (the access date of these three differs from ACCESS)
+DEC4 = 'Accessed December 4, 2026'
+entry('misc', 'nvidia2026cuda20', [('author', '{NVIDIA}'), ('title', 'CUDA at 20: How the Platform Transformed Scientific Computing'), ('year', '2026'),
+      ('howpublished', 'NVIDIA Blog'), ('url', 'https://blogs.nvidia.com/blog/20-years-cuda/'), ('note', DEC4)], 'headline and the announcement date read from the page 2026-12-04')
+entry('misc', 'merritt2023nvlink', [('author', 'Rick Merritt'), ('title', 'What Is NVLink?'), ('year', '2023'), ('month', 'March 6,'),
+      ('howpublished', 'NVIDIA Blog'), ('url', 'https://blogs.nvidia.com/blog/what-is-nvidia-nvlink/'), ('note', DEC4)], 'title, author and first use with the P100 read from the page 2026-12-04')
+entry('misc', 'pytorch_compiler', [('author', '{PyTorch Contributors}'), ('title', 'torch.compiler'), ('year', '2026'),
+      ('howpublished', 'PyTorch documentation, release 2.14'), ('url', 'https://docs.pytorch.org/docs/2.14/user_guide/torch_compiler/torch.compiler.html'), ('note', DEC4)],
+      'the sentence on TorchInductor and Triton read from the page 2026-12-04')
+entry('misc', 'nvidia_quantum2', [('author', '{NVIDIA}'), ('title', 'NVIDIA Quantum-2 InfiniBand Platform'), ('year', 'n.d'),
+      ('howpublished', 'NVIDIA Networking'), ('url', 'https://www.nvidia.com/en-us/networking/ndr/'), ('note', DEC4)], 'page title and the rate of a port read from the page 2026-12-04')
 web('nvidia2020mellanox', '{NVIDIA}', 'NVIDIA Completes Acquisition of Mellanox, Creating Major Force Driving Next-Gen Data Centers', '2020', 'Press release, April 27, 2020', 'https://nvidianews.nvidia.com/news/nvidia-completes-acquisition-of-mellanox-creating-major-force-driving-next-gen-data-centers', None, 'headline, date and transaction value read from the press release 2026-11-23')
 web('nvidia2020bluefield', '{NVIDIA}', 'NVIDIA Introduces New Family of BlueField DPUs to Bring Breakthrough Networking, Storage and Security Performance to Every Data Center', '2020', 'Press release, October 5, 2020', 'https://nvidianews.nvidia.com/news/nvidia-introduces-new-family-of-bluefield-dpus-to-bring-breakthrough-networking-storage-and-security-performance-to-every-data-center', None, 'headline and date read from the press release 2026-11-23')
 web('delloro2025ethernet', "{Dell'Oro Group}", "Ethernet is Winning the War Against InfiniBand in AI Back-End Networks, According to Dell'Oro Group", '2025', 'Press release, July 15, 2025', 'https://www.delloro.com/news/ethernet-is-winning-the-war-against-infiniband-in-ai-back-end-networks/', None, 'headline, date and market-share statement read from the page 2026-11-23')

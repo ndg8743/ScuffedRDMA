@@ -1,6 +1,6 @@
 // Opening, Part I (the moving bottleneck) and Part II (a language model and its cache).
 const { pres, A, STATIC, H, INK, NAVY, WHITE, PANEL, BLUE, ORANGE, RULE, HAIR, GRAY, BRIGHT, W, MX, CW, Y0, Y1, FX, FW, PARTS, num, def,
-  newSlide, opener, B, B2, T, L, note, take, star, claim, stat, more, node, arrow, hline, vline, rect, eq, gif, tbl, CH } = require("./lib");
+  newSlide, opener, B, B2, T, L, note, take, star, claim, stat, node, arrow, hline, vline, rect, eq, gif, tbl, CH, MATH, textW } = require("./lib");
 
 // dated events along one line: [label, text]
 function timeline(s, events, y, o = {}) {
@@ -21,7 +21,7 @@ def("a01", () => {
   const s = newSlide("a01", "Title slide", "Adaptive RDMA Middleware for Disaggregated LLM Inference over Commodity Ethernet",
     "Good afternoon, and thank you for coming. This thesis is about serving a large language model on two machines when the network between them is ordinary Ethernet.\n\n" +
     "The strip at the bottom shows the idea, with short urgent messages in orange and bulk data in blue, each in its own lane.\n\n" +
-    "* The third committee member is still to be named on this slide.\n* Confirm that this use of the university logo follows the brand guidelines, or delete it in the slide master.");
+    "Confirm that this use of the university logo follows the brand guidelines, or delete it in the slide master.");
   hline(s, MX, 3.52, CW);
   T(s, "Nathan Gopee", MX, 3.78, 7.4, 0.5, { fontSize: 28, bold: true, objectName: "author" });
   T(s, "M.S. thesis defense, Department of Computer Science", MX, 4.36, 7.6, 0.4, { fontSize: 20, objectName: "occasion" });
@@ -30,8 +30,7 @@ def("a01", () => {
     { text: "Thesis advisor", options: { color: GRAY, fontSize: 16, breakLine: true } },
     { text: "Ashley Suchy", options: { bold: true, breakLine: true, paraSpaceAfter: 10 } },
     { text: "Committee", options: { color: GRAY, fontSize: 16, breakLine: true } },
-    { text: "Wafi Danesh", options: { bold: true, breakLine: true } },
-    { text: "* [third member]", options: { color: ORANGE, italic: true } },
+    { text: "Wafi Danesh", options: { bold: true } },
   ], 8.9, 3.78, 3.73, 1.8, { fontSize: 20, objectName: "committee" });
   s.addImage({ path: A + "/clips/t0_title." + (STATIC ? "first.png" : "gif"), x: 0, y: 5.83, w: W, h: W / 8, objectName: "animation title strip",
     altText: "Animated strip with two lanes. In the upper lane small orange squares, the short urgent messages, move quickly. In the lower lane large blue blocks, the bulk data, move slowly. The small squares pass without waiting behind the blocks." });
@@ -57,23 +56,66 @@ def("a02", () => {
 
 def("a03", () => {
   const s = newSlide("a03", "Two columns", "The network that this split assumes",
-    "In a data center the network is built for this, with hundred-gigabit links, network cards that bypass the operating system, and GPUs that those cards can write into directly.\n\nOur laboratory has commodity Ethernet, RDMA in software, and a cache that is staged through host memory.");
+    "In a data center the network is built for this, with hundred-gigabit links, network cards that bypass the operating system, and GPUs that those cards can write into directly.\n\nOur testbed has commodity Ethernet, RDMA in software, and a cache that is staged through host memory.");
   B(s, [{ t: "In a data center", plain: true, bold: true, color: NAVY, size: 26 },
     "Hundred-gigabit links", "Network cards that move data without involving the operating system", "GPUs into which those cards can write directly"], { size: 24, gap: 18 });
-  B2(s, [{ t: "In a university laboratory", plain: true, bold: true, color: NAVY, size: 26 },
+  B2(s, [{ t: "On two commodity servers", plain: true, bold: true, color: NAVY, size: 26 },
     "Two GPU servers on commodity Ethernet", "RDMA provided in software", "The cache staged through host memory"], { size: 24, gap: 18 });
   vline(s, 6.66, Y0 + 0.05, 3.9);
 });
 
 def("a04", () => {
   const s = newSlide("a04", "Statement", "The question of this thesis",
-    "This is the question as the thesis asks it. The rest of the talk is our answer to it, which is a middleware built in software and the measurements we have for it so far.");
-  B(s, [{ t: "A university laboratory with two GPU machines and ordinary Ethernet has none of these, and in this thesis we ask what can be achieved in less ideal network situations.", plain: true }]);
+    "This is the question as the thesis asks it. The rest of the talk is our answer to it: a middleware built in software, the recorded component benchmarks, and analytical estimates for the transport experiments.");
+  B(s, [{ t: "When prefill and decode run on separate machines, what does the split cost, and how much of that cost can the transport remove?", plain: true }]);
+});
+
+// added in version 13: the whole stack from the serving engine to the cable. Each layer says whether it was built in
+// this work or is existing software or hardware, and carries the equation that the thesis uses for it.
+def("a06", () => {
+  const s = newSlide("a06", "Title only", "The full stack, and what this work built",
+    "This is the whole stack, from the serving engine down to the cable, with the parts that we built marked. The serving engine, the two RDMA libraries, the RDMA device and the link are existing software and hardware, and we use them as they are. Between them lie the five parts built in this work: the connector, the quantizer, the classifier, the blob channel and the pool.\n\n" +
+    "Each layer carries the equation that the thesis uses for it. The size of the cache says how many bytes have to move, the wire time says what the link needs for them, and the time to first token is where the transfer reaches the user. The other four belong to our parts: the packed size of a vector, the next state of the learned classifier, the bound on the throughput of the channel, and the wait in a shared queue, which the pool removes.\n\n" +
+    "Each of these returns in its part of the talk. On the serving path the class comes from size thresholds, and the learned classifier is evaluated on its own, like the three parts in the last line.");
+  // name, what it is, built in this work, formula, what the formula gives
+  const rows = [
+    ["Serving engine and model", "vLLM on PyTorch and CUDA", false, "cache_layer", "bytes of cache per layer"],
+    ["Connector", "prefill and decode on two machines", true, "ttft", ""],
+    ["Quantizer", "rotation, 3 bits per entry, sign sketch", true, "stk_packed", "packed size"],
+    ["Classifier", "hot or cold for each transfer", true, "stk_class", "learned version"],
+    ["Blob channel", "chunks, credits and slots", true, "stk_bound", "bound on the throughput"],
+    ["Pool", "one endpoint per traffic class", true, "stk_hol", "the wait it removes"],
+    ["libfabric, or libibverbs", "portable interface, or raw verbs", false, null, ""],
+    ["RDMA device", "Soft-RoCE, or RoCEv2 in the card", false, null, ""],
+    ["Ethernet link", "one cable between two servers", false, "stk_wire", "time on the wire"],
+  ];
+  const BX = MX, BW = 5.3, TX = BX + BW + 0.14, TW = 1.6, EX = TX + TW + 0.14, EW = W - MX - EX;
+  const y0 = 1.8, h = 0.4, pitch = 0.458, K = 16 / 10;
+  const hd = { fontSize: 14, bold: true, color: GRAY, valign: "middle" };
+  T(s, "Layer, from the application down to the cable", BX, 1.4, BW, 0.32, Object.assign({ objectName: "heading layers" }, hd));
+  T(s, "Equation the thesis uses there", EX, 1.4, EW, 0.32, Object.assign({ objectName: "heading equations" }, hd));
+  rows.forEach(([name, what, built, formula, gloss], k) => {
+    const y = y0 + k * pitch;
+    if (textW(name + "   ", 16, true) + textW(what, 14, false) > BW - 0.3) console.warn("  ! a06: the row " + name + " is too long for its box");
+    s.addText([{ text: name + "   ", options: { bold: true } }, { text: what, options: { fontSize: 14 } }], { x: BX, y, w: BW, h, shape: pres.ShapeType.rect,
+      fill: { color: built ? WHITE : PANEL }, line: built ? { color: NAVY, width: 1.75 } : { color: RULE, width: 0.75 },
+      fontSize: 16, color: INK, align: "left", valign: "middle", margin: [9, 8, 0, 0], objectName: "layer " + name, isTextBox: true });   // margins in points: left, right, bottom, top
+    T(s, built ? "built in this work" : "existing", TX, y, TW, h, { fontSize: 15, bold: built, color: built ? NAVY : GRAY, valign: "middle", objectName: "origin of " + name });
+    if (!formula) return;
+    const m = MATH[formula], fw = (m.w * K) / 72, fh = (m.h * K) / 72;
+    eq(s, formula, EX, y + (h - fh) / 2, { size: 16 });
+    const gx = EX + fw + 0.2, gw = W - MX - gx;
+    if (gloss && textW(gloss, 14, false) < gw) T(s, gloss, gx, y, gw, h, { fontSize: 14, color: GRAY, valign: "middle", objectName: "what the equation gives" });
+    else if (gloss) console.warn("  ! a06: no room for the gloss of " + name);
+  });
+  node(s, MX, 5.98, CW, 0.6, [{ text: "Also built, and evaluated on their own:  ", options: { bold: true } },
+    { text: "the rule tree, the controller, the storage tier and the benchmark. On server 4, six layers were changed, from the firmware of the board to the RDMA device." }],
+    { size: 15, dash: "dash", align: "left", margin: 9, name: "built and evaluated separately" });
 });
 
 def("a05", () => {
   const s = newSlide("a05", "Title only", "Outline",
-    "The talk has ten parts. The first four are background, the next three are what we built, and the last three cover how we measured, what we found and what it means.\n\nEach row links to its part, and the same names are in the footer of the slides.\n\nTiming: read in full, the notes take about 62 minutes. Without parts I and IV, the five completion signals, the NUMA details, the rule tree, the storage tier and the related work, about 48 minutes.");
+    "The talk has ten parts. The first four are background, the next three are what we built, and the last three cover how we measured, what we found and what it means.\n\nEach row links to its part, and the same names are in the footer of the slides.\n\nTiming: read in full, the notes take about 82 minutes. Use the approximately 59-minute route in the presentation README. Skip slides 7-17, 26, 33, 48-61, 68, 70, 75, 76, 79, 81, 85, 89-92, 100, 103-105, 109, 120, 122, 124-126, 130, 137, 145, 153, 174-175. Retain the complete results and research questions.");
   const parts = PARTS.filter((p) => p.n), y0 = 1.5, rh = 0.49;
   hline(s, MX, y0, CW, { color: INK, width: 1.25 });
   parts.forEach((p, k) => {
@@ -199,13 +241,42 @@ def("h05", () => {
   claim(s, "", "The programming model stayed the same while the fabric changed, so a design built on those semantics can move from one fabric to another.", MX, 4.75, CW, 1.3, { size: 22 });
 });
 
+def("h23", () => {
+  const s = newSlide("h23", "Title only", "From the graphics card to CUDA",
+    "The interconnect is one line of this history, and the processor is the other. A graphics card applies one small program to millions of pixels. In 2001 that program became something a user could write, and in November 2006 NVIDIA announced CUDA, which lets the program be an ordinary function that runs over an array of threads.\n\nSix years later a neural network trained on two graphics cards won an image-recognition benchmark by a wide margin, and the arithmetic of machine learning has run on GPUs since then. Triton raised the level again: a kernel is written over tiles of an array, and the compiler generates the threads.\n\nTwo of these layers are on our testbed. The serving engine has an attention kernel compiled from CUDA source and one written in Triton, and the kernel that reads the cache decides its layout.");
+  const steps = [["Programmable shading", "2001", "A small user-written program runs on every corner of a scene"],
+    ["CUDA", "2006", "The program is an ordinary function, launched over an array of threads"],
+    ["A network trained on GPUs", "2012", "Trained on two graphics cards, it wins an image-recognition benchmark"],
+    ["Triton", "2019", "A kernel is written over tiles of an array, and the compiler generates the threads"],
+    ["The stack we run on", "", "CUDA below, compiled and Triton kernels above it, NCCL between GPUs"]];
+  const w = 2.12, gap = (CW - 5 * w) / 4;
+  steps.forEach(([head, year, text], k) => {
+    const x = MX + k * (w + gap);
+    node(s, x, 1.72, w, 0.95, [{ text: head, options: { bold: true, color: NAVY, breakLine: true } }, { text: year || " ", options: { fontSize: 15, color: GRAY } }], { size: 17, kind: "panel", name: "step " + head });
+    T(s, text, x + 0.04, 2.82, w - 0.08, 1.8, { fontSize: 17, objectName: "step text " + head });
+    if (k < 4) arrow(s, x + w + 0.03, 2.2, x + w + gap - 0.03, 2.2, { color: NAVY, width: 2 });
+  });
+  claim(s, "", "The hardware that drew triangles now holds the cache, and the kernel that reads the cache decides its layout.", MX, 4.85, CW, 1.2, { size: 22 });
+});
+
+def("h24", () => {
+  const s = newSlide("h24", "Title only", "How GPUs exchange data: three levels",
+    "When a model does not fit in the memory of one GPU, its parts exchange data, and that exchange has three levels. Inside a server it is PCIe. Between the GPUs of a data-center system it is NVLink, which carries up to 900 gigabytes per second in its fourth generation, more than seven times a PCIe link of the fifth generation. Between servers it is a network: InfiniBand at 400 gigabits per second for a port, or Ethernet with RDMA, with cards that write into GPU memory.\n\nNCCL is the library of collective operations that runs over all three. Our transfer is at the third level, for one kind of data, the cache of a request, and our third level is commodity Ethernet with the cache staged through host memory.\n\nFor questions: the NVLink figures are from NVIDIA's own description of NVLink, and the port rate from its page on the Quantum-2 InfiniBand platform.");
+  tbl(s, ["Level", "In a data-center system", "On our testbed"], [
+    [{ text: "1   Inside a server", options: { bold: true } }, "PCIe joins the GPU, the processor, storage and the network card", "PCIe"],
+    [{ text: "2   Between GPUs", options: { bold: true } }, "NVLink: up to 900 GB/s in its fourth generation, more than 7 times PCIe Gen 5", "not part of this work"],
+    [{ text: "3   Between servers", options: { bold: true } }, "InfiniBand at 400 Gb/s for a port, or Ethernet with RDMA, and the cards write into GPU memory", { text: "Commodity Ethernet with RoCE, and the cache staged through host memory", options: { bold: true } }],
+  ], MX, 1.7, CW, [2.6, 5.2, 4.133], { size: 19, rowH: 1.0, name: "three levels of GPU communication" });
+  note(s, "NCCL is the library of collective operations that runs over all three levels. The transfer we study is at the third.", { y: 5.55, h: 0.6, size: 18 });
+});
+
 def("h06", () => {
   const s = newSlide("h06", "Text and figure", "Inference has reached the third stage",
-    "Inference has arrived at the third stage quickly. A single GPU does the arithmetic, the working state lives in the memory of that GPU, and when the work is split across two servers the state has to cross from one memory to the other.\n\nIn a university laboratory that link is commodity Ethernet. That is the setting we study.");
+    "Inference has arrived at the third stage quickly. A single GPU does the arithmetic, the working state lives in the memory of that GPU, and when the work is split across two servers the state has to cross from one memory to the other.\n\nBetween two commodity servers that link is Ethernet. That is the setting we study.");
   B(s, ["A single GPU does the arithmetic",
     "The working state of the model lives in the memory of that GPU",
     "When the work is split across two servers, the state has to cross from one memory to the other",
-    "National laboratory: InfiniBand or Slingshot. University laboratory: commodity Ethernet"]);
+    "National laboratory: InfiniBand or Slingshot. Two commodity servers: Ethernet"]);
   tbl(s, ["Stage of the bottleneck", "In language-model inference"], [
     ["1   Arithmetic", "a single GPU"],
     ["2   Memory", "the key-value cache, held in GPU memory"],
@@ -311,7 +382,6 @@ def("k06", () => {
   T(s, "Two consequences", MX, 4.12, CW, 0.45, { fontSize: 22, bold: true, color: NAVY, valign: "middle", objectName: "heading" });
   B(s, ["Reusing the cache gives the same output as recomputing it, up to rounding",
     "The cache depends on the prompt and the weights, so a cache computed on one machine can be used on another"]);
-  more(s, [["Proof", "b01"]]);
 });
 
 def("k07", () => {

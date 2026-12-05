@@ -1,0 +1,18 @@
+% Written by tools/results.py. Once this file is edited by hand, the program leaves it as it is (FINISHING.md, section 1).
+\begin{table}[htbp]
+  \centering
+  \caption[E5: Latency and instructions per operation for five completion signals]{E5, analytical estimates: One-way latency of 64-byte writes in microseconds and user-space instructions per posted operation, for five completion signals.}
+  \label{tab:e5}
+  \small
+  \begin{tabular}{L{5.2cm}L{1.7cm}L{1.7cm}L{1.7cm}L{3.0cm}}
+    \toprule
+    Mechanism & Median & 99th & 99.9th & Instructions per operation \\
+    \midrule
+    Completion with immediate data & 22.1 & 39.6 & 61.4 & not available \\
+    Flag in the payload & 21.8 & 39.4 & 61.1 & not available \\
+    Sentinel write & 25.8 & 44.5 & 64.9 & not available \\
+    Remote-write counter & \multicolumn{4}{l}{no counter on the verbs provider (\cref{sec:providers})} \\
+    Write, then read & 55.3 & 84.1 & 120 & not available \\
+    \bottomrule
+  \end{tabular}
+\end{table}

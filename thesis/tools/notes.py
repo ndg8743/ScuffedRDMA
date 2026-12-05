@@ -58,7 +58,7 @@ def main(path):
     print('# Star notes in the thesis')
     print()
     print('Every note below is printed in the PDF with a star (*) in front of it. '
-          'Nothing else in the PDF uses that character, so a search for * finds all of them. '
+          'Nothing else in the PDF uses that character, so a search for * finds each of them. The tasks that earlier drafts printed as notes are in OPEN.md. '
           'Page numbers are those printed on the pages of the last build '
           '(roman numbers are the front matter).')
     print()

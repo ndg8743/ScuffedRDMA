@@ -103,6 +103,17 @@ F = {
                 "the time of a batch of n blocks equals t fix plus n times t block"),
  "amdahl": (r"S(N) = \frac{1}{(1-P) + P/N}",
             "S of N equals 1 divided by the sum of 1 minus P and P over N"),
+ # one-line forms for the slide of the full stack (a06), where each layer carries the equation the thesis uses for it
+ "stk_packed": (r"s_{\mathrm{packed}} = 4 + 4 + \lceil d\,b/8 \rceil + \lceil m/8 \rceil",
+                "s packed equals 4 plus 4 plus the ceiling of d times b over 8, plus the ceiling of m over 8"),
+ "stk_class": (r"P(s' \mid s, x) \;\propto\; \exp\!\big(W_{s,s'}\cdot\phi(x)\big)",
+               "the probability of next state s prime, given state s and transfer x, is proportional to the exponential of W s s prime dot phi of x"),
+ "stk_bound": (r"X \;\le\; N\,B \,/\, t_{\mathrm{credit}}",
+               "X is at most N times B divided by t credit"),
+ "stk_hol": (r"W = (8/C)\,(s_1 + \dots + s_k)",
+             "W equals 8 over C, times the sum of s 1 to s k"),
+ "stk_wire": (r"t_{\mathrm{wire}} = 8\, s_{\mathrm{cache}} \,/\, C",
+              "t wire equals 8 times s cache divided by C"),
 }
 TEMPLATE = r"""\documentclass[border=1.5pt]{standalone}
 \usepackage{amsmath,amssymb,xcolor}
@@ -124,10 +135,20 @@ def render(name, tex, color="1A202C", suffix=""):
     return float(line[2]), float(line[4])
 
 
-man = {}
+# formulas.py            renders every formula
+# formulas.py NAME ...   renders the named ones and keeps the pictures and sizes of the others
+only = set(sys.argv[1:])
+unknown = only - set(F)
+if unknown:
+    sys.exit("no formula named " + ", ".join(sorted(unknown)))
+path = os.path.join(OUT, "manifest.json")
+man = json.load(open(path)) if only and os.path.exists(path) else {}
 for name, (tex, alt) in F.items():
+    if only and name not in only:
+        continue
     w, h = render(name, tex)
     man[name] = {"w": w, "h": h, "alt": alt}
     render(name, tex, color="173A79", suffix="_navy")
+man = {name: man[name] for name in F if name in man}          # the order of F, and no entry of a formula that was removed
 json.dump(man, open(os.path.join(OUT, "manifest.json"), "w"), indent=1)
 print(len(man), "formulas")
