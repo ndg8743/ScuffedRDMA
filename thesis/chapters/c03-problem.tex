@@ -259,6 +259,67 @@ processor has prepared, and the fifth moves the preparation to the GPU as
 well. The connector built
 here is of the first type (\cref{ch:compat}).
 
+\section{Why the Problem Matters in Production}
+\label{sec:production-failures}
+
+\subsection{Latency objectives and shared resources}
+
+DistServe evaluates the rate of requests meeting both first-token and
+subsequent-token latency objectives, rather than throughput alone
+\citep{zhong2024distserve}. In split serving, delayed cache arrival
+postpones the first decode step, while contention for shared resources
+can affect requests already in decode. For the example in
+\cref{sec:traffic}, the 160 MiB cache requires at least 134.2 ms on a
+10 Gb/s link; four queued 1 MiB writes occupy 3.36 ms. These are
+arithmetic examples, not production observations. They explain why
+E3 and E4 examine the tail under bulk load and E8 examines time to first
+token rather than bulk throughput alone.
+
+\subsection{Network degradation and heterogeneous connections}
+
+\citet{kokolis2024reliability} report bandwidth losses reaching
+50--75 percent during the bring-up of Meta's RSC-1 training cluster.
+Their Section IV-B documents degradation associated with link errors
+and contention and evaluates switch-level adaptive routing as a
+mitigation. This is evidence from large training clusters, not
+measurements of inference or software RoCE. It demonstrates that a
+nominal link rate does not guarantee delivered bandwidth. Our direct
+link has no alternative switch path: separate send queues address
+endpoint contention, not physical link faults.
+
+Heterogeneity also complicates communication setup. In vLLM issue
+50765, a user reports failure of the NIXL handshake when prefill and
+decode use tensor-parallel degrees two and four, respectively
+\citep{vllm50765}. The connection fails before useful cache transfer
+can proceed. This motivates recording the actual hardware, backend,
+parallelism and setup status for each experiment, rather than assuming
+that all endpoints are interchangeable.
+
+\subsection{Silent data failures and resource lifetime}
+
+In vLLM issue 27055, a user reports incorrect generated output with
+vLLM 0.11.0 and NIXL 0.6.1 over libfabric: inspection of the KV tensors
+showed that cache data had not arrived, without an obvious server error.
+The reported UCX configuration worked \citep{vllm27055}. A completion
+or apparently successful request is therefore insufficient evidence
+of correct data movement. The checked completion statuses and
+byte-level validation in \cref{sec:rules} address this distinction.
+
+Mistral AI also describes rising host-memory use under vLLM graph
+compilation and traces it to UCX memory hooks and registration-cache
+cleanup; disabling the hooks resolved the reported problem
+\citep{mistral2026leak}. Memory registration is consequently a resource
+lifetime issue as well as a transport cost. A long-running service
+can lose usable capacity even when individual transfers appear fast.
+
+These reports motivate latency distributions, explicit completion
+checks, cache correctness checks and resource accounting. Issue
+reports describe particular configurations, not population-wide
+failure rates. Neither the published cluster results nor these reports
+demonstrate that our middleware repairs the upstream bugs. Our
+controlled research questions concern queue isolation, interface cost
+and transfer latency on two machines.
+
 \section{The Gap and the Research Questions}
 \label{sec:rq}
 

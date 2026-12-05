@@ -1,7 +1,7 @@
 name: Build thesis and defense
 on:
   push:
-    branches: [thesis-v17-draft]
+    branches: [main, thesis-v17-draft]
     paths:
       - '.github/workflows/build-thesis-defense.yml'
   workflow_dispatch:
@@ -12,7 +12,7 @@ concurrency:
   cancel-in-progress: true
 jobs:
   build:
-    if: github.ref == 'refs/heads/thesis-v17-draft'
+    if: github.ref == 'refs/heads/main' || github.ref == 'refs/heads/thesis-v17-draft'
     runs-on: ubuntu-latest
     timeout-minutes: 45
     steps:
@@ -47,6 +47,8 @@ jobs:
           test -s thesis/thesis.pdf
           test -s presentation/out/deck.pptx
           test -s presentation/out/static.pdf
+          pdftotext thesis/thesis.pdf presentation/out/thesis-text.txt
+          if grep -iqE 'predicted[[:space:]]+results' presentation/out/thesis-text.txt; then echo 'Obsolete results caption'; exit 1; fi
           pdfinfo thesis/thesis.pdf
           pdfinfo presentation/out/static.pdf
           python3 - <<'PY'
@@ -55,10 +57,13 @@ jobs:
           import re
           with ZipFile('presentation/out/deck.pptx') as z:
               assert z.testzip() is None
+              for name in z.namelist():
+                  if name.startswith(('ppt/slides/', 'ppt/notesSlides/')) and name.endswith('.xml'):
+                      assert b'predicted results' not in z.read(name).lower(), name
               slides = [n for n in z.namelist() if re.fullmatch(r'ppt/slides/slide\d+\.xml', n)]
               gifs = [n for n in z.namelist() if n.startswith('ppt/media/') and n.endswith('.gif')]
               print(f'{len(slides)} slides; {len(gifs)} embedded GIF files')
-              assert len(slides) == 186, 'unexpected slide count'
+              assert len(slides) == 189, 'unexpected slide count'
               assert len(gifs) >= 18, 'missing animated media'
           PY
           cp presentation/out/deck.pptx presentation/thesis-defense.pptx
@@ -82,5 +87,5 @@ jobs:
             echo 'Compiled files already current'
           else
             git commit -m 'Rebuild thesis PDF, defense PowerPoint and handout'
-            git push origin HEAD:thesis-v17-draft
+            git push origin HEAD:${GITHUB_REF_NAME}
           fi

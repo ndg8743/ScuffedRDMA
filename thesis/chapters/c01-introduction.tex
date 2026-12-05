@@ -268,6 +268,44 @@ cross from one memory to the other. In a national laboratory the link between th
 Between two servers that were bought for other reasons it is commodity
 Ethernet, which is the setting we study.
 
+\subsection{Heterogeneous Computing as a Driving Force}
+\label{sec:heterogeneous-history}
+
+The movement of the bottleneck is not a universal chronological law.
+A major driver of the modern shift is specialization. As transistor
+scaling ceased to deliver proportional gains in clock frequency and
+energy efficiency, architects increasingly sought performance through
+parallelism and domain-specific hardware
+\citep{hennessy2019golden,horowitz2014energy}. The CPU remains suited to
+irregular control and operating-system work; the GPU provides wide
+parallel execution and high memory bandwidth; network adapters offload
+data movement, and storage devices provide capacity beyond DRAM.
+These resources have different execution models, memory spaces and
+interconnects. Specialization improves the local operation but makes
+the cost of transferring its inputs and outputs a system-wide concern.
+
+Generative inference carries this heterogeneity from the device to the
+cluster. Prefill processes many prompt tokens together and exposes
+matrix-multiplication parallelism. Decode repeatedly reads weights and
+cache state to produce the next token; at small batches it is often
+limited by memory traffic rather than arithmetic. These regimes depend
+on batching, model size and hardware. Splitwise explicitly exploits this
+difference to provision prompt and token machines independently, including
+clusters with different accelerator types \citep{patel2024splitwise}.
+DistServe separates the phases to reduce interference and satisfy
+first-token and subsequent-token latency objectives
+\citep{zhong2024distserve}. Thus heterogeneous computing is not simply
+a history of faster GPUs: it is a reason to place distinct parts of
+one request on different resources.
+
+The consequence is that the KV cache becomes a communication dependency.
+A GPU with greater arithmetic throughput cannot remove the serialization
+time of a fixed-rate link. On commodity hardware, host staging may add
+copies; different accelerator generations and memory capacities also
+constrain placement. The middleware studied here therefore addresses
+the cost of coordination and movement between specialized resources.
+It does not claim to optimize heterogeneous GPU placement itself.
+
 \section{Motivation and Contributions}
 \label{sec:contributions}
 
@@ -279,7 +317,12 @@ complete, the credits that allow the sender to continue, and the small
 updates of a running request. If both kinds share one queue, the short
 messages wait behind the long ones, and a message of a few bytes can be
 delayed by milliseconds on a link that could have delivered it in
-microseconds. The question of the thesis is what the split costs, and
+microseconds. Operational experience also shows that link degradation,
+connection failures, incorrect cache transfers and memory-registration
+side effects can undermine serving reliability
+\citep{kokolis2024reliability,vllm27055,vllm50765,mistral2026leak}.
+\Cref{sec:production-failures} distinguishes these failure modes from
+the queueing problem studied here. The question of the thesis is what the split costs, and
 whether treating the two kinds differently reduces that cost on
 commodity hardware: giving each kind its own connection, choosing a route for
 each transfer, compressing the bulk data when the link is busy, and moving it to disk when memory is short. Three research questions

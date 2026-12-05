@@ -42,7 +42,7 @@ def("a02", () => {
   B(s, ["**Prefill:** the model reads the whole prompt and builds a working state, the key-value cache",
     "**Decode:** it generates the answer one token at a time from that cache",
     "The two phases load a GPU in different ways, so serving systems increasingly run them on different machines",
-    "The cache then has to cross a network"]);
+    "The cache then has to cross a network; Splitwise explores different GPU types"]);
   const cx = FX + FW / 2, w = 4.0, x = cx - w / 2;
   T(s, "prompt", x, 1.66, w, 0.34, { fontSize: 17, color: GRAY, align: "center", objectName: "label prompt" });
   arrow(s, cx, 2.02, cx, 2.3);
@@ -268,6 +268,19 @@ def("h24", () => {
     [{ text: "3   Between servers", options: { bold: true } }, "InfiniBand at 400 Gb/s for a port, or Ethernet with RDMA, and the cards write into GPU memory", { text: "Commodity Ethernet with RoCE, and the cache staged through host memory", options: { bold: true } }],
   ], MX, 1.7, CW, [2.6, 5.2, 4.133], { size: 19, rowH: 1.0, name: "three levels of GPU communication" });
   note(s, "NCCL is the library of collective operations that runs over all three levels. The transfer we study is at the third.", { y: 5.55, h: 0.6, size: 18 });
+});
+
+def("h25", () => {
+  const s = newSlide("h25", "Title only", "Heterogeneous computing drives data movement",
+    "The end of easy frequency and energy scaling encouraged specialized processors. CPUs handle control, GPUs supply parallel arithmetic and memory bandwidth, NICs move data, and storage supplies capacity. Each has its own memory or interface. Splitwise extends this idea to inference phases: prefill often benefits from arithmetic throughput while low-batch decode is often memory-bound. Different accelerator generations can serve the phases independently, but the KV cache must cross the boundary. Sources: Hennessy and Patterson, CACM 2019, doi:10.1145/3282307; Horowitz, ISSCC 2014, doi:10.1109/ISSCC.2014.6757323; Patel et al., Splitwise, ISCA 2024, arXiv:2311.18677.");
+  tbl(s, ["Resource", "Strength", "Boundary cost"], [
+    ["CPU", "Control and irregular work", "Scheduling and host copies"],
+    ["GPU", "Parallel arithmetic, memory bandwidth", "Device memory and cache state"],
+    ["NIC", "Transfer and protocol offload", "Registration and queueing"],
+    ["NVMe", "Capacity", "I/O and retrieval latency"]
+  ], MX, 1.55, CW, [2.0,4.6,5.333], {size:19,rowH:0.65,name:"heterogeneous resources"});
+  T(s,"Prefill and decode can use different hardware; the KV cache connects them.",MX,5.15,CW,0.75,{fontSize:23,bold:true,color:NAVY});
+  note(s,"Hennessy & Patterson (2019); Horowitz (2014); Patel et al., Splitwise (ISCA 2024).");
 });
 
 def("h06", () => {

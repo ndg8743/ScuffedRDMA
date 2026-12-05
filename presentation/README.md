@@ -8,7 +8,7 @@ Commodity Ethernet" (Nathan Gopee, SUNY New Paltz, December 2026), with everythi
 | `thesis-defense.pptx` | The deck: 185 slides in the existing version 13 binary, 16:9, speaker notes on every slide, 18 looping animations |
 | `thesis-defense-handout.pdf` | The same slides as a tagged PDF, with a still frame in place of every animation |
 
-The checked-in binary is version 13, built on December 4, 2026. The revised source adds a recorded remote benchmark slide before Findings (186 slides after rebuilding); the existing PowerPoint and PDF handout are stale until the build/export steps below are run. The run provenance is in ../thesis/RESULTS-PROVENANCE.md. It follows the clean copy of thesis draft 17 on the
+The checked-in binary is version 13, built on December 4, 2026. The revised source adds a recorded remote benchmark slide before Findings, a heterogeneous-computing history slide (h25), and two production-evidence slides (p22 and p23) (189 slides after rebuilding, including heterogeneous computing and two production-evidence slides); the existing PowerPoint and PDF handout are stale until the build/export steps below are run. The run provenance is in ../thesis/RESULTS-PROVENANCE.md. It follows the clean copy of thesis draft 17 on the
 branch `thesis-v17-draft`.
 
 Version 13 changes four things.
@@ -80,7 +80,7 @@ between slides.
 
 Read in full, the speaker notes take about 82 minutes at 130 words a minute. Without parts I and IV, the 20
 slides with proofs and details (listed above), the five completion signals (79), the NUMA details (89 to 92),
-the rule tree (104, 105), the storage tier (124, 125) and the related work (173, 174), about 59 minutes remain. Recommended defense route (version 13 slide numbers; keep the full deck for questions): skip 7–17, 26, 33, 48–61, 68, 70, 75, 76, 79, 81, 85, 89–92, 100, 103–105, 109, 120, 122, 124–126, 130, 137, 145, 153, 173–174. Keep slides 148–172 and 176–178 in the revised source (the related-work slides move to 174–175). This is a notes-only estimate; allow additional time for animations and questions. `node tools/deck/words.js` prints both figures and the
+the rule tree (104, 105), the storage tier (124, 125) and the related work (173, 174), about 59 minutes remain. Recommended defense route (version 13 slide numbers; keep the full deck for questions): skip 7–17, 26, 33, 48–61, 68, 70, 75, 76, 79, 81, 85, 89–92, 100, 103–105, 109, 120, 122, 124–126, 130, 137, 145, 153, 173–174. Use the stable slide IDs in tools/deck/words.js for the shorter path; retain p22 and p23, and explain the heterogeneous hardware motivation in the opening. Slide numbers below refer to version 13 until the rebuild is verified. This is a notes-only estimate; allow additional time for animations and questions. `node tools/deck/words.js` prints both figures and the
 length of each part. A paragraph of the notes that starts with "For questions:" is kept for a question from
 the audience and is not counted (slides 16, 84, 112 and 113 have one).
 

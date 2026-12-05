@@ -142,6 +142,30 @@ def("p11", () => {
   ], MX, 1.7, CW, [0.8, 3.0, 8.133], { size: 19, rowH: 0.74, name: "five gaps" });
 });
 
+def("p22", () => {
+  const s = newSlide("p22", "Title only", "What goes wrong in production",
+    "Kokolis et al. report 50 to 75 percent bandwidth loss during Meta RSC-1 bring-up, a training-cluster example rather than inference. Their adaptive routing mitigates fabric faults and contention; two queues on a single cable cannot do that. In vLLM issue 27055, the reporter observed incorrect output and missing KV tensors with NIXL libfabric, without an obvious server error. Issue 50765 reports a failed handshake with prefill TP2 and decode TP4. Mistral AI traced host-memory growth to UCX hooks and registration-cache cleanup. These are documented cases, not our measurements or claims that our system repairs those bugs. Sources: arXiv:2410.21680v1, section IV-B; github.com/vllm-project/vllm/issues/27055; github.com/vllm-project/vllm/issues/50765; mistral.ai/news/debugging-memory-leak-in-vllm.");
+  tbl(s,["Documented case","Operational consequence","Evidence"],
+    [["Meta RSC-1 link degradation","50-75% bandwidth loss during bring-up","Kokolis et al. (2024)"],
+     ["Missing KV transfer","Incorrect output without obvious server error","vLLM #27055 (2025)"],
+     ["Asymmetric TP handshake","Cache path cannot start","vLLM #50765 (2026)"],
+     ["UCX memory registration","Host memory grows during serving","Mistral AI (2026)"]],
+    MX,1.55,CW,[4.0,5.3,2.633],{size:18,rowH:0.73,name:"production cases"});
+  note(s,"Training-cluster evidence and inference issue reports; not our experimental results.",{y:5.7,h:0.45});
+});
+
+def("p23", () => {
+  const s = newSlide("p23", "Title only", "Why these failures matter to our design",
+    "DistServe evaluates goodput subject to time-to-first-token and subsequent-token latency objectives. A bulk cache can delay a request, while shared resources can interfere with ongoing decode. Our tests must measure latency distributions, verify completions and transferred bytes, record configuration and distinguish resource lifetime from steady-state transfer time. Queue isolation cannot repair a physical link or upstream registration bug. Sources: Zhong et al., DistServe, OSDI 2024, arXiv:2401.09670; Kokolis et al., arXiv:2410.21680v1; vLLM issues 27055 and 50765; Mistral AI engineering report.");
+  tbl(s,["Failure mode","Design or measurement response"],
+    [["Urgent traffic behind bulk","Separate queues; compare loaded tail latency (E3/E4)"],
+     ["Missing or incorrect bytes","Check completion status and data integrity"],
+     ["Heterogeneous endpoint setup","Record provider, hardware and configuration"],
+     ["Transfer on request path","Separate transfer cost from first-token latency (E8)"]],
+    MX,1.55,CW,[4.3,7.633],{size:19,rowH:0.73,name:"failure to design mapping"});
+  note(s,"DistServe (OSDI 2024); operational reports on the preceding slide.",{y:5.7,h:0.45});
+});
+
 def("p12", () => {
   const s = newSlide("p12", "Statement", "The gap",
     "This is the gap that the thesis addresses. Our contribution is the classification and scheduling of mixed traffic, and we do not propose a faster bulk path.");
