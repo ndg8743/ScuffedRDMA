@@ -1,91 +1,308 @@
 name: Build thesis and defense
+
+# Builds the thesis PDF (LuaLaTeX, tagged PDF/UA-2), the defense deck and its
+# PDF handout, runs the tests and the provenance report, and on main commits
+# the documents that were built. The thesis and the deck are separate jobs, so
+# a failure in one does not hide the state of the other.
+#
+# A branch named ci/<anything> runs every job except the publish step. Use it
+# to try a change before it goes to main.
+
 on:
   push:
-    branches: [main, thesis-v17-draft]
+    branches: [main, 'ci/**']
     paths:
+      - 'thesis/**'
+      - 'presentation/**'
+      - 'benchmarks/**'
+      - 'middleware/**'
+      - 'tests/**'
+      - 'pytest.ini'
       - '.github/workflows/build-thesis-defense.yml'
+      - '!thesis/thesis.pdf'
+      - '!presentation/thesis-defense.pptx'
+      - '!presentation/thesis-defense-handout.pdf'
   workflow_dispatch:
+
 permissions:
-  contents: write
+  contents: read
+
 concurrency:
   group: thesis-defense-${{ github.ref }}
   cancel-in-progress: true
+
+# An explicit bash shell runs with -e and -o pipefail, so a failing command
+# in front of "| tee" fails the step.
+defaults:
+  run:
+    shell: bash
+
 jobs:
-  build:
-    if: github.ref == 'refs/heads/main' || github.ref == 'refs/heads/thesis-v17-draft'
+  # ---------------------------------------------------------------------
+  checks:
+    name: Tests and results provenance
     runs-on: ubuntu-latest
-    timeout-minutes: 45
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
-      - name: Build tagged thesis with LuaLaTeX
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Install test dependencies
+        run: python3 -m pip install --quiet pytest numpy
+      - name: Test suite
+        run: python3 -m pytest -q
+      - name: Generated results files are current
+        run: |
+          mkdir -p out
+          python3 thesis/tools/results.py --status | tee out/results-status.txt
+          if grep -q 'figures/gen is not what the program writes now' out/results-status.txt; then
+            echo '::error title=Generated files::thesis/figures/gen differs from what thesis/tools/results.py writes. Run the program and commit its output.'
+            exit 1
+          fi
+      - name: Results provenance guard (reported, not bypassed)
+        # --check exits with 1 while a table, figure or sentence of the thesis
+        # holds an analytical estimate in place of a recorded run. That is the
+        # documented state of the transport experiments, so the result is
+        # reported on the run page and does not stop the document builds. The
+        # tool is not changed to make this step pass.
+        run: |
+          set +e
+          python3 thesis/tools/results.py --check > out/results-check.txt
+          code=$?
+          set -e
+          {
+            echo '### Results provenance'
+            if [ "$code" -eq 0 ]; then
+              echo 'Every value of the results chapter comes from a recorded run.'
+            else
+              echo 'The guard `thesis/tools/results.py --check` exits with 1: analytical estimates stand in for runs that are not recorded.'
+              echo
+              echo '```'
+              sed -n '/^Expected values/,$p' out/results-check.txt
+              echo '```'
+            fi
+          } >> "$GITHUB_STEP_SUMMARY"
+          if [ "$code" -ne 0 ]; then
+            echo '::warning title=Results provenance::Analytical estimates stand in for unrecorded runs (see the job summary and thesis/RESULTS-PROVENANCE.md).'
+          fi
+      - name: No obsolete results wording in the sources
+        run: python3 thesis/tools/wording.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: checks
+          path: out/
+          if-no-files-found: ignore
+
+  # ---------------------------------------------------------------------
+  thesis:
+    name: Thesis (TeX Live 2026)
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build the tagged thesis with LuaLaTeX
         uses: xu-cheng/latex-action@v4
         with:
           root_file: thesis.tex
           working_directory: thesis
           latexmk_use_lualatex: true
           args: -file-line-error -halt-on-error -interaction=nonstopmode
+      - name: Check the PDF and the log
+        if: always()
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq poppler-utils > /dev/null
+          python3 thesis/tools/checkbuild.py thesis | tee thesis/build-report.txt
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: thesis
+          path: |
+            thesis/thesis.pdf
+            thesis/thesis.log
+            thesis/thesis.blg
+            thesis/build-report.txt
+          if-no-files-found: warn
+
+  # ---------------------------------------------------------------------
+  # The same sources on the other LaTeX releases the headings are written
+  # for (thesis-macros.tex). These builds do not publish anything and do not
+  # fail the run: they report whether the thesis still compiles there.
+  thesis-compat:
+    name: Thesis (${{ matrix.name }})
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    continue-on-error: true
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: TeX Live 2025
+            kind: action
+            texlive: '2025'
+            artifact: thesis-texlive-2025
+          - name: newest weekly TeX Live image
+            kind: container
+            artifact: thesis-texlive-weekly
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build with the TeX Live of the matrix entry
+        if: matrix.kind == 'action'
+        uses: xu-cheng/latex-action@v4
+        with:
+          root_file: thesis.tex
+          working_directory: thesis
+          texlive_version: ${{ matrix.texlive }}
+          latexmk_use_lualatex: true
+          args: -file-line-error -halt-on-error -interaction=nonstopmode
+      - name: Build in the weekly image of the Island of TeX
+        if: matrix.kind == 'container'
+        run: |
+          docker run --rm -v "$PWD/thesis:/work" -w /work texlive/texlive:latest \
+            latexmk -lualatex -file-line-error -halt-on-error -interaction=nonstopmode thesis.tex
+      - name: Check the PDF and the log
+        if: always()
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq poppler-utils > /dev/null
+          python3 thesis/tools/checkbuild.py thesis | tee thesis/build-report.txt
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: ${{ matrix.artifact }}
+          path: |
+            thesis/thesis.pdf
+            thesis/thesis.log
+            thesis/thesis.blg
+            thesis/build-report.txt
+          if-no-files-found: warn
+
+  # ---------------------------------------------------------------------
+  deck:
+    name: Defense deck and handout
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
-      - name: Install PDF export tools and matching presentation fonts
+      - name: Install LibreOffice, the PDF tools and the fonts the deck is measured with
         run: |
-          sudo apt-get update
-          sudo apt-get install -y libreoffice-impress fonts-crosextra-carlito fonts-crosextra-caladea poppler-utils
-      - name: Build animated and static PowerPoint decks
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq libreoffice-impress fonts-crosextra-carlito fonts-crosextra-caladea fonts-dejavu-core poppler-utils > /dev/null
+      - name: Build the animated deck
         working-directory: presentation/tools/deck
         run: |
+          mkdir -p ../../out
           npm ci
           node build.js ../../out/deck_raw.pptx
           python3 ../post.py ../../out/deck_raw.pptx ../../out/deck.pptx theme.json
           python3 ../check2.py ../../out/deck.pptx | tee ../../out/deck-check.txt
           node words.js | tee ../../out/deck-timing.txt
+      - name: Build the static deck and export the PDF handout
+        working-directory: presentation/tools/deck
+        run: |
           DECK_STATIC=1 node build.js ../../out/static_raw.pptx
           python3 ../post.py ../../out/static_raw.pptx ../../out/static.pptx theme.json
-      - name: Export the PDF handout and validate files
+          cd ../../out
+          libreoffice -env:UserInstallation=file:///tmp/thesis-lo-profile --headless \
+            --convert-to 'pdf:impress_pdf_Export:{"UseTaggedPDF":{"type":"boolean","value":"true"}}' \
+            --outdir . static.pptx
+          test -s static.pdf
+      - name: Validate the deck, its animations and the handout
+        run: python3 presentation/tools/validate.py presentation/out/deck.pptx presentation/out/static.pptx presentation/out/static.pdf | tee presentation/out/deck-validation.txt
+      - name: Name the files as they are published
         run: |
-          libreoffice -env:UserInstallation=file:///tmp/thesis-lo-profile --headless --convert-to 'pdf:impress_pdf_Export:{"UseTaggedPDF":{"type":"boolean","value":"true"}}' --outdir presentation/out presentation/out/static.pptx
-          test -s thesis/thesis.pdf
-          test -s presentation/out/deck.pptx
-          test -s presentation/out/static.pdf
-          pdftotext thesis/thesis.pdf presentation/out/thesis-text.txt
-          if grep -iqE 'predicted[[:space:]]+results' presentation/out/thesis-text.txt; then echo 'Obsolete results caption'; exit 1; fi
-          pdfinfo thesis/thesis.pdf
-          pdfinfo presentation/out/static.pdf
-          python3 - <<'PY'
-          from pathlib import Path
-          from zipfile import ZipFile
-          import re
-          with ZipFile('presentation/out/deck.pptx') as z:
-              assert z.testzip() is None
-              for name in z.namelist():
-                  if name.startswith(('ppt/slides/', 'ppt/notesSlides/')) and name.endswith('.xml'):
-                      assert b'predicted results' not in z.read(name).lower(), name
-              slides = [n for n in z.namelist() if re.fullmatch(r'ppt/slides/slide\d+\.xml', n)]
-              gifs = [n for n in z.namelist() if n.startswith('ppt/media/') and n.endswith('.gif')]
-              print(f'{len(slides)} slides; {len(gifs)} embedded GIF files')
-              assert len(slides) == 189, 'unexpected slide count'
-              assert len(gifs) >= 18, 'missing animated media'
-          PY
-          cp presentation/out/deck.pptx presentation/thesis-defense.pptx
-          cp presentation/out/static.pdf presentation/thesis-defense-handout.pdf
-      - name: Upload compiled documents and checks
-        uses: actions/upload-artifact@v4
+          cp presentation/out/deck.pptx presentation/out/thesis-defense.pptx
+          cp presentation/out/static.pdf presentation/out/thesis-defense-handout.pdf
+      - uses: actions/upload-artifact@v4
+        if: always()
         with:
-          name: thesis-defense-compiled
+          name: deck
           path: |
-            thesis/thesis.pdf
-            presentation/thesis-defense.pptx
-            presentation/thesis-defense-handout.pdf
+            presentation/out/thesis-defense.pptx
+            presentation/out/thesis-defense-handout.pdf
             presentation/out/deck-check.txt
             presentation/out/deck-timing.txt
-      - name: Publish compiled documents to branch
+            presentation/out/deck-validation.txt
+          if-no-files-found: warn
+
+  # ---------------------------------------------------------------------
+  publish:
+    name: Commit the built documents to main
+    needs: [checks, thesis, deck]
+    # Runs when at least one document was built. A document whose job failed
+    # keeps the copy that is already in the repository.
+    if: >-
+      always() && github.ref == 'refs/heads/main' &&
+      (needs.thesis.result == 'success' || needs.deck.result == 'success')
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: write
+    steps:
+      # The whole history without file contents, and only the two folders
+      # that are written: enough to ask which commit last changed a path.
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          filter: blob:none
+          sparse-checkout: |
+            thesis
+            presentation
+      - uses: actions/download-artifact@v4
+        if: needs.thesis.result == 'success'
+        with:
+          name: thesis
+          path: artifacts/thesis
+      - uses: actions/download-artifact@v4
+        if: needs.deck.result == 'success'
+        with:
+          name: deck
+          path: artifacts/deck
+      - name: Commit what was built from changed sources
+        env:
+          THESIS: ${{ needs.thesis.result }}
+          DECK: ${{ needs.deck.result }}
         run: |
+          # stale FILE SOURCES...: true when a source changed after the commit
+          # that last wrote the built file. A rebuild of unchanged sources
+          # differs only in time stamps, and the deck has 60 MB, so such a
+          # rebuild is not committed again.
+          stale() {
+            local built src
+            built="$(git log -1 --format=%H -- "$1")"
+            src="$(git log -1 --format=%H -- "${@:2}")"
+            [ -z "$built" ] && return 0
+            [ "$built" != "$src" ] && git merge-base --is-ancestor "$src" "$built" && return 1
+            return 0
+          }
+          if [ "$THESIS" = success ]; then
+            if stale thesis/thesis.pdf thesis ':(exclude)thesis/thesis.pdf'; then
+              cp artifacts/thesis/thesis.pdf thesis/thesis.pdf
+              git add thesis/thesis.pdf
+            else
+              echo 'thesis.pdf in the repository was built from the current sources.'
+            fi
+          fi
+          if [ "$DECK" = success ]; then
+            if stale presentation/thesis-defense.pptx presentation \
+                 ':(exclude)presentation/thesis-defense.pptx' ':(exclude)presentation/thesis-defense-handout.pdf'; then
+              cp artifacts/deck/thesis-defense.pptx presentation/thesis-defense.pptx
+              cp artifacts/deck/thesis-defense-handout.pdf presentation/thesis-defense-handout.pdf
+              git add presentation/thesis-defense.pptx presentation/thesis-defense-handout.pdf
+            else
+              echo 'The deck and the handout in the repository were built from the current sources.'
+            fi
+          fi
+          if git diff --cached --quiet; then
+            echo 'The documents in the repository are current.'
+            exit 0
+          fi
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
-          git add thesis/thesis.pdf presentation/thesis-defense.pptx presentation/thesis-defense-handout.pdf
-          if git diff --cached --quiet; then
-            echo 'Compiled files already current'
-          else
-            git commit -m 'Rebuild thesis PDF, defense PowerPoint and handout'
-            git push origin HEAD:${GITHUB_REF_NAME}
-          fi
+          git commit -m "Rebuild the documents from $(git rev-parse --short HEAD) (thesis: $THESIS, deck: $DECK)"
+          git push origin HEAD:main
