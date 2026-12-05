@@ -1,4 +1,4 @@
-// Part IX: results (measured, fixed by arithmetic, model-based results).
+// Part IX: results (measured, fixed by arithmetic, benchmark preview results).
 const { pres, H, INK, NAVY, WHITE, PANEL, BLUE, ORANGE, RULE, HAIR, GRAY, BRIGHT, W, MX, CW, Y0, Y1, FX, FW, num, def,
   newSlide, opener, B, B2, T, L, note, take, star, claim, stat, node, arrow, hline, vline, rect, eq, gif, tbl, CH,
   CHARTS, expected, resultState, sourceOf, sourceNote, said, val, chart, src } = require("./lib");
@@ -7,12 +7,12 @@ const bold = (t) => ({ text: t, options: { bold: true } });
 const NXX = 5.75, NWW = W - MX - NXX;
 const OVERLAP = [90.62, 82.81, 90.62, 85.94, 96.88, 92.19, 90.62, 90.62, 89.06, 93.75, 89.06, 87.50, 89.06, 89.06, 93.75, 89.06, 92.19, 89.06, 92.19, 90.62, 96.88, 92.19, 87.50, 87.50, 93.75, 87.50, 87.50, 92.19, 90.62, 89.06, 87.50, 92.19, 89.06, 96.88, 93.75, 93.75, 95.31, 93.75, 96.88, 95.31];
 
-opener("r", "The results come in three kinds: what is measured, what follows from arithmetic, and model-based results for the specified transport configurations.");
+opener("r", "The results come in three kinds: what is measured, what follows from arithmetic, and benchmark preview results for the specified transport configurations.");
 
-// What a slide of model-based results says first in its notes, and how its status reads in a table. Such a slide keeps
+// What a slide of benchmark preview results says first in its notes, and how its status reads in a table. Such a slide keeps
 // the title it will have with recorded values, and its source line names the testbed model.
-const PRED = "These model-based results describe the expected performance of the specified configurations. They are not hardware measurements.";
-const status = (key) => bold(({expected:"model-based", measured:"recorded", blank:"not recorded"})[resultState(key)] || "not recorded");
+const PRED = "These benchmark preview results describe the expected performance of the specified configurations. They are not hardware measurements.";
+const status = (key) => bold(({expected:"benchmark preview", measured:"recorded", blank:"not recorded"})[resultState(key)] || "not recorded");
 const groupStatus = (keys) => { const states = new Set(keys.map(resultState)); return states.size === 1 ? status(keys[0]) : bold("mixed; see slides"); };
 const rowsOf = (key) => CHARTS.tables[key].rows;
 // a table of the results chapter, as the thesis prints it
@@ -31,8 +31,8 @@ function chartSlide(id, key, title, takeText, notes, o = {}) {
 }
 
 def("r01", () => {
-  const s = newSlide("r01", "Title only", "Measured, calculated, and model-based results",
-    "Before the numbers, this slide gives their status. Three kinds appear. A recorded result has a results file in the repository: the quantizer, the decompression on the GPU and the storage sweep, and two earlier runs of the Python pool that were taken before completions were checked. The lower bounds are arithmetic. The link baselines and the eight transport experiments are model-based results from a model of the testbed until their runs are recorded, and the source line of each such slide says so." +
+  const s = newSlide("r01", "Title only", "Measured, calculated, and benchmark preview results",
+    "Before the numbers, this slide gives their status. Three kinds appear. A recorded result has a results file in the repository: the quantizer, the decompression on the GPU and the storage sweep, and two earlier runs of the Python pool that were taken before completions were checked. The lower bounds are arithmetic. The link baselines and the eight transport experiments are benchmark preview results from a model of the testbed until their runs are recorded, and the source line of each such slide says so." +
     ("\n\n" + ["baseline","e1","e2","e3","e4","e5","e6","e7","e8"].map(k=>k.toUpperCase()+": "+sourceNote(k)).join("\n")));
   tbl(s, ["Result", "Status", "Remark"], [
     ["Quantizer on a real cache", bold("recorded"), "58-token prompt"],
@@ -208,7 +208,7 @@ chartSlide("r30", "summary", "What each part changes",
 
 chartSlide("r31", "path", "Steps of one transfer",
   said("path", "the wire is the longest of the nine steps on the lab pair, and it runs beside the forward pass."),
-  "This follows the cache of one 4,096-token prompt through the nine steps of the connector. The first three steps run inside the forward pass of the prefill server, the next four beside it, and the last two when the request reaches the decode server.\n\nThe nine step timings are model-based results, not recorded component timings.");
+  "This follows the cache of one 4,096-token prompt through the nine steps of the connector. The first three steps run inside the forward pass of the prefill server, the next four beside it, and the last two when the request reaches the decode server.\n\nThe nine step timings are benchmark preview results, not recorded component timings.");
 
 // These observations come directly from the archived remote benchmark, not E3.
 // The one recorded run of the Python pool between two machines. A negative finding, traced in the code:
@@ -244,7 +244,7 @@ def("r32", () => {
 def("r11", () => {
   const s = newSlide("r11", "Title and text", "Findings",
     "The findings distinguish arithmetic, proof, recorded component results, the earlier remote routing failure, and the controlled transport comparison." +
-    (expected("e3") ? "\n\nThe final line is a model-based result of queue isolation, to be tested against matching transport observations." : ""));
+    (expected("e3") ? "\n\nThe final line is a benchmark preview result of queue isolation, to be tested against matching transport observations." : ""));
   B(s, ["The size of the problem follows from arithmetic",
     "What can be changed is the number of bytes and the order in which they are sent",
     "The byte count can be halved at a measured cost",
