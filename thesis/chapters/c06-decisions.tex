@@ -537,9 +537,9 @@ the hot path at 25 times less hot backlog than a consistent rule would.
 The evidence agrees with this analysis. In the one recorded run on a device the controller made
 1,000 decisions and chose cold every time (\cref{sec:res-loopback}). On a
 synthetic grid of queue lengths the implemented rule chooses hot in 6 percent
-of the cases and the consistent rule in 79 percent, and in a simulation with
+of the cases and the consistent rule in 79 percent, and in a synthetic queueing experiment with
 Poisson arrivals the mean wait was 1.76 ms under the implemented rule and
-0.28 ms under the consistent one. The simulation is synthetic, so its absolute numbers mean little, and only the
+0.28 ms under the consistent one. The queueing experiment uses synthetic arrivals, so its absolute numbers have limited external validity, and only the
 ordering of the two rules is the finding.
 
 \subsection{Two Consistent Repairs}

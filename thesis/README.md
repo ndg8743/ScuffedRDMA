@@ -199,7 +199,7 @@ ten tables and eleven figures of the transport experiments, four new figures
 of results that were already measured, and the numbers that sentences quote,
 into `figures/gen/`. Run it before a build:
 
-    python3 tools/results.py                  # expected values shown, with "simulation results" in the captions
+    python3 tools/results.py                  # expected values shown, with "model-based results" in the captions
     python3 tools/results.py --expected hide  # blank cells and placeholder boxes, as in version 16
     python3 tools/results.py --status         # which run has a results file
 
@@ -217,7 +217,7 @@ expected values are hidden.
 | State | When | What the PDF shows |
 |---|---|---|
 | measured | a results file of the run is under `benchmarks/results/` | the measured values, with the folder of the file in the caption |
-| expected | no file, and expected values are shown | the value of `data/results.json`, with the words "simulation results" at the start of the caption under the table or figure (the lists of tables and figures hold the plain titles); nothing is added to a cell or drawn into a plot |
+| expected | no file, and expected values are shown | the value of `data/results.json`, with the words "model-based results" at the start of the caption under the table or figure (the lists of tables and figures hold the plain titles); nothing is added to a cell or drawn into a plot |
 | blank | no file, and expected values are hidden | an empty cell, a blank in the text, the placeholder box of version 16 |
 
 `tools/results_measured.py` reads the records that the notebooks and
@@ -249,7 +249,7 @@ the predicted ones and take the words out of the caption.
 `figures/gen/written.json` records what the program wrote. The program
 stops before it writes over a file that was changed since, and
 `--overwrite` replaces it. `--status` counts the captions that still say
-"simulation results" and names a file that lost the words while its numbers
+"model-based results" and names a file that lost the words while its numbers
 are unchanged. `FINISHING.md` (sections 1 and 5) lists the files and what to
 type.
 
@@ -273,7 +273,7 @@ the home pair have to be added before their runs.
 
 `python3 tools/results.py --status` says which run has a results file,
 which records were refused and why, how many cells of each table are filled,
-how many tables and figures say simulation results, and whether `figures/gen/` is what the
+how many tables and figures say model-based results, and whether `figures/gen/` is what the
 program writes now. `--check` is the same and exits with 1 while a value of
 the model could still reach `main`. `FINISHING.md` is the list of steps from
 this draft to the copy on `main`.
@@ -360,9 +360,9 @@ made 64 decisions and no switch, and the time of an 8 MiB write (8.31 µs at the
 that the bytes need on the wire, because the record predates the completion check. The figure is drawn from
 the raw record.
 
-**The nine blocks of simulation results are analyzed** (R1 and E1 to E8): each paragraph gives the mechanism, the
+**The nine blocks of model-based results are analyzed** (R1 and E1 to E8): each paragraph gives the mechanism, the
 absolute and the relative difference, the range over the 200 draws, and what a run would decide. They are
-still simulation results and say so. No run was added.
+still model-based results and say so. No run was added.
 
 **"What a Latency Gain Is Worth"** (section 10.2) is new in the conclusion: a person, a service objective, a chain
 of calls and a physical deadline, with one published example for the last.
@@ -374,7 +374,7 @@ at the publisher or at Crossref, and the notes of the two Kokolis entries say th
 undefined reference or citation, a label defined twice, an error line, a missing character, a line more than
 1 pt too wide, or a retired phrase. `tools/wording.py` rejects the retired phrases in the sources. The guard
 `tools/results.py --check` still ends with status 1, as it should: 21 tables and figures and the sentences of
-nine blocks hold simulation results, and no run was recorded.
+nine blocks hold model-based results, and no run was recorded.
 
 **Pages.**
 
@@ -470,7 +470,7 @@ that first names it.
 The text is written as the finished thesis would read. It has no outline
 section, no section on withdrawn results or corrections, and no paragraph
 that tells the reader what is missing. Since December 4, 2026 the text also
-carries no working notes: a value that no run gave is a simulation result of the
+carries no working notes: a value that no run gave is a model-based result of the
 model and its table or figure says so in the caption, a fact that a note stated is a
 sentence, and the tasks are in `OPEN.md`. Four notes with a star remain, the
 placeholders of the front matter. **Nothing else in the PDF uses the
@@ -590,7 +590,7 @@ server is a record that `OPEN.md` (section 5.6) waits for.
   them if the pages are needed.
 - `\shownotesfalse` in `thesis-macros.tex` hides the star notes, of which
   only the four placeholders of the front matter are left. The captions of
-  simulation results do not depend on it.
+  model-based results do not depend on it.
 - `python3 tools/results.py --expected hide` rebuilds `figures/gen/` without
   expected values (see "Version 17").
 - `pdfstandard = ua-1, pdfversion = 1.7` in `thesis.tex`, if a checker only
