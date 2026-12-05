@@ -5,46 +5,40 @@ Commodity Ethernet" (Nathan Gopee, SUNY New Paltz, December 2026), with everythi
 
 | File | What it is |
 |---|---|
-| `thesis-defense.pptx` | The deck: 194 slides, 16:9, speaker notes on every slide, 18 looping animations |
+| `thesis-defense.pptx` | The deck: 199 slides (192 and 7 of references), 16:9, speaker notes on every slide, 18 looping animations |
 | `thesis-defense-handout.pdf` | The same slides as a tagged PDF, with a still frame in place of every animation |
 
-Both files are version 14. The workflow `.github/workflows/build-thesis-defense.yml` builds them from the sources
+Both files are version 15. The workflow `.github/workflows/build-thesis-defense.yml` builds them from the sources
 in this folder and commits them after a push to `main`, so a binary in this folder is the one its sources give.
 Where each result on the slides comes from is in `../thesis/RESULTS-PROVENANCE.md`.
 
 A slide is named by its id (`h26`, `p22`). The id is the first argument of `def` in `tools/deck/d*.js` and stays
-the same when slides are added or moved. Slide numbers in this file are those of version 14, and
+the same when slides are added or moved. Slide numbers in this file are those of version 15, and
 `node tools/deck/words.js --route` prints the number of every id.
 
-## Version 14
+## Version 15
 
-Version 14 follows the engineering pass on the thesis of December 4, 2026.
+Version 15 follows the author's review of version 14 on December 4, 2026.
 
-- **Why hardware became specialized** is an argument in part I. "When speed stopped being free" (h26, slide 15)
-  explains Moore's law, Dennard's scaling rule, the memory wall and the end of frequency scaling. "A server is a
-  set of specialized devices" (h25, 18) gives the role of the processor, the GPU, the network card, the DPU, host
-  memory, GPU memory and NVMe storage. "Three ways to divide work, and a fourth" (h27, 19) sets split inference
-  beside the vector supercomputer, MPI, and MapReduce with Hadoop.
-- **Evidence from production** has three slides in part III. "Evidence from two training clusters" (p22, 46)
-  gives the study of Kokolis et al., which appeared as a preprint in 2024 and at HPCA in 2025 and is one study.
-  "Reports from the serving stack" (p24, 47) lists five reports with what failed and the cause as far as it is
-  documented. "What this work does about them" (p23, 48) says that this work repairs none of them and avoids one
-  by its construction.
-- **The recorded remote run** (r32, 178) is shown as a negative finding: every write went to the cold queue, the
-  controller did not switch, and the time of a write was taken before the transfer was complete.
-- **"What a latency gain is worth"** (z21, 186) says what lower latency changes for a person, for a service
-  objective, for a chain of calls and for a physical deadline.
-- **The cost of the hardware** has two slides: "What the home pair cost" (e40, 137) and "What similar systems
-  cost" (e44, 138). See "The cost comparison" below.
-- **The hardware slide** (e02, 135) gives the memory as recorded: 64 GB DDR5 ECC, 256 GB DDR4, 192 GB DDR5 and
-  128 GB DDR4 ECC for servers 1 to 4.
-- **The defense route** is defined by slide id in `tools/deck/route.js`. See "The talk".
-- **Wording.** No slide says "predicted". A value that no run gave is a simulation result of the model and is
-  labeled so on its slide, and "Measured, calculated, and estimated results" (r01, 156) gives the status of
-  every result. `../thesis/tools/wording.py` rejects the retired phrases in the sources of the deck.
-- **Checks.** `tools/validate.py` is new. It opens the built files and checks that every relationship of a slide
-  resolves, that every slide has notes, the frames and the loop flag of each animation, and that the handout has
-  one tagged page for each slide.
+- **A results slide carries no label.** The line above the title of a slide of simulation results is gone, and
+  so is the word that started the sentence under its chart. What the numbers are stands in the source line at the
+  foot of the slide ("Source: simulation of the testbed (thesis, Chapter 8)."), in the status table of slide r01
+  (154), and in the notes.
+- **Sources have one form and one place.** `src()` in `tools/deck/lib.js` writes "Source: Author (Year)." or
+  "Sources: A (Year); B (Year)." in gray at the foot of the slide. A source of the thesis is named by its key in
+  `thesis/refs.bib` (`"@kokolis2025reliability"`), so a slide and the thesis cite it alike; a record of this work
+  or a page of a vendor is written out. The seven slides after "Questions" (z31 to z37) list every such source
+  in full. `note()` is for remarks only: conditions, symbols, limits.
+- **Evidence from operation is one slide**, "What goes wrong in operation" (p22, 46): training clusters at
+  scale, split serving with vLLM and NIXL, and the UCX library, each at a high level with what it means for a
+  measurement. The slide names no single report; the thesis lists them with their references (Table 3.3). The
+  slides p23 and p24 of version 14 are gone.
+- **The home pair** (e21, 137) shows the inside of server 4 with its two Tesla V100 cards in a photograph of
+  December 2026, beside the two towers of January. The picture is `assets/photos/sources/server4-inside.jpg`.
+- **Server 3** has the board that replaced the one of January 2026: Gigabyte B850 AI TOP (e02, 133).
+- **Tables carry the body font in every cell.** A program that does not apply the theme font to tables (Google
+  Slides) set them in Arial, which is wider, so rows grew over the lines under them. Remarks under a table have
+  more room, and the source line has a fixed place.
 
 ## The talk
 
@@ -53,23 +47,23 @@ Version 14 follows the engineering pass on the thesis of December 4, 2026.
 | Opening | 1 to 6 | 6 of 6 |
 | I. The moving bottleneck | 7 to 20 | 6 of 14 |
 | II. A language model and its cache | 21 to 31 | 10 of 11 |
-| III. The problem | 32 to 53 | 20 of 22 |
-| IV. RDMA at a low level | 54 to 67 | 1 of 14 |
-| V. The middleware | 68 to 99 | 15 of 32 |
-| VI. Decisions per transfer | 100 to 115 | 11 of 16 |
-| VII. Compression and storage | 116 to 132 | 8 of 17 |
-| VIII. Testbed and method | 133 to 154 | 12 of 22 |
-| IX. Results | 155 to 179 | 16 of 25 |
-| X. Conclusions | 180 to 194 | 12 of 15 |
+| III. The problem | 32 to 51 | 18 of 20 |
+| IV. RDMA at a low level | 52 to 65 | 1 of 14 |
+| V. The middleware | 66 to 97 | 15 of 32 |
+| VI. Decisions per transfer | 98 to 113 | 11 of 16 |
+| VII. Compression and storage | 114 to 130 | 8 of 17 |
+| VIII. Testbed and method | 131 to 152 | 12 of 22 |
+| IX. Results | 153 to 177 | 16 of 25 |
+| X. Conclusions, with the references | 178 to 199 | 12 of 22 |
 
 Every part is linked from the Outline (slide 6) and from the footer of each slide. The deck has no other links
 between slides.
 
-Read in full, the speaker notes take about 95 minutes at 130 words a minute (12,414 words). The deck is kept
+Read in full, the speaker notes take about 95 minutes at 130 words a minute (12,409 words). The deck is kept
 whole so that a proof or a detail is at hand when the committee asks for it.
 
-The defense route is the deck without the slides listed in `SKIP` in `tools/deck/route.js`: 117 slides, 7,376
-spoken words, about 57 minutes. It keeps one line of argument and leaves out
+The defense route is the deck without the slides listed in `SKIP` in `tools/deck/route.js` and without the
+references: 115 slides, 7,086 spoken words, about 55 minutes. It keeps one line of argument and leaves out
 
 - in part I, the dated milestones (h02 to h05), Amdahl's law and its example (h21, h22), and the two slides on
   GPUs (h23, h24);
@@ -81,8 +75,8 @@ spoken words, about 57 minutes. It keeps one line of argument and leaves out
 - in part VII, the comparison with TurboQuant (c22, c23), the construction of the rotation (c03, c21, c05), and
   the batching of the storage tier (c10);
 - in part VIII, the firmware work on server 4 (e21 to e27) except its summary (e20);
-- in part IX, the estimates that the main line does not need (r20, r24, r22, r25 to r28, r31);
-- in part X, related work (z01, z02) and the further future work (z09);
+- in part IX, the simulation results that the main line does not need (r20, r24, r22, r25 to r28, r31);
+- in part X, related work (z01, z02), the further future work (z09) and the references (z31 to z37);
 - the 20 slides with proofs and details (k31, p31, n21, n22, m51 to m56, d21 to d23, c31 to c33, e41 to e43,
   r41), each of which stands right after the slide it belongs to.
 
@@ -93,8 +87,8 @@ lengths.
 
 The minutes count the notes only. A paragraph of the notes that starts with "For questions:" is kept for a
 question from the audience, and one that starts with "Sources:" names the sources of the slide; neither is
-counted. Animations and questions take time on top, so 57 minutes of notes leave little room in an hour. To
-shorten the route, add ids to `SKIP`: the two cost slides (e40, e44) are 1.7 minutes together.
+counted. Animations and questions take time on top of the 55 minutes of notes. To shorten the route, add ids
+to `SKIP`: the two cost slides (e40, e44) are 1.7 minutes together.
 
 ## The cost comparison (slides e40 and e44)
 
@@ -130,16 +124,16 @@ legend that says what stands for what, and each is marked as an illustration und
 | 11 (h22) | one hole, ten workers, one or ten shovels | Amdahl's law (10, h21) |
 | 27 (k21) | a bank statement: a new line changes no earlier balance | Proposition 2.1 (28, k06) |
 | 42 (p21) | a post office: one letter behind customers with forty parcels | the three waits of the queueing model (43, p09) |
-| 79 (m21) | eight parcel lockers, a courier with one token for each | Propositions 5.1 to 5.4 (80, m09) |
-| 94 (m31) | two sorting halls and one corridor | the NUMA slides (95 to 99, m32 to m36) |
-| 122 (c21) | a stick along a wall of a room, turned onto the diagonal | the rotation and Lemmas 6.7 and 6.8 (123 and 124, c04 and c05) |
+| 77 (m21) | eight parcel lockers, a courier with one token for each | Propositions 5.1 to 5.4 (78, m09) |
+| 92 (m31) | two sorting halls and one corridor | the NUMA slides (93 to 97, m32 to m36) |
+| 120 (c21) | a stick along a wall of a room, turned onto the diagonal | the rotation and Lemmas 6.7 and 6.8 (121 and 122, c04 and c05) |
 
-## TurboQuant and ours (slides 118 and 119, c22 and c23)
+## TurboQuant and ours (slides 116 and 117, c22 and c23)
 
 The two slides have the same three panels at the same places (rotate, round, signs of the error), so that going
-from 118 to 119 shows what differs.
+from 116 to 117 shows what differs.
 
-| Step | TurboQuant, as on slide 118 | Ours, as on slide 119 |
+| Step | TurboQuant, as on slide 116 | Ours, as on slide 117 |
 |---|---|---|
 | Rotate | a random rotation matrix (64 by 64 numbers for a vector of 64 coordinates) | a diagonal of 64 random signs, then a Hadamard matrix |
 | Round | in polar coordinates: two coordinates become a radius and an angle, the radii are paired again until one is left, and the angles are rounded on a fixed grid | each coordinate to one of eight fixed levels (3 bits), and the length of the vector stored once |
@@ -150,14 +144,14 @@ What the slides rest on, each read at the source on November 27, 2026:
 - The Google Research post "TurboQuant: Redefining AI efficiency with extreme compression" (March 24, 2026)
   presents TurboQuant in two stages: a random rotation followed by "the PolarQuant method", and one bit of QJL
   for the remaining error. It describes PolarQuant as the conversion to polar coordinates by pairs, repeated on
-  the radii until one radius and a set of angles remain. Slide 118 follows this post.
+  the radii until one radius and a set of angles remain. Slide 116 follows this post.
 - The TurboQuant paper (Zandieh, Daliri, Hadian and Mirrokni, arXiv 2504.19874, version 1): Algorithm 1 draws a
   rotation matrix from the QR decomposition of a matrix of normal entries and rounds each rotated coordinate to
   the nearest of 2^b levels of a codebook of the Lloyd and Max kind; Algorithm 2 runs it at b - 1 bits and adds
   the signs of a Gaussian projection of the residual, one per coordinate, and the length of the residual. Its
   algorithms use no polar coordinates and no Hadamard matrix, and PolarQuant appears in it as a method it is
-  compared with. This is why the note on slide 118 says that in the paper the second step rounds each
-  coordinate, and why slide 119 says "as here".
+  compared with. This is why the note on slide 116 says that in the paper the second step rounds each
+  coordinate, and why slide 117 says "as here".
 - The PolarQuant paper (Han, Kacham, Karbasi, Mirrokni and Zandieh, arXiv 2502.02617, version 1): the recursive
   polar transformation, d - 1 angles and one radius for d coordinates, a fixed codebook because the distribution
   of the angles is known after the random preconditioning, so that no scale and zero point are stored for a
@@ -166,7 +160,7 @@ What the slides rest on, each read at the source on November 27, 2026:
   coordinates, 3 bits, 256 signs, seed 42).
 
 The pictures are computed, with one synthetic vector of 64 coordinates that has three large channels. For
-slide 119 the vector goes through the module of this repository. For slide 118 `tools/quant_figures.py` contains
+slide 117 the vector goes through the module of this repository. For slide 116 `tools/quant_figures.py` contains
 our reading of the published steps (the rotation matrix, the polar transformation with 16 sectors for an angle
 of the first level and 2 bits above, and the signs); it was written for the picture and is not the authors'
 code. Two seeds were chosen for the look of the pictures and for nothing else, and the script says how: the
@@ -174,35 +168,35 @@ first two rotated coordinates sit clear of a grid line, and the largest coordina
 the same in both pictures (0.26 and 0.25), so that the pictures suggest no difference in quality. The slides
 compare how the steps are built. They compare no quality, and the thesis ran no such comparison.
 
-## From GPU memory to the network card (slides 89 to 92: m41, m42, m56, m43)
+## From GPU memory to the network card (slides 87 to 90: m41, m42, m56, m43)
 
 Until version 11 the deck said in words that the cache is staged through host memory and showed RDMA between
 two hosts (n02). No picture showed where the GPU is on that path. Three slides before the slide on the cost of
-staging (m14, 93) do that now, and one slide with the detail stands between them.
+staging (m14, 91) do that now, and one slide with the detail stands between them.
 
 | Slide | What it shows |
 |---|---|
-| 89 (m41) | One server: the processor and host memory above the PCI Express bus, the GPU and the network card below it. A GPU has no network port, so the bytes leave through the card |
-| 90 (m42) | The two routes side by side: through host memory, which every transfer measured here takes, and GPUDirect RDMA, where the card reads GPU memory over PCI Express and which this testbed does not offer |
-| 92 (m43) | The route of one layer in our code, in six steps from the GPU of the prefill server to the GPU of the decode server. Four steps are copies that a processor makes, and two are the one RDMA write |
-| 91 (m56) | Detail, after slide 90: the five types of communication between servers from the survey, and the type of this work, which is the first |
+| 87 (m41) | One server: the processor and host memory above the PCI Express bus, the GPU and the network card below it. A GPU has no network port, so the bytes leave through the card |
+| 88 (m42) | The two routes side by side: through host memory, which every transfer measured here takes, and GPUDirect RDMA, where the card reads GPU memory over PCI Express and which this testbed does not offer |
+| 90 (m43) | The route of one layer in our code, in six steps from the GPU of the prefill server to the GPU of the decode server. Four steps are copies that a processor makes, and two are the one RDMA write |
+| 89 (m56) | Detail, after slide 88: the five types of communication between servers from the survey, and the type of this work, which is the first |
 
 What the slides rest on:
 
 - The survey by Unat, Turimbetov, Issa, Sağbili, Vella, De Sensi and Ismayilov, "The Landscape of GPU-Centric
   Communication" (arXiv 2409.09874, version 2, September 23, 2024), read on November 28, 2026. Its Table 2
   sorts communication between nodes into five types: by the data path to the network card, by who registers
-  and constructs the messages, and by who triggers a transfer. Slide 91 gives these three columns and the
+  and constructs the messages, and by who triggers a transfer. Slide 89 gives these three columns and the
   examples, and leaves out the column on the API. Section 3.2.1 describes the step from type 1 to type 2 (the
   GPU and the card share one pinned region), section 3.2.3 describes GPUDirect RDMA (GPU memory is exposed
   through a base address register of PCI Express, and the card reads and writes it without a pass through the
   host), and section 3.5.3 says that in type 3 the processor still registers the GPU memory with the card and
-  starts the transfers. "direct, with type 3" on slide 91 stands for "Depends on 3" in the table: the survey
+  starts the transfers. "direct, with type 3" on slide 89 stands for "Depends on 3" in the table: the survey
   notes that without RDMA the data path involves host memory even when the GPU controls the transfer.
 - Chapter 7 of the thesis for what GPUDirect RDMA needs and for why no server of the testbed offers it
   (consumer cards on servers 1 to 3, the kernel module on server 4), with the NVIDIA documentation that the
-  thesis cites there (`gpudirect`, read on November 23, 2026). Slide 147 (e27) has the state on server 4.
-- The code of this repository for slide 92. `save_kv_layer` in `middleware/vllm_plugin/core.py` gathers the
+  thesis cites there (`gpudirect`, read on November 23, 2026). Slide 145 (e27) has the state on server 4.
+- The code of this repository for slide 90. `save_kv_layer` in `middleware/vllm_plugin/core.py` gathers the
   blocks on the GPU (`take_blocks` in `kv_layout.py`), and `encode_kv` in `kv_codec.py` copies them to host
   memory and packs one byte string for the layer. The blob channel in `middleware/fabric/pool.py` copies each
   chunk into a staging slot of the registered region and sends it with one RDMA write into a receive slot of
@@ -210,16 +204,16 @@ What the slides rest on:
   table on the GPU. A step on the slide can be more than one copy in the code: step 1 is the gather on the
   GPU, the copy to host memory and the packing.
 
-The slides give no numbers. Slide 93 has the model of the cost, and experiment E7 times the real copies. The
-server pictures of slides 89 and 90 are drawn by `serverHw` in `tools/deck/d4_middleware.js`.
+The slides give no numbers. Slide 91 has the model of the cost, and experiment E7 times the real copies. The
+server pictures of slides 87 and 88 are drawn by `serverHw` in `tools/deck/d4_middleware.js`.
 
 ## Still open in the deck
 
 - The third committee member is not on the title slide, which lists the confirmed names only. The name and the
   department are the author's to add (slide a01 in `tools/deck/d1_front.js`), together with the approval page of
   the thesis.
-- The transport results (the link baselines and E1 to E8) are simulation results of a model and are labeled so
-  on each slide. A slide becomes a measured one when the record of its run is in `benchmarks/results/` (see
+- The transport results (the link baselines and E1 to E8) are simulation results of a model, and the source
+  line of each slide says so. A slide becomes a measured one when the record of its run is in `benchmarks/results/` (see
   Rebuild).
 - The deck was not opened in PowerPoint. `tools/validate.py` reads each animation as a file (frames, length of
   one pass, loop flag), and the slides were looked at as the handout that LibreOffice renders. Before the
@@ -228,6 +222,9 @@ server pictures of slides 89 and 90 are drawn by `serverHw` in `tools/deck/d4_mi
   previews and the handout show a still picture. Each animation is also in `assets/clips` as an MP4 file, for a
   program that does not play GIFs.
 - The file has 63 MB. GitHub takes it and prints a warning for a file above 50 MB.
+- The deck was looked at in LibreOffice only. Version 14 was opened in Google Slides by the author, where
+  tables were set in Arial and overlapped the lines under them; the tables now name their font, and this has
+  not been looked at in Google Slides again.
 - The prices on slide e44 carry their dates. A rental price can have changed by the day of the defense.
 
 ## What is here
@@ -238,8 +235,8 @@ server pictures of slides 89 and 90 are drawn by `serverHw` in `tools/deck/d4_mi
       style.py            colors, type sizes, caption helper, and the pace of every animation
       grid.py             a matrix drawn as a grid of cells
       figures.py          pictograms and the legend of the pictures from everyday life
-      x1_statement.py     slide 27      x2_post_office.py   slide 42      x3_lockers.py   slide 79
-      x4_stick.py         slide 122     x5_numa_halls.py    slide 94
+      x1_statement.py     slide 27      x2_post_office.py   slide 42      x3_lockers.py   slide 77
+      x4_stick.py         slide 120     x5_numa_halls.py    slide 92
     tools/
       charts.py           the charts of the thesis as pictures -> assets/charts/<name>.png and manifest.json
                           (needs the TeX Live that builds the thesis, the font Carlito, pdftoppm and Pillow)
@@ -247,17 +244,18 @@ server pictures of slides 89 and 90 are drawn by `serverHw` in `tools/deck/d4_mi
       render_all.sh       all eighteen, then durations.py
       durations.py        length of one pass of each animation -> assets/clips/durations.json (for the notes)
       formulas.py         the formulas   -> assets/math/<name>.png and manifest.json (sizes, spoken alt text)
-      quant_figures.py    the six pictures of slides 118 and 119 -> assets/diagrams/<name>.png and manifest.json
+      quant_figures.py    the six pictures of slides 116 and 117 -> assets/diagrams/<name>.png and manifest.json
                           (sizes in inches, alt text, the numbers of the example)
-      photos.py           the pictures of Updates/Update1-HardwareSetup -> assets/photos (cropped, one leveled,
-                          reduced, without camera metadata)
+      photos.py           the pictures of Updates/Update1-HardwareSetup and of assets/photos/sources ->
+                          assets/photos (cropped, one leveled, reduced, without camera metadata)
       post.py             theme colors, fade transitions, header rows of tables, paragraph
                           clean-up, and dash styles for the series of a line chart
       check2.py           checks of the built file: titles, notes, alt text, links, wording, smallest type
       validate.py         checks of the deck, the static deck and the handout as files: relationships, notes,
                           retired wording, frames and loop flag of each animation, one tagged page per slide
       deck/               the slide generator (Node, pptxgenjs 4.0.1)
-        lib.js            theme, layouts, parts, text and table helpers
+        lib.js            theme, layouts, parts, text and table helpers, the source line of a slide
+        bib.js            reads thesis/refs.bib: the short form of a source for a slide, and its full entry
         d1_front.js       opening, part I (history), part II (model and cache)
         d2_problem.js     part III (problem, research questions, contributions, scope)
         d3_rdma.js        part IV (RDMA at a low level)
@@ -275,7 +273,7 @@ server pictures of slides 89 and 90 are drawn by `serverHw` in `tools/deck/d4_mi
         metrics.json      character widths of the body font, used to check that text fits its box
     assets/img            logo
     assets/math           rendered formulas
-    assets/diagrams       the pictures of slides 118 and 119, drawn at the size they have on the slide
+    assets/diagrams       the pictures of slides 116 and 117, drawn at the size they have on the slide
     assets/photos         the prepared pictures and manifest.json (sizes, source file, crop box, rotation)
     assets/clips          rendered animations: <name>.gif is in the deck, a still frame (.png) in the handout
 
@@ -322,7 +320,7 @@ Only after a change to their sources, from the folder `presentation`:
                                                 # Carlito and DejaVu Sans Mono; several minutes; log in
                                                 # tools/render_all.log
     python3 tools/formulas.py                   # formulas: needs pdflatex and pdftocairo
-    python3 tools/quant_figures.py              # pictures of slides 118 and 119: needs numpy, matplotlib, the font
+    python3 tools/quant_figures.py              # pictures of slides 116 and 117: needs numpy, matplotlib, the font
                                                 # Carlito, and middleware/rdma_tensor_cache/scuffed_quant.py
     python3 tools/photos.py ../Updates/Update1-HardwareSetup    # pictures: needs Pillow
 
@@ -348,14 +346,16 @@ Only after a change to their sources, from the folder `presentation`:
 
 ## Rules the deck follows
 
-- The numbers come from the thesis. A result that no run gave is a simulation result of the model: one line
-  above the title says so, and the line under a chart starts with "Estimate:". Nothing is shown as measured
-  that was not measured, and arithmetic is named as arithmetic.
+- The numbers come from the thesis. A result that no run gave is a simulation result of the model, and the
+  source line of its slide says so. Nothing is shown as measured that was not measured, and arithmetic is named
+  as arithmetic.
 - Six slides are labeled illustrations: the example of Amdahl's law on slide 11, which has an assumed value,
-  and the pictures on slides 27, 42, 79, 94 and 122, whose amounts and counts are made up for the picture.
-  Slides 118 and 119 are labeled illustrations as well: one synthetic vector, computed and not made up.
-- A slide that reports someone else's result names the source on the slide, and its notes end with a paragraph
-  that starts with "Sources:".
+  and the pictures on slides 27, 42, 77, 92 and 120, whose amounts and counts are made up for the picture.
+  Slides 116 and 117 are labeled illustrations as well: one synthetic vector, computed and not made up.
+- A slide that shows someone else's result, or a number of this work, names its source in the source line at
+  the foot of the slide, written by `src()`. A source of the thesis is given by its key in `thesis/refs.bib`
+  and appears as author and year; the reference slides list it in full. A remark is not a source and goes into
+  `note()`.
 - Colors: navy for titles and emphasis, gray for secondary text and rules. Orange and blue appear only for the
   two traffic classes (orange: urgent, blue: bulk) and for the cache and its path in diagrams.
 - Type: titles 32 pt, bullets 22 to 24 pt (second level 19 to 21 pt), tables 17 to 20 pt, and 14 pt as the
@@ -374,6 +374,35 @@ Only after a change to their sources, from the folder `presentation`:
 
 The slide numbers in this section are those of the version it describes.
 
+Version 14 followed the engineering pass on the thesis of December 4, 2026. Its three slides on evidence from
+production became one in version 15, and the line above the title of a results slide went.
+
+- **Why hardware became specialized** is an argument in part I. "When speed stopped being free" (h26, slide 15)
+  explains Moore's law, Dennard's scaling rule, the memory wall and the end of frequency scaling. "A server is a
+  set of specialized devices" (h25, 18) gives the role of the processor, the GPU, the network card, the DPU, host
+  memory, GPU memory and NVMe storage. "Three ways to divide work, and a fourth" (h27, 19) sets split inference
+  beside the vector supercomputer, MPI, and MapReduce with Hadoop.
+- **Evidence from production** has three slides in part III. "Evidence from two training clusters" (p22, 46)
+  gives the study of Kokolis et al., which appeared as a preprint in 2024 and at HPCA in 2025 and is one study.
+  "Reports from the serving stack" (p24, 47) lists five reports with what failed and the cause as far as it is
+  documented. "What this work does about them" (p23, 48) says that this work repairs none of them and avoids one
+  by its construction.
+- **The recorded remote run** (r32, 178) is shown as a negative finding: every write went to the cold queue, the
+  controller did not switch, and the time of a write was taken before the transfer was complete.
+- **"What a latency gain is worth"** (z21, 186) says what lower latency changes for a person, for a service
+  objective, for a chain of calls and for a physical deadline.
+- **The cost of the hardware** has two slides: "What the home pair cost" (e40, 137) and "What similar systems
+  cost" (e44, 138). See "The cost comparison" above.
+- **The hardware slide** (e02, 135) gives the memory as recorded: 64 GB DDR5 ECC, 256 GB DDR4, 192 GB DDR5 and
+  128 GB DDR4 ECC for servers 1 to 4.
+- **The defense route** is defined by slide id in `tools/deck/route.js`. See "The talk".
+- **Wording.** No slide says "predicted". A value that no run gave is a simulation result of the model and is
+  labeled so on its slide, and "Measured, calculated, and simulated results" (r01, 156) gives the status of
+  every result. `../thesis/tools/wording.py` rejects the retired phrases in the sources of the deck.
+- **Checks.** `tools/validate.py` is new. It opens the built files and checks that every relationship of a slide
+  resolves, that every slide has notes, the frames and the loop flag of each animation, and that the handout has
+  one tagged page for each slide.
+
 Version 13, built on December 4, 2026 from the clean copy of thesis draft 17, changed four things.
 
 - **There is no backup part any more.** The 20 slides with proofs and details stand in the talk, each right after
@@ -383,11 +412,11 @@ Version 13, built on December 4, 2026 from the clean copy of thesis draft 17, ch
 - **A slide on the full stack** is new (5): the layers from the serving engine down to the cable, each marked as
   built in this work or existing, with the equation that the thesis uses at that layer. The slide on the layers of
   the middleware (63) marks existing software in gray.
-- **A slide of expected values keeps the title it will have with measured ones.** One line above the title says
-  "Simulation results" (slides 157 to 170), and the line under a chart starts with "Estimate:". Both come from
+- **A slide of expected values keeps the title it will have with measured ones.** One line above the title said
+  "Simulation results" (slides 157 to 170), and the sentence under a chart started with a label. Both came from
   `assets/charts/manifest.json`: when the record of a run is in `benchmarks/results/`, `tools/charts.py` and a
-  rebuild turn the slide into a measured one, the line above the title goes, and nothing else on the slide moves.
-  Slide 149 gives the status of every result.
+  rebuild turn the slide into a measured one, and nothing else on the slide moves. Version 15 took both away and
+  names the simulation in the source line. Slide 149 gives the status of every result.
 - **"The wire time, from arithmetic"** (156) is titled "The wire time". The slide still says that the values are
   lower bounds, and slide 149 that they are arithmetic.
 
