@@ -34,7 +34,7 @@ The repository tree contained none of the controlled R1/R2/R5/R6/R7 record paths
 | Loopback size sweep | `ucx_comparison.json` | 64-byte median 12.59 µs to 1 MiB median 2822.59 µs. UCX timing array is empty: no UCX comparison is supported. |
 | Remote alternating transfers | `dual_qp_remote_benchmark.json` | Decode median 8.11, 109.01, 109.06 µs; p99 11.74, 111.26, 109.82 µs. Prefill p99 432.60, 434.41, 114.47 µs. 32 observations per phase and configuration; both dual-queue configurations sent all 64 operations to cold. Controller: 64 cold decisions, zero switches. Negative routing result, not evidence of concurrent hot-queue isolation. Host, exact command and completion success not recorded. |
 
-Paths in this section are relative to `benchmarks/results/`. Raw legacy records are preserved unchanged. The per-chart/table run mapping is maintained by `presentation/tools/charts.py` in `presentation/assets/charts/manifest.json`.
+Paths in this section are relative to `benchmarks/results/`. The development-VM calibration in `benchmarks/expected/profiles/reference.measured.json` is a recorded CPU-only reference profile (nine repeats), not a testbed run. The `benchmarks/expected/` reports are analytical estimates; their derived numbers do not count as E1–E8 measurements. Raw legacy records are preserved unchanged. The per-chart/table run mapping is maintained by `presentation/tools/charts.py` in `presentation/assets/charts/manifest.json`.
 
 ## Release checks
 

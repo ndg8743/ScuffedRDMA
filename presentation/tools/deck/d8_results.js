@@ -33,7 +33,7 @@ function chartSlide(id, key, title, takeText, notes, o = {}) {
 def("r01", () => {
   const s = newSlide("r01", "Title only", "Measured, calculated, and estimated results",
     "Before the numbers, this slide gives their status. The recorded component results are from the quantizer, GPU decompression and storage sweep. Earlier transport observations are recorded but exploratory, with missing validation. Lower bounds are arithmetic." +
-    (expected("e3") ? "\n\nThe link baselines and E1 to E8 use analytical estimates from the testbed model. Each applicable slide identifies that source. The recorded component benchmarks are separate empirical evidence." : ""));
+    ("\n\n" + ["baseline","e1","e2","e3","e4","e5","e6","e7","e8"].map(k=>k.toUpperCase()+": "+sourceNote(k)).join("\n")));
   tbl(s, ["Result", "Status", "Remark"], [
     ["Quantizer on a real cache", bold("recorded"), "58-token prompt"],
     ["GPU decompression", bold("recorded"), "servers 1 and 2"],
@@ -154,7 +154,7 @@ chartSlide("r24", "e2", "E2: bulk writes by stack",
 
 def("r08", () => {
   const s = newSlide("r08", "Title only", "E3: head-of-line blocking",
-    (expected("e3") ? PRED + "\n\n" : "") + "This is the central experiment. Hot writes of 64 bytes run alone and then under a stream of 1 MiB cold writes, first with both classes on one endpoint and then with one endpoint per class.\n\nOne part follows from the design: with one endpoint per class the hot class has its own send queue, so cold messages do not queue ahead of hot ones there. The table gives the rest: the 99th percentile of the hot round trip in microseconds, the penalty against the unloaded value, and the cold throughput.");
+    (expected("e3") ? PRED + "\n\n" : "") + "This is the central experiment. Hot writes of 64 bytes run alone and then under a stream of 1 MiB cold writes, first with both classes on one endpoint and then with one endpoint per class.\n\nOne part follows from the design: with one endpoint per class the hot class has its own send queue, so cold messages do not queue ahead of hot ones there. The table gives the rest: the 99th percentile of the hot round trip in microseconds, the penalty against the unloaded value, and the cold throughput." + "\n\n" + sourceNote("e3"));
   resultStatus(s, "e3");
   const bottom = thesisTable(s, "e3", [4.6, 1.9, 2.3, 1.4, 1.733], { headH: 0.78 });
   claim(s, "From the design", "With one endpoint per class, the hot class has its own send queue, so cold messages do not queue ahead of hot messages there.", MX, bottom + 0.3, CW, 1.0, { size: 19 });
@@ -182,7 +182,7 @@ chartSlide("r27", "e7", "E7: the split on one GPU",
 
 def("r10", () => {
   const s = newSlide("r10", "Title only", "E8: time to first token",
-    (expected("e8") ? PRED + "\n\n" : "") + "E8 is the experiment at which the question of the thesis is asked. Prefill runs on server 1 and decode on server 2. The time to first token splits into prefill, transfer and first decode, and the middle term is the part that belongs to the transport.\n\nThe rows compare one machine, our connector over verbs and over TCP, and the engine's own connector on two back ends. The columns are prompt lengths in tokens, and the values are milliseconds.");
+    (expected("e8") ? PRED + "\n\n" : "") + "E8 is the experiment at which the question of the thesis is asked. Prefill runs on server 1 and decode on server 2. The time to first token splits into prefill, transfer and first decode, and the middle term is the part that belongs to the transport.\n\nThe rows compare one machine, our connector over verbs and over TCP, and the engine's own connector on two back ends. The columns are prompt lengths in tokens, and the values are milliseconds." + "\n\n" + sourceNote("e8"));
   resultStatus(s, "e8");
   const bottom = thesisTable(s, "e8", [5.0, 1.4, 1.3, 1.4, 1.4, 1.433]);
   eq(s, "ttft", MX, bottom + 0.45, { size: 22 });

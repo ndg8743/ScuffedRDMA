@@ -3,8 +3,7 @@
 Expected values for the runs that are still outstanding, for Granite 3.3 2B on servers 3 and 4, and a capture
 of memory and tensor access on the connector path.
 
-**Nothing in this folder is a measurement of the testbed.** A value from here is a prediction. It does not go
-into a results table of the thesis; those are filled from `benchmarks/results/` by the runs themselves.
+**This folder contains analytical estimates, not measurements of the testbed.** The reference profile is a real measurement on a development VM, not a testbed server. Keep estimated transport values separate from records under `benchmarks/results/`; the thesis run mapping is documented in [`thesis/RESULTS-PROVENANCE.md`](../../thesis/RESULTS-PROVENANCE.md).
 
 | File | What it does |
 |---|---|

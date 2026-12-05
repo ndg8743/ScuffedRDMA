@@ -131,7 +131,10 @@ def build(out: Path = OUT) -> dict:
                                        "blank": "No matching record."}.get(state, state))
         else:
             continue
-        item["provenance"] = manifest["provenance"][name] = prov
+        manifest["provenance"][name] = prov
+        for collection in ("charts", "tables"):
+            if name in manifest[collection]:
+                manifest[collection][name]["provenance"] = prov
     (out / "manifest.json").write_text(json.dumps(manifest, indent=1, ensure_ascii=False) + "\n", encoding="utf-8")
     return manifest
 
