@@ -13,6 +13,10 @@ document are generated from them without retyping.
   \toprule
   Result & File under \nolinkurl{benchmarks/results/} \\
   \midrule
+  \endfirsthead
+  \toprule
+  Result & File under \nolinkurl{benchmarks/results/} \\
+  \midrule
   \endhead
   Quantizer on a real cache (\cref{tab:quant,fig:quant-layers,fig:quant-error}) & \nolinkurl{scuffed_quant_llm.json}. Its field \nolinkurl{kv_compressed_bytes} is half the true size, because the script that wrote it divided the 16-bit size by the ratio against 32-bit. The script is corrected, and the sizes of \cref{tab:quant} are computed from the packed format \\
   Quantizer across models (\cref{tab:arch,fig:arch}) & \nolinkurl{test_arch/}, one file per host and model. The files named \code{mamba3} hold the runs of \code{state-spaces/mamba-130m-hf} \\
@@ -20,8 +24,8 @@ document are generated from them without retyping.
   Compiled decompression routine (\cref{fig:autokernel}) & \nolinkurl{test_arch/cerberus_auto_kernel.json}, \nolinkurl{test_arch/chimera_auto_kernel.json} \\
   Storage sweep (\cref{fig:nvme}) & \nolinkurl{test_arch/chimera_storage_spill.json} \\
   Python pool, loopback (\cref{tab:loopback,fig:loopback}) & \nolinkurl{aggregate_results.json}, \nolinkurl{ucx_comparison.json} \\
-  Remote alternating transfers (\cref{fig:remote-legacy}) & \nolinkurl{dual_qp_remote_benchmark.json}; 32 prefill and 32 decode observations per configuration, no host or checked completion metadata \\
-  Additional loopback record & \nolinkurl{dual_qp_benchmark.json}; 50 observations of each transfer size per configuration, distinct from the aggregate record \\
+  Python pool, remote run (\cref{fig:remote-legacy}) & \nolinkurl{dual_qp_remote_benchmark.json}: 32 layer writes and 32 token writes per configuration, taken before completions were checked; the file names no host, device or command \\
+  Python pool, second loopback record & \nolinkurl{dual_qp_benchmark.json}: 50 writes of each size per configuration, a separate run that is not pooled with the first \\
   \rvsourcerows
   \bottomrule
 \end{longtable}
@@ -42,6 +46,10 @@ sections that already hold measurements. The mapping from run IDs to raw result-
 \begin{tightblock}
 \begin{longtable}{L{0.8cm}L{5.2cm}L{4.2cm}L{4.0cm}}
   \caption[The runs in order]{The runs in order.}\label{tab:runs}\\
+  \toprule
+  Run & What & Needs & Fills \\
+  \midrule
+  \endfirsthead
   \toprule
   Run & What & Needs & Fills \\
   \midrule

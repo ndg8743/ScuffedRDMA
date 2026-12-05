@@ -53,7 +53,12 @@ Ethernet from the other side: Slingshot \citep{desensi2020slingshot} is an
 Ethernet-compatible interconnect with congestion control and traffic classes
 of its own, it is programmed through libfabric \citep{libfabric_repo}, and
 its traffic classes are the in-network counterpart of the separation that
-the middleware performs at the endpoints. The reliability study of Meta's training clusters also documents degraded link bandwidth and contention, and shows the value of adaptive routing at switches \citep{kokolis2024reliability}. Reports of incorrect KV data and asymmetric-parallelism handshake failure in vLLM \citep{vllm27055,vllm50765} complement this evidence at the inference software layer (\cref{sec:production-failures}). All of this concerns many machines
+the middleware performs at the endpoints. A study of two training clusters
+at Meta measures how links degrade in operation and what adaptive routing
+in the switches recovers
+\citep{kokolis2024reliability,kokolis2025reliability}, and reports from the
+serving stack show the same kinds of failure in the software of split
+inference (\cref{sec:production-failures}). All of this concerns many machines
 and switches. The present work has two machines and a cable, where congestion
 control is not the issue and the interesting effects are inside one host.
 

@@ -37,13 +37,16 @@ their work. \Cref{fig:timeline} places the events in order and marks where the l
         company is renamed IBM. Memory and storage: the punched card. Path: cards fed and sorted
         by hand. Era 1945 to 1979, electronic computers, limit in memory and storage: 1945,
         report on the stored program; 1956, first commercial disk drive, the RAMAC; 1964,
-        System/360. Arithmetic: 1946, ENIAC announced; 1976, CRAY-1. Path: 1967, Amdahl's limit
-        on parallel speed-up. Era 1980 to 1999, workstations and clusters, limit in the path
-        between machines: 1994, MPI 1.0; 1999, InfiniBand Trade Association. Arithmetic: 1993,
-        CRAY T3D; 1994, first Beowulf cluster. Memory and storage: 1985, Sun Network
-        Filesystem. Era 2000 to 2018, InfiniBand clusters, limit in the path: 2002, Intel drops
-        its InfiniBand hardware; 2015, libfabric 1.0. Memory and storage: 2002, GPFS presented.
-        Arithmetic: no entry. Era 2019 to 2026, Ethernet returns, limit in the path: 2019, HPE
+        System/360. Arithmetic: 1946, ENIAC announced; 1965, Moore's law; 1974, Dennard's
+        scaling rule; 1976, CRAY-1. Path: 1967, Amdahl's limit on parallel speed-up. Era 1980
+        to 1999, workstations and clusters, limit in the path between machines: 1994, MPI 1.0;
+        1999, InfiniBand Trade Association. Arithmetic: 1993, CRAY T3D; 1994, first Beowulf
+        cluster. Memory and storage: 1985, Sun Network Filesystem; 1995, the memory wall is
+        named. Era 2000 to 2018, InfiniBand clusters, limit in the path: 2002, Intel drops
+        its InfiniBand hardware; 2004, MapReduce on commodity clusters; 2015, libfabric 1.0.
+        Memory and storage: 2002, GPFS presented. Arithmetic: 2006, CUDA announced; 2007,
+        Dennard scaling slows; 2017, Tensor Processing Unit. Era 2019 to 2026,
+        Ethernet returns, limit in the path: 2019, HPE
         acquires Cray, the maker of Slingshot; 2020, NVIDIA buys Mellanox; 2023, Ultra
         Ethernet Consortium; 2025, its specification 1.0. Arithmetic: 2026, five exascale
         systems. Memory and storage: 2023, GPFS is named IBM Storage Scale.},
@@ -55,7 +58,7 @@ their work. \Cref{fig:timeline} places the events in order and marks where the l
       p/.style={text width=46mm, minimum width=49.5mm},
       lim/.style={draw=dOrange, line width=1.1pt, fill=dOrange!12},
       hd/.style={fill=dGray!18, font=\footnotesize, align=center, minimum height=8mm}]
-    % column positions: era 0, arithmetic 3.05, storage 7.1, path 11.5; rows 17 mm, last row 21 mm
+    % column positions: era 0, arithmetic 3.05, storage 7.1, path 11.5; rows 17 mm, the second and the last row 21 mm
     \node[cell, e, hd] at (0,0) {Era};
     \node[cell, a, hd] at (3.05,0) {Arithmetic};
     \node[cell, s, hd] at (7.1,0) {Memory and storage};
@@ -66,25 +69,25 @@ their work. \Cref{fig:timeline} places the events in order and marks where the l
     \node[cell, s, minimum height=17mm] at (7.1,-0.9) {the punched card};
     \node[cell, p, minimum height=17mm] at (11.5,-0.9) {cards fed and sorted by hand};
     % era 2
-    \node[cell, e, minimum height=17mm] at (0,-2.7) {1945 to 1979\\Electronic computers};
-    \node[cell, a, minimum height=17mm] at (3.05,-2.7) {1946 ENIAC announced\\1976 CRAY-1};
-    \node[cell, s, lim, minimum height=17mm] at (7.1,-2.7) {1945 stored program\\1956 RAMAC disk drive\\1964 System/360};
-    \node[cell, p, minimum height=17mm] at (11.5,-2.7) {1967 Amdahl's limit on parallel speed-up};
+    \node[cell, e, minimum height=21mm] at (0,-2.7) {1945 to 1979\\Electronic computers};
+    \node[cell, a, minimum height=21mm] at (3.05,-2.7) {1946 ENIAC announced\\1965 Moore's law\\1974 Dennard's scaling rule\\1976 CRAY-1};
+    \node[cell, s, lim, minimum height=21mm] at (7.1,-2.7) {1945 stored program\\1956 RAMAC disk drive\\1964 System/360};
+    \node[cell, p, minimum height=21mm] at (11.5,-2.7) {1967 Amdahl's limit on parallel speed-up};
     % era 3
-    \node[cell, e, minimum height=17mm] at (0,-4.5) {1980 to 1999\\Workstations and clusters};
-    \node[cell, a, minimum height=17mm] at (3.05,-4.5) {1993 CRAY T3D\\1994 first Beowulf cluster};
-    \node[cell, s, minimum height=17mm] at (7.1,-4.5) {1985 Sun Network Filesystem};
-    \node[cell, p, lim, minimum height=17mm] at (11.5,-4.5) {1994 MPI 1.0\\1999 InfiniBand Trade Association};
+    \node[cell, e, minimum height=17mm] at (0,-4.9) {1980 to 1999\\Workstations and clusters};
+    \node[cell, a, minimum height=17mm] at (3.05,-4.9) {1993 CRAY T3D\\1994 first Beowulf cluster};
+    \node[cell, s, minimum height=17mm] at (7.1,-4.9) {1985 Sun Network Filesystem\\1995 the memory wall is named};
+    \node[cell, p, lim, minimum height=17mm] at (11.5,-4.9) {1994 MPI 1.0\\1999 InfiniBand Trade Association};
     % era 4
-    \node[cell, e, minimum height=17mm] at (0,-6.3) {2000 to 2018\\InfiniBand clusters};
-    \node[cell, a, minimum height=17mm] at (3.05,-6.3) {};
-    \node[cell, s, minimum height=17mm] at (7.1,-6.3) {2002 GPFS presented};
-    \node[cell, p, lim, minimum height=17mm] at (11.5,-6.3) {2002 Intel drops its InfiniBand hardware\\2015 libfabric 1.0};
+    \node[cell, e, minimum height=17mm] at (0,-6.7) {2000 to 2018\\InfiniBand clusters};
+    \node[cell, a, minimum height=17mm] at (3.05,-6.7) {2006 CUDA announced\\2007 Dennard scaling slows\\2017 Tensor Processing Unit};
+    \node[cell, s, minimum height=17mm] at (7.1,-6.7) {2002 GPFS presented};
+    \node[cell, p, lim, minimum height=17mm] at (11.5,-6.7) {2002 Intel drops its InfiniBand hardware\\2004 MapReduce on commodity clusters\\2015 libfabric 1.0};
     % era 5
-    \node[cell, e, minimum height=21mm] at (0,-8.1) {2019 to 2026\\Ethernet returns};
-    \node[cell, a, minimum height=21mm] at (3.05,-8.1) {2026 five exascale systems};
-    \node[cell, s, minimum height=21mm] at (7.1,-8.1) {2023 GPFS is named IBM Storage Scale};
-    \node[cell, p, lim, minimum height=21mm] at (11.5,-8.1) {2019 HPE acquires Cray\\2020 NVIDIA buys Mellanox\\2023 Ultra Ethernet Consortium\\2025 its specification 1.0};
+    \node[cell, e, minimum height=21mm] at (0,-8.5) {2019 to 2026\\Ethernet returns};
+    \node[cell, a, minimum height=21mm] at (3.05,-8.5) {2026 five exascale systems};
+    \node[cell, s, minimum height=21mm] at (7.1,-8.5) {2023 GPFS is named IBM Storage Scale};
+    \node[cell, p, lim, minimum height=21mm] at (11.5,-8.5) {2019 HPE acquires Cray\\2020 NVIDIA buys Mellanox\\2023 Ultra Ethernet Consortium\\2025 its specification 1.0};
   \end{tikzpicture}
   \caption[Five eras of one moving limit]{Five eras of one moving limit. In each era the shaded cell with the heavy frame is where the limit sat. The source of each date is given with the event in the text.}
   \label{fig:timeline}
@@ -111,10 +114,8 @@ holes in a card and counted by closing circuits through the holes
 \citep{hollerith1894}. That count was finished in six months, where the
 census of 1880 had taken more than eight years, although clerks still fed
 every card by hand and dropped it into the bin that its holes selected
-\citep{ibm_tabulator}. Hollerith founded the Tabulating Machine Company in
-1896, it was merged into the Computing-Tabulating-Recording Company in 1911,
-and that company was renamed International Business Machines in 1924
-\citep{ibm_tabulator,goldstine1972}. In June 1956 IBM shipped the first
+\citep{ibm_tabulator}. Hollerith's company was renamed International
+Business Machines in 1924 \citep{ibm_tabulator,goldstine1972}. In June 1956 IBM shipped the first
 commercial hard disk drive, the Model 350 of the RAMAC system
 \citep{chm_ramac}, which gave a program random access to stored records, and
 on April 7, 1964 it launched the System/360, a line on which software
@@ -206,15 +207,15 @@ ordinary clusters. The network of the current Cray systems,
 Slingshot, runs an optimized Ethernet protocol that remains interoperable
 with standard Ethernet devices, and it adds adaptive routing, congestion
 control and tunable traffic classes \citep{desensi2020slingshot}. Hewlett
-Packard Enterprise completed its acquisition of Cray in September 2019 for
-approximately 1.4 billion dollars, by which time the Department of Energy
-had selected Cray systems with the Slingshot interconnect for the first
-three exascale systems of the United States \citep{hpe2019cray}.
+Packard Enterprise completed its acquisition of Cray in September 2019, by
+which time the Department of Energy had selected Cray systems with the
+Slingshot interconnect for the first three exascale systems of the United
+States \citep{hpe2019cray}.
 
 The last decade also changed who owns InfiniBand and where it is used. In
 April 2020 NVIDIA completed its acquisition of Mellanox, the maker of the
-ConnectX adapters that provide the RDMA hardware in our testbed, for a
-transaction value of 7 billion dollars \citep{nvidia2020mellanox}. In
+ConnectX adapters that provide the RDMA hardware in our testbed
+\citep{nvidia2020mellanox}. In
 October of the same year it announced the BlueField-2 family of data
 processing units, network adapters with processors of their own that take
 over networking, storage and security work from the host
@@ -231,28 +232,15 @@ for these workloads. It published version 1.0 of its specification in June
 2025 \citep{uecspec}, and we return to it in \cref{sec:uec}.
 
 The industry that these events produced is small and concentrated. By June
-2026 five systems had passed one
-exaflop on the TOP500, the fastest of them a Chinese machine with an
-interconnect of its own design, and Hewlett Packard Enterprise had supplied
-six of the ten fastest systems \citep{top500june2026}, an order that the
-list of November 2026 left unchanged \citep{sdx2026top500}. On that list
-Slingshot connects 12 percent of the systems, and its current generation
-carries 39.7 percent of the aggregate performance, which is the largest share
-of any interconnect \citep{sdx2026top500}, so the network that carries the most performance in
-high-performance computing is already a form of Ethernet. Two companies
-therefore hold most of the interconnects at the top, NVIDIA through
-InfiniBand and Hewlett Packard Enterprise through Slingshot, while standard
-Ethernet has taken most of the networks built for machine learning
-\citep{delloro2026ethernet}.
-
-The processor changed in the same years. The graphics card, built to apply
-one small program to millions of pixels, became a general-purpose parallel
-machine when NVIDIA announced CUDA in November 2006 \citep{nvidia2026cuda20},
-and six years later a neural network trained on two such cards won an
-image-recognition benchmark by a wide margin \citep{krizhevsky2017}. The
-arithmetic of machine learning has run on GPUs since then, and the libraries
-built on CUDA have come to include the communication between GPUs as well
-(\cref{sec:cuda-layers}).
+2026 five systems had passed one exaflop on the TOP500, and Hewlett Packard
+Enterprise had supplied six of the ten fastest \citep{top500june2026}. On
+the list of November 2026 the current generation of Slingshot carries 39.7
+percent of the aggregate performance, the largest share of any interconnect
+\citep{sdx2026top500}, so the network that carries the most performance in
+high-performance computing is already a form of Ethernet. NVIDIA through
+InfiniBand and Hewlett Packard Enterprise through Slingshot hold most of
+the interconnects at the top, while standard Ethernet has taken most of the
+networks built for machine learning \citep{delloro2026ethernet}.
 
 What survived every change of fabric is the programming model. The one-sided
 operation that Cray built into the T3D, and that InfiniBand standardized as
@@ -268,43 +256,168 @@ cross from one memory to the other. In a national laboratory the link between th
 Between two servers that were bought for other reasons it is commodity
 Ethernet, which is the setting we study.
 
-\subsection{Heterogeneous Computing as a Driving Force}
+\subsection{From Faster Transistors to Specialized Hardware}
 \label{sec:heterogeneous-history}
 
-The movement of the bottleneck is not a universal chronological law.
-A major driver of the modern shift is specialization. As transistor
-scaling ceased to deliver proportional gains in clock frequency and
-energy efficiency, architects increasingly sought performance through
-parallelism and domain-specific hardware
-\citep{hennessy2019golden,horowitz2014energy}. The CPU remains suited to
-irregular control and operating-system work; the GPU provides wide
-parallel execution and high memory bandwidth; network adapters offload
-data movement, and storage devices provide capacity beyond DRAM.
-These resources have different execution models, memory spaces and
-interconnects. Specialization improves the local operation but makes
-the cost of transferring its inputs and outputs a system-wide concern.
+The limit left arithmetic for a physical reason, and the same reason later
+divided the single processor into the specialized devices between which the
+cache now has to move. In 1965 Gordon Moore observed that the number of
+components on an integrated circuit at the lowest cost per component had
+doubled every year, and he expected that rate to hold for at least ten years
+\citep{moore1965}; in 1975 he revised it to a doubling every two years
+\citep{hennessy2019golden}. More transistors do not by themselves make a
+processor faster. The speed came from the scaling rule that Dennard and his
+colleagues at IBM published in 1974: when the dimensions of a transistor and
+its supply voltage are reduced by the same factor, the circuit switches
+faster by that factor, while the power drawn per unit of chip area stays
+constant \citep{dennard1974}. For three decades each generation of chips was
+therefore denser, faster and no hotter, and a program became faster without
+being changed.
 
-Generative inference carries this heterogeneity from the device to the
-cluster. Prefill processes many prompt tokens together and exposes
-matrix-multiplication parallelism. Decode repeatedly reads weights and
-cache state to produce the next token; at small batches it is often
-limited by memory traffic rather than arithmetic. These regimes depend
-on batching, model size and hardware. Splitwise explicitly exploits this
-difference to provision prompt and token machines independently, including
-clusters with different accelerator types \citep{patel2024splitwise}.
-DistServe separates the phases to reduce interference and satisfy
-first-token and subsequent-token latency objectives
-\citep{zhong2024distserve}. Thus heterogeneous computing is not simply
-a history of faster GPUs: it is a reason to place distinct parts of
-one request on different resources.
+Two limits ended that period. The first is memory. In 1995 Wulf and McKee
+showed with simple arithmetic that, as long as processors improve faster
+than memory, the average time of a memory access comes to be set by the
+memory alone, and from then on a faster processor no longer makes a program
+faster; they called this the memory wall \citep{wulf1995wall}. The second is
+power. The supply voltage could not keep falling with the dimensions, so
+each shrink now raised the power drawn per unit of area. Dennard scaling
+slowed markedly from 2007 and had almost ended by 2012, and the yearly gain
+of a single processor core fell from about 52 percent between 1986 and 2003
+to a few percent after 2015 \citep{hennessy2019golden}. Transistors remained
+plentiful, and what a design could no longer afford was the energy to switch
+all of them \citep{horowitz2014energy}.
 
-The consequence is that the KV cache becomes a communication dependency.
-A GPU with greater arithmetic throughput cannot remove the serialization
-time of a fixed-rate link. On commodity hardware, host staging may add
-copies; different accelerator generations and memory capacities also
-constrain placement. The middleware studied here therefore addresses
-the cost of coordination and movement between specialized resources.
-It does not claim to optimize heterogeneous GPU placement itself.
+The first response was several processors on one chip. It trades clock
+frequency for parallelism and so places the gain under \cref{eq:amdahl},
+where the sequential fraction of a program bounds what any number of cores
+can deliver. Power bounds it a second time: a chip that cannot be powered in
+full leaves part of its transistors switched off, and
+\citet{esmaeilzadeh2011dark} projected that at the 8 nm node more than half
+of a chip of fixed size would be dark, and that parallel workloads would
+gain 7.9 times through 2024, far below the doubling per generation of the
+earlier decades. The response that lasted is specialization, in which a
+device that does one kind of work spends its transistors and its power on
+that work alone. The graphics processor is the case that matters here. It
+became a general parallel machine with CUDA, announced in November 2006
+\citep{nvidia2026cuda20,nickolls2008}, and six years later a neural network
+trained on two such cards won an image-recognition benchmark by a wide
+margin \citep{krizhevsky2017}. Since the Volta generation it also carries
+tensor cores, units that only multiply and accumulate small matrices
+\citep{markidis2018tensor}, and in 2017 Google reported a processor built
+for neural-network inference alone that ran its data-center workloads 15 to
+30 times faster than the processors and GPUs of its time
+\citep{jouppi2017tpu}. The next chapter describes the GPU and its
+generations in the detail that the cache requires.
+
+A server is now a set of such devices, each with a memory of its own and a
+way of being programmed of its own, joined by buses. \Cref{tab:roles} lists
+the devices that take part when a cache moves between two servers.
+Specialization makes each operation fast where it runs, and it turns the
+movement of data between the devices into a cost of its own, which none of
+them was built to remove.
+
+\begin{table}[htbp]
+  \centering
+  \caption[Devices of a GPU server and their part in a cache transfer]{Devices of a GPU server, what each is specialized for, and its part when a cache moves between two servers of the testbed (\cref{ch:servers}).}
+  \label{tab:roles}
+  \small
+  \begin{tabular}{L{2.6cm}L{5.3cm}L{6.2cm}}
+    \toprule
+    Device & Specialized for & Part in a cache transfer \\
+    \midrule
+    Processor & irregular control: the operating system, scheduling, protocol code & runs the serving engine, copies between GPU and host memory, and with software RoCE builds every packet \\
+    System memory & capacity that every device can reach & holds the registered staging buffers \\
+    GPU and its memory & one arithmetic step on many elements at once, fed by a fast and limited memory & computes the cache and holds it, 16 to 32 GB a card \\
+    Network card & moving bytes between machines; an RDMA card does so without the operating system & carries the link: Ethernet cards without RDMA on the laboratory pair, ConnectX-4 on the home pair \\
+    Data processing unit & a network card with processors of its own for network and storage work & none in the testbed; named in storage designs for the cache \citep{hsu2026fourtier} \\
+    NVMe drive & capacity beyond memory at the speed of flash & receives cache blocks that memory cannot hold (\cref{sec:tier}) \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\subsection{Three Ways to Divide Work Among Machines}
+\label{sec:parallel-models}
+
+How much the path between machines costs depends on how a program is
+divided, and three earlier models of parallel computing divide it in three
+ways (\cref{tab:models}). The vector supercomputer kept the work in one
+machine and one memory, so nothing crossed a network. Message passing on
+clusters, from Beowulf and MPI on, divides one computation into processes
+that exchange small messages often, and each exchange delays the
+computation, which is why that community built InfiniBand and RDMA. The
+third model made the opposite choice. MapReduce, described by Google in
+2004, runs one job on thousands of commodity machines joined by ordinary
+Ethernet, and it tolerates that network by avoiding it: the input is
+already stored on the local disks of the machines, the scheduler starts
+each task on a machine that holds its data, because network bandwidth is
+the scarce resource of such a cluster, and a failed task is simply run
+again \citep{dean2004mapreduce}. Hadoop, its open-source counterpart, kept
+the principle of computing close to the data on thousands of servers with
+directly attached disks \citep{shvachko2010hdfs}. A job in this model runs
+for minutes or hours and nobody waits for a single message, so latency was
+never its measure. Even so, when the file system of Hadoop was rebuilt on
+RDMA over InfiniBand, it outperformed the socket-based original on the same
+machines \citep{islam2012hdfs}, so the path between machines limited even
+the model that was designed around it.
+
+\begin{table}[htbp]
+  \centering
+  \caption[Models of parallel computing compared with split inference]{Three earlier models of parallel computing and split inference: what crosses between machines, what waits for it, and the network each assumes.}
+  \label{tab:models}
+  \small
+  \begin{tabular}{L{3.1cm}L{3.6cm}L{3.6cm}L{3.7cm}}
+    \toprule
+    Model & What crosses the network & What waits for it & Network assumed \\
+    \midrule
+    Vector supercomputer (CRAY-1, 1976) & nothing: one machine, one memory & nothing & none \\
+    Message passing (MPI, 1994) & small messages, often & the computation, at every exchange & a low-latency interconnect, later InfiniBand with RDMA \\
+    MapReduce (2004) and Hadoop & little: tasks are sent to the data & a batch job of minutes or hours & commodity Ethernet with TCP \\
+    Split inference & the whole state of a request, hundreds of megabytes, and a few control messages & a user, for the first token & a data-center fabric; here commodity Ethernet \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+Split inference takes one property from each of the two cluster models and
+cannot take the remedy of either. Like MapReduce it is expected to run on
+the hardware that is at hand, which in our case is commodity Ethernet. Like
+a message-passing program it has a part that waits, since a user sees
+nothing until the first token arrives. It cannot avoid the network as
+MapReduce does, because the state is produced on one machine and needed on
+another by design, and it cannot assume the interconnect of a
+supercomputer.
+
+\subsection{Why Split Inference Moves State}
+\label{sec:why-split}
+
+The two phases of inference ask for different hardware, which is the reason
+to separate them. Prefill processes all tokens of the prompt at once and is
+limited by arithmetic, the work that tensor cores accelerate. Decode
+produces one token per step, computes little and reads the whole cache each
+time, so it is limited by how fast a GPU reads its own memory
+(\cref{ch:inference}). Splitwise uses this difference to provision the
+machines for the prompt phase and for the token phase independently, with
+different GPU types for each, and reports the resulting gains in throughput
+at the same cost and power \citep{patel2024splitwise}. DistServe separates
+the phases to remove the interference between them and to meet a target for
+the first token and a target for the later tokens at the same time
+\citep{zhong2024distserve}. Heterogeneous hardware is therefore more than a
+history of faster GPUs: it is the reason why two parts of one request are
+placed on two machines.
+
+The price is that the cache becomes a dependency between those machines. A
+faster GPU on either side shortens its own phase and leaves the time on the
+link as it is, so the transfer behaves as the sequential fraction of
+\cref{eq:amdahl}, and its share of a request grows as the GPUs improve. On
+commodity hardware the cache also passes through host memory on its way to
+the network card (\cref{tab:roles}), and the two machines may hold GPUs of
+different generations and memory sizes. The three research questions follow
+from this dependency. The first asks whether the small messages on which
+both machines wait can be kept from queueing behind the cache, the second
+what a portable interface to the network card costs on that path, and the
+third how much of the time to first token the transfer takes and what
+routing, compression and spilling change about it (\cref{sec:rq}). The
+middleware studied here addresses the movement of state between specialized
+machines. It does not choose which machine runs which phase.
 
 \section{Motivation and Contributions}
 \label{sec:contributions}
@@ -317,12 +430,12 @@ complete, the credits that allow the sender to continue, and the small
 updates of a running request. If both kinds share one queue, the short
 messages wait behind the long ones, and a message of a few bytes can be
 delayed by milliseconds on a link that could have delivered it in
-microseconds. Operational experience also shows that link degradation,
-connection failures, incorrect cache transfers and memory-registration
-side effects can undermine serving reliability
-\citep{kokolis2024reliability,vllm27055,vllm50765,mistral2026leak}.
-\Cref{sec:production-failures} distinguishes these failure modes from
-the queueing problem studied here. The question of the thesis is what the split costs, and
+microseconds. Records from operation add that links degrade, handshakes
+fail, a cache can arrive with wrong contents, and a transport library can
+leak memory
+\citep{kokolis2024reliability,kokolis2025reliability,vllm27055,vllm50765,mistral2026leak};
+\cref{sec:production-failures} sets these failures beside the queueing
+problem studied here. The question we ask is what the split costs, and
 whether treating the two kinds differently reduces that cost on
 commodity hardware: giving each kind its own connection, choosing a route for
 each transfer, compressing the bulk data when the link is busy, and moving it to disk when memory is short. Three research questions

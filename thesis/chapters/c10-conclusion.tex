@@ -1,9 +1,10 @@
 \chapter{Conclusion and Future Work}
 \label{ch:conclusion}
 
-With the related systems in view, we return to the research questions,
-describe future work, and close with what the work has shown and where it
-stands in relation to high-performance computing.
+With the related systems in view, we return to the research questions, say
+what a gain in latency is worth to the systems built on a model, describe
+future work, and close with what the work has shown and where it stands in
+relation to high-performance computing.
 
 \section{Answers to the Research Questions}
 \label{sec:answers}
@@ -25,7 +26,12 @@ pair, the 99th percentile of a 64-byte round trip under a stream of 1 MiB
 writes is \rv{e3-two}\us{} with one endpoint per class and \rv{e3-one}\us{} on a shared
 endpoint, against \rv{e3-none}\us{} with no stream, and on the home pair the three
 values are \rv{e3-home-two}, \rv{e3-home-one} and \rv{e3-home-none}\us{} (\cref{tab:e3,tab:e4}). The
-earlier recorded remote experiment gives a separate, negative result: all operations in the two-queue configurations used the cold queue, and the recorded decode median rose from 8.11 to 109 microseconds (\cref{sec:res-remote-legacy}). That record does not test the concurrent-stream criterion. The controlled comparison is limited to
+one recorded run of the Python pool between two machines gives a separate,
+negative result: both dual configurations sent every write to the cold
+queue, and the recorded median of the token writes rose from 8.11 to
+109\us, the poll interval of that queue (\cref{sec:res-remote-legacy}).
+That record has no concurrent streams and does not test the separation. The
+controlled comparison is limited to
 one pair of machines on one cable, with one sender and without a switch or
 packet loss, and it is an answer for the pool: on the serving path the sender
 of the connector still serializes both classes in one queue
@@ -57,6 +63,61 @@ assumed copy rate (\cref{eq:staging}), and the storage tier is measured on
 its own (\cref{sec:res-nvme}). This answer has the widest limit, as it
 rests on one model, on random prompts, and on a serving path in which the
 class of a transfer follows from its size.
+
+\section{What a Latency Gain Is Worth}
+\label{sec:impact}
+
+A rate in tokens per second describes a serving system from the side of
+its operator. What is built on the system depends on a different quantity,
+the time by which a result is there, and a gain in latency counts for what
+it changes about that time. Four cases show the range.
+
+The first is a person in a conversation, for whom the time to first token
+is the whole wait, since nothing appears before it. The second is a service
+with an objective. DistServe measures a deployment by its goodput, the
+number of requests per second that meet a target for the first token and a
+target for the later tokens \citep{zhong2024distserve}. Under that measure
+a request that misses its target counts for nothing, so a lower tail
+latency is capacity: the same GPUs serve more requests inside the
+objective, and the cost and the energy of a request fall with it. The third
+is a program that calls the model many times to produce one answer, as an
+agent does. Its calls run one after another, so a wait that is added to
+each call is added to the answer once per call, and ten calls turn 100 ms
+into a second.
+
+The fourth is a system with a deadline set by the physical world, where a
+late result has no value at all. Sensing in cellular networks is a current
+example. NVIDIA's Aerial Sense platform, presented in December 2026, turns
+base stations into sensors by processing the reflections of their own radio
+signals on GPUs, and its authors report that one range-Doppler map takes
+about 2.4 ms on a DGX Spark and about 1.6 ms on a GH200, which is 11 and 17
+times faster than their processor baseline \citep{nvidia2026aerialsense}.
+By arithmetic on those figures the processor baseline needs about 27 ms a
+map, or fewer than 40 maps a second, where the GPUs produce more than 400
+and 600. For a sensor that follows moving objects, the number of maps per
+second bounds how fast an object may move and still be followed, so a gain
+of this size is not a faster version of the same application: it decides
+whether the application exists.
+
+The results of the preceding chapters can be read in the same way, and the
+reading states their limits as well. The wire time of the cache is the
+clearest case. A 2,048-token prompt puts 160 MiB on a link of 10 gigabits
+per second for at least 134 ms (\cref{eq:wiretime}), and no transport
+removes that time; only a part of it can be hidden behind the prefill
+pass. A split deployment on such a link can therefore serve a conversation,
+and it cannot serve a loop that needs an answer within tens of
+milliseconds, whatever the middleware does. The quantizer moves this floor,
+since half the bytes need half the time, and that is the sense in which its
+result matters. The separation of the classes acts on the other quantity
+that decides a deadline, the tail. In the analytical estimate of E3 a
+control message behind a stream of 1 MiB writes arrives within
+\rv{e3-two}\us{} at the 99th percentile on its own endpoint and within
+\rv{e3-one}\us{} on a shared one (\cref{tab:e3}), and what waits on such a
+message is the first decode step of a request and every credit of the bulk
+transfer. A bound on that tail is what allows a system to promise a time at
+all. Until the runs of E3 and E8 are recorded, this reading rests on the
+model of the testbed for the transport and on measurements for the bytes,
+and it is offered with that distinction.
 
 \section{Future Work}
 \label{sec:future}
@@ -124,7 +185,9 @@ number carries the commands that produced it.
 \ifexpected{E3}{The measured part of the performance is in the bytes that are sent:}{Performance followed. In the bytes that are sent,} the quantizer halves a
 real cache relative to 16-bit floating point while the eight most-attended
 positions agree 91 percent of the time, and batching raises the write
-throughput of the storage tier by 25 percent. The earlier remote record exposes the cold-only routing failure rather than demonstrating a reduction in decode latency. \ifexpected{E3}{For the order in which they
+throughput of the storage tier by 25 percent. The one recorded run between
+two machines shows the routing failure of the static classifier and no gain
+in latency. \ifexpected{E3}{For the order in which they
 are sent the analytical comparison indicates that}{In the order in which they
 are sent,} a 64-byte message under a stream of 1 MiB writes has a 99th
 percentile of \rv{e3-two}\us{} with one endpoint per class against \rv{e3-one}\us{} on

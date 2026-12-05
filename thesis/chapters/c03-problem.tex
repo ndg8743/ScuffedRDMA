@@ -262,63 +262,115 @@ here is of the first type (\cref{ch:compat}).
 \section{Why the Problem Matters in Production}
 \label{sec:production-failures}
 
-\subsection{Latency objectives and shared resources}
+The arithmetic of the preceding sections assumes a link that delivers its
+nominal rate and a transport that delivers the bytes it was given. Records
+from operation show that neither can be taken for granted. Two kinds of
+evidence are available, and they differ in what they support. The first is a
+study of two large training clusters, which measures how often the
+infrastructure fails. The second is a set of reports from the software that
+serves split inference, each of which describes one configuration and says
+nothing about frequency.
 
-DistServe evaluates the rate of requests meeting both first-token and
-subsequent-token latency objectives, rather than throughput alone
-\citep{zhong2024distserve}. In split serving, delayed cache arrival
-postpones the first decode step, while contention for shared resources
-can affect requests already in decode. For the example in
-\cref{sec:traffic}, the 160 MiB cache requires at least 134.2 ms on a
-10 Gb/s link; four queued 1 MiB writes occupy 3.36 ms. These are
-arithmetic examples, not production observations. They explain why
-E3 and E4 examine the tail under bulk load and E8 examines time to first
-token rather than bulk throughput alone.
+\subsection{A Study of Two Training Clusters}
 
-\subsection{Network degradation and heterogeneous connections}
+\citet{kokolis2024reliability} analyze eleven months of operation of two
+research clusters at Meta, RSC-1 with 16,000 A100 GPUs and RSC-2 with 8,000:
+about four million jobs and more than 150 million GPU-hours. The study
+appeared as a preprint in 2024 and in its published form at HPCA in 2025
+\citep{kokolis2025reliability}; the two are versions of one study, and the
+section, table and figure numbers below are those of the preprint.
 
-\citet{kokolis2024reliability} report bandwidth losses reaching
-50--75 percent during the bring-up of Meta's RSC-1 training cluster.
-Their Section IV-B documents degradation associated with link errors
-and contention and evaluates switch-level adaptive routing as a
-mitigation. This is evidence from large training clusters, not
-measurements of inference or software RoCE. It demonstrates that a
-nominal link rate does not guarantee delivered bandwidth. Our direct
-link has no alternative switch path: separate send queues address
-endpoint contention, not physical link faults.
+Four of its findings bear on a transport. First, a symptom does not name its
+cause. The taxonomy of its Table I assigns each symptom to the user program,
+the system software or the hardware, and several fall under all three: a
+timeout of the collective library NCCL can come from a failed link, from a
+deadlock, or from another process that never started the operation, so that
+blaming the network is a common error (Section II-E). Second, failures of
+the infrastructure touch few jobs and much of the work. On RSC-1 they affect
+about 0.2 percent of the jobs and 18.7 percent of the GPU runtime (Figure
+3), because the large, long jobs are the ones they reach: the mean time to
+failure falls from 47.7 days for a job on 8 GPUs to 7.9 hours for a job on
+1,024 (Figure 7). Affected runtime is not lost computation. A job resumes
+from its last checkpoint, and with the hourly checkpoints that the study
+assumes the loss per failure is bounded. Third, the failures are spread over
+the layers of the system. The components that fail most often per GPU-hour
+are InfiniBand links, file system mounts, GPU memory and the PCIe bus
+(Figure 4), and the rate over the year is marked by single episodes, among
+them a driver bug late in 2023 and link failures on a handful of nodes in
+the summer of 2024 (Figure 5). A node that fails repeatedly harms more than
+its own jobs: one job on 1,024 GPUs was requeued 35 times and caused 548
+preemptions, which is why the authors add health checks for
+each newly found failure and remove the 40 nodes that fail again and again.
+Fourth, a link can degrade without going down. Section IV-B lists links
+with high error rates, links that alternate between up and down, and
+congestion between tenants, and reports a loss of as much as 50 to 75
+percent of the bandwidth during the bring-up of RSC-1, when degraded links
+stayed in use and the transport retransmitted. With adaptive routing in the switches, a
+collective over 512 GPUs keeps far more of its bandwidth under injected bit
+errors, and 64 groups of 16 GPUs that contend for links vary less (Figure
+12).
 
-Heterogeneity also complicates communication setup. In vLLM issue
-50765, a user reports failure of the NIXL handshake when prefill and
-decode use tensor-parallel degrees two and four, respectively
-\citep{vllm50765}. The connection fails before useful cache transfer
-can proceed. This motivates recording the actual hardware, backend,
-parallelism and setup status for each experiment, rather than assuming
-that all endpoints are interchangeable.
+These are measurements of training on InfiniBand. They are not measurements
+of inference, of Ethernet, or of software RoCE, and a training job differs
+from a request in the property that matters most here: it can be restarted
+from a checkpoint, whereas a request whose cache is in flight has only its
+latency to lose. Three points carry over to two servers and a cable. The
+rate printed on a link is not the rate it delivers, so every experiment of
+\cref{ch:method} is preceded by a baseline of the link itself, with the raw
+output saved. The symptom that an application sees is ambiguous, so a
+result here carries the status of every completion and the configuration
+that produced it. And our direct cable has no second path, so adaptive
+routing has no counterpart in this testbed: separate send queues address
+contention at the sender, and they do nothing against a faulty link.
 
-\subsection{Silent data failures and resource lifetime}
+\subsection{Reports from the Serving Stack}
 
-In vLLM issue 27055, a user reports incorrect generated output with
-vLLM 0.11.0 and NIXL 0.6.1 over libfabric: inspection of the KV tensors
-showed that cache data had not arrived, without an obvious server error.
-The reported UCX configuration worked \citep{vllm27055}. A completion
-or apparently successful request is therefore insufficient evidence
-of correct data movement. The checked completion statuses and
-byte-level validation in \cref{sec:rules} address this distinction.
+\Cref{tab:failures} collects five reports from the software on which split
+serving runs today. Each row states what failed and what a deployment saw,
+the cause as far as it is documented, and what this work does about it.
 
-Mistral AI also describes rising host-memory use under vLLM graph
-compilation and traces it to UCX memory hooks and registration-cache
-cleanup; disabling the hooks resolved the reported problem
-\citep{mistral2026leak}. Memory registration is consequently a resource
-lifetime issue as well as a transport cost. A long-running service
-can lose usable capacity even when individual transfers appear fast.
+\begin{table}[htbp]
+  \centering
+  \caption[Failure reports from the software of split serving]{Failure reports from the software of split serving, each read at its source in December 2026. A report describes one configuration and gives no rate of occurrence.}
+  \label{tab:failures}
+  \small
+  \begin{tabular}{L{2.3cm}L{4.4cm}L{4.0cm}L{3.8cm}}
+    \toprule
+    Report & What failed, and what a deployment saw & Cause, as far as documented & In this work \\
+    \midrule
+    vLLM issue 27055 \citep{vllm27055} & Split serving through the libfabric back end of NIXL 0.6.1 produced garbage output, and the report names no error; the same setup on the UCX back end worked & The fix named in the issue: every descriptor of a transfer used the base address of the registered region, so each read began at offset 0 \citep{nixl883} & Not repaired. The channel tests compare the bytes received on each provider, and E7 compares tokens with a single instance; a blob carries no checksum on the link \\
+    vLLM issue 50765 \citep{vllm50765} & The NIXL handshake fails when prefill runs with tensor-parallel degree 2 and decode with 4; the decode worker stops before any transfer & Not established. The log shows 211 local against 113 remote blocks, and symmetric degrees work & Outside the scope. Our connector expects one layout on both sides, checks block size and tensor shape on load, and reports both values \\
+    vLLM issue 38840 \citep{vllm38840} & A worker that restarts under a new engine identifier fails the next handshake; both workers had to be redeployed & The reporter's analysis: an entry of the old identifier is kept. Closed without a fix & In part. Our receiver closes a lost channel and listens again; a transfer in flight is not resumed, and no test injects a fault \\
+    Mistral AI \citep{mistral2026leak} & Host memory of the decode side grew by about 400 MB a minute until the process ran out of memory & UCX intercepts memory mapping for its registration cache, and unmapped regions queued without bound; resolved by turning the hook off & Avoided by construction: the pool registers one region when it opens and installs no hooks. Not measured over hours \\
+    UCX issue 11034 \citep{ucx11034} & Eight workers on one context do not scale, with the time spent in a spin lock; a context per worker raised 4 KB operations from about 1.3 to 2.4 million a second & Not established. The reporter suspects the lock of the registration cache & Related only: each class has its own endpoint and completion queue, and the connector has one sender thread \\
+    \bottomrule
+  \end{tabular}
+\end{table}
 
-These reports motivate latency distributions, explicit completion
-checks, cache correctness checks and resource accounting. Issue
-reports describe particular configurations, not population-wide
-failure rates. Neither the published cluster results nor these reports
-demonstrate that our middleware repairs the upstream bugs. Our
-controlled research questions concern queue isolation, interface cost
-and transfer latency on two machines.
+The rows fall into three kinds, and each matters to split inference for a
+reason of its own. The first two are failures of correctness and of setup.
+A cache that arrives with wrong contents is worse than one that does not
+arrive, since the decode server generates fluent text from it and nothing
+reports an error, and a handshake that fails for unequal degrees of
+parallelism fails for exactly the deployment that motivates the split, in
+which the two phases are provisioned differently (\cref{sec:why-split}).
+The third is a failure of recovery: a service that runs for weeks must
+survive the restart of one side. The last two are costs that accumulate
+inside the transport library while each transfer looks fast, in memory in
+one case and in a lock in the other. The field record of the parallel file
+system examined in the next chapter adds a case of the first kind and one
+of the third from a product that has used RDMA for years
+\citep{ibm_ij44629,ibm_iv61625}.
+
+None of these issues is repaired by the middleware presented here, and only
+the registration issue is avoided by its construction. What the reports
+establish is the standard that a measurement of such a system has to meet:
+latency reported as a distribution, the status of every completion checked,
+the bytes or the tokens compared with a reference, and the hardware, back
+end and degree of parallelism of both sides recorded with every number
+(\cref{sec:rules}). The research questions that follow are narrower than
+the failures listed here. They concern the order of messages, the cost of
+an interface and the share of the transfer in a request, on two machines.
 
 \section{The Gap and the Research Questions}
 \label{sec:rq}
