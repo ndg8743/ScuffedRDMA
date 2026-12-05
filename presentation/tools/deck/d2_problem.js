@@ -1,6 +1,7 @@
 // Part III: the problem, the research questions, the contributions and the scope.
 const { pres, H, INK, NAVY, WHITE, PANEL, BLUE, ORANGE, RULE, HAIR, GRAY, BRIGHT, W, MX, CW, Y0, Y1, FX, FW, num, def,
-  newSlide, opener, B, B2, T, L, note, take, star, claim, stat, node, arrow, hline, vline, rect, eq, gif, tbl, CH } = require("./lib");
+  newSlide, opener, B, B2, T, L, note, src, take, star, claim, stat, node, arrow, hline, vline, rect, eq, gif, tbl, CH } = require("./lib");
+const bold = (t) => ({ text: t, options: { bold: true } });
 
 const cold = (t) => ({ text: t, options: { bold: true, color: BLUE } });
 const hot = (t) => ({ text: t, options: { bold: true, color: ORANGE } });
@@ -112,10 +113,10 @@ def("p09", () => {
     ["One queue for both classes", "0.69 ms"],
     ["Two queues, hot served first, cold not interrupted", "0.26 ms"],
     ["Two queues, hot packets interleaved between cold packets", { text: "1.07 µs", options: { bold: true } }],
-  ], MX, 1.68, CW, [8.4, 3.533], { size: 20, rowH: 0.6, align: ["left", "right"], name: "three arrangements" });
+  ], MX, 1.55, CW, [7.9, 4.033], { size: 20, rowH: 0.56, align: ["left", "right"], name: "three arrangements" });
   B(s, ["From the first row to the second: this comes from a queue pair per class",
     "From the second to the third: depends on what sits below the queue pairs, which experiment E3 measures"], { gap: 10 });
-  note(s, "Model output for an assumed load: link of 10 Gb/s, cold messages of 1 MiB at 60 % load, hot messages of 4 KiB at 10,000 per second.", { y: bottom + 0.1, h: 0.5 });
+  note(s, "Model output for an assumed load: link of 10 Gb/s, cold messages of 1 MiB at 60 % load, hot messages of 4 KiB at 10,000 per second.", { y: bottom + 0.22, h: 0.5, size: 15 });
 });
 
 def("p10", () => {
@@ -127,6 +128,7 @@ def("p10", () => {
     "**vLLM:** a connector interface for split serving, with NVIDIA NIXL as the usual transport",
     "**LMCache, llm-d, Dynamo:** a cache layer for the same engine, and the pattern packaged for clusters",
     "They assume a data-center network, and the mix of traffic on the link is not their subject"]);
+  src(s, ["@zhong2024distserve", "@patel2024splitwise", "@qin2024mooncake", "@vllm_disagg", "@nixl", "@lmcache2025", "@llmd", "@dynamo"]);
 });
 
 def("p11", () => {
@@ -144,44 +146,18 @@ def("p11", () => {
 
 // Evidence from operation, in three slides: a study of two training clusters, reports from the serving stack, and
 // what this work does about each kind of failure. Every number is from the source named on the slide.
+// Evidence from operation on one slide, by project and at a high level. The thesis lists the single reports with
+// their references (Table 3.3). This work does not set out to repair them: they set the standard for its measurements.
 def("p22", () => {
-  const s = newSlide("p22", "Title only", "Evidence from two training clusters",
-    "The arithmetic so far assumes a link that delivers its rate. A study of two research clusters at Meta measures what happens in operation: eleven months, 24,000 GPUs, four million jobs. It appeared as a preprint in 2024 and at HPCA in 2025, and the two are one study.\n\nFailures of the infrastructure touch 0.2 percent of the jobs and 18.7 percent of the GPU runtime, because the large jobs are the ones they reach. Affected runtime is not lost work, since a training job resumes from its checkpoint. During the bring-up of the larger cluster, degraded links cost as much as 50 to 75 percent of the bandwidth. And a symptom does not name its cause: a timeout of the collective library can be a failed link, a deadlock, or a peer that did not start.\n\nThis is training on InfiniBand, not inference on Ethernet. What carries over is that the rate printed on a link is not the rate it delivers, so every experiment here starts with a baseline of the link. Our single cable has no second path, so adaptive routing has no counterpart in this testbed.\n\nSources: Kokolis et al., Revisiting Reliability in Large-Scale Machine Learning Research Clusters, arXiv:2410.21680 (2024), and HPCA 2025, pages 1259 to 1274, doi:10.1109/HPCA61900.2025.00096. Section, table and figure numbers are those of the preprint.");
-  tbl(s, ["Finding", "What the study reports", "Where"], [
-    ["Scope", "11 months, 2 clusters, 24,000 A100 GPUs, 4 million jobs, 150 million GPU-hours", "Sections I and II"],
-    ["Few jobs, much runtime", "infrastructure failures: 0.2% of jobs, 18.7% of GPU runtime", "Figure 3"],
-    ["Larger jobs fail sooner", "mean time to failure: 47.7 days on 8 GPUs, 7.9 hours on 1,024", "Figure 7"],
-    ["Links degrade", "as much as 50 to 75% of the bandwidth lost during bring-up", "Section IV-B"],
-    ["A symptom is not a cause", "a library timeout: a failed link, a deadlock, or a stuck peer", "Table I"],
-  ], MX, 1.5, CW, [3.1, 6.7, 2.133], { size: 17, rowH: 0.68, name: "findings of the reliability study" });
-  take(s, "The rate printed on a link is not the rate it delivers.", { y: 5.45 });
-  note(s, "Kokolis et al., arXiv:2410.21680 (2024) and HPCA 2025: one study in two versions. Training on InfiniBand, not inference.");
-});
-
-def("p24", () => {
-  const s = newSlide("p24", "Title only", "Reports from the serving stack",
-    "These five reports come from the software on which split serving runs today. Each describes one configuration and gives no rate.\n\nThe first is the most serious kind. Split serving over one back end of the transfer library produced garbage output, and the fix shows why: every read began at the start of the registered region. The cache arrived, and it was the wrong cache. The second fails for exactly the deployment that motivates the split, with a different degree of parallelism on each side. The third is recovery: after one worker restarted, both had to be redeployed.\n\nThe last two are costs that build up inside the transport library while each transfer looks fast: host memory that grew by about 400 megabytes a minute, and a lock that stops eight workers from scaling.\n\nSources: github.com/vllm-project/vllm/issues/27055, with the fix in github.com/ai-dynamo/nixl/pull/883; vllm issues 50765 and 38840; mistral.ai/news/debugging-memory-leak-in-vllm (January 21, 2026); github.com/openucx/ucx/issues/11034. Each was read at its source in December 2026.");
-  tbl(s, ["Report", "What a deployment saw", "Cause, as far as documented"], [
-    ["vLLM issue 27055 (2025)", "garbage output on one back end of NIXL; the other worked", "every read began at offset 0 (NIXL pull request 883)"],
-    ["vLLM issue 50765 (2026)", "the handshake fails with prefill on 2 GPUs and decode on 4", "not established; 211 against 113 blocks in the log"],
-    ["vLLM issue 38840 (2026)", "after one worker restarted, both had to be redeployed", "a stale entry, per the reporter; closed without a fix"],
-    ["Mistral AI (2026)", "host memory grew about 400 MB a minute", "memory hooks and registration cache of UCX"],
-    ["UCX issue 11034", "eight workers on one context do not scale", "not established; time is spent in a spin lock"],
-  ], MX, 1.5, CW, [3.0, 4.75, 4.183], { size: 17, rowH: 0.7, name: "failure reports of the serving stack" });
-  note(s, "Each report is one configuration, read at its source in December 2026. None gives a rate of occurrence.", { y: 5.75, h: 0.45 });
-}, { after: "p22" });
-
-def("p23", () => {
-  const s = newSlide("p23", "Title only", "What this work does about them",
-    "This slide says for each kind of failure what our middleware does, and where it does nothing. None of the reported issues is repaired by this work, and only one is avoided by its construction.\n\nWrong contents are not repaired. The tests of the channel compare the bytes received on each provider, and experiment E7 compares the tokens with a single instance, but a blob carries no checksum on the link. Unequal parallelism is outside the scope: our connector expects one layout on both sides and checks it when a cache is loaded. Recovery is covered in part: the receiver listens again after it loses the sender, and a transfer in flight is lost. The memory growth cannot occur in the same way, because the pool registers one region when it opens and installs no hooks. A degraded link is not addressed at all.\n\nWhat the reports do set is the standard for a measurement, and DistServe gives the reason: a service is judged by the requests that meet a target for the first token and for the later ones.\n\nSources: Zhong et al., DistServe, OSDI 2024, arXiv:2401.09670; the reports of the two preceding slides.");
-  tbl(s, ["Kind of failure", "In this work"], [
-    ["Wrong contents (issue 27055)", "not repaired; tests compare the received bytes, E7 compares the tokens"],
-    ["Unequal parallelism (issue 50765)", "outside the scope; one layout on both sides, checked on load"],
-    ["Recovery (issue 38840)", "in part: the receiver listens again; a transfer in flight is lost"],
-    ["Cost inside the library (Mistral AI, UCX)", "one registration at open, no hooks; an endpoint and a queue per class"],
-    ["Degraded link (Meta)", "not addressed; a baseline of the link before every experiment"],
-  ], MX, 1.5, CW, [4.5, 7.433], { size: 18, rowH: 0.68, name: "failures and this work" });
-  take(s, "The standard for a result: distributions, checked completions, compared bytes, recorded configuration.", { y: 5.5 });
+  const s = newSlide("p22", "Title only", "What goes wrong in operation",
+    "The arithmetic so far assumes a link that delivers its rate and a transport that delivers the bytes it was given. Records from operation show that neither can be taken for granted, and this slide gives three places where that shows.\n\nThe first is a study of two training clusters at Meta over eleven months, with 24,000 GPUs. Failures of the infrastructure touch 0.2 percent of the jobs and 18.7 percent of the GPU runtime, because they reach the large jobs, and during the bring-up of the larger cluster degraded links cost as much as 50 to 75 percent of the bandwidth. This is training on InfiniBand, not inference on Ethernet. What carries over is that the rate printed on a link is not the rate it delivers.\n\nThe second is the software on which split serving runs today. Its users have reported a cache that arrived with wrong contents, a handshake that fails when the two sides differ, and a restart that takes both sides down. The third is the transport library under it, where memory and locks cost time while each transfer looks fast.\n\nThis work does not set out to repair any of these. They set the standard for its measurements: distributions, checked completions, compared bytes and a recorded configuration.\n\nSources: Kokolis et al., Revisiting Reliability in Large-Scale Machine Learning Research Clusters, arXiv:2410.21680 (2024) and HPCA 2025; reports in the issue trackers of vLLM, NIXL and UCX; an engineering report of Mistral AI (January 2026). Table 3.3 of the thesis lists each report with its reference.");
+  tbl(s, ["Where", "What goes wrong", "What it means for a measurement"], [
+    [bold("Training clusters at scale"), "failures of the infrastructure reach the large jobs: 0.2\u00a0% of the jobs and 18.7\u00a0% of the GPU runtime; degraded links cost as much as 50 to 75\u00a0% of the bandwidth during bring-up", "the rate printed on a link is not the rate it delivers, so the link is measured first"],
+    [bold("Split serving with vLLM and NIXL"), "a cache can arrive with wrong contents, the two sides can fail to agree at the handshake, and one restart can take both sides down", "a fast transfer can be a wrong one, so completions are checked and bytes compared"],
+    [bold("The UCX transport library"), "memory held for registrations can grow without bound, and workers that share one context contend for a lock", "costs build up inside the library, so results are distributions with their configuration"],
+  ], MX, 1.5, CW, [2.75, 5.35, 3.833], { size: 17, rowH: 1.12, name: "evidence from operation, by project" });
+  take(s, "The standard for a result: distributions, checked completions, compared bytes, recorded configuration.", { y: 5.62, h: 0.48 });
+  src(s, ["@kokolis2024reliability+kokolis2025reliability", "issue trackers of vLLM, NIXL and UCX (read in December 2026)", "@mistral2026leak"]);
 });
 
 def("p12", () => {

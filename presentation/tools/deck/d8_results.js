@@ -1,7 +1,7 @@
 // Part IX: results (measured, fixed by arithmetic, simulation results).
 const { pres, H, INK, NAVY, WHITE, PANEL, BLUE, ORANGE, RULE, HAIR, GRAY, BRIGHT, W, MX, CW, Y0, Y1, FX, FW, num, def,
   newSlide, opener, B, B2, T, L, note, take, star, claim, stat, node, arrow, hline, vline, rect, eq, gif, tbl, CH,
-  CHARTS, expected, resultState, resultStatus, sourceNote, said, val, chart } = require("./lib");
+  CHARTS, expected, resultState, sourceOf, sourceNote, said, val, chart, src } = require("./lib");
 
 const bold = (t) => ({ text: t, options: { bold: true } });
 const NXX = 5.75, NWW = W - MX - NXX;
@@ -9,10 +9,10 @@ const OVERLAP = [90.62, 82.81, 90.62, 85.94, 96.88, 92.19, 90.62, 90.62, 89.06, 
 
 opener("r", "The results come in three kinds: what is measured, what follows from arithmetic, and simulation results for the specified transport configurations.");
 
-// What a slide of expected values says first in its notes, and how its status reads in a table. Such a slide keeps
-// the title it will have with measured values, and resultStatus() writes one line above the title.
+// What a slide of simulation results says first in its notes, and how its status reads in a table. Such a slide keeps
+// the title it will have with recorded values, and its source line names the simulation.
 const PRED = "These simulation results describe the expected performance of the specified configurations. They are not hardware measurements.";
-const status = (key) => bold(({expected:"estimated", measured:"recorded", blank:"not recorded"})[resultState(key)] || "not recorded");
+const status = (key) => bold(({expected:"simulated", measured:"recorded", blank:"not recorded"})[resultState(key)] || "not recorded");
 const groupStatus = (keys) => { const states = new Set(keys.map(resultState)); return states.size === 1 ? status(keys[0]) : bold("mixed; see slides"); };
 const rowsOf = (key) => CHARTS.tables[key].rows;
 // a table of the results chapter, as the thesis prints it
@@ -24,15 +24,15 @@ function thesisTable(s, key, colW, o = {}) {
 function chartSlide(id, key, title, takeText, notes, o = {}) {
   def(id, () => {
     const s = newSlide(id, "Title only", title, (expected(key) ? PRED + "\n\n" : "") + notes + "\n\n" + sourceNote(key));
-    resultStatus(s, key);
-    chart(s, key, { y: 1.42, h: o.h || 4.7 });
-    take(s, takeText, { y: 6.2 });
+    chart(s, key, { y: 1.42, h: o.h || 4.3 });
+    take(s, takeText, { y: 5.8 });
+    src(s, sourceOf(key));
   });
 }
 
 def("r01", () => {
-  const s = newSlide("r01", "Title only", "Measured, calculated, and estimated results",
-    "Before the numbers, this slide gives their status. Three kinds appear. A recorded result has a results file in the repository: the quantizer, the decompression on the GPU and the storage sweep, and two earlier runs of the Python pool that were taken before completions were checked. The lower bounds are arithmetic. The link baselines and the eight transport experiments are simulation results from a model of the testbed until their runs are recorded, and each such slide says so above its title." +
+  const s = newSlide("r01", "Title only", "Measured, calculated, and simulated results",
+    "Before the numbers, this slide gives their status. Three kinds appear. A recorded result has a results file in the repository: the quantizer, the decompression on the GPU and the storage sweep, and two earlier runs of the Python pool that were taken before completions were checked. The lower bounds are arithmetic. The link baselines and the eight transport experiments are simulation results from a model of the testbed until their runs are recorded, and the source line of each such slide says so." +
     ("\n\n" + ["baseline","e1","e2","e3","e4","e5","e6","e7","e8"].map(k=>k.toUpperCase()+": "+sourceNote(k)).join("\n")));
   tbl(s, ["Result", "Status", "Remark"], [
     ["Quantizer on a real cache", bold("recorded"), "58-token prompt"],
@@ -52,13 +52,14 @@ def("r02", () => {
   const s = newSlide("r02", "Title only", "The quantizer on a real cache",
     "This is measured on the cache of Granite 3.3 2B. For each of the 40 layers the key of the last token is the query, and we compare the eight highest-scoring positions with the original keys and with the reconstructed keys.\n\nOn average the two agree on 91.1 percent, with 82.8 percent in the weakest layer, layer 1.");
   s.addChart(pres.charts.BAR, [{ name: "Top-8 overlap, %", labels: OVERLAP.map((_, i) => String(i)), values: OVERLAP }], Object.assign({}, CH, {
-    x: MX, y: 1.45, w: CW, h: 4.7, barDir: "col", chartColors: [H.dk2], barGapWidthPct: 35,
+    x: MX, y: 1.45, w: CW, h: 4.3, barDir: "col", chartColors: [H.dk2], barGapWidthPct: 35,
     valAxisMinVal: 70, valAxisMaxVal: 100, valAxisMajorUnit: 10, catAxisLabelFrequency: 5,
     title: "Agreement of the eight most-attended positions, by layer (%)", showLegend: false,
     showCatAxisTitle: true, catAxisTitle: "layer", showValue: false,
     altText: "Column chart of the top-8 attention overlap for each of the 40 layers of Granite 3.3 2B after packing to 3 bits with a 256-bit sign sketch. The values lie between 82.8 percent at layer 1 and 96.9 percent, with a mean of 91.1 percent.",
   }));
-  take(s, "On average the two rankings agree on 91.1 % of the eight most-attended positions.", { y: 6.22 });
+  take(s, "On average the two rankings agree on 91.1 % of the eight most-attended positions.", { y: 5.8 });
+  src(s, "recorded run, scuffed_quant_llm.json (thesis, Section 8.1)");
 });
 
 def("r03", () => {
@@ -76,7 +77,8 @@ def("r03", () => {
     ["Packed size per vector", "64 bytes"],
     ["Compression time per layer, processor", "5.8 ms"],
   ], NXX, 1.62, NWW, [4.3, 2.583], { size: 18, rowH: 0.48, align: ["left", "right"], name: "quantizer results" });
-  note(s, "One prompt of 58 tokens. A measurement on long prompts is future work.", { x: NXX, y: bottom + 0.1, w: NWW, h: 0.42 });
+  note(s, "One prompt of 58 tokens. A measurement on long prompts is future work.", { x: NXX, y: bottom + 0.12, w: NWW, h: 0.42 });
+  src(s, "recorded run, scuffed_quant_llm.json (thesis, Section 8.1)");
 });
 
 def("r04", () => {
@@ -97,12 +99,13 @@ def("r05", () => {
     "About 28 and 31 times faster, on two GPU generations",
     "Compiling the routine gave no gain, which we report as a negative result"]);
   s.addChart(pres.charts.BAR, [{ name: "GPU", labels: ["Server 1", "Server 2"], values: [20.763, 33.583] }, { name: "Processor", labels: ["Server 1", "Server 2"], values: [572.297, 1026.065] }], Object.assign({}, CH, {
-    x: NXX, y: 1.5, w: NWW, h: 4.75, barDir: "col", chartColors: [H.dk2, H.accent3], barGapWidthPct: 60,
+    x: NXX, y: 1.5, w: NWW, h: 4.6, barDir: "col", chartColors: [H.dk2, H.accent3], barGapWidthPct: 60,
     valAxisLogScaleBase: 10, valAxisMinVal: 1, valAxisMaxVal: 10000,
     title: "Unpacking 131,072 vectors (ms, logarithmic axis)", showLegend: true, legendPos: "b",
     showValue: true, dataLabelPosition: "outEnd", dataLabelFormatCode: "#,##0.0",
     altText: "Column chart on a logarithmic axis. Unpacking 131,072 vectors of 128 dimensions at 3 bits takes 20.8 milliseconds on the GPU of server 1 and 33.6 on the GPU of server 2, against 572.3 and 1,026.1 milliseconds on the processors.",
   }));
+  src(s, "recorded runs on servers 1 and 2, test_arch (thesis, Section 8.3)");
 });
 
 def("r06", () => {
@@ -118,7 +121,8 @@ def("r06", () => {
     showCatAxisTitle: true, catAxisTitle: "blocks per write", showValue: true, dataLabelPosition: "outEnd", dataLabelFormatCode: "0.0",
     altText: "Column chart of the write rate of the storage tier on server 2 by batch size: 662.1 megabytes per second for single blocks, 730.7 for batches of 10, 802.7 for 20 and 827.4 for 50.",
   }));
-  note(s, "The sweep wrote to a temporary directory and did not record the drive.", { x: NXX, y: 5.7, w: NWW, h: 0.6 });
+  note(s, "The sweep wrote to a temporary directory and did not record the drive.", { x: NXX, y: 5.68, w: NWW, h: 0.6 });
+  src(s, "recorded run on server 2, test_arch (thesis, Section 8.4)");
 });
 
 def("r07", () => {
@@ -130,12 +134,13 @@ def("r07", () => {
     "4,096 tokens: at least 274 ms",
     "What can be changed: the number of bytes, and the order in which they are sent"]);
   s.addChart(pres.charts.BAR, [{ name: "10 Gb/s", labels: ["128", "512", "1,024", "2,048", "4,096"], values: [8.6, 34.2, 68.5, 136.9, 273.8] }, { name: "100 Gb/s", labels: ["128", "512", "1,024", "2,048", "4,096"], values: [0.9, 3.4, 6.8, 13.7, 27.4] }], Object.assign({}, CH, {
-    x: NXX, y: 1.5, w: NWW, h: 4.75, barDir: "col", chartColors: [H.dk2, H.accent3], barGapWidthPct: 45,
+    x: NXX, y: 1.5, w: NWW, h: 4.6, barDir: "col", chartColors: [H.dk2, H.accent3], barGapWidthPct: 45,
     valAxisMinVal: 0, valAxisMaxVal: 300, valAxisMajorUnit: 50,
     title: "Lower bound of the cache transfer (ms)", showLegend: true, legendPos: "b",
     showCatAxisTitle: true, catAxisTitle: "prompt length, tokens", showValue: true, dataLabelPosition: "outEnd", dataLabelFormatCode: "0.0",
     altText: "Column chart of the lower bound of the cache transfer time by prompt length. At 10 gigabits per second: 8.6, 34.2, 68.5, 136.9 and 273.8 milliseconds for 128, 512, 1,024, 2,048 and 4,096 tokens. At 100 gigabits per second: 0.9, 3.4, 6.8, 13.7 and 27.4 milliseconds.",
   }));
+  src(s, "arithmetic on the size of the cache and the rate of the link (thesis, Table 8.5)");
 });
 
 const B0 = rowsOf("baseline"), T4 = rowsOf("e4"), T5 = rowsOf("e5"), T7 = rowsOf("e7");
@@ -155,9 +160,9 @@ chartSlide("r24", "e2", "E2: bulk writes by stack",
 def("r08", () => {
   const s = newSlide("r08", "Title only", "E3: head-of-line blocking",
     (expected("e3") ? PRED + "\n\n" : "") + "This is the central experiment. Hot writes of 64 bytes run alone and then under a stream of 1 MiB cold writes, first with both classes on one endpoint and then with one endpoint per class.\n\nOne part follows from the design: with one endpoint per class the hot class has its own send queue, so cold messages do not queue ahead of hot ones there. The table gives the rest: the 99th percentile of the hot round trip in microseconds, the penalty against the unloaded value, and the cold throughput." + "\n\n" + sourceNote("e3"));
-  resultStatus(s, "e3");
   const bottom = thesisTable(s, "e3", [4.6, 1.9, 2.3, 1.4, 1.733], { headH: 0.78 });
-  claim(s, "From the design", "With one endpoint per class, the hot class has its own send queue, so cold messages do not queue ahead of hot messages there.", MX, bottom + 0.3, CW, 1.0, { size: 19 });
+  claim(s, "From the design", "With one endpoint per class, the hot class has its own send queue, so cold messages do not queue ahead of hot messages there.", MX, bottom + 0.25, CW, 0.95, { size: 19 });
+  src(s, sourceOf("e3"));
 });
 
 chartSlide("r21", "e3", "E3: one and two endpoints",
@@ -170,11 +175,11 @@ chartSlide("r22", "e4", "E4: six configurations",
 
 chartSlide("r25", "e5", "E5: completion signals",
   said("e5", `a write followed by a read costs ${T5[3][1]} µs at the median on the lab pair, against ${T5[0][1]} µs for a completion with immediate data.`),
-  "E5 compares the mechanisms by which the receiver learns that a write has landed. The filled marks are medians and the open marks 99th percentiles, for both pairs of servers.\n\nInstruction counts are unavailable in the current dataset; small differences between the two fastest signals do not establish an empirical winner.");
+  "E5 compares the mechanisms by which the receiver learns that a write has landed. The filled marks are medians and the open marks 99th percentiles, for both pairs of servers.\n\nInstruction counts are unavailable in the simulation; small differences between the two fastest signals do not establish a winner.");
 
 chartSlide("r26", "e6", "E6: blob channel and TCP",
   said("e6", `a 32 MiB blob takes ${val("e6-blob")} ms through the blob channel and ${val("e6-tcp")} ms over plain TCP, where the wire alone needs 27.4 ms.`),
-  "E6 moves one blob of the size of a cache layer between server 1 and server 2, through our blob channel on two providers and over a plain TCP stream. The dashed line is the wire time, which no transport can beat.\n\nThe estimated 32 MiB overhead over plain TCP is about 8.6 percent; the comparison does not establish measured RDMA superiority.");
+  "E6 moves one blob of the size of a cache layer between server 1 and server 2, through our blob channel on two providers and over a plain TCP stream. The dashed line is the wire time, which no transport can beat.\n\nIn the simulation the overhead of a 32 MiB blob over plain TCP is about 8.6 percent, so the comparison shows no advantage of RDMA at this size.");
 
 chartSlide("r27", "e7", "E7: the split on one GPU",
   said("e7", `at 2,048 tokens the first token arrives after ${T7[0][2]} ms on a single instance and after ${T7[1][2]} ms through the connector.`),
@@ -183,8 +188,8 @@ chartSlide("r27", "e7", "E7: the split on one GPU",
 def("r10", () => {
   const s = newSlide("r10", "Title only", "E8: time to first token",
     (expected("e8") ? PRED + "\n\n" : "") + "E8 is the experiment at which the question of the thesis is asked. Prefill runs on server 1 and decode on server 2. The time to first token splits into prefill, transfer and first decode, and the middle term is the part that belongs to the transport.\n\nThe rows compare one machine, our connector over verbs and over TCP, and the engine's own connector on two back ends. The columns are prompt lengths in tokens, and the values are milliseconds." + "\n\n" + sourceNote("e8"));
-  resultStatus(s, "e8");
   const bottom = thesisTable(s, "e8", [5.0, 1.4, 1.3, 1.4, 1.4, 1.433]);
+  src(s, sourceOf("e8"));
   eq(s, "ttft", MX, bottom + 0.45, { size: 22 });
   T(s, "The middle term is the part that belongs to the transport.", MX + 6.2, bottom + 0.37, CW - 6.2, 0.6, { fontSize: 18, color: GRAY, valign: "middle", objectName: "ttft explained" });
 });
@@ -221,11 +226,10 @@ def("r32", () => {
   const wire = 8 * 8 * 1048576 / 1e10 * 1e3;           // ms that 8 MiB need on a link of 10 gigabits per second
   const s = newSlide("r32", "Title only", "A recorded remote run, and what it does not show",
     "This is the one record of the Python pool between two machines, from April 2026. It sends 32 writes of 8 megabytes, the layers of a prompt, and then 32 writes of 8 kilobytes, the update of one token in each layer, one write at a time. It is a negative result in three respects.\n\nRouting: both dual configurations sent " + cold[0] + " writes to the cold queue. A token write of 8 kilobytes lies between the two thresholds of the static classifier, and the phase detector labeled " + phases.prefill + " writes as prefill, " + phases.unknown + " as unknown and " + phases.decode + " as decode. That is the case that Proposition 6.1 proves.\n\nControl: the controller made " + pmp.total_decisions + " decisions and " + pmp.switches + " switches. Each write had completed before the next was posted, so both queues were empty each time it looked.\n\nTiming: the values are not transfer times. On one queue pair the 8 megabyte writes have a median of " + layer[0] + " microseconds, and the link needs at least " + wire.toFixed(1) + " milliseconds for them. The run predates the check of completion status, so a failed write was counted as a fast one. In the dual configurations every write takes about 109 microseconds, large or small, which is one sleep of the poller of the cold queue.\n\nSo the record shows the routing failure and what it costs a small write, " + token[0] + " against " + token[1] + " microseconds. It says nothing about head-of-line blocking. That is experiment E3.\n\nSource: benchmarks/results/dual_qp_remote_benchmark.json. The file names no host, device or command.");
-  T(s, "Recorded run, before completions were checked. Not E3.", MX, 0.15, 8, 0.27, { fontSize: 14, bold: true, color: NAVY, objectName: "status of the numbers" });
   s.addChart(pres.charts.BAR, [{ name: "8 MiB layer write", labels, values: layer }, { name: "8 KiB token write", labels, values: token }], Object.assign({}, CH, {
-    x: MX, y: 1.5, w: 6.6, h: 4.55, barDir: "col", chartColors: [H.accent3, H.dk2], barGapWidthPct: 60,
+    x: MX, y: 1.5, w: 6.6, h: 4.5, barDir: "col", chartColors: [H.accent3, H.dk2], barGapWidthPct: 60,
     valAxisMinVal: 0, valAxisMaxVal: 140, valAxisMajorUnit: 35, showLegend: true, legendPos: "b",
-    showTitle: true, title: "Median recorded per write (µs)", titleFontSize: 14, showValue: true, dataLabelPosition: "outEnd", dataLabelFormatCode: "0.00", dataLabelFontSize: 12,
+    showTitle: true, title: "Median recorded per write (µs), 32 writes per column", titleFontSize: 14, showValue: true, dataLabelPosition: "outEnd", dataLabelFormatCode: "0.00", dataLabelFontSize: 12,
     altText: "Column chart of the median time recorded per write in microseconds, for 8 MiB layer writes and 8 KiB token writes. " + labels.map((l, i) => l + ": " + layer[i] + " and " + token[i]).join("; ") + ". The link needs at least " + (wire * 1000).toFixed(0) + " microseconds for 8 MiB, far above every column, so the values are not transfer times."
   }));
   tbl(s, ["Respect", "What the record shows"], [
@@ -234,7 +238,7 @@ def("r32", () => {
     [bold("Timing"), "8 MiB in " + layer[0] + " µs, where the link needs " + wire.toFixed(1) + " ms: completions were not checked"],
   ], 7.55, 1.6, 5.083, [1.3, 3.783], { size: 16, rowH: 0.92, name: "three respects of the negative result" });
   T(s, "It shows the routing failure and its cost for a small write. It does not test head-of-line blocking.", 7.55, 5.05, 5.083, 1.0, { fontSize: 18, color: NAVY, objectName: "reading" });
-  note(s, "Source: dual_qp_remote_benchmark.json, 32 writes per column. The file names no host, device or command.");
+  src(s, "recorded run of April 2026, dual_qp_remote_benchmark.json (thesis, Section 8.5.1)");
 });
 
 def("r11", () => {

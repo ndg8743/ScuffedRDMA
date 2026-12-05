@@ -1,6 +1,6 @@
 // Part VII: compression (the quantizer) and the storage tier.
 const { pres, H, INK, NAVY, WHITE, PANEL, BLUE, ORANGE, RULE, HAIR, GRAY, BRIGHT, W, MX, CW, Y0, Y1, FX, FW, num, def,
-  newSlide, opener, B, B2, T, L, note, take, star, claim, stat, node, arrow, hline, vline, rect, eq, gif, dia, tbl, CH, linesOf } = require("./lib");
+  newSlide, opener, B, B2, T, L, note, take, star, claim, stat, node, arrow, hline, vline, rect, eq, gif, dia, tbl, CH, linesOf, src } = require("./lib");
 
 opener("c", "This part covers the two components that act, which are a quantizer that halves the bytes of the cache on the wire and a storage tier that gives blocks a place to wait.");
 
@@ -12,6 +12,7 @@ def("c01", () => {
   B2(s, [{ t: "Contributed here", plain: true, bold: true, color: NAVY, size: 24 },
     "A packed wire format", "Sizes measured from the bytes written", "The placement: data in transit and at rest, with the cache on the GPU left as it is"]);
   vline(s, 6.66, Y0 + 0.05, 3.5);
+  src(s, ["@zandieh2025turboquant", "@zandieh2024qjl", "@lloyd1982", "@max1960"]);
 });
 
 // added in version 10: TurboQuant as the Google Research post of March 24, 2026 presents it, and ours beside it.
@@ -56,9 +57,9 @@ def("c22", () => {
      "Pairs of coordinates become a radius and an angle, and the radii are paired again until one is left. The angles are rounded on a fixed grid.",
      "One sign per coordinate, for what the rounding lost."]);
   if (bottom > 5.68) console.warn("  ! c22: captions reach " + bottom.toFixed(2));
-  T(s, "After the Google Research post on TurboQuant of March 24, 2026, and the papers on TurboQuant, PolarQuant and QJL. The polar form is the PolarQuant step. In the TurboQuant paper, the second step rounds each rotated coordinate to a level. " +
-    "Illustration with one synthetic vector of 64 coordinates, computed from our reading of the published steps.",
-    MX, 5.78, CW, 0.74, { fontSize: 14, color: GRAY, objectName: "note" });
+  T(s, "The polar form is the PolarQuant step. In the TurboQuant paper, the second step rounds each rotated coordinate to a level. Illustration with one synthetic vector of 64 coordinates, computed from our reading of the published steps.",
+    MX, 5.74, CW, 0.5, { fontSize: 14, color: GRAY, objectName: "note" });
+  src(s, ["Google Research, post on TurboQuant (March 24, 2026)", "@zandieh2025turboquant", "Han et al., PolarQuant (2025)", "@zandieh2024qjl"]);
 });
 
 def("c23", () => {
@@ -140,8 +141,9 @@ def("c05", () => {
 def("c06", () => {
   const s = newSlide("c06", "Title only", "Eight levels and 256 signs",
     "After the rotation eight levels serve the coordinates, and three bits name the level.\n\nThe rounding error is the residual. We keep its length and the signs of 256 random projections of it, which lets the receiver estimate its inner product with a query.");
-  gif(s, "m6_quantize", "Animation. A bell curve of the rotated coordinates with eight Lloyd-Max levels, each named by a 3-bit code. Sample coordinates are rounded to the nearest level; the rounding error is drawn as a short segment. A grid of 256 squares shows the signs of random projections of the residual. Two bars compare 128 bytes in 16-bit with the packed 64 bytes: 4 plus 4 for two lengths, 24 for the codes, 32 for the sign sketch.");
-  note(s, "The levels follow the rule of Lloyd and Max: each level is the mean of its cell.", { align: "center", y: 6.28 });
+  gif(s, "m6_quantize", "Animation. A bell curve of the rotated coordinates with eight Lloyd-Max levels, each named by a 3-bit code. Sample coordinates are rounded to the nearest level; the rounding error is drawn as a short segment. A grid of 256 squares shows the signs of random projections of the residual. Two bars compare 128 bytes in 16-bit with the packed 64 bytes: 4 plus 4 for two lengths, 24 for the codes, 32 for the sign sketch.", { w: 8.1 });
+  note(s, "The levels follow the rule of Lloyd and Max: each level is the mean of its cell.", { align: "center", y: 6.0, h: 0.36 });
+  src(s, ["@lloyd1982", "@max1960"]);
 });
 
 def("c07", () => {

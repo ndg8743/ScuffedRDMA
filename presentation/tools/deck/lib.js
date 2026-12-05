@@ -16,18 +16,20 @@ const PHOTOS = fs.existsSync(A + "/photos/manifest.json") ? JSON.parse(fs.readFi
 // diagrams drawn by a script at the size they have on the slide (tools/quant_figures.py; sizes in inches, alt text)
 const DIAGRAMS = fs.existsSync(A + "/diagrams/manifest.json") ? JSON.parse(fs.readFileSync(A + "/diagrams/manifest.json", "utf8")) : {};
 const THEME = JSON.parse(fs.readFileSync(path.join(__dirname, "theme.json"), "utf8"));
+const BIBLIO = require("./bib");
 const H = THEME.colors;                        // hex values, for the options that do not take theme colors
 // advance widths of the body font, in em (measured on Carlito, which has the metrics of Calibri)
 const METRICS = JSON.parse(fs.readFileSync(path.join(__dirname, "metrics.json"), "utf8"));
 function textW(str, size, isBold) {
   const m = METRICS[isBold ? "bold" : "regular"]; let w = 0;
-  for (const ch of String(str)) w += m[ch] === undefined ? 0.5 : m[ch];
+  for (const ch of String(str)) { const c = ch === "\u00a0" ? " " : ch; w += m[c] === undefined ? 0.5 : m[c]; }
   return (w * size) / 72;                      // inches
 }
-// lines a paragraph takes in a box of the given width, with the word wrap of a text box
+// lines a paragraph takes in a box of the given width, with the word wrap of a text box. A no-break space ("\u00a0",
+// written between a number and its percent sign) does not end a word.
 function linesOf(str, size, widthIn, isBold) {
   const sp = textW(" ", size, isBold); let lines = 1, cur = 0;
-  for (const word of String(str).split(/\s+/).filter(Boolean)) {
+  for (const word of String(str).split(/[ \t\r\n]+/).filter(Boolean)) {
     const ww = textW(word, size, isBold);
     if (cur === 0) cur = ww; else if (cur + sp + ww <= widthIn) cur += sp + ww; else { lines++; cur = ww; }
   }
@@ -203,7 +205,7 @@ function runs(text, o) {
   parts.forEach((t, k) => { if (t) segs.push({ t, bold: k % 2 === 1 }); });
   return segs.map((sg, k) => {
     const ro = {};
-    ["fontSize", "color", "italic"].forEach((key) => { if (o[key] !== undefined) ro[key] = o[key]; });
+    ["fontSize", "color", "italic", "fontFace"].forEach((key) => { if (o[key] !== undefined) ro[key] = o[key]; });
     if (sg.bold || o.bold) ro.bold = true;
     if (k === 0) ["bullet", "indentLevel", "paraSpaceAfter"].forEach((key) => { if (o[key] !== undefined) ro[key] = o[key]; });
     if (k === segs.length - 1 && o.breakLine) ro.breakLine = true;
@@ -278,7 +280,31 @@ function L(s, items, x, y, w, h, o = {}) {
   fits(s._id, meas, w, h);
   T(s, out, x, y, w, h, { fontSize: o.size || 20, objectName: o.name || "list" });
 }
-// small gray line: the source or the conditions of what the slide shows
+// The sources of what a slide shows, in one form and one place: "Source: A (2024)." or "Sources: A (2024); B (2025)."
+// in gray at the foot of the slide, above the rule. An item that starts with "@" is a key of thesis/refs.bib and is
+// written as the thesis cites it; any other item is written as it is (a record of this work, a page of a vendor).
+// Every key that a slide names is listed in full on the reference slides at the end (d9_closing.js).
+const SRC_Y = 6.4, CITED = new Set();
+function src(s, items, o = {}) {
+  const list = (Array.isArray(items) ? items : [items]).map((it) => {
+    if (it[0] !== "@") return it;
+    // "@key", "@key, Table 2", or "@key1+key2" for two entries of the same authors: "Kokolis et al. (2024, 2025)"
+    const [keys, ...rest] = it.slice(1).split(/,\s*/);
+    const ks = keys.split("+");
+    ks.forEach((k) => CITED.add(k));
+    let text = BIBLIO.cite(ks[0]);
+    if (ks.length > 1) text = text.replace(/\(([^)]*)\)$/, "(" + ks.map((k) => (BIBLIO.cite(k).match(/\(([^)]*)\)$/) || [0, ""])[1]).join(", ") + ")");
+    return text + (rest.length ? ", " + rest.join(", ") : "");
+  });
+  const joined = list.join("; ");
+  const text = (list.length > 1 ? "Sources: " : "Source: ") + joined + (/[.?!]$/.test(joined) ? "" : ".");
+  const w = o.w || CW, two = linesOf(text, 14, w, false) > 1;
+  if (linesOf(text, 14, w, false) > 2) console.warn(`  ! ${s._id}: the source line takes more than two lines`);
+  T(s, text, o.x === undefined ? MX : o.x, o.y === undefined ? (two ? SRC_Y - 0.14 : SRC_Y) : o.y, w, two ? 0.52 : 0.38,
+    { fontSize: 14, color: GRAY, valign: "bottom", align: "left", objectName: "sources" });
+  s._src = true;
+}
+// small gray line: a remark on what the slide shows (conditions, symbols, limits). Sources go into src().
 function note(s, text, o = {}) {
   T(s, text, o.x === undefined ? MX : o.x, o.y === undefined ? 6.22 : o.y, o.w || CW, o.h || 0.5, { fontSize: o.size || 16, color: GRAY, valign: "middle", align: o.align || "left", objectName: "note" });
 }
@@ -381,8 +407,8 @@ function tbl(s, head, rows, x, y, w, colW, o = {}) {
   const fs_ = o.size || 18, al = o.align || [];
   const cell = (c, k, base) => {
     const obj = typeof c === "string" ? { text: c, options: {} } : { text: c.text, options: Object.assign({}, c.options || {}) };
-    obj.options = Object.assign({ fontSize: fs_, color: INK, valign: "middle", align: al[k] || "left" }, base, obj.options);
-    if (typeof obj.text === "string" && obj.text.includes("**")) obj.text = runs(obj.text, { fontSize: obj.options.fontSize, color: obj.options.color });
+    obj.options = Object.assign({ fontSize: fs_, fontFace: THEME.bodyFontFace, color: INK, valign: "middle", align: al[k] || "left" }, base, obj.options);
+    if (typeof obj.text === "string" && obj.text.includes("**")) obj.text = runs(obj.text, { fontSize: obj.options.fontSize, color: obj.options.color, fontFace: obj.options.fontFace });
     return obj;
   };
   const all = [];
@@ -417,25 +443,26 @@ const CH = {
 
 // ---------------------------------------------------------------- the charts and tables of the thesis
 // assets/charts is written by tools/charts.py from the program that draws the charts of the thesis, so a slide shows
-// the same chart as the results chapter. Each chart and table carries its state. A slide of expected values keeps the
-// title it will have with measured ones: resultStatus() writes one line above the title that says what the numbers are,
-// and said() starts a sentence that quotes such a value with "Estimate:".
+// the same chart as the results chapter. Each chart and table carries its state, and sourceOf() gives the source line
+// of its slide: the record of a run, or the simulation of the testbed while no run is recorded.
 const CHARTS = fs.existsSync(A + "/charts/manifest.json") ? JSON.parse(fs.readFileSync(A + "/charts/manifest.json", "utf8"))
   : { label: "simulation results", charts: {}, tables: {}, values: {}, states: {} };
 const expected = (key) => ((CHARTS.charts[key] || CHARTS.tables[key] || { state: CHARTS.states[key] }).state) === "expected";
-const LABEL = CHARTS.label[0].toUpperCase() + CHARTS.label.slice(1);
 const provenance = (key) => (CHARTS.provenance || {})[key] || {};
 const resultState = (key) => (CHARTS.charts[key] || CHARTS.tables[key] || {state: CHARTS.states[key]}).state;
-function resultStatus(s, key) {
+const MODEL = "simulation of the testbed (thesis, Chapter 8)";
+function sourceOf(key) {
   const p = provenance(key), state = resultState(key);
-  const label = state === "expected" ? LABEL : state === "measured" ? "Recorded results" : "No matching record";
-  T(s, label + (p.run ? " | " + p.run : ""), MX, 0.15, 8, 0.27, { fontSize: 14, bold: true, color: NAVY, valign: "middle", objectName: "status of the numbers" });
+  if (state === "expected") return MODEL;
+  const files = (p.records || []).map((r) => r.replace(/^benchmarks\/results\//, "").replace(/\{[^}]*\}/g, "*"));
+  return "recorded run" + (files.length ? ", " + files.join(", ") : "") + " (thesis, Chapter 8)";
 }
+// for the notes of a slide: the run and the records behind its numbers
 function sourceNote(key) {
   const p = provenance(key);
   return (p.run ? "Run: " + p.run + ". " : "") + (p.records && p.records.length ? "Source: " + p.records.join("; ") + ". " : "") + (p.qualification || "");
 }
-const said = (key, text) => (expected(key) ? "Estimate: " + text : text[0].toUpperCase() + text.slice(1));
+const said = (key, text) => text[0].toUpperCase() + text.slice(1);
 const val = (k) => { if (!(k in CHARTS.values)) throw new Error("no value " + k); return CHARTS.values[k]; };
 // a chart of the thesis, fitted into a box and centered in it
 function chart(s, name, o = {}) {
@@ -447,6 +474,6 @@ function chart(s, name, o = {}) {
   return { x, y, w, h };
 }
 
-module.exports = { CHARTS, expected, resultState, resultStatus, sourceNote, said, val, chart, pres, THEME, H, ROOT, STATIC, A, C, MATH, INK, NAVY, WHITE, PANEL, BLUE, ORANGE, RULE, HAIR, GRAY, BRIGHT,
+module.exports = { CHARTS, expected, resultState, sourceOf, sourceNote, MODEL, said, val, chart, src, CITED, BIBLIO, pres, THEME, H, ROOT, STATIC, A, C, MATH, INK, NAVY, WHITE, PANEL, BLUE, ORANGE, RULE, HAIR, GRAY, BRIGHT,
   W, MX, CW, Y0, Y1, FX, FW, NX, NW, SL, def, num, PARTS, partOf, defineLayouts, newSlide, finish, opener, B, B2, T, L, note, take, star, claim, stat,
   node, arrow, hline, vline, rect, eq, gif, pic, dia, caption, code, tbl, CH, runs, textW, linesOf, wordCount: () => words, wordsBy, TIMING, finishLate };

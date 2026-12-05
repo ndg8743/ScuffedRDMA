@@ -12,6 +12,9 @@ const WPM = 130;                               // spoken words a minute, the pac
 // proofs and details, each placed after the slide it belongs to (d10_details.js)
 const DETAILS = ["k31", "p31", "n21", "n22", "m51", "m52", "m53", "m54", "m55", "m56", "d21", "d22", "d23", "c31", "c32", "c33", "e41", "e42", "e43", "r41"];
 
+// the list of references after the last slide (d9_closing.js writes as many slides as the list needs)
+const REFERENCES = /^z3\d$/;
+
 const SKIP = DETAILS.concat([
   // I. history: the dated milestones, Amdahl's example, and the two slides on GPUs. Kept: the moving bottleneck (h01),
   // why speed stopped being free (h26), heterogeneous hardware (h25), the models of parallel computing (h27), h06.
@@ -29,20 +32,22 @@ const SKIP = DETAILS.concat([
   "c22", "c23", "c03", "c21", "c05", "c10",
   // VIII. the firmware work on server 4, except its summary (e20). The cost of the home pair (e40) and of similar systems (e44) stays on the route.
   "e21", "e22", "e23", "e24", "e25", "e26", "e27",
-  // IX. the estimates that the main line does not need: the links alone, E2, E4 to E7, and two views of E8
+  // IX. the simulation results that the main line does not need: the links alone, E2, E4 to E7, and two views of E8
   "r20", "r24", "r22", "r25", "r26", "r27", "r28", "r31",
   // X. related work and the further future work
   "z01", "z02", "z09",
 ]);
+
+const out = (id) => SKIP.includes(id) || REFERENCES.test(id);   // left out of the route
 
 // Slides, spoken words and minutes of the whole deck and of the route. order: slide ids in deck order; by: words by id.
 function summarize(order, by) {
   const unknown = SKIP.filter((id) => !order.includes(id));
   if (unknown.length) throw new Error("route.js names slides that are not in the deck: " + unknown.join(", "));
   const count = (ids) => ({ slides: ids.length, words: ids.reduce((a, id) => a + (by[id] || 0), 0) });
-  const whole = count(order), route = count(order.filter((id) => !SKIP.includes(id)));
+  const whole = count(order), route = count(order.filter((id) => !out(id)));
   for (const x of [whole, route]) x.minutes = x.words / WPM;
-  return { whole, route, skipped: order.filter((id) => SKIP.includes(id)) };
+  return { whole, route, skipped: order.filter(out) };
 }
 // One line for the notes of the Outline slide.
 function timingLine(order, by) {
@@ -51,4 +56,4 @@ function timingLine(order, by) {
     " words a minute. The defense route has " + route.slides + " slides and takes about " + Math.round(route.minutes) +
     " minutes. It is the list of slide ids in tools/deck/route.js, and presentation/README.md gives it by part; every other slide stays in the deck for questions.";
 }
-module.exports = { WPM, DETAILS, SKIP, summarize, timingLine };
+module.exports = { WPM, DETAILS, SKIP, out, summarize, timingLine };

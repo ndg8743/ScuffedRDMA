@@ -162,7 +162,7 @@ def("d12", () => {
     "**The form:** for joining a queue the expected wait is the backlog divided by the rate, and the code multiplies by the rate"]);
   B2(s, [{ t: "The evidence", plain: true, bold: true, color: NAVY, size: 24 },
     "One recorded run: 1,000 decisions, all of them cold",
-    "A synthetic grid of queue lengths: hot in 6 % of cases, against 79 % with the consistent rule",
+    "A synthetic grid of queue lengths: hot in 6\u00a0% of cases, against 79\u00a0% with the consistent rule",
     "A unit test pins the rule as implemented, and the reported results do not depend on it"]);
   vline(s, 6.66, Y0 + 0.05, 3.7);
   note(s, "Two consistent repairs: keep it a router and use the consistent rule, or make it allocate service and correct the sign.", { y: 5.75, h: 0.6, size: 17 });

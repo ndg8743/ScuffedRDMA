@@ -1,6 +1,6 @@
 // Part VIII: testbed and method.
 const { pres, H, INK, NAVY, WHITE, PANEL, BLUE, ORANGE, RULE, HAIR, GRAY, BRIGHT, W, MX, CW, Y0, Y1, FX, FW, num, def,
-  newSlide, opener, B, B2, T, L, note, take, star, claim, stat, node, arrow, hline, vline, rect, eq, gif, pic, caption, code, tbl, CH } = require("./lib");
+  newSlide, opener, B, B2, T, L, note, take, star, claim, stat, node, arrow, hline, vline, rect, eq, gif, pic, caption, code, tbl, CH, src } = require("./lib");
 
 const two = (a, b, size) => [{ text: a, options: { bold: true, breakLine: true } }, { text: b, options: { fontSize: size || 15 } }];
 const three = (a, b, c) => [{ text: a, options: { bold: true, breakLine: true } }, { text: b, options: { fontSize: 15, breakLine: true } }, { text: c, options: { fontSize: 15 } }];
@@ -35,7 +35,7 @@ def("e02", () => {
   const bottom = tbl(s, ["Server", "Site", "Processor and board", "Memory", "GPUs", "Network card"], [
     [bold("1"), "Laboratory", "Threadripper 9960X, ASUS Pro WS TRX50-SAGE WIFI", "64 GB DDR5 ECC", "2 × RTX 5090, 64 GB in total", "Intel X710-DA2, 10 GbE"],
     [bold("2"), "Laboratory", "Threadripper 3960X, ASRock TRX40 Creator", "256 GB DDR4", "3 × RTX 3090, 72 GB in total", "Aquantia AQC107, 10 GbE"],
-    [bold("3"), "Home", "Ryzen 9 7950X", "192 GB DDR5", "RTX 5070 Ti, 16 GB", "Mellanox ConnectX-4, 100 GbE"],
+    [bold("3"), "Home", "Ryzen 9 7950X, Gigabyte B850 AI TOP", "192 GB DDR5", "RTX 5070 Ti, 16 GB", "Mellanox ConnectX-4, 100 GbE"],
     [bold("4"), "Home", "Xeon E5-2697A v4, Gigabyte GA-X99-UD4P", "128 GB DDR4 ECC", "2 × Tesla V100, 32 GB each", "Mellanox ConnectX-4, 100 GbE"],
   ], MX, 1.7, CW, [0.95, 1.5, 3.2, 1.25, 2.6, 2.433], { size: 17, rowH: 0.82, name: "hardware" });
 });
@@ -44,7 +44,7 @@ def("e40", () => {
   const s = newSlide("e40", "Title only", "What the home pair cost",
     "The home pair was bought part by part, most of it used. The first progress report of this work, from January 2026, recorded what was paid for each part and what the part cost at list price or on the market at that time.\n\nThe pair cost about 3,500 dollars, against more than 30,000 dollars at those prices. The two V100 cards are the largest difference: 1,296 dollars for the two, where the pair had cost almost 23,000 dollars.\n\nThis is the sense in which the hardware is commodity hardware: it is what a small group can buy.");
   const usd = (t) => ({ text: t, options: { align: "right" } });
-  const bottom = tbl(s, ["Part", "Paid", "List or market price, January 2026"], [
+  tbl(s, ["Part", "Paid", "List or market price, January 2026"], [
     ["Server 3: Ryzen 9 7950X", usd("$351"), usd("$499")],
     ["Server 3: 192 GB of DDR5 memory", usd("$338"), usd("more than $3,000")],
     ["Server 3: RTX 5070 Ti, 16 GB", usd("$825"), usd("$825")],
@@ -54,8 +54,8 @@ def("e40", () => {
     ["Server 4: case, power supply and cooler", usd("about $150"), usd("$300")],
     ["Network: two 100 GbE cards and a cable", usd("$272"), usd("more than $800")],
     [bold("Total"), { text: "about $3,532", options: { bold: true, align: "right" } }, { text: "more than $30,000", options: { bold: true, align: "right" } }],
-  ], MX, 1.55, CW, [5.6, 2.4, 3.933], { size: 18, rowH: 0.43, name: "cost of the home pair" });
-  note(s, "Prices as recorded in the first progress report of this work, January 2026.", { y: bottom + 0.1, h: 0.4 });
+  ], MX, 1.5, CW, [5.4, 2.4, 4.133], { size: 18, rowH: 0.43, name: "cost of the home pair" });
+  src(s, "first progress report of this work (January 2026)");
 });
 
 def("e44", () => {
@@ -68,23 +68,24 @@ def("e44", () => {
     ["Lambda, one A100 with 80 GB", "rent for a year, $3.19 an hour", usd("about $27,900"), usd("80 GB"), usd("$349 a year")],
     ["AWS p4d.24xlarge, 8 × A100", "rent for a year, $21.96 an hour", usd("about $192,300"), usd("320 GB"), usd("$601 a year")],
     ["NVIDIA DGX A100, 8 × A100", "list price at its release, 2020", usd("$199,000"), usd("320 GB"), usd("$622")],
-  ], MX, 1.55, CW, [3.4, 3.45, 1.9, 1.65, 1.533], { size: 17, rowH: 0.56, name: "cost of similar systems" });
-  note(s, "List prices at release and on-demand rental prices of 2026. The Mac Studio shares its 192 GB between processor and GPU. Token rates of these systems were not measured in this work.", { y: bottom + 0.12, h: 0.62 });
-  take(s, "For 80 GB of GPU memory, buying used cost about an eighth of renting it for one year.");
+  ], MX, 1.5, CW, [3.4, 3.45, 1.9, 1.65, 1.533], { size: 17, rowH: 0.54, name: "cost of similar systems" });
+  note(s, "The Mac Studio shares its 192 GB between processor and GPU. Token rates of these systems were not measured in this work.", { y: bottom + 0.22, h: 0.4, size: 15 });
+  take(s, "For 80 GB of GPU memory, buying used cost about an eighth of renting it for one year.", { y: 5.55 });
+  src(s, ["first progress report of this work (January 2026)", "Apple, list prices (2023)", "Lambda, pricing page (December 2026)", "Amazon Web Services, on-demand prices (2025)", "NVIDIA, list price (2020)"]);
 });
 
 // ------------------------------------------------------------------ the home pair and the firmware work on server 4
 // (pictures from the first update report, January 2026)
 def("e21", () => {
-  const s = newSlide("e21", "Text below", "The home pair: servers 3 and 4",
-    "This is the home pair in January 2026, with server 3 on the left, server 4 on the right, and the two Tesla V100 cards inside server 4.\n\nOne direct cable joins the two ConnectX-4 cards. These two machines are the part of the testbed that has RDMA in hardware.");
-  const w = 5.85;
-  const a = pic(s, "towers", "Photograph of two tower computers with their side panels removed, standing side by side on a wooden floor. The left one, server 3, holds one large graphics card. The right one, server 4, is a larger case with several expansion cards.", { x: MX, y: 1.55, w });
+  const s = newSlide("e21", "Title only", "The home pair: servers 3 and 4",
+    "The left picture is the home pair in January 2026, with server 3 on the left and server 4 on the right. The board of server 3 was replaced after that picture was taken. The right picture is the inside of server 4: the two Tesla V100 cards sit one above the other under the processor cooler, with the memory beside it.\n\nOne direct cable joins the two ConnectX-4 cards. These two machines are the part of the testbed that has RDMA in hardware.");
+  const lw = 6.55, rh = 4.5;
+  const a = pic(s, "towers", "Photograph of two tower computers with their side panels removed, standing side by side on a wooden floor. The left one, server 3, holds one large graphics card. The right one, server 4, is a larger case with several expansion cards.", { x: MX, y: 1.5, w: lw });
   caption(s, "Server 3 (left) and server 4 (right), January 2026.", a);
-  const b = pic(s, "v100_installed", "Photograph of the inside of server 4 from above: two long black Tesla V100 cards sit in neighboring slots below the processor cooler, with their power cables on the right.", { x: W - MX - w, y: 1.55, w });
+  const b = pic(s, "server4_inside", "Photograph of the inside of server 4. At the top a large processor cooler with two fans, and four memory modules to its right. Below them two long black Tesla V100 cards sit one above the other, each with a power cable at its right end.", { x: W - MX - rh * 1189 / 1200, y: 1.5, h: rh });
   caption(s, "The two Tesla V100 cards installed in server 4.", b);
-  B(s, ["Two tower computers, joined by one direct 100 gigabit cable between two ConnectX-4 cards",
-    "These two machines are the part of the testbed with RDMA in hardware"]);
+  L(s, ["Two tower computers, joined by one direct 100 gigabit cable between two ConnectX-4 cards",
+    "These two machines are the part of the testbed with RDMA in hardware"], MX, a.y + a.h + 0.62, lw, 1.75, { size: 20, gap: 10 });
 });
 
 def("e20", () => {

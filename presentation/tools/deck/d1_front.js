@@ -1,6 +1,6 @@
 // Opening, Part I (the moving bottleneck) and Part II (a language model and its cache).
 const { pres, A, STATIC, H, INK, NAVY, WHITE, PANEL, BLUE, ORANGE, RULE, HAIR, GRAY, BRIGHT, W, MX, CW, Y0, Y1, FX, FW, PARTS, num, def,
-  newSlide, opener, B, B2, T, L, note, take, star, claim, stat, node, arrow, hline, vline, rect, eq, gif, tbl, CH, MATH, textW, TIMING } = require("./lib");
+  newSlide, opener, B, B2, T, L, note, src, take, star, claim, stat, node, arrow, hline, vline, rect, eq, gif, tbl, CH, MATH, textW, TIMING } = require("./lib");
 const bold = (t) => ({ text: t, options: { bold: true } });
 
 // dated events along one line: [label, text]
@@ -162,6 +162,7 @@ def("h02", () => {
     ["1967", "Amdahl: the part that cannot be divided caps the speed-up"]], 2.42);
   B(s, ["Once arithmetic was fast, the limit became keeping the right data close to it",
     "The key-value cache of a language model is held in GPU memory for the same reason"]);
+  src(s, ["@hollerith1894", "@vonneumann1945", "@goldstine1946eniac", "@chm_ramac", "@ibm_system360", "@amdahl1967"]);
 });
 
 // Amdahl's law (thesis, Section 1.1) and a simple example of it: digging a hole
@@ -179,12 +180,13 @@ def("h21", () => {
   const labels = NS.map((n) => n.toLocaleString("en-US"));
   s.addChart(pres.charts.LINE, [{ name: "P = 0.95 (limit 20)", labels, values: S(0.95) }, { name: "P = 0.80 (limit 5)", labels, values: S(0.8) }, { name: "P = 0.60 (limit 2.5)", labels, values: S(0.6) }],
     Object.assign({}, CH, {
-      x: FX, y: 2.75, w: FW, h: 3.3, chartColors: [H.dk2, H.accent5, H.accent3], lineSize: 2.75, lineDataSymbol: "none", lineDash: "solid",
+      x: FX, y: 2.7, w: FW, h: 3.1, chartColors: [H.dk2, H.accent5, H.accent3], lineSize: 2.75, lineDataSymbol: "none", lineDash: "solid",
       valAxisMinVal: 0, valAxisMaxVal: 20, valAxisMajorUnit: 5, catAxisLabelFontSize: 12,
       title: "Speed-up S(N) by number of processors N", showLegend: true, legendPos: "b", showValue: false,
       altText: "Line chart of the speed-up by Amdahl's law for 1 to 1,024 processors. With P equal to 0.95 the speed-up rises from 1 to 19.6 and approaches 20. With P equal to 0.80 it rises to 4.98 and approaches 5. With P equal to 0.60 it rises to 2.5 and stays there.",
     }));
-  note(s, "Computed from the formula for three values of P.", { x: FX, y: 6.05, w: FW, h: 0.4 });
+  note(s, "Computed from the formula for three values of P.", { x: FX, y: 5.82, w: FW, h: 0.4 });
+  src(s, ["@amdahl1967", "@gustafson1988"]);
 });
 
 def("h22", () => {
@@ -206,6 +208,7 @@ def("h03", () => {
     ["2002", "Intel drops its InfiniBand hardware. GPFS is presented"]], 2.42);
   B(s, ["As programs exchanged data more often than they computed alone, the trip through two operating systems became the limit",
     "InfiniBand found its place as the interconnect of supercomputers"]);
+  src(s, ["@sandberg1985nfs", "@feind1995shmem", "@sterling1995beowulf", "@mpi1995", "@mellanox_ibwp", "@eweek2002infiniband", "@schmuck2002gpfs"]);
 });
 
 def("h04", () => {
@@ -216,12 +219,13 @@ def("h04", () => {
     "**2020:** NVIDIA acquires Mellanox, the maker of the ConnectX cards in our testbed",
     "**2023:** the Ultra Ethernet Consortium. **2025:** its specification 1.0"]);
   s.addChart(pres.charts.BAR, [{ name: "Share of systems", labels: ["InfiniBand", "Slingshot"], values: [60.6, 12] }, { name: "Share of aggregate performance", labels: ["InfiniBand", "Slingshot"], values: [37.8, 39.7] }], Object.assign({}, CH, {
-    x: FX, y: 1.55, w: FW, h: 4.2, barDir: "col", chartColors: [H.dk2, H.accent3], barGapWidthPct: 55,
+    x: FX, y: 1.55, w: FW, h: 3.8, barDir: "col", chartColors: [H.dk2, H.accent3], barGapWidthPct: 55,
     valAxisMinVal: 0, valAxisMaxVal: 80, valAxisMajorUnit: 20, title: "TOP500, November 2026 (%)", showLegend: true, legendPos: "b",
     showValue: true, dataLabelPosition: "outEnd", dataLabelFormatCode: "General",
     altText: "Column chart for the TOP500 list of November 2026. InfiniBand: 60.6 percent of the systems and 37.8 percent of the aggregate performance. Slingshot: 12 percent of the systems, and its current generation carries 39.7 percent of the aggregate performance.",
   }));
-  note(s, "Networks for machine learning: InfiniBand over 80 % of switch sales in late 2023, Ethernet more than two-thirds in 2025.", { x: FX, y: 5.78, w: FW, h: 0.7 });
+  note(s, "Networks for machine learning: InfiniBand over 80 % of switch sales in late 2023, Ethernet more than two-thirds in 2025.", { x: FX, y: 5.4, w: FW, h: 0.7 });
+  src(s, ["@grun2015ofi", "@hpe2019cray", "@nvidia2020mellanox", "@uec2023launch", "@uecspec", "@sdx2026top500", "@delloro2025ethernet+delloro2026ethernet"]);
 });
 
 def("h05", () => {
@@ -240,6 +244,7 @@ def("h05", () => {
     if (k < 4) arrow(s, x + w + 0.03, 2.13, x + w + gap - 0.03, 2.13, { color: NAVY, width: 2 });
   });
   claim(s, "", "The programming model stayed the same while the fabric changed, so a design built on those semantics can move from one fabric to another.", MX, 4.75, CW, 1.3, { size: 22 });
+  src(s, ["@feind1995shmem", "@mellanox_ibwp", "@grun2015ofi", "@uecspec"]);
 });
 
 def("h23", () => {
@@ -258,6 +263,7 @@ def("h23", () => {
     if (k < 4) arrow(s, x + w + 0.03, 2.2, x + w + gap - 0.03, 2.2, { color: NAVY, width: 2 });
   });
   claim(s, "", "The hardware that drew triangles now holds the cache, and the kernel that reads the cache decides its layout.", MX, 4.85, CW, 1.2, { size: 22 });
+  src(s, ["@lindholm2001", "@nickolls2008", "@krizhevsky2017", "@tillet2019triton"]);
 });
 
 def("h24", () => {
@@ -268,7 +274,8 @@ def("h24", () => {
     [{ text: "2   Between GPUs", options: { bold: true } }, "NVLink: up to 900 GB/s in its fourth generation, more than 7 times PCIe Gen 5", "not part of this work"],
     [{ text: "3   Between servers", options: { bold: true } }, "InfiniBand at 400 Gb/s for a port, or Ethernet with RDMA, and the cards write into GPU memory", { text: "Commodity Ethernet with RoCE, and the cache staged through host memory", options: { bold: true } }],
   ], MX, 1.7, CW, [2.6, 5.2, 4.133], { size: 19, rowH: 1.0, name: "three levels of GPU communication" });
-  note(s, "NCCL is the library of collective operations that runs over all three levels. The transfer we study is at the third.", { y: 5.55, h: 0.6, size: 18 });
+  note(s, "NCCL is the library of collective operations that runs over all three levels. The transfer we study is at the third.", { y: 5.5, h: 0.6, size: 18 });
+  src(s, ["@merritt2023nvlink", "@nvidia_quantum2", "@nccl"]);
 });
 
 // Why the limit left arithmetic: Moore, Dennard, the memory wall, power. Stands before the two slides on GPUs.
@@ -283,7 +290,7 @@ def("h26", () => {
     ["since", "more cores, then devices built for one kind of work", "GPUs, tensor cores, processors for neural networks"],
   ], MX, 1.45, CW, [1.75, 5.5, 4.683], { size: 17, rowH: 0.7, name: "from Moore's law to specialization" });
   take(s, "Specialization makes each step fast, and makes moving data between devices a cost of its own.", { y: 5.72, h: 0.45 });
-  note(s, "Moore (1965); Dennard et al. (1974); Wulf and McKee (1995); Hennessy and Patterson (2019); Esmaeilzadeh et al. (2011).");
+  src(s, ["@moore1965", "@dennard1974", "@wulf1995wall", "@hennessy2019golden", "@esmaeilzadeh2011dark"]);
 }, { after: "h05" });
 
 def("h25", () => {
@@ -297,7 +304,7 @@ def("h25", () => {
     ["NVMe drive", "capacity beyond memory", "takes the blocks that memory cannot hold"],
   ], MX, 1.5, CW, [2.6, 4.5, 4.833], { size: 17, rowH: 0.68, name: "devices of a GPU server" });
   take(s, "Prefill and decode can run on different hardware. The cache is what connects them.", { y: 5.45 });
-  note(s, "Hennessy and Patterson (2019); Horowitz (2014); Patel et al., Splitwise (ISCA 2024); Zhong et al., DistServe (OSDI 2024).");
+  src(s, ["@hennessy2019golden", "@horowitz2014energy", "@patel2024splitwise", "@zhong2024distserve"]);
 });
 
 // The models of parallel computing beside split inference: the comparison with Hadoop that the history needs.
@@ -311,7 +318,7 @@ def("h27", () => {
     [bold("Split inference"), "the whole cache of a request", "a user, for the first token", "here: commodity Ethernet"],
   ], MX, 1.5, CW, [3.2, 3.3, 3.0, 2.433], { size: 17, rowH: 0.78, name: "models of parallel computing" });
   take(s, "The hardware of Hadoop, the latency demand of MPI, and data that cannot stay where it is.", { y: 5.45 });
-  note(s, "Dean and Ghemawat (OSDI 2004); Shvachko et al. (MSST 2010); Islam et al. (SC 2012).");
+  src(s, ["@russell1978cray", "@mpi1995", "@dean2004mapreduce", "@shvachko2010hdfs", "@islam2012hdfs"]);
 });
 
 def("h06", () => {
@@ -369,7 +376,8 @@ def("k02", () => {
   eq(s, "attention", FX, 2.3, { size: 26, maxW: FW });
   T(s, "The softmax, applied to each row", FX, 3.75, FW, 0.4, { fontSize: 18, color: GRAY, objectName: "label" });
   eq(s, "softmax_def", FX, 4.25, { size: 26 });
-  note(s, "The rows of Q, K and V are the queries, keys and values of the positions. d is the number of entries of a key.", { x: FX, y: 5.5, w: FW, h: 0.8 });
+  note(s, "The rows of Q, K and V are the queries, keys and values of the positions. d is the number of entries of a key.", { x: FX, y: 5.45, w: FW, h: 0.8 });
+  src(s, "@vaswani2017");
 });
 
 def("k03", () => {
@@ -438,6 +446,7 @@ def("k07", () => {
   ], MX, 1.68, CW, [2.4, 4.9, 4.633], { size: 19, rowH: 0.62, name: "two phases" });
   B(s, ["When the phases share a GPU, a long prefill delays the decode steps of the other requests",
     "On separate machines, each tuned for its phase, the same hardware delivers better service"]);
+  src(s, ["@pope2023", "@patel2024splitwise", "@zhong2024distserve"]);
 });
 
 def("k08", () => {

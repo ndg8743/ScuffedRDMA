@@ -1,7 +1,7 @@
 // Proofs and details. Each slide is placed right after the slide it belongs to (the second argument of def), so the
 // deck has no separate part for them. Until version 12 these were backup slides behind Proof and Detail buttons.
 const { pres, H, INK, NAVY, WHITE, PANEL, BLUE, ORANGE, RULE, HAIR, GRAY, BRIGHT, W, MX, CW, Y0, Y1, FX, FW, num, def,
-  newSlide, B, B2, T, L, note, take, star, claim, stat, node, arrow, hline, vline, rect, eq, gif, pic, caption, code, tbl, CH } = require("./lib");
+  newSlide, B, B2, T, L, note, take, star, claim, stat, node, arrow, hline, vline, rect, eq, gif, pic, caption, code, tbl, CH, src } = require("./lib");
 
 const bold = (t) => ({ text: t, options: { bold: true } });
 const mono = (t) => ({ text: t, options: { fontFace: "Courier New" } });
@@ -179,7 +179,7 @@ def("e41", () => {
     head("How it is used"),
     "The table is edited with iasl and loaded by the boot loader before the kernel starts",
     "The kernel command line carries PCI reallocation options"], rx, 1.56, rw, 4.3, { size: 18, gap: 9 });
-  note(s, "Files dsdt-original and dsdt-modified in the repository x99-udp4-rebar.", { x: rx, y: 5.95, w: rw, h: 0.6, size: 15 });
+  src(s, "@x99rebar, files dsdt-original and dsdt-modified");
 }, { after: "e24" });
 
 def("e42", () => {
@@ -295,7 +295,7 @@ def("m56", () => {
     [bold("3  GPUDirect RDMA"), "direct", "processor", "processor", "GPU-aware MPI, NCCL, NVSHMEM"],
     [bold("4  GPUDirect Async"), "direct, with type 3", "processor", bold("GPU"), "GPU-aware MPI, NVSHMEM"],
     [bold("5  Device native"), "direct, with type 3", bold("GPU"), bold("GPU"), "NVSHMEM with IBGDA, GPUrdma"],
-  ], MX, 1.62, CW, [2.3, 2.85, 1.5, 1.5, 3.783], { size: 17, rowH: 0.56, name: "five types" });
-  claim(s, "This work", "is of the first type: the connector runs on the processor and stages the cache through host memory.", MX, 5.42, CW, 0.6, { size: 18 });
-  note(s, "After Table 2 of Unat and others, “The Landscape of GPU-Centric Communication”, arXiv 2409.09874 (2024).", { y: 6.3, h: 0.34, size: 14 });
+  ], MX, 1.55, CW, [2.35, 2.7, 1.45, 1.45, 3.983], { size: 17, rowH: 0.56, name: "five types" });
+  claim(s, "This work", "is of the first type: the connector runs on the processor and stages the cache through host memory.", MX, 5.55, CW, 0.6, { size: 18 });
+  src(s, "@unat2024landscape, Table 2");
 }, { after: "m42" });

@@ -1,6 +1,6 @@
 // Part IV: RDMA at a low level.
 const { pres, H, INK, NAVY, WHITE, PANEL, BLUE, ORANGE, RULE, HAIR, GRAY, BRIGHT, W, MX, CW, Y0, Y1, FX, FW, num, def,
-  newSlide, opener, B, B2, T, L, note, take, star, claim, stat, node, arrow, hline, vline, rect, eq, gif, tbl, CH } = require("./lib");
+  newSlide, opener, B, B2, T, L, note, src, take, star, claim, stat, node, arrow, hline, vline, rect, eq, gif, tbl, CH } = require("./lib");
 
 const two = (a, b, size) => [{ text: a, options: { bold: true, breakLine: true } }, { text: b, options: { fontSize: size || 15 } }];
 const bold = (t) => ({ text: t, options: { bold: true } });
@@ -51,6 +51,7 @@ def("n02", () => {
   arrow(s, xr + w - 0.36, 4.6, xr + w - 0.36, 2.9, { color: NAVY, width: 2 });
   arrow(s, xs + w + 0.03, 4.92, xr - 0.03, 4.92, { color: NAVY, width: 2, name: "wire" });
   note(s, "The receiving card checks the key and places the bytes in the registered memory.", { x: FX, y: 5.4, w: FW, h: 0.7, align: "center" });
+  src(s, ["@snia2025rdma", "@mellanox_ibwp"]);
 });
 
 def("n03", () => {
@@ -64,6 +65,7 @@ def("n03", () => {
   ], MX, 1.68, CW, [2.4, 9.533], { size: 20, rowH: 0.58, name: "RDMA over Ethernet" });
   B(s, ["Soft-RoCE keeps the interface and the semantics without the hardware offload, so the kernel builds and parses the packets",
     "Laboratory pair: Soft-RoCE. Home pair: RoCEv2 in hardware"], { gap: 10 });
+  src(s, ["@mellanox_ibwp", "@zhu2015dcqcn", "@ibta_softroce2015"]);
 });
 
 def("n04", () => {
@@ -77,7 +79,8 @@ def("n04", () => {
     [bold("Queue pair"), "the endpoint of a connection: a send queue and a receive queue"],
     [bold("Completion queue"), "where the card reports that a work request finished, with a status"],
   ], MX, 1.68, CW, [3.0, 8.933], { size: 19, rowH: 0.7, name: "verbs objects" });
-  note(s, "We use reliable connected queue pairs, which retransmit lost packets and deliver in order.", { y: bottom + 0.12, h: 0.45, size: 17 });
+  note(s, "We use reliable connected queue pairs, which retransmit lost packets and deliver in order.", { y: bottom + 0.15, h: 0.45, size: 17 });
+  src(s, "@rdmacore");
 });
 
 def("n05", () => {
@@ -160,6 +163,7 @@ def("n09", () => {
     "A connection that enters the error state is treated as lost and reported",
     "The arrival of data is taken from a signal that the transport orders after the data"]);
   vline(s, 6.66, Y0 + 0.05, 4.3);
+  src(s, ["@wuerthner2021gpfsrdma", "@ibm_iv61625+ibm_ij44629"]);
 });
 
 def("n10", () => {
@@ -177,7 +181,8 @@ def("n10", () => {
     ["Count completions", "none", "counter"],
     ["One-sided write", "post send, write opcode", mono("fi_write, fi_writedata")],
   ], NXX, 1.68, NWW, [2.2, 2.3, 2.383], { size: 17, rowH: 0.6, name: "verbs and libfabric" });
-  note(s, "The pool is also implemented on raw verbs, so that the cost of the portable layer can be measured.", { x: NXX, y: bottom + 0.15, w: NWW, h: 0.7, size: 17 });
+  note(s, "The pool is also implemented on raw verbs, so that the cost of the portable layer can be measured.", { x: NXX, y: bottom + 0.2, w: NWW, h: 0.7, size: 17 });
+  src(s, ["@grun2015ofi", "@libfabric_man"]);
 });
 
 def("n11", () => {
@@ -197,4 +202,5 @@ def("n11", () => {
     arrow(s, cx + (k - 1) * 0.9, 3.39, px[k] + pw / 2, 3.98, { dash: k === 2 ? "dash" : "solid" });
     node(s, px[k], 4.0, pw, 1.25, two(a, b, 15), { size: 16, dash: k === 2 ? "dash" : "solid", color: k === 2 ? GRAY : INK, name: a });
   });
+  src(s, ["@uecspec", "@hoefler2025ue", "@xiong2025ofaue"]);
 });

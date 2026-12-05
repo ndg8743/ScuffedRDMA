@@ -1,6 +1,6 @@
 // Part V: the middleware (pool, blob channel, connector).
 const { pres, H, INK, NAVY, WHITE, PANEL, BLUE, ORANGE, RULE, HAIR, GRAY, BRIGHT, W, MX, CW, Y0, Y1, FX, FW, num, def,
-  newSlide, opener, B, B2, T, L, note, take, star, claim, stat, node, arrow, hline, vline, rect, eq, gif, tbl, CH } = require("./lib");
+  newSlide, opener, B, B2, T, L, note, take, star, claim, stat, node, arrow, hline, vline, rect, eq, gif, tbl, CH, src } = require("./lib");
 
 const two = (a, b, size) => [{ text: a, options: { bold: true, breakLine: true } }, { text: b, options: { fontSize: size || 15 } }];
 const bold = (t) => ({ text: t, options: { bold: true } });
@@ -291,10 +291,10 @@ def("m42", () => {
     arrow(s, cx, g.card.y + g.card.h, cx, g.bottom + 0.3, { color: BLUE, width: 4, name: "route to the link" });
     T(s, "RDMA, to the other server", cx - 3.0, g.bottom + 0.02, 2.88, 0.3, { fontSize: 14, color: GRAY, align: "right", valign: "middle", objectName: "label link" });
   });
-  const cap = (k, lead, text) => T(s, [{ text: lead + " ", options: { bold: true, color: NAVY } }, { text }], xs[k], a.bottom + 0.4, PW, 0.86, { fontSize: 16, objectName: "caption route " + (k + 1) });
-  cap(0, "The route measured here.", "1: the processor copies the bytes to host memory. 2: the card reads them from there. It works with any GPU and any network card.");
-  cap(1, "Not available on this testbed.", "1: the card reads GPU memory over PCI Express. It needs a data-center or workstation GPU, an RDMA network card and a kernel module.");
-  note(s, "After Unat and others, “The Landscape of GPU-Centric Communication” (2024), and the NVIDIA documentation of GPUDirect RDMA.", { y: 6.3, h: 0.34, size: 14 });
+  const cap = (k, lead, text) => T(s, [{ text: lead + " ", options: { bold: true, color: NAVY } }, { text }], xs[k], a.bottom + 0.38, PW, 0.86, { fontSize: 16, objectName: "caption route " + (k + 1) });
+  cap(0, "The route measured here.", "1: the processor copies the bytes to host memory. 2: the card reads them from there. Any GPU and any network card can do this.");
+  cap(1, "Not available on this testbed.", "1: the card reads GPU memory over PCI Express. This needs a data-center GPU, an RDMA card and a kernel module.");
+  src(s, ["@unat2024landscape", "@gpudirect"]);
 });
 
 def("m43", () => {
@@ -368,7 +368,7 @@ def("m32", () => {
     node(s, x + 0.18, 5.02, pw - 0.36, 0.56, dev, { size: 16, bold: true, name: dev });
   });
   arrow(s, x1 + pw, py + ph / 2, x2, py + ph / 2, { both: true, color: NAVY, width: 2.5, name: "interconnect" });
-  note(s, "After the Linux kernel documentation, \u201cWhat is NUMA?\u201d", { x: FX, y: 5.72, w: FW, h: 0.4, size: 15 });
+  src(s, "@kernel_numa");
 });
 
 def("m33", () => {
@@ -386,7 +386,7 @@ def("m33", () => {
     node(s, FX, y, FW, 1.05, two(a, b, 15), { size: 17, kind: "panel", align: "left", margin: 10, name: "step " + (k + 1) });
     if (k < 2) arrow(s, FX + FW / 2, y + 1.07, FX + FW / 2, y + 1.36, { color: NAVY, width: 2 });
   });
-  note(s, "Read from the code of the pool and from the Linux kernel documentation on memory policy and on pinned pages.", { x: FX, y: 5.72, w: FW, h: 0.6, size: 15 });
+  src(s, ["the code of the pool", "@kernel_mempolicy", "@kernel_pin"]);
 });
 
 def("m34", () => {
@@ -433,5 +433,5 @@ def("m36", () => {
     ["1", "", ""], ["2", "1", ""], ["3", "1", ""], ["4", "1", ""],
   ], FX, 1.72, FW, [1.2, 2.1, 2.383], { size: 18, rowH: 0.5, align: ["left", "center", "center"], name: "sockets and nodes" });
   note(s, "The number of NUMA nodes on each server is not recorded.", { x: FX, y: bottom + 0.12, w: FW, h: 0.6, size: 17 });
-  note(s, "Vendor statement: NVIDIA, performance tuning notes for ConnectX-4 and later adapter cards.", { x: FX, y: bottom + 1.0, w: FW, h: 0.6, size: 15 });
+  src(s, "@nvidia_cx4_tuning");
 });

@@ -1,7 +1,7 @@
 // Part X: conclusions (related work, answers, limitations, future work, closing).
 const { pres, A, STATIC, H, INK, NAVY, WHITE, PANEL, BLUE, ORANGE, RULE, HAIR, GRAY, BRIGHT, W, MX, CW, Y0, Y1, FX, FW, num, def,
   newSlide, opener, B, B2, T, L, note, take, star, claim, stat, node, arrow, hline, vline, rect, eq, gif, tbl, CH,
-  expected, val } = require("./lib");
+  expected, val, src, sourceOf, BIBLIO, linesOf } = require("./lib");
 
 const bold = (t) => ({ text: t, options: { bold: true } });
 const head = (t) => ({ t, plain: true, bold: true, color: NAVY, size: 24 });
@@ -17,6 +17,7 @@ def("z01", () => {
     [bold("RDMA over Ethernet at scale"), "DCQCN, Slingshot", "Two machines and a cable, where the effects we study are inside one host"],
   ], MX, 1.7, CW, [3.3, 3.5, 5.133], { size: 19, rowH: 0.95, name: "related work, first part" });
   note(s, "Slingshot separates traffic classes inside the network: the in-network counterpart of what the middleware does at the endpoints.", { y: bottom + 0.15, h: 0.7, size: 17 });
+  src(s, ["@zhong2024distserve", "@patel2024splitwise", "@qin2024mooncake", "@dynamo", "@llmd", "@lmcache2025", "@nixl", "@licker2026fabriclib", "@uccl", "@zhu2015dcqcn", "@desensi2020slingshot"]);
 });
 
 def("z02", () => {
@@ -27,19 +28,21 @@ def("z02", () => {
     [bold("Small messages, scheduling"), "NCCL, TACCL, Cassini", "A scheduler decides when jobs use the network; the middleware decides which message goes first"],
     [bold("Compression of the cache"), "KIVI, TurboQuant, QJL", "A packed format with measured sizes, applied per transfer and built from the published methods"],
   ], MX, 1.7, CW, [3.3, 3.5, 5.133], { size: 19, rowH: 0.95, name: "related work, second part" });
+  src(s, ["@shamis2015ucx", "@grun2015ofi", "@nccl", "@shah2023taccl", "@rajasekaran2024cassini", "@liu2024kivi", "@zandieh2025turboquant", "@zandieh2024qjl"]);
 });
 
 // one research question: the question, what is established, what the experiment gives, the limit.
-// The second row identifies an estimate until a matching record is available.
+// The second row says that its numbers are simulated until a matching record is available.
 function answer(id, n, title, q, est, key, numbers, limit, notes) {
   def(id, () => {
     const s = newSlide(id, "Title only", title, notes + (expected(key) ? "\n\nThe numerical comparison uses simulation results; the established statement and its limits are separate." : ""));
     claim(s, "RQ" + n, q, MX, 1.62, CW, 1.2, { size: 20 });
     tbl(s, null, [
       [bold("Established"), est],
-      [bold(expected(key) ? "Estimated" : "Measured"), numbers],
+      [bold(expected(key) ? "Simulated" : "Measured"), numbers],
       [bold("Limit"), limit],
-    ], MX, 3.1, CW, [2.3, 9.633], { size: 19, rowH: 0.95, name: "answer to question " + n });
+    ], MX, 3.05, CW, [2.3, 9.633], { size: 19, rowH: 0.95, name: "answer to question " + n });
+    src(s, sourceOf(key));
   });
 }
 answer("z03", 1, "Research question 1: one endpoint per class",
@@ -69,10 +72,10 @@ def("z21", () => {
     ["A person", "the time to first token", "nothing appears before it"],
     ["A service with an objective", "requests inside the target, per GPU", "a lower tail is capacity (DistServe)"],
     ["A program that chains calls", "the wait, once per call", "ten calls turn 100 ms into a second"],
-    ["A system with a deadline", "a late result has no value", "cellular sensing: 2.4 ms a map on a GPU, about 26 ms on a processor"],
+    ["A system with a deadline", "a late result has no value", "cellular sensing: 2.4 ms a map on a GPU; by arithmetic about 26 ms on a processor"],
   ], MX, 1.5, CW, [3.4, 3.9, 4.633], { size: 18, rowH: 0.74, name: "four cases of waiting" });
   take(s, "On this link the cache needs at least 134 ms: a conversation fits, a loop of tens of milliseconds does not.", { y: 5.25 });
-  note(s, "Zhong et al., DistServe (OSDI 2024); Goh et al., NVIDIA Aerial Sense, NVIDIA Technical Blog (December 1, 2026). The last column of the last row is arithmetic on the reported figures.");
+  src(s, ["@zhong2024distserve", "@nvidia2026aerialsense"]);
 }, { after: "z05" });
 
 def("z06", () => {
@@ -141,4 +144,37 @@ def("z13", () => {
   T(s, "Thank you.", MX, 1.55, 6, 0.6, { fontSize: 30, bold: true, color: NAVY, valign: "middle", objectName: "thanks" });
   T(s, [{ text: "Source, results files and the thesis:  " }, { text: "github.com/ndg8743/ScuffedRDMA", options: { bold: true, color: NAVY, hyperlink: { url: "https://github.com/ndg8743/ScuffedRDMA", tooltip: "Open the repository" } } }], MX, 2.2, CW, 0.45, { fontSize: 19, valign: "middle", objectName: "repository" });
 });
+
+// ------------------------------------------------------------------ references
+// Every source that a slide names with src("@key") is listed here in full, from the bibliography of the thesis. The
+// keys are read from the sources of the slides, because the number of reference slides has to be known before the
+// first slide is built.
+(() => {
+  const fs = require("fs"), path = require("path");
+  const keys = new Set();
+  for (const f of fs.readdirSync(__dirname).filter((n) => /^d\d+_.*\.js$/.test(n))) {
+    const text = fs.readFileSync(path.join(__dirname, f), "utf8");
+    for (const m of text.matchAll(/"@([A-Za-z0-9_+]+)/g)) m[1].split("+").forEach((k) => { if (BIBLIO.has(k)) keys.add(k); });
+  }
+  const entries = [...keys].sort((a, b) => BIBLIO.sortKey(a).localeCompare(BIBLIO.sortKey(b))).map((k) => BIBLIO.full(k));
+  // pages: as many entries as fit under the title at 14 pt
+  const SIZE = 14, LH = (SIZE * 1.2) / 72, GAP = 5 / 72, ROOM = 5.0;
+  const pages = [[]];
+  let used = 0;
+  for (const e of entries) {
+    const h = linesOf(e, SIZE, CW, false) * LH + GAP;
+    if (used + h > ROOM) { pages.push([]); used = 0; }
+    pages[pages.length - 1].push(e); used += h;
+  }
+  if (pages.length > 9) throw new Error("the list of references needs more than nine slides");
+  pages.forEach((page, k) => {
+    const id = "z3" + (k + 1);
+    def(id, () => {
+      const s = newSlide(id, "Title only", "References (" + (k + 1) + " of " + pages.length + ")",
+        "The sources that the slides name, in the order of their authors. The slides give a source as author and year, and this list gives it in full. The complete bibliography is in the thesis.");
+      T(s, page.map((e, i) => ({ text: e, options: { breakLine: i < page.length - 1, paraSpaceAfter: 5 } })), MX, 1.45, CW, ROOM + 0.2,
+        { fontSize: SIZE, color: INK, valign: "top", objectName: "references" });
+    });
+  });
+})();
 

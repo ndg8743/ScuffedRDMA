@@ -11,7 +11,7 @@ const sum = (ids) => ids.reduce((a, id) => a + (by[id] || 0), 0);
 const min = (w) => (w / route.WPM).toFixed(1).padStart(5);
 console.log("part".padEnd(5), "title".padEnd(32), "deck: slides  words   min", "  route: slides  words   min");
 for (const p of lib.PARTS) {
-  const ids = order.filter((id) => id[0] === p.key), kept = ids.filter((id) => !route.SKIP.includes(id));
+  const ids = order.filter((id) => id[0] === p.key), kept = ids.filter((id) => !route.out(id));
   console.log((p.n || "-").padEnd(5), p.title.padEnd(32), String(ids.length).padStart(12), String(sum(ids)).padStart(6), min(sum(ids)),
     String(kept.length).padStart(15), String(sum(kept)).padStart(6), min(sum(kept)));
 }
@@ -21,6 +21,6 @@ console.log("defense route:", t.route.slides, "slides,", t.route.words, "words,"
 if (t.route.minutes < 50 || t.route.minutes > 60) console.log("note: the route is outside 50 to 60 minutes");
 if (process.argv.includes("--route")) {
   const n = (id) => String(order.indexOf(id) + 1).padStart(3);
-  console.log("\nslides of the route (number id):\n" + order.filter((id) => !route.SKIP.includes(id)).map((id) => n(id) + " " + id).join(", "));
+  console.log("\nslides of the route (number id):\n" + order.filter((id) => !route.out(id)).map((id) => n(id) + " " + id).join(", "));
   console.log("\nleft out (number id):\n" + t.skipped.map((id) => n(id) + " " + id).join(", "));
 }
