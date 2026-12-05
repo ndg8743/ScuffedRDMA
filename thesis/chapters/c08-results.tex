@@ -10,8 +10,7 @@ sections that follow concern the transport, from a Python implementation of
 the pool on a loopback device and the baselines of the two links to the
 eight experiments of \cref{sec:experiments}. Each section names the kind
 of evidence it holds: a recorded run with its results file, arithmetic, or
-a provisional result, which the caption of
-its table or figure then says. Two earlier records of the Python pool are
+a benchmark preview result, identified by the preview notice. Two earlier records of the Python pool are
 reported apart from the eight experiments, as they follow another protocol.
 \Cref{ch:discussion} then discusses what the results allow us to state.
 
@@ -329,7 +328,7 @@ at the level of raw verbs, so that every later result can be read against
 what the link itself delivers. Two baselines are needed, one for each pair
 of servers, and the processor load recorded with them tests the expectation
 that on Soft-RoCE the processor, not the cable, is the limit.
-\Cref{tab:baseline} holds \ifexpected{R1}{the provisional results}{the numbers}, and \cref{tab:bounds} gives the lower
+\Cref{tab:baseline} holds \ifexpected{R1}{the benchmark preview results}{the numbers}, and \cref{tab:bounds} gives the lower
 bounds that follow from the link rate alone, which are the reference for
 every table that follows.
 
@@ -388,7 +387,7 @@ large gap locates the cost in our code or in the provider.
 
 \input{figures/gen/fig-e1}
 
-\ifexpected{E1}{At 64 bytes the provisional median on the laboratory pair is 21.8\us{} on raw
+\ifexpected{E1}{At 64 bytes the benchmark preview median on the laboratory pair is 21.8\us{} on raw
 verbs and 22.1\us{} through connected libfabric endpoints, so the portable
 interface adds 0.3\us, about 1 percent. On the home pair it adds 0.27\us{}
 to 0.89\us, which is 30 percent: the cost is the same few hundred
@@ -415,7 +414,7 @@ result.
 
 \input{figures/gen/fig-e2}
 
-\ifexpected{E2}{The provisional rate of the cold class is 1,225 MB/s on the laboratory pair for
+\ifexpected{E2}{The benchmark preview rate of the cold class is 1,225 MB/s on the laboratory pair for
 every stack and size, the ceiling of \cref{tab:bounds}: with 16 writes in
 flight the link is the limit in the model, at a sender load of 79 percent
 of one core. On the home pair it is 6,912 MB/s, the 55.3 Gb/s of the slot.
@@ -476,7 +475,7 @@ against which every other row is read.
 
 \input{figures/gen/fig-e4}
 
-\ifexpected{E4}{The five configurations with separate endpoints have provisional loaded tails
+\ifexpected{E4}{The five configurations with separate endpoints have benchmark preview loaded tails
 between 77.2 and 79.8\us, against 6,851\us{} for the single endpoint, and
 all reach 1,225 MB/s. In the model the separation accounts for a factor of
 89 and the choice among endpoint types and ways of waiting for 3 percent,
@@ -499,7 +498,7 @@ immediate data, only if it lowers the 99th percentile in \cref{tab:e5}.
 
 \input{figures/gen/fig-e5}
 
-\ifexpected{E5}{The completion with immediate data and the flag in the payload have provisional
+\ifexpected{E5}{The completion with immediate data and the flag in the payload have benchmark preview
 99th percentiles of 39.6 and 39.4\us, the sentinel write 44.5\us, and a
 write followed by a read 84.1\us. The order follows the number of
 operations: the first two signal with the write itself, the sentinel adds a
@@ -552,12 +551,12 @@ copy, encode and decode time, which \cref{eq:staging} only estimates.
 
 \input{figures/gen/fig-e7}
 
-\ifexpected{E7}{For prompts of 2,048 tokens the provisional time to first token is 76.6 ms
+\ifexpected{E7}{For prompts of 2,048 tokens the benchmark preview time to first token is 76.6 ms
 for one instance, 240 ms for the split through the connector with the raw
 codec and 135 ms through NIXL. No network is involved, so the 163 ms that
 the connector adds are copying and packing, 7.00 ms a layer over 40 layers,
 part of which runs beside the forward pass (\cref{sec:connector}). The
-quantizer codec is provisional at 25.6 s, about 100 times the raw codec,
+quantizer codec is shown in the benchmark preview at 25.6 s, about 100 times the raw codec,
 since it compresses and expands on the processors layer by layer, and
 halved bytes cannot repay that on a path without a link. The model gives no
 agreement of tokens, the first purpose of this experiment.}{}
@@ -591,7 +590,7 @@ of the connector, through our connector against NIXL.
 
 \input{figures/gen/fig-e8pair}
 
-\ifexpected{E8}{At 4,096 tokens the provisional time to first token is 475 ms through the
+\ifexpected{E8}{At 4,096 tokens the benchmark preview time to first token is 475 ms through the
 connector on verbs, 473 ms on TCP and 145 ms on one machine: the split
 costs a single request a factor of 3.3, and the two transports differ by
 0.4 percent. Both follow from the mechanism. The link needs at least 274 ms
@@ -638,7 +637,7 @@ Order matters in a way that arithmetic can also bound. A 64-byte
 control message that arrives behind four queued 1 MiB blocks on a 10 gigabit
 link waits 3.4 ms in a first-in first-out queue (\cref{eq:fifo}), although
 its own transmission takes microseconds. The dual-endpoint pool exists to
-remove that wait. \ifexpected{E3}{For the laboratory-pair provisional result}{On the lab pair}, the 99th percentile of the 64-byte round
+remove that wait. \ifexpected{E3}{For the laboratory-pair benchmark preview result}{On the lab pair}, the 99th percentile of the 64-byte round
 trip under a stream of 1 MiB writes is \rv{e3-one}\us{} on one endpoint and
 \rv{e3-two}\us{} on two, against \rv{e3-none}\us{} with no stream (\cref{tab:e3}).
 
@@ -666,12 +665,12 @@ reached by 20 blocks.
 \Rf{summary} places the comparisons of the transport experiments on one
 scale, as the factor by which this work is ahead of or behind what it is
 compared with.\ifexpected{E3}{ The factors are those of the model, and each
-reading below interprets its provisional results.}{} One reading follows for each part of the transport.
+reading below interprets its benchmark preview results.}{} One reading follows for each part of the transport.
 
 \input{figures/gen/fig-summary}
 
 The separation of the classes acts on the order in which messages leave, and
-its effect is on the tail of the small messages. \ifexpected{E3}{For the provisional result, under}{Under} a stream of 1 MiB
+its effect is on the tail of the small messages. \ifexpected{E3}{For the benchmark preview result, under}{Under} a stream of 1 MiB
 writes, the 99th percentile of the 64-byte round trip on the lab pair is
 \rv{e3-pen-one} times its unloaded value on one endpoint and \rv{e3-pen-two}
 times on two, which puts the pool with two endpoints ahead by a factor of
@@ -686,18 +685,18 @@ the single send queue of the connector still stands above the pool
 (\cref{sec:connector}).
 
 The second implementation of the pool gives the price of a portable
-interface: \ifexpected{E1}{in the provisional result }{}a 64-byte write takes \rv{e1-fi}\us{} at the median through
+interface: \ifexpected{E1}{in the benchmark preview result }{}a 64-byte write takes \rv{e1-fi}\us{} at the median through
 libfabric and \rv{e1-verbs}\us{} on raw verbs on the lab pair, and
 \rv{e1-home-fi} and \rv{e1-home-verbs}\us{} on the home pair
 (\cref{tab:e1}). That difference is what a deployment pays per write for an
 interface that also runs on providers other than verbs. The blob channel
-adds flow control and reassembly to the cold class, and \ifexpected{E6}{in the provisional result }{}a 32 MiB blob takes
+adds flow control and reassembly to the cold class, and \ifexpected{E6}{in the benchmark preview result }{}a 32 MiB blob takes
 \rv{e6-blob} ms through it and \rv{e6-tcp} ms over a plain TCP stream, where
 the wire alone needs 27.4 ms (\cref{tab:e6,tab:bounds}).
 
 For the request as a user sees it, the split adds the saving of the layers
 to the prefill pass and the loading of the cache to the decode request, so
-for one request at a time it is a cost against one machine. \ifexpected{E8}{For the provisional result, a}{A} 4,096-token
+for one request at a time it is a cost against one machine. \ifexpected{E8}{For the benchmark preview result, a}{A} 4,096-token
 prompt reaches its first token in \rv{e8-verbs} ms through the connector and
 in \rv{e8-single} ms on one machine, a factor of \rv{e8-over-single}
 (\cref{tab:e8}), and the transfer term is \rv{e8-share} percent of that time
