@@ -290,24 +290,33 @@ reported numbers are produced, which existing software was used to produce
 them, what the tests are, and how a measurement passes from a machine into a
 table.
 
-\subsection{Rules for Results}
+\subsection{Benchmark Capture and Validation}
 \label{sec:rules}
 
-Four rules decide what may appear as a result in the next chapter.
+The benchmark programs record their outputs as JSON. The repository
+preserves the archived records, while the consolidated results file
+collects their full contents, source identifiers, hardware inventory
+and experiment coverage. The following rules govern the interpretation
+of these records:
 
 \begin{enumerate}
-  \item A number has a results file in the repository, written by the program
-        that measured it, and the file records the exact commands that
-        produced it.
-  \item A transfer counts only if its completion was checked for success. A
-        completion that reports an error is a failure, never a fast transfer.
-  \item A run on a development machine without the real link is a smoke test.
-        It shows that the measurement path works. It is not data.
-  \item Models and arithmetic are labeled as such and are never mixed into a
-        table of measurements.
+  \item Associate each controlled measurement with its benchmark,
+        host, configuration and available execution parameters.
+  \item Check completion status before counting a transfer as successful.
+        Failed operations are reported as failures, not latency samples.
+  \item Keep development-machine checks and exploratory runs distinct
+        from controlled testbed measurements.
+  \item Distinguish recorded observations, reference values derived
+        from the testbed model, and arithmetic bounds.
 \end{enumerate}
 
-Rule 2 guards against a specific failure of RDMA benchmarks. A program that counts completions without reading their status records failed operations as very fast successes, and the result can be physically impossible: at 10 gigabits per second a 4 MiB transfer needs at least 3.4 ms on the wire, so a reported time of a few microseconds can only come from error completions. Every completion path in the benchmark therefore checks the status, and a regression test fails if an error completion is ever counted as a success (\cref{sec:tests}).
+Completion validation is particularly important for RDMA. For example,
+a 4 MiB transfer over a 10 Gb/s link requires at least 3.36 ms of
+serialization time, even before protocol overhead. A reported full
+transfer time below that bound warrants investigation of completion
+status, timing boundaries and the number of bytes actually transferred.
+The benchmark includes a regression test for error completions
+(\cref{sec:tests}).
 
 \input{figures/gen/expected-note}
 
@@ -518,4 +527,4 @@ the first token and 5 ms between tokens, and it measured 41.8 ms and 5.3 ms at
 the median.
 
 The next chapter reports the results obtained under these rules\ifexpected{E3}{ and,
-for the transport experiments, the simulation results}{}.
+for the transport experiments, the model-based results}{}.
