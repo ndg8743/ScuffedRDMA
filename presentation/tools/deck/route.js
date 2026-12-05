@@ -27,8 +27,8 @@ const SKIP = DETAILS.concat([
   "d08", "d09",
   // VII. the comparison with TurboQuant, the construction of the rotation, and the batching of the storage tier
   "c22", "c23", "c03", "c21", "c05", "c10",
-  // VIII. the cost of the home pair and the firmware work on server 4, except its summary (e20)
-  "e40", "e21", "e22", "e23", "e24", "e25", "e26", "e27",
+  // VIII. the firmware work on server 4, except its summary (e20). The cost of the home pair (e40) and of similar systems (e44) stays on the route.
+  "e21", "e22", "e23", "e24", "e25", "e26", "e27",
   // IX. the estimates that the main line does not need: the links alone, E2, E4 to E7, and two views of E8
   "r20", "r24", "r22", "r25", "r26", "r27", "r28", "r31",
   // X. related work and the further future work

@@ -35,8 +35,8 @@ def("e02", () => {
   const bottom = tbl(s, ["Server", "Site", "Processor and board", "Memory", "GPUs", "Network card"], [
     [bold("1"), "Laboratory", "Threadripper 9960X, ASUS Pro WS TRX50-SAGE WIFI", "64 GB DDR5 ECC", "2 × RTX 5090, 64 GB in total", "Intel X710-DA2, 10 GbE"],
     [bold("2"), "Laboratory", "Threadripper 3960X, ASRock TRX40 Creator", "256 GB DDR4", "3 × RTX 3090, 72 GB in total", "Aquantia AQC107, 10 GbE"],
-    [bold("3"), "Home", "Ryzen 9 7950X", "192 GB", "RTX 5070 Ti, 16 GB", "Mellanox ConnectX-4, 100 GbE"],
-    [bold("4"), "Home", "Xeon E5-2697A v4, Gigabyte GA-X99-UD4P", "128 GB", "2 × Tesla V100, 32 GB each", "Mellanox ConnectX-4, 100 GbE"],
+    [bold("3"), "Home", "Ryzen 9 7950X", "192 GB DDR5", "RTX 5070 Ti, 16 GB", "Mellanox ConnectX-4, 100 GbE"],
+    [bold("4"), "Home", "Xeon E5-2697A v4, Gigabyte GA-X99-UD4P", "128 GB DDR4 ECC", "2 × Tesla V100, 32 GB each", "Mellanox ConnectX-4, 100 GbE"],
   ], MX, 1.7, CW, [0.95, 1.5, 3.2, 1.25, 2.6, 2.433], { size: 17, rowH: 0.82, name: "hardware" });
 });
 
@@ -49,13 +49,28 @@ def("e40", () => {
     ["Server 3: 192 GB of DDR5 memory", usd("$338"), usd("more than $3,000")],
     ["Server 3: RTX 5070 Ti, 16 GB", usd("$825"), usd("$825")],
     ["Server 4: board and Xeon E5-2697A v4", usd("about $300"), usd("more than $2,000")],
-    ["Server 4: 128 GB of DDR4 memory", usd("$0"), usd("more than $400")],
+    ["Server 4: 128 GB of DDR4 ECC memory", usd("$0"), usd("more than $400")],
     ["Server 4: 2 × Tesla V100, 32 GB each", usd("$1,296"), usd("$22,916")],
     ["Server 4: case, power supply and cooler", usd("about $150"), usd("$300")],
     ["Network: two 100 GbE cards and a cable", usd("$272"), usd("more than $800")],
     [bold("Total"), { text: "about $3,532", options: { bold: true, align: "right" } }, { text: "more than $30,000", options: { bold: true, align: "right" } }],
   ], MX, 1.55, CW, [5.6, 2.4, 3.933], { size: 18, rowH: 0.43, name: "cost of the home pair" });
   note(s, "Prices as recorded in the first progress report of this work, January 2026.", { y: bottom + 0.1, h: 0.4 });
+});
+
+def("e44", () => {
+  const s = newSlide("e44", "Title only", "What similar systems cost",
+    "The same money can be compared with systems that a group could buy or rent instead. The table gives the cost of each and the GPU memory it provides, because memory decides which model fits.\n\nThe home pair holds 80 gigabytes of GPU memory for about 3,500 dollars. Renting one GPU with the same memory costs about 28,000 dollars for a year. A server with eight A100 cards costs about 200,000 dollars to buy, and almost as much to rent for one year.\n\nThe table compares the cost of memory and not speed. The V100 is a card of 2017 and is slower than an A100, and we did not measure the token rate of systems we do not own.\n\nSources: first progress report of this work, January 2026 (home pair). Apple, list prices of the Mac Studio at its release in June 2023: 3,999 dollars with 64 GB and 1,600 dollars more for 192 GB. Lambda, pricing page as read on December 4, 2026: 3.19 dollars a GPU-hour for an A100 with 80 GB. Amazon Web Services, on-demand price of p4d.24xlarge in US East after the reduction of June 2025: 21.96 dollars an hour, against 32.77 dollars at its release in November 2020. NVIDIA, list price of the DGX A100 at its release in May 2020, with eight A100 cards of 40 GB.");
+  const usd = (t) => ({ text: t, options: { align: "right" } });
+  const bottom = tbl(s, ["System", "Terms", "Cost", "GPU memory", "Per GB"], [
+    [bold("Home pair, servers 3 and 4"), "bought used, part by part, 2025", usd("about $3,532"), usd("80 GB"), usd("$44")],
+    ["Mac Studio with M2 Ultra", "list price with 192 GB, 2023", usd("$5,599"), usd("192 GB"), usd("$29")],
+    ["Lambda, one A100 with 80 GB", "rent for a year, $3.19 an hour", usd("about $27,900"), usd("80 GB"), usd("$349 a year")],
+    ["AWS p4d.24xlarge, 8 × A100", "rent for a year, $21.96 an hour", usd("about $192,300"), usd("320 GB"), usd("$601 a year")],
+    ["NVIDIA DGX A100, 8 × A100", "list price at its release, 2020", usd("$199,000"), usd("320 GB"), usd("$622")],
+  ], MX, 1.55, CW, [3.4, 3.45, 1.9, 1.65, 1.533], { size: 17, rowH: 0.56, name: "cost of similar systems" });
+  note(s, "List prices at release and on-demand rental prices of 2026. The Mac Studio shares its 192 GB between processor and GPU. Token rates of these systems were not measured in this work.", { y: bottom + 0.12, h: 0.62 });
+  take(s, "For 80 GB of GPU memory, buying used cost about an eighth of renting it for one year.");
 });
 
 // ------------------------------------------------------------------ the home pair and the firmware work on server 4
