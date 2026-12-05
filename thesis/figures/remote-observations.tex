@@ -26,7 +26,7 @@
       \addplot[draw=dBlue, fill=dBlue!55] coordinates {(1,8.11) (2,109.01) (3,109.06)};
       \addlegendentry{8 KiB token write}
       \draw[dashed, draw=dInk, line width=0.8pt] (axis cs:0.4,6711) -- (axis cs:3.6,6711);
-      \node[small text, anchor=south east] at (axis cs:3.6,6711) {least wire time of 8 MiB at 10 Gb/s: 6{,}711\us};
+      \node[small text, anchor=north east] at (axis cs:3.6,6711) {least wire time of 8 MiB at 10 Gb/s: 6{,}711\us};
     \end{semilogyaxis}
   \end{tikzpicture}
   \caption[Recorded remote run of the Python pool]{Recorded remote run of the Python pool: median time recorded per write, 32 writes per bar, logarithmic axis. Source: \nolinkurl{dual_qp_remote_benchmark.json}. The run predates the check of completion status, both dual configurations sent every write to the cold queue, and the 8 MiB bars lie far below the time the link needs for 8 MiB, so the values are not transfer latencies (\cref{sec:res-remote-legacy}).}

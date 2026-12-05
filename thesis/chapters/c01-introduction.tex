@@ -58,7 +58,8 @@ their work. \Cref{fig:timeline} places the events in order and marks where the l
       p/.style={text width=46mm, minimum width=49.5mm},
       lim/.style={draw=dOrange, line width=1.1pt, fill=dOrange!12},
       hd/.style={fill=dGray!18, font=\footnotesize, align=center, minimum height=8mm}]
-    % column positions: era 0, arithmetic 3.05, storage 7.1, path 11.5; rows 17 mm, the second and the last row 21 mm
+    % column positions: era 0, arithmetic 3.05, storage 7.1, path 11.5; rows 17 mm (three lines of text), and 21 mm (four
+    % lines) for the second, fourth and fifth row. A cell does not grow with its text: keep an entry to the lines its row has.
     \node[cell, e, hd] at (0,0) {Era};
     \node[cell, a, hd] at (3.05,0) {Arithmetic};
     \node[cell, s, hd] at (7.1,0) {Memory and storage};
@@ -70,24 +71,24 @@ their work. \Cref{fig:timeline} places the events in order and marks where the l
     \node[cell, p, minimum height=17mm] at (11.5,-0.9) {cards fed and sorted by hand};
     % era 2
     \node[cell, e, minimum height=21mm] at (0,-2.7) {1945 to 1979\\Electronic computers};
-    \node[cell, a, minimum height=21mm] at (3.05,-2.7) {1946 ENIAC announced\\1965 Moore's law\\1974 Dennard's scaling rule\\1976 CRAY-1};
+    \node[cell, a, minimum height=21mm] at (3.05,-2.7) {1946 ENIAC announced\\1965 Moore's law\\1974 Dennard scaling\\1976 CRAY-1};
     \node[cell, s, lim, minimum height=21mm] at (7.1,-2.7) {1945 stored program\\1956 RAMAC disk drive\\1964 System/360};
     \node[cell, p, minimum height=21mm] at (11.5,-2.7) {1967 Amdahl's limit on parallel speed-up};
     % era 3
     \node[cell, e, minimum height=17mm] at (0,-4.9) {1980 to 1999\\Workstations and clusters};
     \node[cell, a, minimum height=17mm] at (3.05,-4.9) {1993 CRAY T3D\\1994 first Beowulf cluster};
-    \node[cell, s, minimum height=17mm] at (7.1,-4.9) {1985 Sun Network Filesystem\\1995 the memory wall is named};
+    \node[cell, s, minimum height=17mm] at (7.1,-4.9) {1985 Sun Network Filesystem\\1995 the memory wall};
     \node[cell, p, lim, minimum height=17mm] at (11.5,-4.9) {1994 MPI 1.0\\1999 InfiniBand Trade Association};
     % era 4
-    \node[cell, e, minimum height=17mm] at (0,-6.7) {2000 to 2018\\InfiniBand clusters};
-    \node[cell, a, minimum height=17mm] at (3.05,-6.7) {2006 CUDA announced\\2007 Dennard scaling slows\\2017 Tensor Processing Unit};
-    \node[cell, s, minimum height=17mm] at (7.1,-6.7) {2002 GPFS presented};
-    \node[cell, p, lim, minimum height=17mm] at (11.5,-6.7) {2002 Intel drops its InfiniBand hardware\\2004 MapReduce on commodity clusters\\2015 libfabric 1.0};
+    \node[cell, e, minimum height=21mm] at (0,-6.7) {2000 to 2018\\InfiniBand clusters};
+    \node[cell, a, minimum height=21mm] at (3.05,-6.7) {2006 CUDA announced\\2007 scaling slows\\2017 Tensor Processing Unit};
+    \node[cell, s, minimum height=21mm] at (7.1,-6.7) {2002 GPFS presented};
+    \node[cell, p, lim, minimum height=21mm] at (11.5,-6.7) {2002 Intel drops its InfiniBand hardware\\2004 MapReduce\\2015 libfabric 1.0};
     % era 5
-    \node[cell, e, minimum height=21mm] at (0,-8.5) {2019 to 2026\\Ethernet returns};
-    \node[cell, a, minimum height=21mm] at (3.05,-8.5) {2026 five exascale systems};
-    \node[cell, s, minimum height=21mm] at (7.1,-8.5) {2023 GPFS is named IBM Storage Scale};
-    \node[cell, p, lim, minimum height=21mm] at (11.5,-8.5) {2019 HPE acquires Cray\\2020 NVIDIA buys Mellanox\\2023 Ultra Ethernet Consortium\\2025 its specification 1.0};
+    \node[cell, e, minimum height=21mm] at (0,-8.9) {2019 to 2026\\Ethernet returns};
+    \node[cell, a, minimum height=21mm] at (3.05,-8.9) {2026 five exascale systems};
+    \node[cell, s, minimum height=21mm] at (7.1,-8.9) {2023 GPFS is named IBM Storage Scale};
+    \node[cell, p, lim, minimum height=21mm] at (11.5,-8.9) {2019 HPE acquires Cray\\2020 NVIDIA buys Mellanox\\2023 Ultra Ethernet Consortium\\2025 its specification 1.0};
   \end{tikzpicture}
   \caption[Five eras of one moving limit]{Five eras of one moving limit. In each era the shaded cell with the heavy frame is where the limit sat. The source of each date is given with the event in the text.}
   \label{fig:timeline}
@@ -158,8 +159,7 @@ system and ran at that time on six of the ten most powerful supercomputers
 \citep{schmuck2002gpfs}. Its descendant, named IBM Storage Scale since 2023
 \citep{ibm2023storagebrand}, uses remote direct memory access in production
 today, and its field record, which we examine in \cref{ch:rdma}, shows what
-goes wrong when an application takes over the work that the operating system
-used to do.
+goes wrong when an application takes over the work of the operating system.
 
 Sun treated the network as part of the machine. The Sun Network Filesystem, presented in 1985,
 gave a workstation transparent access to files on another machine, on top of
@@ -208,9 +208,9 @@ Slingshot, runs an optimized Ethernet protocol that remains interoperable
 with standard Ethernet devices, and it adds adaptive routing, congestion
 control and tunable traffic classes \citep{desensi2020slingshot}. Hewlett
 Packard Enterprise completed its acquisition of Cray in September 2019, by
-which time the Department of Energy had selected Cray systems with the
-Slingshot interconnect for the first three exascale systems of the United
-States \citep{hpe2019cray}.
+which time the Department of Energy had selected Cray systems with
+Slingshot for the first three exascale systems of the United States
+\citep{hpe2019cray}.
 
 The last decade also changed who owns InfiniBand and where it is used. In
 April 2020 NVIDIA completed its acquisition of Mellanox, the maker of the
@@ -312,8 +312,8 @@ A server is now a set of such devices, each with a memory of its own and a
 way of being programmed of its own, joined by buses. \Cref{tab:roles} lists
 the devices that take part when a cache moves between two servers.
 Specialization makes each operation fast where it runs, and it turns the
-movement of data between the devices into a cost of its own, which none of
-them was built to remove.
+movement of data between the devices into a cost that none of them was built
+to remove.
 
 \begin{table}[htbp]
   \centering
@@ -408,8 +408,8 @@ whether the small messages on which both machines wait can be kept from
 queueing behind the cache, the second what a portable interface costs on
 that path, and the third what share of the time to first token the transfer
 takes and what routing, compression and spilling change (\cref{sec:rq}).
-The middleware addresses the movement of state between specialized
-machines. It does not choose which machine runs which phase.
+The middleware moves state between specialized machines. It does not choose
+which machine runs which phase.
 
 \section{Motivation and Contributions}
 \label{sec:contributions}
@@ -452,8 +452,7 @@ rule of a queue controller contradicts its own derivation
 with a packed wire format, analyzed step by step, and an NVMe storage tier
 with a model of its batching (\cref{ch:shrink,sec:tier}). The sixth is a
 benchmark and a measurement method in which every number carries the commands
-that produced it and a record of the hardware on which it ran
-(\cref{ch:method}).
+that produced it and a record of its hardware (\cref{ch:method}).
 
 The evaluation has two parts. The first concerns the bytes themselves: the
 quantizer on the cache of a real model, where the number of bytes is halved

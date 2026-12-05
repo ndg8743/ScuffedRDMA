@@ -262,40 +262,40 @@ here is of the first type (\cref{ch:compat}).
 \section{Why the Problem Matters in Production}
 \label{sec:production-failures}
 
-The arithmetic of the preceding sections assumes a link that delivers its
-nominal rate and a transport that delivers the bytes it was given. Records
-from operation show that neither can be taken for granted. Two kinds of
-evidence are available: a study of two large training clusters, which
-measures how often the infrastructure fails, and reports from the software
-of split serving, each of which describes one configuration.
+The arithmetic so far assumes a link that delivers its nominal rate and a
+transport that delivers the bytes it was given. Records from operation show
+that neither can be taken for granted. Two kinds of evidence exist: a study
+of two large training clusters, which measures how often the infrastructure
+fails, and reports from the software of split serving, one configuration
+each.
 
 \subsection{A Study of Two Training Clusters}
 
 \citet{kokolis2024reliability} analyze eleven months of operation of two
 research clusters at Meta, RSC-1 with 16,000 A100 GPUs and RSC-2 with 8,000:
 about four million jobs and more than 150 million GPU-hours. The study
-appeared as a preprint in 2024 and in its published form at HPCA in 2025
+appeared as a preprint in 2024 and at HPCA in 2025
 \citep{kokolis2025reliability}; the two are versions of one study, and the
 section, table and figure numbers below are those of the preprint.
 
 Four of its findings bear on a transport. First, a symptom does not name its
 cause. Its Table I assigns each symptom to the user program, the system
 software or the hardware, and several fall under all three: a timeout of the
-collective library NCCL can come from a failed link, from a deadlock, or
-from a process that did not start the operation (Section II-E). Second,
+collective library NCCL can come from a failed link, a deadlock, or a
+process that did not start the operation (Section II-E). Second,
 failures of the infrastructure touch few jobs and much of the work. On RSC-1
 they affect about 0.2 percent of the jobs and 18.7 percent of the GPU
 runtime (Figure 3), because they reach the large jobs: the mean time to
-failure falls from 47.7 days for a job on 8 GPUs to 7.9 hours for a job on
-1,024 (Figure 7). Affected runtime is not lost computation, since a job
+failure falls from 47.7 days for a job on 8 GPUs to 7.9 hours on 1,024
+(Figure 7). Affected runtime is not lost computation, since a job
 resumes from its last checkpoint. Third, the failures are spread over the
 layers of the system. The components that fail most often per GPU-hour are
 InfiniBand links, file system mounts, GPU memory and the PCIe bus (Figure
 4), the rate over the year is marked by single episodes such as a driver
 bug late in 2023 (Figure 5), and a node that fails repeatedly harms more
 than its own jobs: one job on 1,024 GPUs was requeued 35 times and caused
-548 preemptions, which is why the authors add a health check for each newly
-found failure and remove the 40 nodes that fail again and again. Fourth, a
+548 preemptions, so the authors add a health check for each new failure and
+remove the 40 nodes that keep failing. Fourth, a
 link can degrade without going down. Section IV-B reports a loss of as much
 as 50 to 75 percent of the bandwidth during the bring-up of RSC-1, when
 links with high error rates stayed in use and the transport retransmitted,
@@ -352,11 +352,11 @@ the next chapter adds a case of wrong data and one of failed recovery
 \citep{ibm_ij44629,ibm_iv61625}.
 
 None of these issues is repaired by the middleware presented here, and only
-the registration issue is avoided by its construction. What the reports
-establish is the standard for a measurement of such a system: latency as a
-distribution, the status of every completion checked, the bytes or the
-tokens compared with a reference, and the hardware, back end and degree of
-parallelism of both sides recorded with every number (\cref{sec:rules}).
+the registration issue is avoided by its construction. The reports set the
+standard for a measurement of such a system: latency as a distribution, the
+status of every completion checked, the bytes or the tokens compared with a
+reference, and the hardware, back end and parallelism of both sides
+recorded with every number (\cref{sec:rules}).
 The research questions that follow are narrower than these failures.
 
 \section{The Gap and the Research Questions}
@@ -375,7 +375,7 @@ Three questions follow.
 \end{enumerate}
 
 The first half of RQ3 is measured on the serving path, whereas the decisions
-named in its second half are made by components that are evaluated
-separately (\cref{sec:overview}). All three questions concern what happens
+of its second half are made by components evaluated separately
+(\cref{sec:overview}). All three questions concern what happens
 between a program and its network card, so the next chapter describes that
 interface from the bottom up.

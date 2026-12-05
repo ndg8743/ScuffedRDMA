@@ -60,8 +60,7 @@ so one model state has to move between two different GPU architectures. The
 board of server 4 is an older consumer board that needed firmware work before
 it would start with a Tesla V100 installed (\cref{ch:bringup}). In addition,
 the network card of server 4 sits in a slot that is wired for eight PCI
-Express lanes, not sixteen, which caps what a 100 gigabit card can deliver
-there.
+Express lanes, not sixteen, which caps what a 100 gigabit card can deliver.
 
 \begin{figure}[htbp]
   \centering
@@ -188,8 +187,8 @@ is measured stages data through host memory. The direct path would also
 weaken fact 3 of \cref{sec:ordering}: the completion goes to host memory and
 the data to the GPU, so a GPU computation that is already running may read
 stale or partial data \citep{gpudirect,zhou2026distml}, and NCCL guards
-against this with a forced read over PCIe, which waits for the writes ahead
-of it \citep{nccl}.
+against this with a forced read over PCIe, which waits for earlier writes
+\citep{nccl}.
 
 Servers 1 and 2 needed no firmware work, because their network cards have no
 RDMA function to configure. The Linux kernel includes a software RoCE driver
@@ -203,19 +202,18 @@ rdma link add rxe0 type rxe netdev <interface>
 \end{verbatim}
 \endgroup
 The interface named in the second command decides which physical link carries
-every RDMA packet, which is why it is recorded with every result. Server 1
-needed one further fix that is unrelated to networking, since the serving
-engine failed at start-up on its GPU generation until an import was moved
-(\cref{ch:kernels}).
+every RDMA packet, so it is recorded with every result. Server 1 needed one
+fix unrelated to networking: the serving engine failed at start-up on its
+GPU generation until an import was moved (\cref{ch:kernels}).
 
 \section{Limits of the Testbed and Their Consequences}
 \label{ch:compat}
 
 A testbed assembled from existing machines and used parts cannot do
 everything that a purpose-built cluster can, and each limitation forced a
-design decision. We collect them here to make clear that these decisions were
-constraints and not preferences. \Cref{tab:compat} gives the capabilities of
-each server.
+design decision. We collect them here to show that these decisions were
+constraints and not preferences. \Cref{tab:compat} lists the capabilities by
+server.
 
 \begin{table}[htbp]
   \centering
@@ -272,10 +270,9 @@ dependence on the kernel that produced them (\cref{sec:connector}).
 
 The type of transport is a constraint as well. RDMA write, the operation
 on which the design is built, exists only on connected, reliable queue pairs,
-and the unreliable datagram service cannot carry it. Both the small and the
-large traffic class therefore use reliable connections, and the difference
-between the classes lies in queue depths and completion handling, not in
-transport type (\cref{ch:rdma,ch:libfabric}).
+and the unreliable datagram service cannot carry it. Both traffic classes
+therefore use reliable connections and differ in queue depths and completion
+handling, not in transport type (\cref{ch:rdma,ch:libfabric}).
 
 Two limits belong to server 4. Its 100 gigabit network card sits in a slot
 that is electrically connected by eight lanes of third-generation PCI
@@ -345,7 +342,7 @@ Most of the software on the testbed is not ours. \Cref{tab:reused} lists what wa
 Our own work is the layer between steps 5 and 8: the dual-endpoint pool on
 both transport libraries, the benchmark tool, the blob channel, the connector that attaches to the serving engine, the classifier, policy and controller
 that choose a route per transfer, the quantizer's packed format, the storage
-tier, the telemetry, and the notebooks that run all of it. The two preceding chapters describe each one.
+tier, the telemetry, and the notebooks that run all of it.
 
 Three ported modules were taken from libmesh-rdma \citep{libmesh}: address
 discovery, a 64-byte connection record exchanged over TCP, and the queue pair
@@ -394,9 +391,8 @@ a laptop and on the cluster.
   \end{tabular}
 \end{table}
 
-One entry needs a comment. The controller test pins the switching rule as it
-is implemented, and the previous chapter shows that rule is inconsistent
-with its own derivation. The test passes, and what it protects is a known
+The controller test pins the switching rule as it is implemented, and the
+previous chapter shows that rule is inconsistent with its own derivation. The test passes, and what it protects is a known
 issue. It is listed here so the passing suite is not read as evidence for the
 controller.
 
