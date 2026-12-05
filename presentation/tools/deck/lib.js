@@ -408,15 +408,22 @@ const CH = {
 // ---------------------------------------------------------------- the charts and tables of the thesis
 // assets/charts is written by tools/charts.py from the program that draws the charts of the thesis, so a slide shows
 // the same chart as the results chapter. Each chart and table carries its state. A slide of expected values keeps the
-// title it will have with measured ones: predicted() writes one line above the title that says what the numbers are,
+// title it will have with measured ones: resultStatus() writes one line above the title that says what the numbers are,
 // and said() starts a sentence that quotes such a value with "Estimate:".
 const CHARTS = fs.existsSync(A + "/charts/manifest.json") ? JSON.parse(fs.readFileSync(A + "/charts/manifest.json", "utf8"))
   : { label: "analytical estimates", charts: {}, tables: {}, values: {}, states: {} };
 const expected = (key) => ((CHARTS.charts[key] || CHARTS.tables[key] || { state: CHARTS.states[key] }).state) === "expected";
 const LABEL = CHARTS.label[0].toUpperCase() + CHARTS.label.slice(1);
-function predicted(s, key) {
-  if (!expected(key)) return;
-  T(s, LABEL, MX, 0.15, 5, 0.27, { fontSize: 14, bold: true, color: NAVY, valign: "middle", objectName: "status of the numbers" });
+const provenance = (key) => (CHARTS.provenance || {})[key] || {};
+const resultState = (key) => (CHARTS.charts[key] || CHARTS.tables[key] || {state: CHARTS.states[key]}).state;
+function resultStatus(s, key) {
+  const p = provenance(key), state = resultState(key);
+  const label = state === "expected" ? LABEL : state === "measured" ? "Recorded results" : "No matching record";
+  T(s, label + (p.run ? " | " + p.run : ""), MX, 0.15, 8, 0.27, { fontSize: 14, bold: true, color: NAVY, valign: "middle", objectName: "status of the numbers" });
+}
+function sourceNote(key) {
+  const p = provenance(key);
+  return (p.run ? "Run: " + p.run + ". " : "") + (p.records && p.records.length ? "Source: " + p.records.join("; ") + ". " : "") + (p.qualification || "");
 }
 const said = (key, text) => (expected(key) ? "Estimate: " + text : text[0].toUpperCase() + text.slice(1));
 const val = (k) => { if (!(k in CHARTS.values)) throw new Error("no value " + k); return CHARTS.values[k]; };
@@ -430,6 +437,6 @@ function chart(s, name, o = {}) {
   return { x, y, w, h };
 }
 
-module.exports = { CHARTS, expected, predicted, said, val, chart, pres, THEME, H, ROOT, STATIC, A, C, MATH, INK, NAVY, WHITE, PANEL, BLUE, ORANGE, RULE, HAIR, GRAY, BRIGHT,
+module.exports = { CHARTS, expected, resultState, resultStatus, sourceNote, said, val, chart, pres, THEME, H, ROOT, STATIC, A, C, MATH, INK, NAVY, WHITE, PANEL, BLUE, ORANGE, RULE, HAIR, GRAY, BRIGHT,
   W, MX, CW, Y0, Y1, FX, FW, NX, NW, SL, def, num, PARTS, partOf, defineLayouts, newSlide, finish, opener, B, B2, T, L, note, take, star, claim, stat,
   node, arrow, hline, vline, rect, eq, gif, pic, dia, caption, code, tbl, CH, runs, textW, linesOf, wordCount: () => words, wordsBy };

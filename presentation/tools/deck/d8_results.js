@@ -1,7 +1,7 @@
-// Part IX: results (measured, fixed by arithmetic, predicted by the model).
+// Part IX: results (measured, fixed by arithmetic, analytical estimates).
 const { pres, H, INK, NAVY, WHITE, PANEL, BLUE, ORANGE, RULE, HAIR, GRAY, BRIGHT, W, MX, CW, Y0, Y1, FX, FW, num, def,
   newSlide, opener, B, B2, T, L, note, take, star, claim, stat, node, arrow, hline, vline, rect, eq, gif, tbl, CH,
-  CHARTS, expected, predicted, said, val, chart } = require("./lib");
+  CHARTS, expected, resultState, resultStatus, sourceNote, said, val, chart } = require("./lib");
 
 const bold = (t) => ({ text: t, options: { bold: true } });
 const NXX = 5.75, NWW = W - MX - NXX;
@@ -10,9 +10,10 @@ const OVERLAP = [90.62, 82.81, 90.62, 85.94, 96.88, 92.19, 90.62, 90.62, 89.06, 
 opener("r", "The results come in three kinds: what is measured, what follows from arithmetic, and analytical estimates for the specified transport configurations.");
 
 // What a slide of expected values says first in its notes, and how its status reads in a table. Such a slide keeps
-// the title it will have with measured values, and predicted() writes one line above the title.
+// the title it will have with measured values, and resultStatus() writes one line above the title.
 const PRED = "These analytical estimates describe the expected performance of the specified configurations. They are not hardware measurements.";
-const status = (key) => bold(expected(key) ? "estimated" : "measured");
+const status = (key) => bold(({expected:"estimated", measured:"recorded", blank:"not recorded"})[resultState(key)] || "not recorded");
+const groupStatus = (keys) => { const states = new Set(keys.map(resultState)); return states.size === 1 ? status(keys[0]) : bold("mixed; see slides"); };
 const rowsOf = (key) => CHARTS.tables[key].rows;
 // a table of the results chapter, as the thesis prints it
 function thesisTable(s, key, colW, o = {}) {
@@ -22,8 +23,8 @@ function thesisTable(s, key, colW, o = {}) {
 // a chart of the results chapter with the one line to take from it
 function chartSlide(id, key, title, takeText, notes, o = {}) {
   def(id, () => {
-    const s = newSlide(id, "Title only", title, (expected(key) ? PRED + "\n\n" : "") + notes);
-    predicted(s, key);
+    const s = newSlide(id, "Title only", title, (expected(key) ? PRED + "\n\n" : "") + notes + "\n\n" + sourceNote(key));
+    resultStatus(s, key);
     chart(s, key, { y: 1.42, h: o.h || 4.7 });
     take(s, takeText, { y: 6.2 });
   });
@@ -31,17 +32,20 @@ function chartSlide(id, key, title, takeText, notes, o = {}) {
 
 def("r01", () => {
   const s = newSlide("r01", "Title only", "Measured, calculated, and estimated results",
-    "Before the numbers, this slide gives their status. Three results are measured: the quantizer on the cache of a real model, its decompression on a GPU, and the storage tier. The lower bounds are arithmetic." +
+    "Before the numbers, this slide gives their status. The recorded component results are from the quantizer, GPU decompression and storage sweep. Earlier transport observations are recorded but exploratory, with missing validation. Lower bounds are arithmetic." +
     (expected("e3") ? "\n\nThe link baselines and E1 to E8 use analytical estimates from the testbed model. Each applicable slide identifies that source. The recorded component benchmarks are separate empirical evidence." : ""));
   tbl(s, ["Result", "Status", "Remark"], [
-    ["The quantizer on the cache of a real model", bold("measured"), "one prompt of 58 tokens"],
-    ["Decompression on the GPU", bold("measured"), "on two GPU generations"],
-    ["The storage tier", bold("measured"), "the drive was not recorded"],
-    ["Lower bounds of the cache transfer", bold("arithmetic"), "computed from the sizes and the link rate"],
-    ["Link baselines, and E1 to E5: the pool", status("e3"), "on both pairs of servers"],
-    ["E6: the blob channel", status("e6"), "on the laboratory pair"],
-    ["E7, E8: the split engine", status("e8"), "time to first token"],
-  ], MX, 1.62, CW, [4.8, 3.0, 4.133], { size: 18, rowH: 0.56, name: "status of the results" });
+    ["Quantizer on a real cache", bold("recorded"), "58-token prompt"],
+    ["GPU decompression", bold("recorded"), "servers 1 and 2"],
+    ["Storage sweep", bold("recorded"), "drive not identified"],
+    ["Earlier loopback and remote runs", bold("exploratory"), "completion validation absent"],
+    ["Cache transfer lower bounds", bold("arithmetic"), "sizes and link rate"],
+    ["R1: link baselines", status("baseline"), "both server pairs"],
+    ["R2: E1–E5 transport pool", groupStatus(["e1","e2","e3","e4","e5"]), "both server pairs"],
+    ["R5: E6 blob channel", status("e6"), "laboratory pair"],
+    ["R6: E7 single-GPU split", status("e7"), "one GPU"],
+    ["R7: E8 remote split", status("e8"), "laboratory pair"],
+  ], MX, 1.48, CW, [4.8, 3.0, 4.133], { size: 16, rowH: 0.43, name: "status of the results" });
 });
 
 def("r02", () => {
@@ -151,7 +155,7 @@ chartSlide("r24", "e2", "E2: bulk writes by stack",
 def("r08", () => {
   const s = newSlide("r08", "Title only", "E3: head-of-line blocking",
     (expected("e3") ? PRED + "\n\n" : "") + "This is the central experiment. Hot writes of 64 bytes run alone and then under a stream of 1 MiB cold writes, first with both classes on one endpoint and then with one endpoint per class.\n\nOne part follows from the design: with one endpoint per class the hot class has its own send queue, so cold messages do not queue ahead of hot ones there. The table gives the rest: the 99th percentile of the hot round trip in microseconds, the penalty against the unloaded value, and the cold throughput.");
-  predicted(s, "e3");
+  resultStatus(s, "e3");
   const bottom = thesisTable(s, "e3", [4.6, 1.9, 2.3, 1.4, 1.733], { headH: 0.78 });
   claim(s, "From the design", "With one endpoint per class, the hot class has its own send queue, so cold messages do not queue ahead of hot messages there.", MX, bottom + 0.3, CW, 1.0, { size: 19 });
 });
@@ -179,7 +183,7 @@ chartSlide("r27", "e7", "E7: the split on one GPU",
 def("r10", () => {
   const s = newSlide("r10", "Title only", "E8: time to first token",
     (expected("e8") ? PRED + "\n\n" : "") + "E8 is the experiment at which the question of the thesis is asked. Prefill runs on server 1 and decode on server 2. The time to first token splits into prefill, transfer and first decode, and the middle term is the part that belongs to the transport.\n\nThe rows compare one machine, our connector over verbs and over TCP, and the engine's own connector on two back ends. The columns are prompt lengths in tokens, and the values are milliseconds.");
-  predicted(s, "e8");
+  resultStatus(s, "e8");
   const bottom = thesisTable(s, "e8", [5.0, 1.4, 1.3, 1.4, 1.4, 1.433]);
   eq(s, "ttft", MX, bottom + 0.45, { size: 22 });
   T(s, "The middle term is the part that belongs to the transport.", MX + 6.2, bottom + 0.37, CW - 6.2, 0.6, { fontSize: 18, color: GRAY, valign: "middle", objectName: "ttft explained" });
@@ -201,14 +205,37 @@ chartSlide("r31", "path", "Steps of one transfer",
   said("path", "the wire is the longest of the nine steps on the lab pair, and it runs beside the forward pass."),
   "This follows the cache of one 4,096-token prompt through the nine steps of the connector. The first three steps run inside the forward pass of the prefill server, the next four beside it, and the last two when the request reaches the decode server.\n\nThe nine step timings are analytical estimates, not recorded component timings.");
 
+// These observations come directly from the archived remote benchmark, not E3.
+def("r32", () => {
+  const remote = require("fs").readFileSync(require("path").join(require("./lib").ROOT, "..", "benchmarks", "results", "dual_qp_remote_benchmark.json"), "utf8");
+  const d = JSON.parse(remote);
+  const rows = ["scenario_A", "scenario_B", "scenario_C"].map(k => d[k]);
+  const labels = ["One QP", "Two QPs", "Two + controller"];
+  const round = x => Number(x.toFixed(2));
+  const med = rows.map(r => round(r.decode_stats.p50));
+  const p99 = rows.map(r => round(r.decode_stats.p99));
+  const s = newSlide("r32", "Title only", "Recorded remote transport observations",
+    "Source: benchmarks/results/dual_qp_remote_benchmark.json. Each configuration records 32 prefill and 32 decode timings. The decode median increases from " + med[0] + " to " + med[1] + " and " + med[2] + " microseconds, about 13.4 times. The reported 99th percentiles are effectively maxima with 32 observations. Both dual-queue configurations sent every operation to the cold queue; the controller made no switches. This negative result establishes the routing symptom, not a causal latency penalty or a controlled E3 result. Host, exact command and checked completion metadata are missing.");
+  T(s, "Recorded exploratory benchmark | not E3", MX, 0.15, 8, 0.27, {fontSize:14,bold:true,color:NAVY,objectName:"status of the numbers"});
+  s.addChart(pres.charts.BAR, [{name:"Median",labels,values:med},{name:"99th percentile",labels,values:p99}], Object.assign({},CH,{
+    x:MX,y:1.55,w:7.1,h:4.62,barDir:"col",chartColors:[H.dk2,H.accent3],barGapWidthPct:50,
+    valAxisMinVal:0,valAxisMaxVal:140,valAxisMajorUnit:35,showLegend:true,legendPos:"b",
+    title:"Decode latency (µs)",showValue:true,dataLabelPosition:"outEnd",dataLabelFormatCode:"0.00",
+    altText:"Recorded remote benchmark decode median and 99th percentile in microseconds: " + labels.map((l,i)=>l+": "+med[i]+", "+p99[i]).join("; ") + ". 32 observations per configuration; completion status and host are not verified."
+  }));
+  T(s,"64/64 operations used the cold queue in both dual-queue configurations.",8.08,1.76,4.4,1.18,{fontSize:23,bold:true,color:NAVY,objectName:"routing result"});
+  T(s,"Decode latency increased; no hot-path improvement was observed. This was an alternating-transfer run, not concurrent E3.",8.08,3.10,4.4,1.63,{fontSize:20,objectName:"interpretation"});
+  note(s,"Source: dual_qp_remote_benchmark.json; host and completion status unverified.",{x:8.08,y:5.0,w:4.4,h:0.85,size:15});
+});
+
 def("r11", () => {
   const s = newSlide("r11", "Title and text", "Findings",
-    "The first five findings follow from arithmetic, a proof, or measured component results; the final comparison is an analytical estimate." +
+    "The findings distinguish arithmetic, proof, recorded component results, the earlier remote routing failure, and the controlled transport comparison." +
     (expected("e3") ? "\n\nThe final line is an analytical estimate of queue isolation, to be tested against matching transport observations." : ""));
   B(s, ["The size of the problem follows from arithmetic",
     "What can be changed is the number of bytes and the order in which they are sent",
     "The byte count can be halved at a measured cost",
     "The static classifier does not recognize decode traffic, which we prove as Proposition 6.1",
-    "Batching helps the storage tier by about a quarter",
+    "Batching helps the storage tier by about a quarter; earlier remote routing was cold-only",
     said("e3", `two endpoints keep the hot tail at ${val("e3-two")} µs where one endpoint gives ${val("e3-one")} µs`)], { size: 22 });
 });

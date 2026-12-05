@@ -30,7 +30,7 @@ def("z02", () => {
 });
 
 // one research question: the question, what is established, what the experiment gives, the limit.
-// The second row says Predicted while the experiment has no recorded run.
+// The second row identifies an estimate until a matching record is available.
 function answer(id, n, title, q, est, key, numbers, limit, notes) {
   def(id, () => {
     const s = newSlide(id, "Title only", title, notes + (expected(key) ? "\n\nThe numerical comparison uses analytical estimates; the established statement and its limits are separate." : ""));
@@ -47,7 +47,7 @@ answer("z03", 1, "Research question 1: one endpoint per class",
   "With one endpoint per class, the hot class has its own send queue, so cold messages do not queue ahead of hot ones there. This follows from the design.",
   "e3", `The 99th percentile of a 64-byte round trip under 1 MiB writes on the lab pair: ${val("e3-two")} µs with separate endpoints, ${val("e3-one")} µs on a shared endpoint, and ${val("e3-none")} µs with no stream (E3).`,
   "One pair, one cable and one sender, without a switch and without loss. The answer is for the pool, since the connector's sender still serializes both classes.",
-  "For the first question the queue property follows from the design, and the latencies come from E3.");
+  "For the first question the queue property follows from the design. The earlier remote record shows a cold-only routing failure and increased decode latency, not an E3 result. The controlled comparison has its own provenance.");
 answer("z04", 2, "Research question 2: the portable interface",
   "What does a portable transport interface cost against the raw RDMA interface on the path small messages take?",
   "A controlled comparison is in place: two implementations behind one interface, testable by the same benchmark source.",

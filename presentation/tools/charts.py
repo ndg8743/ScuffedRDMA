@@ -103,6 +103,35 @@ def build(out: Path = OUT) -> dict:
         manifest["tables"][name] = dict(rows_of(f(S)), state=S.state(R.BLOCK_OF_TABLE[name]))
     v = R.values(S, list(charts.values()))
     manifest["values"] = {k: tex(x) for k, x in re.findall(r"rv@([\w-]+)\\endcsname\{((?:[^{}]|\{,\})*)\}", v)}
+    # Per-chart/table run provenance: a result file may fill one block, not every block.
+    by_key = {"baseline": ("R1", "R1"), **{f"e{i}": ("R2", f"E{i}") for i in range(1, 6)},
+              "e6": ("R5", "E6"), "e7": ("R6", "E7"), "e8": ("R7", "E8"),
+              "e8terms": ("R7", "E8"), "e8split": ("R7", "E8"), "e8pair": ("R7", "E8"),
+              "summary": ("R1/R2/R5/R7", "ALL"), "path": ("No instrumented run", "P")}
+    component = {"quanterr": ["benchmarks/results/scuffed_quant_llm.json"],
+                 "arch": ["benchmarks/results/test_arch/"],
+                 "autokernel": ["benchmarks/results/test_arch/{cerberus,chimera}_auto_kernel.json"],
+                 "loopback": ["benchmarks/results/ucx_comparison.json"]}
+    manifest["provenance"] = {}
+    for name, item in {**manifest["charts"], **manifest["tables"]}.items():
+        state = item["state"]
+        if name in component:
+            prov = dict(run="Exploratory observation" if name == "loopback" else "Recorded component",
+                        state=state, records=component[name],
+                        qualification="Recorded exploratory sweep; completion status not validated; UCX rows absent." if name == "loopback" else
+                        "Recorded component benchmark; scope and limitations are in the thesis.")
+        elif name in by_key:
+            run, block = by_key[name]
+            blocks = ("R1", "E1", "E2", "E3", "E6", "E8") if block == "ALL" else (block,)
+            records = (["thesis/data/expected.json"] if state == "expected" else
+                       sorted({f for b in blocks for f in S.files.get(b, [])}) if state == "measured" else [])
+            prov = dict(run=run, experiment=block, state=state, records=records,
+                        qualification={"expected": "Analytical estimate; not a recorded measurement.",
+                                       "measured": "Recorded result; missing rows and columns are not observations.",
+                                       "blank": "No matching record."}.get(state, state))
+        else:
+            continue
+        item["provenance"] = manifest["provenance"][name] = prov
     (out / "manifest.json").write_text(json.dumps(manifest, indent=1, ensure_ascii=False) + "\n", encoding="utf-8")
     return manifest
 

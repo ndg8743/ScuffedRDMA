@@ -9,7 +9,7 @@ merges into `main`. Delete it in the last step.
 ## 1. The one rule
 
 A table or figure of this draft either holds measured values, or its caption starts with the words predicted
-results ("E3, predicted results: ..."). Nothing else marks it: there are no stars on the numbers, no notes
+results ("E3, analytical estimates: ..."). Nothing else marks it: there are no stars on the numbers, no notes
 under the tables and no labels inside the plots, so a table or a figure has the same size in both states. The
 words leave a caption when the numbers under it are numbers you measured. There are two ways to get there, and
 you can use one for some tables and the other for the rest.
@@ -23,7 +23,7 @@ measured values take the place of the predicted ones of that experiment, its cap
 sentences that quote it lose "In the model". Sections 3 and 4 follow this way.
 
 **You type it.** In the file under `thesis/figures/gen/` you type the measured numbers over the predicted ones
-and take the words "predicted results" out of the caption. Section 5 starts with the list of files. Once you
+and take the words "analytical estimates" out of the caption. Section 5 starts with the list of files. Once you
 have edited a generated file, the program leaves it as it is: it stops before it writes anything and names the
 file.
 
@@ -35,7 +35,7 @@ To see where things stand at any time:
     python3 thesis/tools/results.py --status
 
 It lists, for every run, whether a record exists, which records were refused and why, how many tables and
-figures still say predicted results, which files you edited by hand, and at the end whether the branch
+figures still say analytical estimates, which files you edited by hand, and at the end whether the branch
 is ready to merge.
 
 ## 2. Once, before the runs
@@ -199,8 +199,8 @@ Nothing in this part needs the program.
 `fig-e8.tex` and `fig-e8terms.tex` are drawn for the slides and are not part of the thesis.
 
 A table. In each row, type the measured number over the predicted one. A thousands separator is written
-`1{,}225`. Where a cell says `not estimated`, type the number over the words. When every number of the table
-is measured, take the words out of the line that starts with `\caption[`: `E3, predicted results:` becomes
+`1{,}225`. Where a cell says `not available`, type the number over the words. When every number of the table
+is measured, take the words out of the line that starts with `\caption[`: `E3, analytical estimates:` becomes
 `E3:` in the braces. The square brackets hold the entry of the list of tables, which has no such words.
 
 A chart. Each line or group of bars is one `\addplot` line with a list `coordinates {(x,y) (x,y) ...}`. Type
@@ -209,7 +209,7 @@ chart with horizontal bars). A bar chart also prints the number beside the bar, 
 point, as in `(274,{On the wire}) [274]`: change both. Make the same change in the numbers of the
 `alt={...}` text at the top of the file, which a screen reader reads in place of the chart. When every value
 of the chart is measured, take the words out of the `\caption[` line in both places, and delete the sentence
-`All values in this chart are predicted by a model of the testbed; none is measured.` at the end of the alt
+`All values in this chart are analytical estimates from the testbed model, not measurements.` at the end of the alt
 text.
 
 A number in a sentence. In `values.tex` each number has a line such as
@@ -232,11 +232,11 @@ wrap in a narrow column, like any other text.
 
 What is left:
 
-    grep -l -i 'predicted results' thesis/figures/gen/*.tex   # tables and figures whose caption still says so
+    grep -l -i 'analytical estimates' thesis/figures/gen/*.tex   # tables and figures whose caption still says so
     grep 'rvpickfirst' thesis/figures/gen/values.tex          # blocks whose sentences still say "In the model"
     python3 thesis/tools/results.py --status                  # both, and the files you edited
 
-The status also names a file that you edited whose caption no longer says "predicted results" while its rows
+The status also names a file that you edited whose caption no longer says "analytical estimates" while its rows
 or plot lines are unchanged. A caption that lost its words without the numbers being replaced shows up there.
 A measured number can equal the predicted one, and then there is nothing to do.
 
@@ -292,7 +292,7 @@ each. `NOTES.md` lists what is still printed with a star: the four placeholders 
 
 A table of a recorded run says in a note which rows or columns no record fills, and prints "not recorded" in
 those cells, so none of these can pass unseen. In a table of expected values a cell that the model has no value
-for reads "not estimated" (four cells of E5, six of E7): only the run fills those.
+for reads "not available" (four cells of E5, six of E7): only the run fills those.
 
 ## 7. Clean-up before the merge
 

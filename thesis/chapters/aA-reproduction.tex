@@ -20,6 +20,8 @@ document are generated from them without retyping.
   Compiled decompression routine (\cref{fig:autokernel}) & \nolinkurl{test_arch/cerberus_auto_kernel.json}, \nolinkurl{test_arch/chimera_auto_kernel.json} \\
   Storage sweep (\cref{fig:nvme}) & \nolinkurl{test_arch/chimera_storage_spill.json} \\
   Python pool, loopback (\cref{tab:loopback,fig:loopback}) & \nolinkurl{aggregate_results.json}, \nolinkurl{ucx_comparison.json} \\
+  Remote alternating transfers (\cref{fig:remote-legacy}) & \nolinkurl{dual_qp_remote_benchmark.json}; 32 prefill and 32 decode observations per configuration, no host or checked completion metadata \\
+  Additional loopback record & \nolinkurl{dual_qp_benchmark.json}; 50 observations of each transfer size per configuration, distinct from the aggregate record \\
   \rvsourcerows
   \bottomrule
 \end{longtable}
@@ -35,7 +37,7 @@ hardware and reproduce every model figure.
 
 \Cref{tab:runs} lists the runs that produce the results, in the order in
 which they are made, with what each needs and what it fills.\ifexpected{E3}{ The transport tables currently use analytical estimates; the run identifiers specify the records needed to replace those estimates with matching observations (\cref{sec:rules}).}{} R3 and R4 extend two
-sections that already hold measurements.
+sections that already hold measurements. The mapping from run IDs to raw result-file patterns and the status of legacy observations is also maintained in \nolinkurl{thesis/RESULTS-PROVENANCE.md}.
 
 \begin{tightblock}
 \begin{longtable}{L{0.8cm}L{5.2cm}L{4.2cm}L{4.0cm}}

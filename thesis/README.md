@@ -191,7 +191,7 @@ ten tables and eleven figures of the transport experiments, four new figures
 of results that were already measured, and the numbers that sentences quote,
 into `figures/gen/`. Run it before a build:
 
-    python3 tools/results.py                  # expected values shown, with "predicted results" in the captions
+    python3 tools/results.py                  # expected values shown, with "analytical estimates" in the captions
     python3 tools/results.py --expected hide  # blank cells and placeholder boxes, as in version 16
     python3 tools/results.py --status         # which run has a results file
 
@@ -201,7 +201,7 @@ needs nothing else.
 
 Each block (R1, E1 to E8) is in one of three states, and a table or figure
 holds one kind of value only. A cell that has no number says so in words:
-"not estimated" where the model gives no value (the instructions
+"not available" where the model gives no value (the instructions
 per operation of E5, the agreement of tokens of E7), "not recorded" in a
 table of measured values that no record fills. A cell is empty only when
 expected values are hidden.
@@ -209,7 +209,7 @@ expected values are hidden.
 | State | When | What the PDF shows |
 |---|---|---|
 | measured | a results file of the run is under `benchmarks/results/` | the measured values, with the folder of the file in the caption |
-| expected | no file, and expected values are shown | the value of `data/expected.json`, with the words "predicted results" at the start of the caption under the table or figure (the lists of tables and figures hold the plain titles); nothing is added to a cell or drawn into a plot |
+| expected | no file, and expected values are shown | the value of `data/expected.json`, with the words "analytical estimates" at the start of the caption under the table or figure (the lists of tables and figures hold the plain titles); nothing is added to a cell or drawn into a plot |
 | blank | no file, and expected values are hidden | an empty cell, a blank in the text, the placeholder box of version 16 |
 
 `tools/results_measured.py` reads the records that the notebooks and
@@ -241,7 +241,7 @@ the predicted ones and take the words out of the caption.
 `figures/gen/written.json` records what the program wrote. The program
 stops before it writes over a file that was changed since, and
 `--overwrite` replaces it. `--status` counts the captions that still say
-"predicted results" and names a file that lost the words while its numbers
+"analytical estimates" and names a file that lost the words while its numbers
 are unchanged. `FINISHING.md` (sections 1 and 5) lists the files and what to
 type.
 
@@ -265,7 +265,7 @@ the home pair have to be added before their runs.
 
 `python3 tools/results.py --status` says which run has a results file,
 which records were refused and why, how many cells of each table are filled,
-how many tables and figures say predicted results, and whether `figures/gen/` is what the
+how many tables and figures say analytical estimates, and whether `figures/gen/` is what the
 program writes now. `--check` is the same and exits with 1 while a value of
 the model could still reach `main`. `FINISHING.md` is the list of steps from
 this draft to the copy on `main`.
@@ -489,7 +489,7 @@ server is a record that `OPEN.md` (section 5.6) waits for.
   them if the pages are needed.
 - `\shownotesfalse` in `thesis-macros.tex` hides the star notes, of which
   only the four placeholders of the front matter are left. The captions of
-  predicted results do not depend on it.
+  analytical estimates do not depend on it.
 - `python3 tools/results.py --expected hide` rebuilds `figures/gen/` without
   expected values (see "Version 17").
 - `pdfstandard = ua-1, pdfversion = 1.7` in `thesis.tex`, if a checker only
