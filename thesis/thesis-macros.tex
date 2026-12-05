@@ -66,8 +66,26 @@
 % title centred under it, in bold at a size close to that of the text.
 % Section headings are bold and flush left. The names of the unnumbered
 % parts (contents, lists, bibliography) are set in capitals.
-% TeX Live 2026 builds headings from templates and TeX Live 2025 from the
-% macros of the report class, so both are set. Neither touches the tags.
+%
+% Three LaTeX releases set headings in three ways when tagging is on, and
+% all three are served here. None of the settings touches the tags.
+%   1. LaTeX 2025-06-01 and 2025-11-01 (TeX Live 2025): the macros of the
+%      report class. The heading templates do not exist yet.
+%   2. LaTeX 2026-06-01 (TeX Live 2026 until November 2026): templates of
+%      latex-lab-testphase-sec-template 0.9g (2026-05-25). The fixed word
+%      of a heading is the key prefix, and the display format of a chapter
+%      sets the gap between the number line and the title with the key
+%      number-title-sep.
+%   3. LaTeX 2026-11-01 (TeX Live 2026 from November 2026): the same file
+%      at 0.9y (2026-10-27). The fixed word is the key text (prefix stays
+%      as an alias until November 2027), the gap is part of the key
+%      separator-b, and after-penalty-vspace now includes \topskip, so
+%      24pt of release 2 are 36pt here at 12pt type.
+% The key names were read from latex-lab-sec-template.dtx at the tags
+% release-2026-06-01 and release-2026-11-01 of github.com/latex3/latex2e.
+% The heading templates are in their test phase, so a later release may
+% rename keys again: the build then stops at this place with "Unknown
+% template key", and the keys of the new release go into a fourth branch.
 \renewcommand{\contentsname}{CONTENTS}
 \renewcommand{\listfigurename}{LIST OF FIGURES}
 \renewcommand{\listtablename}{LIST OF TABLES}
@@ -75,19 +93,41 @@
 \makeatletter
 \IfInstanceExistsTF{heading}{chapter}
   {%
-    \EditInstance{heading}{chapter}{
-      after-penalty-vspace = 36pt,
-      after-vspace         = 30pt,
-      heading-decls        = \centering \parindent0pt \normalfont \bfseries \large,
-      title-decls          = \large,
-    }
-    \EditInstance{headformat}{chapter}{
-      separator-b = \par \nobreak \vspace{2pt},
-    }
-    \EditInstance{heading}{part}{
-      heading-decls = \centering \normalfont \bfseries \Large,
-      title-decls   = \Large,
-    }
+    \IfPackageAtLeastTF{latex-lab-testphase-sec-template}{2026-10-05}
+      {% release 3
+        \EditInstance{heading}{chapter}{
+          after-penalty-vspace = 36pt,
+          after-vspace         = 30pt,
+          text                 = \MakeUppercase{\@chapapp},
+          heading-decls        = \centering \parindent0pt \normalfont \bfseries \large,
+          title-decls          = \large,
+        }
+        \EditInstance{headformat}{chapter}{
+          separator-b = \par \nobreak \vspace{2pt},
+        }
+        \EditInstance{heading}{part}{
+          text          = \MakeUppercase{\partname},
+          heading-decls = \centering \normalfont \bfseries \Large,
+          title-decls   = \Large,
+        }
+      }
+      {% release 2
+        \EditInstance{heading}{chapter}{
+          after-penalty-vspace = 24pt,
+          after-vspace         = 30pt,
+          prefix               = \MakeUppercase{\@chapapp},
+          heading-decls        = \centering \parindent0pt \normalfont \bfseries \large,
+          title-decls          = \large,
+        }
+        \EditInstance{headformat}{chapter}{
+          number-title-sep = 2pt,
+        }
+        \EditInstance{heading}{part}{
+          prefix        = \MakeUppercase{\partname},
+          heading-decls = \centering \normalfont \bfseries \Large,
+          title-decls   = \Large,
+        }
+      }
     \EditInstance{heading}{section}{heading-decls = \normalfont \large \bfseries}
     \EditInstance{heading}{subsection}{heading-decls = \normalfont \normalsize \bfseries}
     \EditInstance{heading}{subsubsection}{heading-decls = \normalfont \normalsize \itshape}
