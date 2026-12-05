@@ -27,6 +27,6 @@
     
   \end{axis}
 \end{tikzpicture}
-  \caption[Time in each step of the connector path]{Benchmark results: The time in each step of the connector path for a 4,096-token prompt, summed over the 40 layers of Granite 3.3 2B, from server 1 to server 2 and from server 3 to server 4. The first three steps run inside the forward pass of the prefill server, the next four in the sender and receiver threads beside it, and the last two when the request reaches the decode server. Source: testbed model; matching hardware run not recorded.}
+  \caption[Time in each step of the connector path]{Model-based benchmark results: The time in each step of the connector path for a 4,096-token prompt, summed over the 40 layers of Granite 3.3 2B, from server 1 to server 2 and from server 3 to server 4. The first three steps run inside the forward pass of the prefill server, the next four in the sender and receiver threads beside it, and the last two when the request reaches the decode server.}
   \label{fig:path}
 \end{figure}
