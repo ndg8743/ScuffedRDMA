@@ -41,7 +41,7 @@ def("r01", () => {
     ["Earlier loopback and remote runs", bold("exploratory"), "completion validation absent"],
     ["Cache transfer lower bounds", bold("arithmetic"), "sizes and link rate"],
     ["R1: link baselines", status("baseline"), "both server pairs"],
-    ["R2: E1–E5 transport pool", groupStatus(["e1","e2","e3","e4","e5"]), "both server pairs"],
+    ["R2: E1-E5 transport pool", groupStatus(["e1","e2","e3","e4","e5"]), "both server pairs"],
     ["R5: E6 blob channel", status("e6"), "laboratory pair"],
     ["R6: E7 single-GPU split", status("e7"), "one GPU"],
     ["R7: E8 remote split", status("e8"), "laboratory pair"],

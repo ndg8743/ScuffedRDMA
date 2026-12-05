@@ -1,0 +1,86 @@
+name: Build thesis and defense
+on:
+  push:
+    branches: [thesis-v17-draft]
+    paths:
+      - '.github/workflows/build-thesis-defense.yml'
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: thesis-defense-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  build:
+    if: github.ref == 'refs/heads/thesis-v17-draft'
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build tagged thesis with LuaLaTeX
+        uses: xu-cheng/latex-action@v4
+        with:
+          root_file: thesis.tex
+          working_directory: thesis
+          latexmk_use_lualatex: true
+          args: -file-line-error -halt-on-error -interaction=nonstopmode
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Install PDF export tools and matching presentation fonts
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libreoffice-impress fonts-crosextra-carlito fonts-crosextra-caladea poppler-utils
+      - name: Build animated and static PowerPoint decks
+        working-directory: presentation/tools/deck
+        run: |
+          npm ci
+          node build.js ../../out/deck_raw.pptx
+          python3 ../post.py ../../out/deck_raw.pptx ../../out/deck.pptx theme.json
+          python3 ../check2.py ../../out/deck.pptx | tee ../../out/deck-check.txt
+          node words.js | tee ../../out/deck-timing.txt
+          DECK_STATIC=1 node build.js ../../out/static_raw.pptx
+          python3 ../post.py ../../out/static_raw.pptx ../../out/static.pptx theme.json
+      - name: Export the PDF handout and validate files
+        run: |
+          libreoffice -env:UserInstallation=file:///tmp/thesis-lo-profile --headless --convert-to 'pdf:impress_pdf_Export:{"UseTaggedPDF":{"type":"boolean","value":"true"}}' --outdir presentation/out presentation/out/static.pptx
+          test -s thesis/thesis.pdf
+          test -s presentation/out/deck.pptx
+          test -s presentation/out/static.pdf
+          pdfinfo thesis/thesis.pdf
+          pdfinfo presentation/out/static.pdf
+          python3 - <<'PY'
+          from pathlib import Path
+          from zipfile import ZipFile
+          import re
+          with ZipFile('presentation/out/deck.pptx') as z:
+              assert z.testzip() is None
+              slides = [n for n in z.namelist() if re.fullmatch(r'ppt/slides/slide\d+\.xml', n)]
+              gifs = [n for n in z.namelist() if n.startswith('ppt/media/') and n.endswith('.gif')]
+              print(f'{len(slides)} slides; {len(gifs)} embedded GIF files')
+              assert len(slides) == 186, 'unexpected slide count'
+              assert len(gifs) >= 18, 'missing animated media'
+          PY
+          cp presentation/out/deck.pptx presentation/thesis-defense.pptx
+          cp presentation/out/static.pdf presentation/thesis-defense-handout.pdf
+      - name: Upload compiled documents and checks
+        uses: actions/upload-artifact@v4
+        with:
+          name: thesis-defense-compiled
+          path: |
+            thesis/thesis.pdf
+            presentation/thesis-defense.pptx
+            presentation/thesis-defense-handout.pdf
+            presentation/out/deck-check.txt
+            presentation/out/deck-timing.txt
+      - name: Publish compiled documents to branch
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add thesis/thesis.pdf presentation/thesis-defense.pptx presentation/thesis-defense-handout.pdf
+          if git diff --cached --quiet; then
+            echo 'Compiled files already current'
+          else
+            git commit -m 'Rebuild thesis PDF, defense PowerPoint and handout'
+            git push origin HEAD:thesis-v17-draft
+          fi

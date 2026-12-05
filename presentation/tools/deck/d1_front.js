@@ -115,7 +115,7 @@ def("a06", () => {
 
 def("a05", () => {
   const s = newSlide("a05", "Title only", "Outline",
-    "The talk has ten parts. The first four are background, the next three are what we built, and the last three cover how we measured, what we found and what it means.\n\nEach row links to its part, and the same names are in the footer of the slides.\n\nTiming: read in full, the notes take about 82 minutes. Use the approximately 59-minute route in the presentation README. Skip slides 7–17, 26, 33, 48–61, 68, 70, 75, 76, 79, 81, 85, 89–92, 100, 103–105, 109, 120, 122, 124–126, 130, 137, 145, 153, 173–174. Retain the complete results and research questions.");
+    "The talk has ten parts. The first four are background, the next three are what we built, and the last three cover how we measured, what we found and what it means.\n\nEach row links to its part, and the same names are in the footer of the slides.\n\nTiming: read in full, the notes take about 82 minutes. Use the approximately 59-minute route in the presentation README. Skip slides 7-17, 26, 33, 48-61, 68, 70, 75, 76, 79, 81, 85, 89-92, 100, 103-105, 109, 120, 122, 124-126, 130, 137, 145, 153, 174-175. Retain the complete results and research questions.");
   const parts = PARTS.filter((p) => p.n), y0 = 1.5, rh = 0.49;
   hline(s, MX, y0, CW, { color: INK, width: 1.25 });
   parts.forEach((p, k) => {
