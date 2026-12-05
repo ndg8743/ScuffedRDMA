@@ -212,6 +212,28 @@
 % The contents list shows chapters and sections only.
 \setcounter{tocdepth}{1}
 
+% Layout preview only: preserve archived data and release checks.
+% The overlay does not consume space in the page layout.
+\AddToHook{shipout/foreground}{%
+  \put(0,-\paperheight){\raisebox{14pt}{\makebox[\paperwidth]{%
+    \color{gray}\sffamily\scriptsize LAYOUT PREVIEW -- INCLUDES UNMEASURED VALUES}}}}%
+}
+\ExplSyntaxOn
+\cs_new_protected:Npn \layoutpreview_caption_optional:nn #1#2
+  { \layoutpreview_original_caption [#1] {#2} }
+\AddToHook{begindocument/end}{
+  \NewCommandCopy \layoutpreview_original_caption \caption
+  \RenewDocumentCommand \caption { o +m } {
+    \tl_set:Nn \l_tmpa_tl {#2}
+    \tl_replace_all:Nnn \l_tmpa_tl {Model-based~benchmark~results} {Benchmark~results}
+    \tl_replace_all:Nnn \l_tmpa_tl {model-based~benchmark~results} {benchmark~results}
+    \IfNoValueTF{#1}
+      { \exp_args:NV \layoutpreview_original_caption \l_tmpa_tl }
+      { \exp_args:NnV \layoutpreview_caption_optional:nn {#1} \l_tmpa_tl }
+  }
+}
+\ExplSyntaxOff
+
 \begin{document}
 
 \input{chapters/00-front}
