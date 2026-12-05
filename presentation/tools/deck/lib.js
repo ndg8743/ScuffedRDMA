@@ -76,7 +76,7 @@ const PARTS = [
   { key: "d", n: "VI", title: "Decisions per transfer", nav: "Decisions", line: "A classifier, a rule tree, a controller, and what is proved" },
   { key: "c", n: "VII", title: "Compression and storage", nav: "Compression", line: "Fewer bytes on the wire, and a place for them to wait" },
   { key: "e", n: "VIII", title: "Testbed and method", nav: "Method", line: "Four servers, the firmware work, and how a result is taken" },
-  { key: "r", n: "IX", title: "Results", nav: "Results", line: "Measurements, arithmetic, and analytical estimates" },
+  { key: "r", n: "IX", title: "Results", nav: "Results", line: "Measurements, arithmetic, and simulation results" },
   { key: "z", n: "X", title: "Conclusions", nav: "Conclusions", line: "Related work, answers, limitations, future work" },
 ];
 PARTS.forEach((p) => { p.first = p.first || p.key + "00"; p.section = p.n ? p.n + ". " + p.title : p.title; });
@@ -421,7 +421,7 @@ const CH = {
 // title it will have with measured ones: resultStatus() writes one line above the title that says what the numbers are,
 // and said() starts a sentence that quotes such a value with "Estimate:".
 const CHARTS = fs.existsSync(A + "/charts/manifest.json") ? JSON.parse(fs.readFileSync(A + "/charts/manifest.json", "utf8"))
-  : { label: "analytical estimates", charts: {}, tables: {}, values: {}, states: {} };
+  : { label: "simulation results", charts: {}, tables: {}, values: {}, states: {} };
 const expected = (key) => ((CHARTS.charts[key] || CHARTS.tables[key] || { state: CHARTS.states[key] }).state) === "expected";
 const LABEL = CHARTS.label[0].toUpperCase() + CHARTS.label.slice(1);
 const provenance = (key) => (CHARTS.provenance || {})[key] || {};

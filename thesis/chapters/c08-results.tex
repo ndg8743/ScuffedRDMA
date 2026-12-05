@@ -10,7 +10,7 @@ sections that follow concern the transport, from a Python implementation of
 the pool on a loopback device and the baselines of the two links to the
 eight experiments of \cref{sec:experiments}. Each section names the kind
 of evidence it holds: a recorded run with its results file, arithmetic, or
-an analytical estimate from the model of the testbed, which the caption of
+a simulation result from the model of the testbed, which the caption of
 its table or figure then says. Two earlier records of the Python pool are
 reported apart from the eight experiments, as they follow another protocol.
 \Cref{ch:discussion} then discusses what the results allow us to state.
@@ -329,7 +329,7 @@ at the level of raw verbs, so that every later result can be read against
 what the link itself delivers. Two baselines are needed, one for each pair
 of servers, and the processor load recorded with them tests the expectation
 that on Soft-RoCE the processor, not the cable, is the limit.
-\Cref{tab:baseline} holds \ifexpected{R1}{the analytical estimates}{the numbers}, and \cref{tab:bounds} gives the lower
+\Cref{tab:baseline} holds \ifexpected{R1}{the simulation results}{the numbers}, and \cref{tab:bounds} gives the lower
 bounds that follow from the link rate alone, which are the reference for
 every table that follows.
 
@@ -638,7 +638,7 @@ Order matters in a way that arithmetic can also bound. A 64-byte
 control message that arrives behind four queued 1 MiB blocks on a 10 gigabit
 link waits 3.4 ms in a first-in first-out queue (\cref{eq:fifo}), although
 its own transmission takes microseconds. The dual-endpoint pool exists to
-remove that wait. \ifexpected{E3}{For the laboratory-pair analytical estimate}{On the lab pair}, the 99th percentile of the 64-byte round
+remove that wait. \ifexpected{E3}{For the laboratory-pair simulation result}{On the lab pair}, the 99th percentile of the 64-byte round
 trip under a stream of 1 MiB writes is \rv{e3-one}\us{} on one endpoint and
 \rv{e3-two}\us{} on two, against \rv{e3-none}\us{} with no stream (\cref{tab:e3}).
 
@@ -666,12 +666,12 @@ reached by 20 blocks.
 \Rf{summary} places the comparisons of the transport experiments on one
 scale, as the factor by which this work is ahead of or behind what it is
 compared with.\ifexpected{E3}{ The factors are those of the model, and each
-reading below interprets its analytical estimates.}{} One reading follows for each part of the transport.
+reading below interprets its simulation results.}{} One reading follows for each part of the transport.
 
 \input{figures/gen/fig-summary}
 
 The separation of the classes acts on the order in which messages leave, and
-its effect is on the tail of the small messages. \ifexpected{E3}{For the analytical estimate, under}{Under} a stream of 1 MiB
+its effect is on the tail of the small messages. \ifexpected{E3}{For the simulation result, under}{Under} a stream of 1 MiB
 writes, the 99th percentile of the 64-byte round trip on the lab pair is
 \rv{e3-pen-one} times its unloaded value on one endpoint and \rv{e3-pen-two}
 times on two, which puts the pool with two endpoints ahead by a factor of
@@ -686,18 +686,18 @@ the single send queue of the connector still stands above the pool
 (\cref{sec:connector}).
 
 The second implementation of the pool gives the price of a portable
-interface: \ifexpected{E1}{in the analytical estimate }{}a 64-byte write takes \rv{e1-fi}\us{} at the median through
+interface: \ifexpected{E1}{in the simulation result }{}a 64-byte write takes \rv{e1-fi}\us{} at the median through
 libfabric and \rv{e1-verbs}\us{} on raw verbs on the lab pair, and
 \rv{e1-home-fi} and \rv{e1-home-verbs}\us{} on the home pair
 (\cref{tab:e1}). That difference is what a deployment pays per write for an
 interface that also runs on providers other than verbs. The blob channel
-adds flow control and reassembly to the cold class, and \ifexpected{E6}{in the analytical estimate }{}a 32 MiB blob takes
+adds flow control and reassembly to the cold class, and \ifexpected{E6}{in the simulation result }{}a 32 MiB blob takes
 \rv{e6-blob} ms through it and \rv{e6-tcp} ms over a plain TCP stream, where
 the wire alone needs 27.4 ms (\cref{tab:e6,tab:bounds}).
 
 For the request as a user sees it, the split adds the saving of the layers
 to the prefill pass and the loading of the cache to the decode request, so
-for one request at a time it is a cost against one machine. \ifexpected{E8}{For the analytical estimate, a}{A} 4,096-token
+for one request at a time it is a cost against one machine. \ifexpected{E8}{For the simulation result, a}{A} 4,096-token
 prompt reaches its first token in \rv{e8-verbs} ms through the connector and
 in \rv{e8-single} ms on one machine, a factor of \rv{e8-over-single}
 (\cref{tab:e8}), and the transfer term is \rv{e8-share} percent of that time

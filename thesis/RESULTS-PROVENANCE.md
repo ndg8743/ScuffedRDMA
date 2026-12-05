@@ -11,31 +11,31 @@ identifier in `OPEN.md` or `FINISHING.md` names a run that is planned; it is no 
 | Recorded observation | a number read from a raw record under `benchmarks/results/`, from a run that was not a controlled experiment of the plan | the quantizer on a real cache and on other model families, decompression on the GPU, compilation, the storage sweep, the loopback runs, the remote run of the Python pool | the caption names the record |
 | Controlled experiment | a run of the plan (R1 to R8) with a matching record | none yet | the caption would name the folder of the record |
 | Arithmetic | a value computed from stated quantities | the wire times, the packed sizes of the quantizer, cache sizes | "arithmetic" or "lower bound" in the text |
-| Analytical estimate | a value of the model in `thesis/data/expected.json`: median, 10th and 90th percentile over 200 draws | the link baselines (R1) and E1 to E8: 10 tables, 11 figures and the sentences that quote them | "analytical estimates" at the start of the caption, "In the model" in the sentence, one line above the title of the slide |
+| Simulation result | a value of the model in `thesis/data/expected.json`: median, 10th and 90th percentile over 200 draws | the link baselines (R1) and E1 to E8: 10 tables, 11 figures and the sentences that quote them | "simulation results" at the start of the caption, "In the model" in the sentence, one line above the title of the slide |
 | Simulation | a synthetic run of a model in code, with made-up arrivals | the comparison of the implemented and the consistent rule of the controller in section 6: the share of a grid of queue lengths on which each rule chooses hot (6 and 79 percent), and the mean wait with Poisson arrivals (1.76 ms and 0.28 ms), from `notebooks/04_wfa_and_policy.ipynb` | "synthetic" in the text, which uses the ordering of the two rules only |
 | Literature | a number of a cited source | the production study, the reports from the serving stack, the history, the example of a physical deadline | the citation |
 | Unavailable | a quantity that neither a record nor the model gives | four cells of E5 (instructions per operation), six cells of E7 (agreement of tokens) | "not available" in the cell |
 
-The values of the model are medians over random draws of its parameters. The thesis calls them analytical estimates, and they are kept apart from the one synthetic simulation above.
+The values of the model are medians over random draws of its parameters. The thesis calls them simulation results, and they are kept apart from the one synthetic simulation above.
 
 ## Controlled experiments
 
 | Run | Experiment | Record it needs under `benchmarks/results/` | State |
 |---|---|---|---|
 | R0 | Hardware inventory | the inventory of each server, with the firmware of server 4 | The hardware of Table 7.1 is as supplied by the author; no inventory record |
-| R1 | Link baselines | `links/<host>_link_baseline*.json` | Analytical estimates |
-| R2 | E1, E2, E4 | `fabric/<host>_libfabric_vs_libibverbs*.json` | Analytical estimates |
-| R2 | E3 | `fabric/<host>_hol_blocking*.json` | Analytical estimates |
-| R2 | E5 | `fabric/<host>_completion_signaling*.json` | Analytical estimates; instruction counts unavailable |
+| R1 | Link baselines | `links/<host>_link_baseline*.json` | Simulation results |
+| R2 | E1, E2, E4 | `fabric/<host>_libfabric_vs_libibverbs*.json` | Simulation results |
+| R2 | E3 | `fabric/<host>_hol_blocking*.json` | Simulation results |
+| R2 | E5 | `fabric/<host>_completion_signaling*.json` | Simulation results; instruction counts unavailable |
 | R3 | Repeated NVMe sweep | the drive identified, with repeats | The storage sweep is recorded once and the drive is not identified |
 | R4 | Quantizer on long prompts | records with real queries and long prompts | The short-prompt runs are recorded |
-| R5 | E6 | `fabric/*.json` written by `blob_bench` | Analytical estimates |
-| R6 | E7 | `local_gpu/<host>_local_gpu*.json` | Analytical estimates; agreement of tokens unavailable |
-| R7 | E8 | `vllm_disagg/<host>_ttft_<setup>*.json` | Analytical estimates |
+| R5 | E6 | `fabric/*.json` written by `blob_bench` | Simulation results |
+| R6 | E7 | `local_gpu/<host>_local_gpu*.json` | Simulation results; agreement of tokens unavailable |
+| R7 | E8 | `vllm_disagg/<host>_ttft_<setup>*.json` | Simulation results |
 | R8 | The controller after its repair | a new benchmark of the controller | The recorded remote run shows cold-only decisions; no run after a repair |
 
 None of the record paths of R1, R2, R5, R6 and R7 is in the tree, so `python3 thesis/tools/results.py --status`
-lists all nine blocks (R1 and E1 to E8) as analytical estimates, and `--check` ends with status 1. That is the
+lists all nine blocks (R1 and E1 to E8) as simulation results, and `--check` ends with status 1. That is the
 guard doing its work, and nothing was changed to make it pass. A recorded run of another protocol is not put in
 the place of one of these blocks: the remote run of the Python pool is no run of E3.
 

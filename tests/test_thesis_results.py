@@ -2,7 +2,7 @@
 
 What they guard:
 
-- a value without a run is a blank, or stands in a table or chart whose caption says analytical estimates; it is
+- a value without a run is a blank, or stands in a table or chart whose caption says simulation results; it is
   never printed as if it had been measured;
 - a table or chart holds one kind of value only;
 - a record that says it is simulated, or that a notebook wrote in local mode, is refused;
@@ -113,19 +113,19 @@ def test_every_table_and_chart_of_expected_values_says_so(tmp_path):
         assert "rvstar" not in t and "\\fixnote" not in t and "Source:" not in t, name
     for c in charts(S):
         if not c.block:                      # drawn from a results file of the repository
-            assert c.state == "measured" and not R.has_label(c.figure()) and "analytical estimates from the testbed model" not in c.tikz()
+            assert c.state == "measured" and not R.has_label(c.figure()) and "simulation results from the testbed model" not in c.tikz()
             continue
         assert c.state == "expected", c.name
         assert R.has_label(c.figure()), c.name
         assert c.figure().lower().count(R.PREDICTION + ": ") == 1, c.name            # under the figure, and not in the list of figures
-        assert "All values in this chart are analytical estimates from the testbed model, not measurements." in c.tikz(), c.name
+        assert "All values in this chart are simulation results from the testbed model, not measurements." in c.tikz(), c.name
         assert "not measured};" not in c.tikz() and "\\thesislognote" not in c.figure(), c.name   # nothing drawn into the plot
     v = R.values(S, charts(S))
     assert "rvstar" not in v
     for b in R.RUN_OF:                       # a sentence that quotes a value of the block says that the model predicts it
         assert f"\\csname rvif@{b}\\endcsname\\rvpickfirst" in v, b
     note = R.expected_note(S)
-    assert "is not a measurement" in note and "starts with the words analytical estimates" in note
+    assert "rather than recorded hardware runs" in note and "model draws" in note
     assert "In the model" in R.impact_reading(S)
 
 
@@ -321,7 +321,7 @@ def test_a_file_edited_by_hand_is_not_written_over(tmp_path):
 
 @needs_expected
 def test_a_caption_that_lost_its_words_over_unchanged_numbers_is_listed(tmp_path):
-    """By hand, the words "analytical estimates" leave a caption when the measured numbers are typed in. A file whose
+    """By hand, the words "simulation results" leave a caption when the measured numbers are typed in. A file whose
     caption lost them while its rows are still those of the model is named in the status report."""
     S = source(tmp_path)
     ch = charts(S)
@@ -334,12 +334,12 @@ def test_a_caption_that_lost_its_words_over_unchanged_numbers_is_listed(tmp_path
     typed = t.replace(row, row.replace("81.2", "84.9", 1))               # one row holds a typed number, the caption still says it
     f.write_text(typed, encoding="utf-8")
     assert R.unmarked_expected(S, ch, gen=gen) == []                     # edited by hand, and still named a prediction
-    f.write_text(typed.replace("E3, analytical estimates: ", "E3: "), encoding="utf-8")
+    f.write_text(typed.replace("E3, simulation results: ", "E3: "), encoding="utf-8")
     found = R.unmarked_expected(S, ch, gen=gen)
     assert len(found) == 1 and found[0].startswith("tab-e3.tex: 4 of 5 row(s)")
     lines, blocks = R.report(S, ch, gen=gen)
-    assert "no longer say \"analytical estimates\" while numbers in them are those of the model" in "\n".join(lines)
-    assert any("hold analytical estimates of the model" in b for b in blocks)     # the other tables and figures still do
+    assert "no longer say \"simulation results\" while numbers in them are those of the model" in "\n".join(lines)
+    assert any("hold simulation results of the model" in b for b in blocks)     # the other tables and figures still do
     v = gen / "values.tex"
     v.write_text(v.read_text(encoding="utf-8").replace("rvif@E3\\endcsname\\rvpickfirst", "rvif@E3\\endcsname\\rvpicksecond"),
                  encoding="utf-8")
@@ -359,8 +359,8 @@ def test_the_label_is_in_the_caption_and_nowhere_in_the_table_or_plot(tmp_path):
         assert "*" not in body and "rvstar" not in body, name
     macros = (ROOT / "thesis" / "thesis-macros.tex").read_text(encoding="utf-8")
     assert "\\newcommand{\\ifexpected}[1]" in macros and "rvstar" not in macros
-    assert R.labeled("E3: Tail latency", "expected") == "E3, analytical estimates: Tail latency"
-    assert R.labeled("Link baselines", "expected") == "Analytical estimates: Link baselines"
+    assert R.labeled("E3: Tail latency", "expected") == "E3, simulation results: Tail latency"
+    assert R.labeled("Link baselines", "expected") == "Simulation results: Link baselines"
     assert R.labeled("E3: Tail latency", "measured") == "E3: Tail latency"
 
 
@@ -368,13 +368,13 @@ def test_a_prediction_blocks_the_merge_and_a_blank_does_not(tmp_path):
     S = source(tmp_path, show=False)
     R.write_all(S, charts(S), gen=tmp_path / "hidden", data=False)
     lines, blocks = R.report(S, charts(S), gen=tmp_path / "hidden")
-    assert not any("hold analytical estimates of the model" in b for b in blocks)
+    assert not any("hold simulation results of the model" in b for b in blocks)
     assert any(line.strip().startswith("0 table(s) and figure(s)") for line in lines)
     if HAS_EXPECTED:
         S = source(tmp_path)
         R.write_all(S, charts(S), gen=tmp_path / "shown", data=False)
         _, blocks = R.report(S, charts(S), gen=tmp_path / "shown")
-        assert any("hold analytical estimates of the model" in b for b in blocks)
+        assert any("hold simulation results of the model" in b for b in blocks)
         assert any("expected.json is in the tree" in b for b in blocks)
 
 

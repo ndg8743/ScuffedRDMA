@@ -3,7 +3,7 @@
 
     python3 thesis/tools/wording.py          from the root of the repository
 
-A table, figure or slide whose numbers come from the model of the testbed says "analytical estimates"
+A table, figure or slide whose numbers come from the model of the testbed says "simulation results"
 (thesis/tools/results.py sets the words, thesis/RESULTS-PROVENANCE.md says which run each needs). The
 phrases below were used for the same thing in earlier drafts and must not come back. Other uses of the
 word stay: a language model predicts a token, a queueing model predicts a wait.
@@ -18,6 +18,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
 RETIRED = (
+    r"analytical\s+estimates?\b",
     r"predicted\s+results",
     r"what\s+is\s+measured,?\s+and\s+what\s+is\s+predicted",
     r"predicted\s+by\s+a\s+model",

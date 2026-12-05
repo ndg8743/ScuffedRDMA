@@ -33,7 +33,7 @@ def("z02", () => {
 // The second row identifies an estimate until a matching record is available.
 function answer(id, n, title, q, est, key, numbers, limit, notes) {
   def(id, () => {
-    const s = newSlide(id, "Title only", title, notes + (expected(key) ? "\n\nThe numerical comparison uses analytical estimates; the established statement and its limits are separate." : ""));
+    const s = newSlide(id, "Title only", title, notes + (expected(key) ? "\n\nThe numerical comparison uses simulation results; the established statement and its limits are separate." : ""));
     claim(s, "RQ" + n, q, MX, 1.62, CW, 1.2, { size: 20 });
     tbl(s, null, [
       [bold("Established"), est],

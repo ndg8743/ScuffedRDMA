@@ -39,7 +39,7 @@ Version 14 follows the engineering pass on the thesis of December 4, 2026.
 - **The hardware slide** (e02, 135) gives the memory as recorded: 64 GB DDR5 ECC, 256 GB DDR4, 192 GB DDR5 and
   128 GB DDR4 ECC for servers 1 to 4.
 - **The defense route** is defined by slide id in `tools/deck/route.js`. See "The talk".
-- **Wording.** No slide says "predicted". A value that no run gave is an analytical estimate of the model and is
+- **Wording.** No slide says "predicted". A value that no run gave is a simulation result of the model and is
   labeled so on its slide, and "Measured, calculated, and estimated results" (r01, 156) gives the status of
   every result. `../thesis/tools/wording.py` rejects the retired phrases in the sources of the deck.
 - **Checks.** `tools/validate.py` is new. It opens the built files and checks that every relationship of a slide
@@ -218,7 +218,7 @@ server pictures of slides 89 and 90 are drawn by `serverHw` in `tools/deck/d4_mi
 - The third committee member is not on the title slide, which lists the confirmed names only. The name and the
   department are the author's to add (slide a01 in `tools/deck/d1_front.js`), together with the approval page of
   the thesis.
-- The transport results (the link baselines and E1 to E8) are analytical estimates of a model and are labeled so
+- The transport results (the link baselines and E1 to E8) are simulation results of a model and are labeled so
   on each slide. A slide becomes a measured one when the record of its run is in `benchmarks/results/` (see
   Rebuild).
 - The deck was not opened in PowerPoint. `tools/validate.py` reads each animation as a file (frames, length of
@@ -348,7 +348,7 @@ Only after a change to their sources, from the folder `presentation`:
 
 ## Rules the deck follows
 
-- The numbers come from the thesis. A result that no run gave is an analytical estimate of the model: one line
+- The numbers come from the thesis. A result that no run gave is a simulation result of the model: one line
   above the title says so, and the line under a chart starts with "Estimate:". Nothing is shown as measured
   that was not measured, and arithmetic is named as arithmetic.
 - Six slides are labeled illustrations: the example of Amdahl's law on slide 11, which has an assumed value,
@@ -384,7 +384,7 @@ Version 13, built on December 4, 2026 from the clean copy of thesis draft 17, ch
   built in this work or existing, with the equation that the thesis uses at that layer. The slide on the layers of
   the middleware (63) marks existing software in gray.
 - **A slide of expected values keeps the title it will have with measured ones.** One line above the title says
-  "Analytical estimates" (slides 157 to 170), and the line under a chart starts with "Estimate:". Both come from
+  "Simulation results" (slides 157 to 170), and the line under a chart starts with "Estimate:". Both come from
   `assets/charts/manifest.json`: when the record of a run is in `benchmarks/results/`, `tools/charts.py` and a
   rebuild turn the slide into a measured one, the line above the title goes, and nothing else on the slide moves.
   Slide 149 gives the status of every result.
