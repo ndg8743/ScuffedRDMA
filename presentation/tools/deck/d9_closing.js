@@ -32,10 +32,10 @@ def("z02", () => {
 });
 
 // one research question: the question, what is established, what the experiment gives, the limit.
-// The second row says that its numbers are model-based until a matching record is available.
+// The second row says that its numbers are provisional until a matching record is available.
 function answer(id, n, title, q, est, key, numbers, limit, notes) {
   def(id, () => {
-    const s = newSlide(id, "Title only", title, notes + (expected(key) ? "\n\nThe numerical comparison uses model-based results; the established statement and its limits are separate." : ""));
+    const s = newSlide(id, "Title only", title, notes + (expected(key) ? "\n\nThe numerical comparison uses provisional results; the established statement and its limits are separate." : ""));
     claim(s, "RQ" + n, q, MX, 1.62, CW, 1.2, { size: 20 });
     tbl(s, null, [
       [bold("Established"), est],
