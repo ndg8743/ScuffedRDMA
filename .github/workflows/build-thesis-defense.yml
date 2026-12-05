@@ -44,8 +44,8 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
         with:
           python-version: '3.12'
       - name: Install test dependencies
@@ -88,7 +88,7 @@ jobs:
           fi
       - name: No obsolete results wording in the sources
         run: python3 thesis/tools/wording.py
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v6
         if: always()
         with:
           name: checks
@@ -101,7 +101,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 60
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
       - name: Build the tagged thesis with LuaLaTeX
         uses: xu-cheng/latex-action@v4
         with:
@@ -115,7 +115,7 @@ jobs:
           sudo apt-get update -qq
           sudo apt-get install -y -qq poppler-utils > /dev/null
           python3 thesis/tools/checkbuild.py thesis | tee thesis/build-report.txt
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v6
         if: always()
         with:
           name: thesis
@@ -147,7 +147,7 @@ jobs:
             kind: container
             artifact: thesis-texlive-weekly
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
       - name: Build with the TeX Live of the matrix entry
         if: matrix.kind == 'action'
         uses: xu-cheng/latex-action@v4
@@ -168,7 +168,7 @@ jobs:
           sudo apt-get update -qq
           sudo apt-get install -y -qq poppler-utils > /dev/null
           python3 thesis/tools/checkbuild.py thesis | tee thesis/build-report.txt
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v6
         if: always()
         with:
           name: ${{ matrix.artifact }}
@@ -185,8 +185,8 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 45
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
         with:
           node-version: '22'
       - name: Install LibreOffice, the PDF tools and the fonts the deck is measured with
@@ -218,7 +218,7 @@ jobs:
         run: |
           cp presentation/out/deck.pptx presentation/out/thesis-defense.pptx
           cp presentation/out/static.pdf presentation/out/thesis-defense-handout.pdf
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v6
         if: always()
         with:
           name: deck
@@ -246,19 +246,19 @@ jobs:
     steps:
       # The whole history without file contents, and only the two folders
       # that are written: enough to ask which commit last changed a path.
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
         with:
           fetch-depth: 0
           filter: blob:none
           sparse-checkout: |
             thesis
             presentation
-      - uses: actions/download-artifact@v4
+      - uses: actions/download-artifact@v7
         if: needs.thesis.result == 'success'
         with:
           name: thesis
           path: artifacts/thesis
-      - uses: actions/download-artifact@v4
+      - uses: actions/download-artifact@v7
         if: needs.deck.result == 'success'
         with:
           name: deck
