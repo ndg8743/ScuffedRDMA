@@ -358,7 +358,7 @@ every table that follows.
 
 \input{figures/gen/fig-baseline}
 
-\ifexpected{R1}{The estimates place the Soft-RoCE link at 4.02 Gb/s with standard frames and at
+\ifexpected{R1}{The simulation places the Soft-RoCE link at 4.02 Gb/s with standard frames and at
 9.80 Gb/s with frames of 9,000 bytes, a factor of 2.4. The mechanism in the
 model is the processor: software RoCE spends a fixed time on each packet, a
 standard frame carries a sixth of the payload, and the sender is at 102
@@ -388,12 +388,12 @@ large gap locates the cost in our code or in the provider.
 
 \input{figures/gen/fig-e1}
 
-\ifexpected{E1}{At 64 bytes the estimated median on the laboratory pair is 21.8\us{} on raw
+\ifexpected{E1}{At 64 bytes the simulated median on the laboratory pair is 21.8\us{} on raw
 verbs and 22.1\us{} through connected libfabric endpoints, so the portable
 interface adds 0.3\us, about 1 percent. On the home pair it adds 0.27\us{}
 to 0.89\us, which is 30 percent: the cost is the same few hundred
 nanoseconds of library code, and its share differs because the hardware
-path under it is 25 times shorter. The estimates cannot rank the stacks on
+path under it is 25 times shorter. The simulation cannot rank the stacks on
 the laboratory pair, since each median ranges from 12 to 48\us{} over the
 draws, a hundred times the difference between them. Only repeated runs
 can.}{}
@@ -415,7 +415,7 @@ result.
 
 \input{figures/gen/fig-e2}
 
-\ifexpected{E2}{The estimated rate of the cold class is 1,225 MB/s on the laboratory pair for
+\ifexpected{E2}{The simulated rate of the cold class is 1,225 MB/s on the laboratory pair for
 every stack and size, the ceiling of \cref{tab:bounds}: with 16 writes in
 flight the link is the limit in the model, at a sender load of 79 percent
 of one core. On the home pair it is 6,912 MB/s, the 55.3 Gb/s of the slot.
@@ -443,7 +443,7 @@ the kernel, below the queue pairs.
 
 \input{figures/gen/fig-e3}
 
-\ifexpected{E3}{In the estimate the 99th percentile of the 64-byte round trip under 1 MiB
+\ifexpected{E3}{In the simulation the 99th percentile of the 64-byte round trip under 1 MiB
 cold writes is 6,851\us{} on one connected endpoint and 77.3\us{} on two on
 the laboratory pair, a factor of 89, and 1,214 against 19.3\us{} on the home
 pair, a factor of 63. The mechanism is that of \cref{eq:fifo}: on a shared
@@ -476,11 +476,11 @@ against which every other row is read.
 
 \input{figures/gen/fig-e4}
 
-\ifexpected{E4}{The five configurations with separate endpoints have estimated loaded tails
+\ifexpected{E4}{The five configurations with separate endpoints have simulated loaded tails
 between 77.2 and 79.8\us, against 6,851\us{} for the single endpoint, and
 all reach 1,225 MB/s. In the model the separation accounts for a factor of
 89 and the choice among endpoint types and ways of waiting for 3 percent,
-which lies far inside the range of each value over the draws. The estimates
+which lies far inside the range of each value over the draws. The simulation
 therefore cannot select a default. The run selects it, by the loaded tail
 first and by the processor load of the cold class second.}{}
 
@@ -499,7 +499,7 @@ immediate data, only if it lowers the 99th percentile in \cref{tab:e5}.
 
 \input{figures/gen/fig-e5}
 
-\ifexpected{E5}{The completion with immediate data and the flag in the payload have estimated
+\ifexpected{E5}{The completion with immediate data and the flag in the payload have simulated
 99th percentiles of 39.6 and 39.4\us, the sentinel write 44.5\us, and a
 write followed by a read 84.1\us. The order follows the number of
 operations: the first two signal with the write itself, the sentinel adds a
@@ -525,12 +525,12 @@ pair, and \cref{tab:e6} is read against them.
 
 \input{figures/gen/fig-e6}
 
-\ifexpected{E6}{For a 32 MiB blob the estimate is 34.2 ms through the channel on the verbs
+\ifexpected{E6}{For a 32 MiB blob the simulation gives 34.2 ms through the channel on the verbs
 provider and 31.5 ms over plain TCP, 8.6 percent more, with the wire alone
 at 27.4 ms; at 1 MiB it is 1.61 against 1.09 ms, 48 percent more. The
 mechanism is a fixed cost per blob and per chunk, the header, the copy into
 a staging slot and the returning credit, which a large blob spreads over
-more bytes. For 32 MiB the two estimates overlap over the draws, 32.0 to
+more bytes. For 32 MiB the two values overlap over the draws, 32.0 to
 39.1 ms against 30.2 to 33.3 ms, so they support no more than this: on a
 software link the channel is not faster than TCP, and its cost falls with
 size. Its purpose is the order of delivery and the bound of
@@ -552,12 +552,12 @@ copy, encode and decode time, which \cref{eq:staging} only estimates.
 
 \input{figures/gen/fig-e7}
 
-\ifexpected{E7}{For prompts of 2,048 tokens the estimated time to first token is 76.6 ms
+\ifexpected{E7}{For prompts of 2,048 tokens the simulated time to first token is 76.6 ms
 for one instance, 240 ms for the split through the connector with the raw
 codec and 135 ms through NIXL. No network is involved, so the 163 ms that
 the connector adds are copying and packing, 7.00 ms a layer over 40 layers,
 part of which runs beside the forward pass (\cref{sec:connector}). The
-quantizer codec is estimated at 25.6 s, about 100 times the raw codec,
+quantizer codec is simulated at 25.6 s, about 100 times the raw codec,
 since it compresses and expands on the processors layer by layer, and
 halved bytes cannot repay that on a path without a link. The model gives no
 agreement of tokens, the first purpose of this experiment.}{}
@@ -591,7 +591,7 @@ of the connector, through our connector against NIXL.
 
 \input{figures/gen/fig-e8pair}
 
-\ifexpected{E8}{At 4,096 tokens the estimated time to first token is 475 ms through the
+\ifexpected{E8}{At 4,096 tokens the simulated time to first token is 475 ms through the
 connector on verbs, 473 ms on TCP and 145 ms on one machine: the split
 costs a single request a factor of 3.3, and the two transports differ by
 0.4 percent. Both follow from the mechanism. The link needs at least 274 ms

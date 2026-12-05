@@ -360,7 +360,7 @@ made 64 decisions and no switch, and the time of an 8 MiB write (8.31 µs at the
 that the bytes need on the wire, because the record predates the completion check. The figure is drawn from
 the raw record.
 
-**The nine blocks of estimates are analyzed** (R1 and E1 to E8): each paragraph gives the mechanism, the
+**The nine blocks of simulation results are analyzed** (R1 and E1 to E8): each paragraph gives the mechanism, the
 absolute and the relative difference, the range over the 200 draws, and what a run would decide. They are
 still simulation results and say so. No run was added.
 
