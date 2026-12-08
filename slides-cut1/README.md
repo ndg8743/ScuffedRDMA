@@ -152,16 +152,16 @@ and from listings read on that day:
 | 192 GB of DDR5, two kits of 96 GB | 2 × $168.99 = $337.98 | 2 × $1,508.99 = $3,017.98 (Amazon) |
 | RTX 5070 Ti | $825 | $1,599 (Amazon); was $825 |
 | Xeon E5-2697A v4 | $30; was "about $300" together with the board | $30; was "more than $2,000" with the board |
-| 2 × Tesla V100 | $626.40 + $669.60 = $1,296, the two order totals in `order-v100-gpus.png` (one card is $620 before tax) | 2 × $1,150 = $2,300 (eBay); was $22,916 |
+| 2 × Tesla V100 | 2 × $600 = $1,200 before tax, as the author gives it; was $1,296, the sum of the two order totals with tax in `order-v100-gpus.png` | 2 × $1,150 = $2,300 (eBay); was $22,916 |
 
 The board of server 4 and the row "case, power supply and cooler" were removed, so the table counts processors,
 memory, GPUs and the network, and the note under it says that boards, cases, power supplies and coolers are not
 counted. The Ryzen, the DDR4 memory and the network cards keep the price of January 2026 in the right column,
-and the note says that too. The total paid is $3,112 (was "about $3,532") and the right column adds up to more
+and the note says that too. The total paid is $3,016 (was "about $3,532") and the right column adds up to more
 than $8,600 (was "more than $30,000").
 
 Slide e44 sets the home pair beside the four systems that the report compared it with. The row of the home pair
-uses the total of slide e40: $3,112 for 80 GB of GPU memory, $39 a gigabyte. A year of renting one A100 with
+uses the total of slide e40: $3,016 for 80 GB of GPU memory, $38 a gigabyte. A year of renting one A100 with
 80 GB is $27,944, about nine times as much, which is the takeaway of the slide. The note under the table says
 that the figure of the home pair counts processors, memory, GPUs and the network, while the other rows are
 complete systems. The rows of the report's
