@@ -1,0 +1,3 @@
+# output of a rebuild, and local installs
+out/
+node_modules/
