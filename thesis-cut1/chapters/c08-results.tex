@@ -1,0 +1,748 @@
+\chapter{Results and Discussion}
+\label{ch:results}
+
+The results are reported in the order of the argument, under the rules of
+the previous chapter. The first
+sections concern the bytes themselves: the quantizer on the cache of a real
+model and across model families, its decompression on a GPU, and the storage
+tier. The
+sections that follow concern the transport, from a Python implementation of
+the pool on a loopback device and the baselines of the two links to the
+eight experiments of \cref{sec:experiments}. Each section names the kind
+of evidence it holds: a recorded run with its results file, arithmetic, or
+a benchmark preview result, identified by the preview notice. Two earlier records of the Python pool are
+reported apart from the eight experiments, as they follow another protocol.
+\Cref{ch:discussion} then discusses what the results allow us to state.
+
+\section{The Quantizer on a Real Model's Cache}
+\label{sec:res-quant}
+
+The quantizer of \cref{ch:shrink} was run on the key and value cache that
+Granite 3.3 2B \citep{granite33} produces for a 58-token prompt: 40 layers,
+8 key-value heads, 64 dimensions per head. Each vector was packed at 3 bits
+per coordinate with a 256-bit sign sketch, which is 64 bytes per vector. The
+same vector takes 128 bytes in 16-bit floating point and 256 bytes in 32-bit,
+so the packed cache is half the size of the 16-bit cache.
+
+The test asks whether attention still falls on the same positions. For each
+layer the last token's key was used as a query, attention scores were computed
+against the original keys and against the reconstructed ones, and the eight
+highest-scoring positions were compared.
+
+\begin{table}[htbp]
+  \centering
+  \caption[Quantizer on the Granite 3.3 2B cache at 3 bits per coordinate]{Quantizer on the Granite 3.3 2B cache, 3 bits per coordinate, 256-bit sketch, 40 layers.}
+  \label{tab:quant}
+  \small
+  \begin{tabular}{L{8.6cm}L{4.6cm}}
+    \toprule
+    Quantity & Value \\
+    \midrule
+    Top-8 overlap, mean over layers & 91.1\% (standard deviation 3.3) \\
+    Top-8 overlap, lowest layer & 82.8\% (layer 1) \\
+    Top-8 overlap, highest layer & 96.9\% \\
+    Inner-product error with the sketch, mean & 25.1 \\
+    Inner-product error without the sketch, mean & 58.2 \\
+    Compression time per layer on the processor, mean & 5.8 ms \\
+    Packed size per vector & 64 bytes \\
+    Size against 16-bit and 32-bit floating point & 2.0 times and 4.0 times smaller \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\begin{figure}[htbp]
+  \centering
+  \begin{tikzpicture}[diagram,
+      alt={Line chart of top-8 attention overlap by layer for 40 layers of Granite 3.3 2B after
+        3-bit quantization. The vertical axis runs from 80 to 100 percent. The values lie between
+        82.8 percent at layer 1 and 96.9 percent at layers 4, 20, 33 and 38, with a mean of 91.1
+        percent drawn as a dashed horizontal line. Most layers fall between 87 and 94 percent, and
+        the last seven layers are all above 93 percent.}]
+    \begin{axis}[thesis chart, xmin=-1, xmax=40, ymin=80, ymax=100,
+        xlabel={Layer}, ylabel={Top-8 overlap (\%)}, xtick={0,5,...,35,39}]
+      \plotcoords[draw=dBlue, line width=0.9pt, mark=*, mark size=1.4pt, mark options={fill=dBlue}]{\quantOverlapCoords}
+      \addplot[draw=dOrange, dashed, line width=0.9pt] coordinates {(-1,91.09) (40,91.09)};
+      \node[small text, anchor=south west] at (axis cs:0.5,97.2) {dashed line: mean, 91.1\%};
+    \end{axis}
+  \end{tikzpicture}
+  \caption[Top-8 overlap by layer after quantization]{Top-8 overlap by layer after quantization. Each point is one layer.}
+  \label{fig:quant-layers}
+\end{figure}
+
+The sketch earns its 32 bytes on this cache: the error in the inner products
+that attention is built from falls by more than half when it is used, and it
+is the lower of the two at each of the 40 layers (\cref{fig:quant-error}).
+Layer 1 is the weakest layer and the last layers are the strongest
+(\cref{fig:quant-layers}).
+
+\input{figures/gen/fig-quanterr}
+
+Five limits apply. The overlap was computed with the sketch in use, whereas
+the receiver of the connector reconstructs vectors without it
+(\cref{ch:shrink}), which is the path with the higher error in
+\cref{tab:quant}. The prompt is one prompt of 58 tokens, so ``top 8 of 58''
+is an easier test than top 8 of thousands. The query is a key, not a real
+query vector from a following token. The cache was held in 32-bit floating
+point, while the serving engine uses a 16-bit format. Moreover, overlap of
+attention positions is a proxy for the text that the model then produces.
+A measurement without the last four limits, on prompts of 512 to 4,096
+tokens, is future work (\cref{sec:future}). The sizes in \cref{tab:quant} are
+computed from the packed format.
+
+\section{The Quantizer Across Model Families}
+\label{sec:res-arch}
+
+The same packing was applied to the state of four models from different
+families, on servers 1 and 2. \Cref{tab:arch} gives the 3-bit results.
+
+\begin{table}[htbp]
+  \centering
+  \caption[Quantizer at 3 bits on four models]{Quantizer at 3 bits on four models. Overlap is top-8 agreement on server 1 and on server 2.}
+  \label{tab:arch}
+  \small
+  \begin{tabular}{L{4.6cm}L{2.1cm}L{2.0cm}L{2.2cm}L{2.2cm}}
+    \toprule
+    Model & Sequence length & Size ratio against 32-bit & Overlap, server 1 & Overlap, server 2 \\
+    \midrule
+    Granite 3.3 2B, four layers & 36 & 4.00 & 83.59\% & 82.42\% \\
+    Granite 4.0 H Micro & 19 & 5.64 & 96.25\% & 95.94\% \\
+    Granite 4.0 H Tiny & 18 & 7.60 & 100\% & 100\% \\
+    Mamba 130M & 30 & 1.39 & 97.40\% & 97.40\% \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+The table supports one modest statement: the packing runs on attention caches,
+on hybrid models \citep{granite40micro,granite40tiny} and on a state-space
+model \citep{mamba130m,gu2023mamba}, on two GPU generations, with nearly the
+same result on both. It does not support a comparison between the rows. The
+sequences are 18 to 36 tokens long, so top-8 overlap is close to trivial for
+some of them. The size ratio is taken against 32-bit floating point and
+follows from the width of the vectors that each model stores: the 40 bytes
+of sketch and norms weigh most on the 16-dimensional state of Mamba, the
+1,536-dimensional activations of the Tiny model are padded to 2,048 before
+the rotation, and the value for the Micro model is a mean over its attention
+and state-space blocks. The first row gives 83 percent where
+\cref{tab:quant} gives 91 percent for the same model, as it uses a different
+\looseness=-1 prompt and four of the forty layers.
+
+\Cref{fig:arch} adds the runs at 8 and 4 bits per coordinate. Along each
+line the size falls from 8 to 3 bits, and the overlap falls with it for three
+of the four models on both servers. The Tiny model on server 1 reads 87.5
+percent at 4 bits and 100 percent at 3 bits, which shows how coarse the
+measure is on a sequence of 18 tokens.
+
+\input{figures/gen/fig-arch}
+
+\section{Decompression on the GPU}
+\label{sec:res-decomp}
+
+A compressed cache has to be expanded before the model can use it, and the
+receiving machine has a GPU. \Cref{fig:decomp} compares expanding vectors on
+the GPU with expanding them on the processor.
+
+\begin{figure}[htbp]
+  \centering
+  \begin{tikzpicture}[diagram,
+      alt={Line chart with both axes logarithmic. Horizontal axis: number of vectors, 4096, 32768
+        and 131072. Vertical axis: decompression time in milliseconds. Four lines. GPU on server
+        1, solid with circles: 0.46, 2.41 and 20.8 milliseconds. GPU on server 2, solid with
+        squares: 1.47, 3.98 and 33.6 milliseconds. Processor on server 1, dashed with circles:
+        6.6, 56.5 and 572 milliseconds. Processor on server 2, dashed with squares: 8.9, 135 and
+        1026 milliseconds. At every size the GPU lines are well below the processor lines.}]
+    \begin{loglogaxis}[thesis chart, xlabel={Vectors (128 dimensions, 3 bits)}, ylabel={Time (ms)},
+        xtick={4096,32768,131072}, xticklabels={4{,}096, 32{,}768, 131{,}072},
+        legend pos=north west, ymin=0.2, ymax=3000]
+      \plotcoords[draw=dBlue, line width=0.9pt, mark=*, mark size=1.8pt]{\decompGpuSone}
+      \plotcoords[draw=dGreen, line width=0.9pt, mark=square*, mark size=1.8pt]{\decompGpuStwo}
+      \plotcoords[draw=dBlue, dashed, line width=0.9pt, mark=o, mark size=1.8pt]{\decompCpuSone}
+      \plotcoords[draw=dGreen, dashed, line width=0.9pt, mark=square, mark size=1.8pt]{\decompCpuStwo}
+      \legend{{GPU, server 1}, {GPU, server 2}, {Processor, server 1}, {Processor, server 2}}
+    \end{loglogaxis}
+  \end{tikzpicture}
+  \caption[Time to decompress 3-bit vectors on the GPU and on the processor]{Time to decompress 3-bit vectors on the GPU and on the processor.}
+  \label{fig:decomp}
+\end{figure}
+
+For 131,072 vectors the GPU needs 20.8 ms on server 1 and 33.6 ms on server 2,
+against 572 ms and 1,026 ms on the processors: about 28 and 31 times faster.
+The same runs tried the framework's compiler on the decompression routine. It
+gave no gain: the uncompiled routine was fastest in 8 of 11 cases, and the
+compiled variants took between 4 percent less and 11 percent more time than
+it (\cref{fig:autokernel}). That is a negative result: this routine is not
+worth compiling.
+
+\input{figures/gen/fig-autokernel}
+
+\section{The Storage Tier}
+\label{sec:res-nvme}
+
+When memory fills, cache blocks spill to an NVMe drive (\cref{ch:shrink}).
+Each write is followed by a flush to stable storage, and the flush has a cost
+that does not depend on how much was written, so batching several blocks into
+one write should help. \Cref{fig:nvme} shows a sweep over the batch size.
+
+\begin{figure}[htbp]
+  \centering
+  \begin{tikzpicture}[diagram,
+      alt={Line chart of storage throughput against the number of cache blocks written in one
+        batch: 1, 10, 20 and 50. Write throughput, solid line with circles, rises from 662 to
+        731, 803 and 827 megabytes per second. Read throughput, dashed line with squares, is
+        1731, 2149 and 2188 megabytes per second for batches of 1, 10 and 20, then falls to 1104
+        at a batch of 50.}]
+    \begin{axis}[thesis chart, xlabel={Blocks per write (1,568 KiB each)}, ylabel={Throughput (MB/s)},
+        xtick={1,10,20,50}, xmin=-2, xmax=54, ymin=0, ymax=2500, legend pos=south east]
+      \plotcoords[draw=dBlue, line width=0.9pt, mark=*, mark size=1.8pt]{\nvmeWriteCoords}
+      \plotcoords[draw=dOrange, dashed, line width=0.9pt, mark=square*, mark size=1.8pt]{\nvmeReadCoords}
+      \legend{Write with flush, Read}
+    \end{axis}
+  \end{tikzpicture}
+  \caption[Storage tier throughput against batch size on server 2]{Storage tier throughput against batch size on server 2. One run per point.}
+  \label{fig:nvme}
+\end{figure}
+
+Write throughput rises from 662 MB/s for single blocks to 827 MB/s for
+batches of 50, a gain of 25 percent, and most of the gain is reached by a
+batch of 20. The two-parameter model of \cref{eq:coalesce}, a fixed time per
+batch plus a time per block, fitted to the four points gives
+$t_{\text{fix}} = 1.60$ ms and $t_{\text{blk}} = 1.91$ ms, which implies a
+ceiling $s_{\text{blk}} / t_{\text{blk}}$ near 839 MB/s. The model overestimates the time of
+a single-block write by about 45 percent, so it describes the batched regime
+and not the unbatched one. Reads improve with batching up to 20 blocks
+and then drop by half at 50, which this sweep does not explain.
+
+Each point is one run without a repeat, so the numbers should be read as a
+shape and not as the performance of the drive. The sweep wrote to a temporary
+directory and did not record the drive or the file system, so it is not
+certain that the writes reached the NVMe drive. A sweep on the drive itself,
+with five runs per point, is future work (\cref{sec:future}).
+
+\section{A Python Pool on a Loopback Device}
+\label{sec:res-loopback}
+
+A Python implementation of the dual pool on pyverbs was measured on a single Soft-RoCE device looped back on itself, with 1,000
+operations of which half were 256-byte writes and half were 1 MiB writes.
+\Cref{tab:loopback} gives the latencies.
+
+\begin{table}[htbp]
+  \centering
+  \caption[Python pool, Soft-RoCE loopback, 1,000 operations]{Python pool, Soft-RoCE loopback, 1,000 operations. Latency of the 256-byte writes in microseconds, and the median of the 1 MiB writes.}
+  \label{tab:loopback}
+  \small
+  \begin{tabular}{L{4.6cm}L{1.9cm}L{1.9cm}L{1.9cm}L{2.6cm}}
+    \toprule
+    Configuration & Median & 95th & 99th & 1 MiB median \\
+    \midrule
+    One queue pair & 13.64 & 15.92 & 17.70 & 2,772 \\
+    Two queue pairs & 14.15 & 17.68 & 21.42 & 2,763 \\
+    Two queue pairs with the controller & 14.51 & 18.47 & 23.18 & 2,769 \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+The values of \cref{tab:loopback} come from the record of 500 small and
+500 large writes in \nolinkurl{aggregate_results.json}; a second record of
+50 and 50 writes in \nolinkurl{dual_qp_benchmark.json} is a separate run and
+is not pooled with it. They were taken before the benchmark checked the
+status of every completion, so they do not meet rule 2 of \cref{sec:rules}
+and are shown as an indication. They describe the cost of one operation on a software RDMA device
+and say nothing about head-of-line blocking, because the benchmark sent one
+operation at a time and waited for it, so no small write ever stood behind a
+large one. Three observations follow from the run. First, a 1 MiB write over a looped-back
+Soft-RoCE device took about 2.8 ms, which is roughly 3 Gb/s. Second, the
+static phase detector labeled 781 transfers as prefill, 219 as unknown and
+none as decode, which is what \cref{prop:nodecode} proves it must do. Third,
+the controller made 1,000 decisions and chose the cold path every time, which
+is the symptom of the issue in its switching rule (\cref{sec:controller}). A
+companion sweep of one write size from 64 bytes to 1 MiB on the same device
+gives medians from 12.6\us{} at 64 bytes to 2.8 ms at 1 MiB, with no sudden
+step between neighboring sizes (\cref{fig:loopback}). The file of that
+sweep was meant to hold the same sizes over UCX and holds no UCX timings,
+\looseness=-1 so it supports no comparison with UCX.
+
+\input{figures/gen/fig-loopback}
+
+\subsection{A Recorded Remote Run of the Python Pool}
+\label{sec:res-remote-legacy}
+
+The repository holds one record of the Python pool between two machines,
+\nolinkurl{dual_qp_remote_benchmark.json}, written by
+\nolinkurl{benchmark_dual_qp_remote.py} in April 2026. The record carries no
+host, device or command; the defaults of the script and the commit that
+added the file name the laboratory pair and its Soft-RoCE device. The script
+sends one pass of 32 writes of 8 MiB, the layers of a 512-token prompt in a
+model of 32 layers, and then one pass of 32 writes of 8 KiB, the update of
+one token in each layer, and it waits for each write before it posts the
+next. The passes run on one queue pair, on the dual pool with the static
+classifier of \cref{sec:classifier}, and on the dual pool with that
+classifier and the controller of \cref{sec:controller}
+(\cref{fig:remote-legacy}).
+
+The record is a negative result in three respects, and each can be traced
+in the code. The first is routing. Both dual configurations sent all 64
+writes to the cold queue. A token write of 8 KiB lies above the 4 KiB under
+which the classifier chooses the hot queue and below the 256 KiB over which
+it chooses the cold one, and in that range it asks for ten earlier uses of
+the same tensor, where each had one. The phase detector labeled 55 of the
+64 writes as prefill, 9 as unknown and none as decode, because the token
+pass visits the layers in the same order as the prefill pass, which is the
+case that \cref{prop:nodecode} proves. The second is control. The
+controller made 64 decisions for the cold queue and no switch: every write
+had completed before the next was posted, so both queue depths were zero
+each time they were sampled, and the switching function was zero. The third
+is timing. On one queue pair the 8 MiB writes have a median of 8.31\us,
+whereas 8 MiB cannot cross a link of 10 gigabits per second in less than
+6.7 ms (\cref{eq:wiretime}), about 800 times longer. The run predates the
+check of completion status that rule 2 of \cref{sec:rules} requires, and
+the code of the pool names this file as one that must be run again, so a
+completion that reported an error was counted as a fast success. In the
+dual configurations the median is 109\us{} for the 8 MiB and the 8 KiB
+writes alike, with two polls per write: the cold queue is polled, sleeps
+for a requested 50\us{} and is polled again, so the value is the length of
+one sleep.
+
+What the record supports is therefore narrow. It shows between two machines
+the routing failure that the loopback run showed on one, and what that
+failure costs the small class: a token write sent to the cold queue
+inherits its sleeping poll, so that its recorded median rises from 8.11 to
+109.01\us{} and its 99th percentile from 11.74 to 111.26\us{} (109.06 and
+109.82\us{} with the controller). It says
+nothing about head-of-line blocking, as no write was in flight beside
+another, and with 32 writes per class the 99th percentile is the largest
+sample. The experiment that tests the separation is E3.
+
+\input{figures/remote-observations}
+
+\section{Link Baselines}
+\label{sec:first-links}
+
+The remaining sections concern the links themselves, and the first step is to
+characterize each link without any of our own code. The baseline protocol uses perftest \citep{perftest}, the standard tool for bandwidth and latency
+at the level of raw verbs, so that every later result can be read against
+what the link itself delivers. Two baselines are needed, one for each pair
+of servers, and the processor load recorded with them tests the expectation
+that on Soft-RoCE the processor, not the cable, is the limit.
+\Cref{tab:baseline} holds \ifexpected{R1}{the benchmark preview results}{the numbers}, and \cref{tab:bounds} gives the lower
+bounds that follow from the link rate alone, which are the reference for
+every table that follows.
+
+\input{figures/gen/tab-baseline}
+
+\begin{table}[htbp]
+  \centering
+  \caption[Lower bounds from arithmetic for the transport experiments]{Lower bounds from arithmetic for the transport experiments, with 4,096-byte RDMA packets and 82 bytes of overhead per packet. These values are computed, not measured. The home pair cannot reach its nominal rate, as its card sits in an eight-lane slot (\cref{ch:compat}).}
+  \label{tab:bounds}
+  \small
+  \begin{tabular}{L{7.4cm}L{3.0cm}L{3.0cm}}
+    \toprule
+    Quantity & At 10 Gb/s & At 100 Gb/s \\
+    \midrule
+    Highest payload rate (E2) & 1,225 MB/s & 12,255 MB/s \\
+    Wire time of one 1 MiB write (E3, E6) & 0.86 ms & 0.086 ms \\
+    Wire time of a 32 MiB blob (E6) & 27.4 ms & 2.7 ms \\
+    Cache of a 128-token prompt, 10 MiB (E8) & 8.6 ms & 0.9 ms \\
+    Cache of a 512-token prompt, 40 MiB (E8) & 34.2 ms & 3.4 ms \\
+    Cache of a 1,024-token prompt, 80 MiB (E8) & 68.5 ms & 6.8 ms \\
+    Cache of a 2,048-token prompt, 160 MiB (E8) & 136.9 ms & 13.7 ms \\
+    Cache of a 4,096-token prompt, 320 MiB (E8) & 273.8 ms & 27.4 ms \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\input{figures/gen/fig-baseline}
+
+\ifexpected{R1}{The testbed model places the Soft-RoCE link at 4.02 Gb/s with standard frames and at
+9.80 Gb/s with frames of 9,000 bytes, a factor of 2.4. The mechanism in the
+model is the processor: software RoCE spends a fixed time on each packet, a
+standard frame carries a sixth of the payload, and the sender is at 102
+percent of one core at the lower rate and at 84 percent at the higher,
+where the cable becomes the limit. Over the 200 draws the lower rate ranges
+from 2.9 to 5.3 Gb/s between the 10th and the 90th percentile, as it
+follows the assumed cost per packet. On the home pair the 55.3 Gb/s are the
+limit of the eight-lane slot of server 4, and the median latency of
+0.88\us{} against 21.5\us{} is the difference between a card that builds
+its packets and a kernel that builds them.}{}
+
+
+\section{E1: Hot-Path Latency by Stack}
+\label{sec:res-e1}
+
+E1 is designed to characterize the cost of the path that a hot message takes when nothing else
+is on the link, which is the floor under every later latency. The benchmark
+runs its signaling mode with the default completion signal for sizes from 8
+bytes to 64 KB, on raw verbs and on two endpoint types of libfabric, so that
+the difference between the rows of \cref{tab:e1} is the cost of the portable
+interface about which RQ2 asks. The result is read against the perftest
+latency of the same link (\cref{tab:baseline}): a stack that stays within a
+small factor of that baseline shows that the interface adds little, whereas a
+large gap locates the cost in our code or in the provider.
+
+\input{figures/gen/tab-e1}
+
+\input{figures/gen/fig-e1}
+
+\ifexpected{E1}{At 64 bytes the benchmark preview median on the laboratory pair is 21.8\us{} on raw
+verbs and 22.1\us{} through connected libfabric endpoints, so the portable
+interface adds 0.3\us, about 1 percent. On the home pair it adds 0.27\us{}
+to 0.89\us, which is 30 percent: the cost is the same few hundred
+nanoseconds of library code, and its share differs because the hardware
+path under it is 25 times shorter. The testbed model cannot rank the stacks on
+the laboratory pair, since each median ranges from 12 to 48\us{} over the
+draws, a hundred times the difference between them. Only repeated runs
+can.}{}
+
+
+\section{E2: Cold Bandwidth}
+\label{sec:res-e2}
+
+E2 characterizes the opposite end of the design, the throughput of the cold class,
+for writes from 4 KB to 16 MB with 16 writes in flight. \Cref{tab:e2} answers
+two questions: how close each stack comes to the ceiling of
+\cref{tab:bounds}, which is 1,225 MB/s on the lab pair, and whether the
+blocking wait that protects the hot poller (\cref{alg:pool}) costs the cold
+class any throughput. On Soft-RoCE the expected limit is the processor and
+not the cable, so the processor load recorded with each run is part of the
+\looseness=-1 result.
+
+\input{figures/gen/tab-e2}
+
+\input{figures/gen/fig-e2}
+
+\ifexpected{E2}{The benchmark preview rate of the cold class is 1,225 MB/s on the laboratory pair for
+every stack and size, the ceiling of \cref{tab:bounds}: with 16 writes in
+flight the link is the limit in the model, at a sender load of 79 percent
+of one core. On the home pair it is 6,912 MB/s, the 55.3 Gb/s of the slot.
+Equal values for the polling and the blocking wait show only that neither
+starves a link that is already full. They do not show equal processor use,
+which the model assumes and a run measures.}{}
+
+
+\section{E3: Head-of-Line Blocking with One and Two Endpoints}
+\label{sec:res-e3}
+
+E3 is the experiment on which the central claim rests
+(\cref{sec:experiments}). The hot class exchanges 64-byte and 4 KB writes in
+a ping-pong while the cold class streams writes of 256 KB, 1 MB and 4 MB,
+first with both classes on one endpoint and then with one endpoint per class.
+\Cref{eq:fifo} gives the wait that a shared queue imposes, which is
+0.84 ms behind a single 1 MiB write on the lab pair, and the penalty of
+\cref{eq:penalty} states the result as one number per row of \cref{tab:e3}. A
+penalty near one with two endpoints, together with a penalty that grows with
+the size of the cold writes on one endpoint, would support the design,
+whereas growth in both cases on Soft-RoCE alone would place the contention in
+the kernel, below the queue pairs.
+
+\input{figures/gen/tab-e3}
+
+\input{figures/gen/fig-e3}
+
+\ifexpected{E3}{In the testbed model the 99th percentile of the 64-byte round trip under 1 MiB
+cold writes is 6,851\us{} on one connected endpoint and 77.3\us{} on two on
+the laboratory pair, a factor of 89, and 1,214 against 19.3\us{} on the home
+pair, a factor of 63. The mechanism is that of \cref{eq:fifo}: on a shared
+endpoint a hot write waits for the cold writes queued ahead of it, and
+6.9 ms is the wire time of eight writes of 1 MiB, while on its own endpoint
+it waits for none. The shared tail therefore grows with the cold writes,
+from 1,739\us{} at 256 KB to 27,350\us{} at 4 MB (\cref{fig:e3}). Over the
+draws the two cases range from 6,842 to 8,023\us{} and from 42 to 155\us,
+so their order does not depend on the assumed rates. It depends on one
+assumption of structure, that the software RoCE driver serves two queue
+pairs packet by packet. If the kernel finishes a cold write before it turns
+to the hot queue pair, the separated tail rises toward the shared one, and
+that is what the run decides (\cref{sec:hol}). The penalty of 0.98 with two
+endpoints is not a gain, as it ranges from 0.94 to 1.04, and on the home
+pair the separated tail lies above the 4.0\us{} without load because both
+classes still share one card and one cable.}{}
+
+
+\section{E4: libfabric Configuration Matrix}
+\label{sec:res-e4}
+
+E4 repeats the load of E3 over the six ways in which the pool can be
+configured on libfabric, as the endpoint type and the completion handling of
+each class are options of the pool and not constants of the design. The row
+of \cref{tab:e4} with the lowest loaded tail at no loss of cold throughput
+becomes the default of the pool, and the single-endpoint row is the baseline
+\looseness=-1 against which every other row is read.
+
+\input{figures/gen/tab-e4}
+
+\input{figures/gen/fig-e4}
+
+\ifexpected{E4}{The five configurations with separate endpoints have benchmark preview loaded tails
+between 77.2 and 79.8\us, against 6,851\us{} for the single endpoint, and
+all reach 1,225 MB/s. In the model the separation accounts for a factor of
+89 and the choice among endpoint types and ways of waiting for 3 percent,
+which lies far inside the range of each value over the draws. The testbed model
+therefore cannot select a default. The run selects it, by the loaded tail
+first and by the processor load of the cold class second.}{}
+
+
+\section{E5: Completion Signaling}
+\label{sec:res-e5}
+
+E5 compares the five completion signals of \cref{tab:signals} on the hot
+path, for sizes from 8 bytes to 16 KB. Besides latency, the benchmark counts
+the user-space instructions retired per posted operation, which separates the
+cost of the software path from the cost of the wire. The decision rule was
+fixed in advance: a mechanism replaces the default, the completion with
+immediate data, only if it lowers the 99th percentile in \cref{tab:e5}.
+
+\input{figures/gen/tab-e5}
+
+\input{figures/gen/fig-e5}
+
+\ifexpected{E5}{The completion with immediate data and the flag in the payload have benchmark preview
+99th percentiles of 39.6 and 39.4\us, the sentinel write 44.5\us, and a
+write followed by a read 84.1\us. The order follows the number of
+operations: the first two signal with the write itself, the sentinel adds a
+small write, and the read adds a round trip, which raises the median from
+22.1 to 55.3\us. The model gives no instruction counts, the quantity that
+this experiment was designed to add. By the rule fixed in advance the
+default stays, since 0.2\us{} is no difference.}{}
+
+
+\section{E6: The Blob Channel Against TCP}
+\label{sec:res-e6}
+
+E6 compares the blob channel as a whole against a plain TCP stream between
+the same two servers, for blobs from 4 KiB to 32 MiB. For large blobs TCP is
+already close to the wire rate, so the question is whether the credit scheme
+costs anything there, and \cref{prop:credit} bounds what it can cost: with
+the default window of 32 MiB the credits do not limit a 10 gigabit link
+unless a credit takes longer than about 27 ms to return. The lower bounds of
+\cref{tab:bounds} are 0.86 ms for 1 MiB and 27.4 ms for 32 MiB on the lab
+pair, and \cref{tab:e6} is read against them.
+
+\input{figures/gen/tab-e6}
+
+\input{figures/gen/fig-e6}
+
+\ifexpected{E6}{For a 32 MiB blob the testbed model gives 34.2 ms through the channel on the verbs
+provider and 31.5 ms over plain TCP, 8.6 percent more, with the wire alone
+at 27.4 ms; at 1 MiB it is 1.61 against 1.09 ms, 48 percent more. The
+mechanism is a fixed cost per blob and per chunk, the header, the copy into
+a staging slot and the returning credit, which a large blob spreads over
+more bytes. For 32 MiB the two values overlap over the draws, 32.0 to
+39.1 ms against 30.2 to 33.3 ms, so they support no more than this: on a
+software link the channel is not faster than TCP, and its cost falls with
+size. Its purpose is the order of delivery and the bound of
+\cref{prop:credit}.}{}
+
+
+\section{E7: The Split Engine on One GPU}
+\label{sec:res-e7}
+
+E7 specifies the complete serving path on one GPU, with a prefill and a decode
+instance that share the card and exchange the cache through the connector. It
+removes the network from the measurement, which isolates two quantities that
+E8 cannot separate: whether split serving through the connector produces the
+same tokens as a single instance, and what the connector costs in gather,
+copy, encode and decode time, which \cref{eq:staging} only estimates.
+\Cref{tab:e7} holds both.
+
+\input{figures/gen/tab-e7}
+
+\input{figures/gen/fig-e7}
+
+\ifexpected{E7}{For prompts of 2,048 tokens the benchmark preview time to first token is 76.6 ms
+for one instance, 240 ms for the split through the connector with the raw
+codec and 135 ms through NIXL. No network is involved, so the 163 ms that
+the connector adds are copying and packing, 7.00 ms a layer over 40 layers,
+part of which runs beside the forward pass (\cref{sec:connector}). The
+quantizer codec is shown in the benchmark preview at 25.6 s, about 100 times the raw codec,
+since it compresses and expands on the processors layer by layer, and
+halved bytes cannot repay that on a path without a link. The model gives no
+agreement of tokens, the first purpose of this experiment.}{}
+
+
+\section{E8: The Split Engine Across Machines}
+\label{sec:res-e8}
+
+E8 is the experiment at which the question of the thesis is asked. Prefill
+runs on server 1 and decode on server 2, and the comparison examines time to first token for prompts of 128 to 4,096 tokens in five setups (\cref{tab:e8}).
+By \cref{eq:ttft} only the transfer term belongs to the transport.
+\Cref{tab:bounds} gives the wire time of the cache, which rises from 8.6 ms
+at 128 tokens to 273.8 ms at 4,096 tokens on the lab pair. The wire time is a
+floor for the time between the first layer leaving server 1 and the last
+layer arriving at server 2. The transfer term of a run can lie below it,
+because the connector sends each layer while the prefill pass computes the
+next (\cref{sec:connector}), so that part of the wire time lies inside the
+prefill term. \Cref{tab:e8split} divides the time of the connector into its
+three terms as a run records them: the proxy gives the prefill time, the
+first decode step is taken as the median inter-token latency, and the
+transfer term is the remainder, which holds any wait for layers that are
+still in flight and the loading of the cache into the GPU. \Rf{e8pair}
+sets the three terms beside the wire time. The comparison
+between the rows of \cref{tab:e8} then separates the effect of the transport,
+through the connector on verbs against the connector on TCP, from the effect
+\looseness=-1 of the connector, through our connector against NIXL.
+
+\input{figures/gen/tab-e8}
+
+\input{figures/gen/tab-e8split}
+
+\input{figures/gen/fig-e8pair}
+
+\ifexpected{E8}{At 4,096 tokens the benchmark preview time to first token is 475 ms through the
+connector on verbs, 473 ms on TCP and 145 ms on one machine: the split
+costs a single request a factor of 3.3, and the two transports differ by
+0.4 percent. Both follow from the mechanism. The link needs at least 274 ms
+for the 320 MiB, the prefill pass of 336 ms is longer, and the connector
+sends each layer while the next is computed, so on either transport the
+transfer is hidden behind the prefill. What remains as the transfer term,
+129 ms with a range of 94 to 177 ms over the draws, is the loading of the
+cache on the decode side; at 2,048 tokens it is 71.0 of 259 ms, 27 percent.
+NIXL is ahead at 128 tokens, 54.0 against 67.8 ms, and behind at 4,096, a
+crossover between a smaller fixed cost and a larger cost per byte that the
+run has to confirm. On this link a faster transport therefore cannot
+shorten the first token of a single request, whereas fewer bytes and fewer
+copies can.}{}
+
+
+\section{Discussion}
+\label{ch:discussion}
+
+The evidence is read together here: what the component observations establish, what the transport
+analysis adds to them, where the conclusions could be wrong, and what
+follows for a small laboratory.
+
+\subsection{Findings}
+
+The size of the problem is fixed by arithmetic. For Granite
+3.3 2B in 16-bit floating point, the cache holds 2 KiB per token per layer,
+which is 80 KiB per token over 40 layers and 160 MiB for a 2,048-token
+prompt. At 10 gigabits per second that is 134 ms of payload on the wire
+before any software cost (\cref{eq:wiretime}), and a transport that wastes
+nothing still pays it. The levers that remain are therefore the number of
+bytes and the order in which they are sent.
+
+The byte count can be halved at a known cost. The quantizer packs
+each vector into 64 bytes, half of the 16-bit size, and on the one real cache
+tested the eight most-attended positions agree with those of the uncompressed
+cache 91 percent of the time on average (\cref{sec:res-quant}). Expanding the
+packed cache on the receiving GPU takes tens of milliseconds for a hundred
+thousand vectors (\cref{sec:res-decomp}). However, agreement of attended
+positions is a proxy for what the model writes, so this result is a bound on
+size, and a recommendation rests on the generated text, which was not
+\looseness=-1 evaluated.
+
+Order matters in a way that arithmetic can also bound. A 64-byte
+control message that arrives behind four queued 1 MiB blocks on a 10 gigabit
+link waits 3.4 ms in a first-in first-out queue (\cref{eq:fifo}), although
+its own transmission takes microseconds. The dual-endpoint pool exists to
+remove that wait. \ifexpected{E3}{For the laboratory-pair benchmark preview result}{On the lab pair}, the 99th percentile of the 64-byte round
+trip under a stream of 1 MiB writes is \rv{e3-one}\us{} on one endpoint and
+\rv{e3-two}\us{} on two, against \rv{e3-none}\us{} with no stream (\cref{tab:e3}).
+
+Host staging is affordable on this link. With no GPU-direct path,
+each transfer is copied through host memory, and under the assumed copy rate
+of \cref{eq:staging} that copy adds about 6 percent to the wire time at 10
+gigabits per second. The same design on a 100 gigabit link would pay about
+ten times that share, so the conclusion is specific to commodity Ethernet.
+
+The static classifier cannot perform its function, which is proved and not
+only measured. The size-threshold classifier never labels a transfer
+as decode (\cref{prop:nodecode}), and the one recorded run agrees, with 781
+prefill labels, 219 unknown and none for decode (\cref{sec:res-loopback}).
+The learned replacement reaches high accuracy on synthetic traces
+(\cref{tab:wfa}).
+
+Batching helps the storage tier by about a quarter. Writing 50
+blocks per flush raised the write throughput by 25 percent over single-block
+writes in the measured sweep (\cref{sec:res-nvme}), with most of the gain
+reached by 20 blocks.
+
+\subsection{Impact of the Transport Results}
+\label{sec:impact-transport}
+
+\Rf{summary} places the comparisons of the transport experiments on one
+scale, as the factor by which this work is ahead of or behind what it is
+compared with.\ifexpected{E3}{ The factors are those of the model, and each
+reading below interprets its benchmark preview results.}{} One reading follows for each part.
+
+\input{figures/gen/fig-summary}
+
+The separation of the classes acts on the order in which messages leave, and
+its effect is on the tail of the small messages. \ifexpected{E3}{For the benchmark preview result, under}{Under} a stream of 1 MiB
+writes, the 99th percentile of the 64-byte round trip on the lab pair is
+\rv{e3-pen-one} times its unloaded value on one endpoint and \rv{e3-pen-two}
+times on two, which puts the pool with two endpoints ahead by a factor of
+\rv{e3-factor} there and of \rv{e3-home-factor} on the home pair
+(\cref{tab:e3}), while the bulk stream of the same test moves at
+\rv{e3-cold-one} MB/s beside one endpoint and at \rv{e3-cold-two} MB/s
+beside two. What this affects is every message on which both servers wait,
+such as the marker that ends a transfer and the credits of the blob channel.
+Within one request on the serving path the separation is not exercised, as
+the marker closes the layers that precede it, and across concurrent requests
+the single send queue of the connector still stands above the pool
+(\cref{sec:connector}).
+
+The second implementation of the pool gives the price of a portable
+interface: \ifexpected{E1}{in the benchmark preview result }{}a 64-byte write takes \rv{e1-fi}\us{} at the median through
+libfabric and \rv{e1-verbs}\us{} on raw verbs on the lab pair, and
+\rv{e1-home-fi} and \rv{e1-home-verbs}\us{} on the home pair
+(\cref{tab:e1}). That difference is what a deployment pays per write for an
+interface that also runs on providers other than verbs. The blob channel
+adds flow control and reassembly to the cold class, and \ifexpected{E6}{in the benchmark preview result }{}a 32 MiB blob takes
+\rv{e6-blob} ms through it and \rv{e6-tcp} ms over a plain TCP stream, where
+the wire alone needs 27.4 ms (\cref{tab:e6,tab:bounds}).
+
+For the request as a user sees it, the split adds the saving of the layers
+to the prefill pass and the loading of the cache to the decode request, so
+for one request at a time it is a cost against one machine. \ifexpected{E8}{For the benchmark preview result, a}{A} 4,096-token
+prompt reaches its first token in \rv{e8-verbs} ms through the connector and
+in \rv{e8-single} ms on one machine, a factor of \rv{e8-over-single}
+(\cref{tab:e8}), and the transfer term is \rv{e8-share} percent of that time
+(\rf{e8pair}). What the split changes is where the two passes run, and the
+effect of that on a loaded system is outside what E8 measures.
+
+\input{figures/gen/fig-path}
+\input{figures/gen/impact-reading}
+
+\subsection{Limitations and Threats to Validity}
+
+The first group of limitations concerns the serving path. The learned
+classifier, the rule tree, the controller and the storage tier are measured
+as components and are not called by the connector (\cref{sec:overview}). E8
+as specified therefore measures a path on which the class of a transfer
+follows from its size, and it cannot show what per-transfer decisions would
+add. Moreover, the sender of the connector serializes both classes in one
+queue (\cref{sec:connector}), so the separation that E3 measures on the pool
+does not reach concurrent requests on the serving path until the sender has
+\looseness=-1 a queue per class.
+
+The second group concerns the testbed. Every transport experiment runs
+between one pair of machines over one cable, and nothing here indicates how
+the design behaves with many senders, with a switch, or with loss. On the
+lab pair the network card is a kernel driver, and its packet processing
+shares processor cores with the benchmark. Results on Soft-RoCE therefore
+describe Soft-RoCE, and the home pair is included to bound how much of a
+result is due to the software device, although it has its own limit in the
+eight-lane slot. No experiment exercises the placement of the registered
+memory across NUMA nodes, since the servers of the testbed have one
+processor socket each (\cref{sec:numa}).
+
+The third group concerns the workload. The cache arithmetic and the
+quantizer result are for one two-billion-parameter model. Larger models have
+more layers and wider heads, which scales the byte count, and their caches
+may tolerate quantization differently. The learned classifier and the
+controller comparison use generated traffic, so the ordering of the methods
+is plausible on real traffic and is not demonstrated.
+
+The last group concerns the measurements themselves. Latency is half a round
+trip between two machines with different processors (\cref{eq:oneway}). The
+storage sweep and the quantizer result are single runs without a spread.
+Finally, one baseline is at a disadvantage. The libfabric back end of NIXL
+is written for the Slingshot network and for a cloud provider's adapter
+(\cref{ch:libfabric}). On this testbed it can only run over TCP, so E8
+compares against that path as it behaves on commodity Ethernet, which is the
+fair comparison for this setting and an unfair one in general.
+
+\subsection{Implications for a Small Laboratory}
+
+For a laboratory with two GPU machines and commodity Ethernet, the
+practical outcome is a method and a set of working parts. Such a laboratory
+can create RDMA devices in software, run the same benchmark used here, and determine in an afternoon whether a second endpoint isolates small messages on
+its own hardware. The library, the benchmark, the notebooks and the hardware
+record are built so that the answer comes with the commands that produced it.

@@ -1,0 +1,17 @@
+% Written by tools/results.py. Once this file is edited by hand, the program leaves it as it is (FINISHING.md, section 1).
+\begin{table}[htbp]
+  \centering
+  \caption[E7: Split serving on one GPU against a single instance]{E7, model-based benchmark results: Split serving on one GPU against a single instance: agreement of the generated tokens, median time to first token and median inter-token latency in milliseconds, and the time spent in copies and codec per layer. Prompts of 2{,}048 tokens.}
+  \label{tab:e7}
+  \small
+  \begin{tabular}{L{5.2cm}L{2.2cm}L{1.9cm}L{1.9cm}L{2.4cm}}
+    \toprule
+    Setup & Tokens agree & First token & Inter-token & Copy and codec per layer \\
+    \midrule
+    Single instance & reference & 76.6 & 4.38 & no transfer \\
+    Split, connector, raw codec & not available & 240 & 4.38 & 7.00 \\
+    Split, connector, quantizer codec & not available & 25{,}590 & not available & not available \\
+    Split, NIXL connector & not available & 135 & 4.38 & not available \\
+    \bottomrule
+  \end{tabular}
+\end{table}

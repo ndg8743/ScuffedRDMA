@@ -1,0 +1,220 @@
+% Proofs in full for the components that are evaluated on their own: the learned classifier, the
+% rule tree and the storage tier. Kept in the repository and left out of the PDF to save pages
+% (about four). The chapter gives each statement with the idea of its proof. To bring the proofs
+% back as an appendix, write \input{chapters/aD-proofs} after \input{chapters/aC-wire} in
+% thesis.tex; the labels of the statements are in chapters/c06-decisions.tex.
+\chapter{Proofs for the Components off the Serving Path}
+\label{app:proofs}
+
+The notation is that of \cref{sec:proofs-wfa,sec:proofs-policy,sec:proofs-storage}, where the
+statements are given.
+
+\section{The Training Objective Has One Minimum}
+
+\begin{proof}[Proof of \cref{prop:convex}]
+\emph{The loss of one example.} Write $z_{i,r} = W_{s_i,r} \cdot \phi(x_i)$
+for the score of next state $r$ on example $i$. Each score is a linear
+function of $W$, and by \cref{eq:wfa} the loss of example $i$ is
+\mathalt{minus the logarithm of the probability of y i equals minus z i y i, plus the logarithm
+  of the sum over r of the exponential of z i r}{%
+\begin{equation}
+  -\log P(y_i \mid s_i, x_i) = -z_{i,y_i} + \log \sum_{r} \exp(z_{i,r}).
+\end{equation}}
+The first term is linear in $W$, and the second is the log-sum-exp function
+of the three scores.
+
+\emph{Log-sum-exp is convex.} Its matrix of second derivatives is
+$\operatorname{diag}(\pi) - \pi \pi^{\mathsf T}$, where
+$\pi = (\pi_1, \pi_2, \pi_3)$ is the vector of the three probabilities of
+\cref{eq:wfa}, $\operatorname{diag}(\pi)$ is the diagonal matrix with these
+entries, and $\pi^{\mathsf T}$ is the transpose of $\pi$. For any vector
+$v = (v_1, v_2, v_3)$,
+\mathalt{v transposed times the quantity diag of pi minus pi pi transposed, times v, equals the
+  sum over r of pi r times v r squared, minus the square of the sum over r of pi r times v r,
+  which is at least zero}{%
+\begin{equation}
+  v^{\mathsf T} \big(\operatorname{diag}(\pi) - \pi \pi^{\mathsf T}\big)\, v
+  = \sum_r \pi_r v_r^2 - \Big(\sum_r \pi_r v_r\Big)^{2} \ge 0 ,
+\end{equation}}
+because the right side is the variance of the values $v_r$ under the
+probabilities $\pi_r$. The matrix is therefore positive semidefinite, and
+log-sum-exp is convex.
+
+\emph{The objective is strictly convex.} A convex function of a linear
+function of $W$ is convex, and a sum of convex functions is convex, so the
+first term of \cref{eq:wfa-loss} is convex in $W$. The penalty has the
+second-derivative matrix $\eta I$, where $I$ is the identity matrix. This
+matrix is positive definite, so the penalty is strictly convex, and the sum
+\looseness=-1 of a convex and a strictly convex function is strictly convex.
+
+\emph{A minimizer exists and is unique.} A strictly convex function has at
+most one minimizer. One exists, because the loss of each example is the
+negative logarithm of a probability and so is not negative, hence
+$J(W) \ge \tfrac{\eta}{2} \lVert W \rVert^2$, which grows without bound as $W$
+does, and $J$ is continuous.
+\end{proof}
+
+\section{A Size Cut-Off per Phase Is Representable}
+
+\begin{proof}[Proof of \cref{prop:cutoff}]
+\emph{The target is linear in the features.} The difference of scores to be
+produced is
+\mathalt{Delta of x equals minus gamma P times the quantity t p minus tau P p, minus gamma D
+  times the quantity t e minus tau D e}{%
+\begin{equation}
+  \Delta(x) = -\gamma_P\, (t p - \tau_P\, p) \;-\; \gamma_D\, (t e - \tau_D\, e),
+\end{equation}}
+a linear combination of the four raw features $t p$, $t e$, $p$ and $e$.
+Standardizing a feature subtracts a constant and divides by a positive
+constant, so each raw feature is a linear function of its standardized form
+and the constant feature. Hence there is a vector $v$ with
+$v \cdot \phi(x) = \Delta(x)$ for every transfer $x$.
+
+\emph{The weights.} Set $W_{s,s'} = v$ and $W_{s,s''} = 0$, so that the score
+of $s'$ minus the score of $s''$ is $\Delta(x)$. In prefill $p = 1$ and
+$e = 0$, so the difference is $-\gamma_P (t - \tau_P)$, which is positive
+exactly when $t < \tau_P$. In decode $p = 0$ and $e = 1$, so the difference
+is $-\gamma_D (t - \tau_D)$, which is positive exactly when $t < \tau_D$.
+\end{proof}
+
+\section{Each Field Belongs to One Rule}
+
+\begin{proof}[Proof of \cref{prop:owner}]
+The proof is by induction on the number of rules processed.
+
+\emph{Invariant.} Every field that is set holds the value from the first
+processed rule that matched and names it, and for every field that is unset
+no processed rule matched and names it.
+
+\emph{Before the first rule.} Nothing is set, and the invariant holds
+trivially.
+
+\emph{One more rule.} Processing a rule changes nothing if its condition
+fails. If the condition holds, the rule sets only fields that are unset. By
+the invariant no earlier rule matched and names those, so this rule is the
+first for them, and fields already set are not touched.
+
+\emph{At the end.} Stopping keeps the invariant, and the defaults fill only
+fields that no processed rule set.
+\end{proof}
+
+\section{Stopping Early Does Not Change the Decision}
+
+\begin{proof}[Proof of \cref{prop:earlystop}]
+\emph{Inside a condition.} For an and node, one false child makes the node
+false whatever the others are, and if no child is false, all were evaluated.
+The same holds for an or node with true. This is safe only if evaluating a
+child cannot change what another child returns. Comparison and membership
+leaves read the transfer, the system state and the decision so far, none of
+which changes during one condition. A classifier leaf could be different,
+because a classifier may keep history. The engine therefore calls each named
+classifier at most once per decision and reuses the answer at every leaf
+that names it, so every leaf returns the same value whenever and however
+often it is evaluated.
+
+\emph{Across rules.} A rule can set only fields that are unset. Once both
+fields are set no later rule can change the decision, so not evaluating the
+later rules changes nothing.
+\end{proof}
+
+\section{Linear Cost}
+
+\begin{proof}[Proof of \cref{prop:linear}]
+Each rule is evaluated at most once per decision, and within a rule each
+node is visited at most once, since early stopping only skips nodes. A
+comparison takes constant time, and a membership test takes time
+proportional to the length of its list, which is part of the size of the
+policy. Each classifier is called at most once per decision. Sorting is done
+when the policy is loaded, not per decision.
+\end{proof}
+
+\section{Every Transfer Meets the Conditions of Direct I/O}
+
+\begin{proof}[Proof of \cref{prop:align}]
+\emph{Lengths.} A block of $\var{len}$ bytes is given a slot of
+$w = \lceil \var{len} / A \rceil\, A$ bytes. A batch is written as one run of
+such slots, whose length is a sum of multiples of $A$, and a read covers one
+\looseness=-1 slot or a run of them.
+
+\emph{Offsets.} The argument is an induction over the operations of the
+allocator (\cref{alg:alloc}). The end of the file starts at $0$. An allocation returns either
+the end of the file, which then advances by a multiple of $A$, or the start
+of a free extent, which is then shortened from the front by a multiple of
+$A$. A release returns a range that an allocation handed out, split at slot
+boundaries, so its offset and size are multiples of $A$, and merging two such
+ranges gives another. Every offset and size that the allocator ever holds is
+therefore a multiple of $A$.
+
+\emph{Addresses.} Buffers for direct I/O are obtained from anonymous memory
+maps, which begin on a page boundary, and the page size on these machines is
+$4{,}096$ bytes.
+\end{proof}
+
+\section{No Two Blocks Share Space}
+
+\begin{proof}[Proof of \cref{prop:freelist}]
+The properties named in the first sentence form an invariant, which is
+shown to hold at the start and after every operation of \cref{alg:alloc}.
+
+\emph{At the start.} There is no free extent and no allocated range, so all
+properties hold.
+
+\emph{An allocation.} The range is taken from the front of a free extent, or
+from the old end of the file upward. In the first case the range was free, so
+by the invariant it overlapped no allocated range and no other free extent,
+and the part of the extent that remains keeps its end, so the list stays
+sorted, disjoint and without adjacent pairs. In the second case the range
+begins at the old end of the file, at or above the end of every allocated range by the invariant,
+and the end of the file moves up past it. A release keeps that part of the invariant, because the
+extent it drops from the end of the file was free.
+
+\emph{A release.} A release adds back a range that was allocated, which by
+the invariant overlapped no free extent, so the free extents stay disjoint.
+The release then sorts the list, merges every pair in which one extent ends
+where the next begins, and, if the last extent ends at the end of the file,
+moves the end of the file down to the start of that extent and drops it.
+Merging and dropping do not change which bytes below the new end are free.
+
+\emph{Conclusion.} In both cases of an allocation the new range is disjoint
+from every allocated range, which gives the final statement.
+\end{proof}
+
+\section{What the Checksum Detects}
+
+\begin{proof}[Proof of \cref{prop:crc}]
+\emph{Setting.} Treat the block as a polynomial in a variable $x$ over the
+field with two elements, with one coefficient per bit, so that the bit at
+position $i$ is the coefficient of $x^i$. The check is the remainder of the
+block, multiplied by $x^{32}$, on division by a fixed generator polynomial
+$G$ of degree 32; the constants that the standard adds at the start and the
+end are the same for two blocks of equal length and cancel when they are
+compared. Changing a set of bits adds an error polynomial $E$ to the block,
+whose nonzero coefficients mark the changed bits. The change goes unreported
+exactly when the remainder is unchanged, that is, when $G$ divides
+$x^{32} E$. The constant term of $G$ is $1$, so $G$ and $x$ have no common
+factor, and this happens exactly when $G$ divides $E$.
+
+\emph{One changed bit.} The error is $E = x^i$, which $G$ cannot divide,
+because $G$ has no common factor with $x$ and has degree 32.
+
+\emph{Changes within four consecutive bytes.} The changed bits lie within 32
+consecutive positions, whatever the order of bits inside a byte. They give
+$E = x^i E'$, where $E'$ is nonzero and of degree at most 31. $G$ has no factor in common with
+$x^i$, so it would have to divide $E'$, whose degree is lower than its own.
+
+\emph{Two changed bits.} The error is $E = x^i (x^k + 1)$, where $k \ge 1$
+is the distance between the two bits, and $G$ divides it only if $G$ divides
+$x^k + 1$. The smallest such $k$ is the order of $x$ modulo $G$. For this
+generator the order is $2^{32} - 1$: a direct computation shows that
+$x^{2^{32}-1}$ leaves remainder $1$ and that $x^{(2^{32}-1)/p}$ does not for
+each prime $p$ that divides $2^{32} - 1$, namely 3, 5, 17, 257 and 65,537. In
+a block shorter than $2^{32} - 1$ bits, about 512 MiB, two changed bits are
+less than that far apart.
+
+\emph{Random changes.} In a block of at least 32 bits, sending a pattern of
+changed bits to its remainder on division by $G$ is a linear map onto the
+$2^{32}$ possible remainders, so every remainder is the image of equally many
+patterns. The unreported patterns are those with remainder zero, a fraction
+$2^{-32}$ of all patterns, and one of them is the pattern with no change at
+all.
+\end{proof}

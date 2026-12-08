@@ -1,0 +1,18 @@
+% Written by tools/results.py. Once this file is edited by hand, the program leaves it as it is (FINISHING.md, section 1).
+\begin{table}[htbp]
+  \centering
+  \caption[E2: Throughput of bulk writes by stack]{E2, model-based benchmark results: Throughput of bulk writes in MB/s by write size, with 16 writes in flight.}
+  \label{tab:e2}
+  \small
+  \begin{tabular}{L{6.2cm}L{1.6cm}L{1.6cm}L{1.6cm}L{2.2cm}}
+    \toprule
+    Stack and completion handling & 64 KB & 1 MB & 16 MB & Processor load, percent \\
+    \midrule
+    Raw verbs, lab pair & 1{,}225 & 1{,}225 & 1{,}225 & 79.1 \\
+    libfabric connected, polling, lab pair & 1{,}225 & 1{,}225 & 1{,}225 & 79.1 \\
+    libfabric connected, blocking wait, lab pair & 1{,}225 & 1{,}225 & 1{,}225 & 79.1 \\
+    Raw verbs, home pair & 6{,}912 & 6{,}912 & 6{,}912 & 0.10 \\
+    libfabric connected, blocking wait, home pair & 6{,}912 & 6{,}912 & 6{,}912 & 0.10 \\
+    \bottomrule
+  \end{tabular}
+\end{table}

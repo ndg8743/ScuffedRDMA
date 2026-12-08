@@ -1,0 +1,155 @@
+% refs-added.bib: references added with the audit of December 7, 2026 (model background, efficiency,
+% training, side channels). They are kept apart from refs.bib because that file is written by
+% tools/make_bib.py and would lose them. Each entry was read at its source on December 7, 2026,
+% except the three marked "standard reference", which are cited from their well-known records.
+% When they are added to audit/bib_verified.json and tools/make_bib.py, this file can go.
+
+@article{rumelhart1986backprop,
+  author       = {David E. Rumelhart and Geoffrey E. Hinton and Ronald J. Williams},
+  title        = {{Learning Representations by Back-Propagating Errors}},
+  journal      = {Nature},
+  volume       = {323},
+  number       = {6088},
+  pages        = {533--536},
+  year         = {1986},
+  note         = {Standard reference},
+}
+
+@misc{bahdanau2014attention,
+  author       = {Dzmitry Bahdanau and Kyunghyun Cho and Yoshua Bengio},
+  title        = {{Neural Machine Translation by Jointly Learning to Align and Translate}},
+  year         = {2014},
+  howpublished = {arXiv:1409.0473},
+  url          = {https://arxiv.org/abs/1409.0473},
+  note         = {Standard reference},
+}
+
+@misc{kaplan2020scaling,
+  author       = {Jared Kaplan and Sam McCandlish and Tom Henighan and Tom B. Brown and Benjamin Chess and Rewon Child and Scott Gray and Alec Radford and Jeffrey Wu and Dario Amodei},
+  title        = {{Scaling Laws for Neural Language Models}},
+  year         = {2020},
+  howpublished = {arXiv:2001.08361},
+  url          = {https://arxiv.org/abs/2001.08361},
+}
+
+@misc{hoffmann2022chinchilla,
+  author       = {Jordan Hoffmann and others},
+  title        = {{Training Compute-Optimal Large Language Models}},
+  year         = {2022},
+  howpublished = {arXiv:2203.15556},
+  url          = {https://arxiv.org/abs/2203.15556},
+  note         = {Standard reference},
+}
+
+@article{hooker2021lottery,
+  author       = {Sara Hooker},
+  title        = {{The Hardware Lottery}},
+  journal      = {Communications of the ACM},
+  volume       = {64},
+  number       = {12},
+  year         = {2021},
+  doi          = {10.1145/3467017},
+  url          = {https://arxiv.org/abs/2009.06489},
+}
+
+@misc{benbasat2026rht,
+  author       = {Ran Ben-Basat and William Kuszmaul and Michael Mitzenmacher and Amit Portnoy and Shay Vargaftik},
+  title        = {{Quantizing With Randomized Hadamard Transforms: Efficient Heuristic Now Proven}},
+  year         = {2026},
+  howpublished = {arXiv:2605.06014},
+  url          = {https://arxiv.org/abs/2605.06014},
+}
+
+@inproceedings{vargaftik2021drive,
+  author       = {Shay Vargaftik and Ran Ben-Basat and Amit Portnoy and Gal Mendelson and Yaniv Ben-Itzhak and Michael Mitzenmacher},
+  title        = {{DRIVE: One-bit Distributed Mean Estimation}},
+  booktitle    = {Advances in Neural Information Processing Systems 34 (NeurIPS 2021)},
+  year         = {2021},
+  url          = {https://arxiv.org/abs/2105.08339},
+}
+
+@inproceedings{fu2025areal,
+  author       = {Wei Fu and Jiaxuan Gao and Xujie Shen and Chen Zhu and Zhiyu Mei and Chuyi He and Shusheng Xu and Guo Wei and Jun Mei and Jiashu Wang and Tongkai Yang and Binhang Yuan and Yi Wu},
+  title        = {{AReaL: A Large-Scale Asynchronous Reinforcement Learning System for Language Reasoning}},
+  booktitle    = {Advances in Neural Information Processing Systems 38 (NeurIPS 2025)},
+  year         = {2025},
+  url          = {https://arxiv.org/abs/2505.24298},
+}
+
+@misc{gholipour2026tailroll,
+  author       = {Niloofar Gholipour and Marcos Assuncao and Timothy Yu and Gursimran Singh and Rajkumar Buyya and Julien Gascon-Samson and Zhenan Fan and Yong Zhang},
+  title        = {{TAILROLL: Tail-Aware Rollout Acceleration for RL-Based LLM Post-Training}},
+  year         = {2026},
+  howpublished = {arXiv:2611.22206},
+  url          = {https://arxiv.org/abs/2611.22206},
+}
+
+@misc{song2024earlybird,
+  author       = {Linke Song and Zixuan Pang and Wenhao Wang and Zihao Wang and XiaoFeng Wang and Hongbo Chen and Wei Song and Yier Jin and Dan Meng and Rui Hou},
+  title        = {{The Early Bird Catches the Leak: Unveiling Timing Side Channels in LLM Serving Systems}},
+  year         = {2024},
+  howpublished = {arXiv:2409.20002},
+  url          = {https://arxiv.org/abs/2409.20002},
+}
+
+@inproceedings{wu2025promptleak,
+  author       = {Guanlong Wu and Zheng Zhang and Yao Zhang and Weili Wang and Jianyu Niu and Ye Wu and Yinqian Zhang},
+  title        = {{I Know What You Asked: Prompt Leakage via KV-Cache Sharing in Multi-Tenant LLM Serving}},
+  booktitle    = {Network and Distributed System Security Symposium (NDSS)},
+  year         = {2025},
+  url          = {https://www.ndss-symposium.org/ndss-paper/i-know-what-you-asked-prompt-leakage-via-kv-cache-sharing-in-multi-tenant-llm-serving/},
+}
+
+@inproceedings{gu2025auditing,
+  author       = {Chenchen Gu and Xiang Lisa Li and Rohith Kuditipudi and Percy Liang and Tatsunori Hashimoto},
+  title        = {{Auditing Prompt Caching in Language Model APIs}},
+  booktitle    = {Proceedings of the 42nd International Conference on Machine Learning},
+  series       = {Proceedings of Machine Learning Research},
+  volume       = {267},
+  pages        = {20477--20496},
+  year         = {2025},
+  url          = {https://proceedings.mlr.press/v267/gu25b.html},
+}
+
+@misc{pennas2026cachesolidarity,
+  author       = {Panagiotis Georgios Pennas and Konstantinos Papaioannou and Marco Guarnieri and Thaleia Dimitra Doudali},
+  title        = {{CacheSolidarity: Preventing Prefix Caching Side Channels in Multi-Tenant LLM Serving Systems}},
+  year         = {2026},
+  howpublished = {arXiv:2603.10726},
+  url          = {https://arxiv.org/abs/2603.10726},
+}
+
+@misc{mcdonald2025whisperleak,
+  author       = {Geoff McDonald and Jonathan Bar Or},
+  title        = {{Whisper Leak: A Side-Channel Attack on Large Language Models}},
+  year         = {2025},
+  howpublished = {arXiv:2511.03675},
+  url          = {https://arxiv.org/abs/2511.03675},
+}
+
+@inproceedings{tsai2019pythia,
+  author       = {Shin-Yeh Tsai and Mathias Payer and Yiying Zhang},
+  title        = {{Pythia: Remote Oracles for the Masses}},
+  booktitle    = {28th USENIX Security Symposium},
+  pages        = {693--710},
+  year         = {2019},
+  url          = {https://www.usenix.org/conference/usenixsecurity19/presentation/tsai},
+}
+
+@inproceedings{rothenberger2021redmark,
+  author       = {Benjamin Rothenberger and Konstantin Taranov and Adrian Perrig and Torsten Hoefler},
+  title        = {{ReDMArk: Bypassing RDMA Security Mechanisms}},
+  booktitle    = {30th USENIX Security Symposium},
+  pages        = {4277--4292},
+  year         = {2021},
+  url          = {https://www.usenix.org/conference/usenixsecurity21/presentation/rothenberger},
+}
+
+@inproceedings{taranov2020srdma,
+  author       = {Konstantin Taranov and Benjamin Rothenberger and Adrian Perrig and Torsten Hoefler},
+  title        = {{sRDMA: Efficient NIC-based Authentication and Encryption for Remote Direct Memory Access}},
+  booktitle    = {2020 USENIX Annual Technical Conference},
+  pages        = {691--704},
+  year         = {2020},
+  url          = {https://www.usenix.org/conference/atc20/presentation/taranov},
+}
