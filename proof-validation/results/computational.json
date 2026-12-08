@@ -1,0 +1,128 @@
+[
+ {
+  "id": "arith",
+  "title": "Arithmetic of eqs. 3.1-3.5, 5.1, 5.4, the switching rules and the table of lower bounds",
+  "kind": "exact",
+  "ok": true,
+  "detail": "33 values recomputed, 0 mismatches"
+ },
+ {
+  "id": "P2.1",
+  "title": "The cache is exact (keys and values of earlier positions do not change)",
+  "kind": "numeric",
+  "ok": true,
+  "detail": "6 layers, 4 heads, 40 random prompts: largest difference with the mask 4.7e-15; without the mask 3.12 (the control fails, as it should)"
+ },
+ {
+  "id": "P5.1/5.3",
+  "title": "Slots are not overwritten in use; reassembly; no deadlock while both sides drain",
+  "kind": "model check",
+  "ok": true,
+  "detail": "every interleaving of two sides and four endpoints, 1,107,065 states in all (N=1, 2+2 chunks, cold/cold: 6,837 states; N=1, 3+2 chunks, hot/cold: 18,062 states; N=2, 3+2 chunks, cold/cold: 165,490 states; N=2, 3+3 chunks, cold/cold: 457,514 states; N=2, 3+2 chunks, hot/cold: 205,845 states; N=2, 2+3 chunks, hot/hot: 253,317 states); each run ends only in the state where both blobs are delivered. Controls with a fault built in: credit returned before the copy: caught as P5.1; no wait on the mark: caught as L5.5"
+ },
+ {
+  "id": "L5.5",
+  "title": "Staging slots are not reused early",
+  "kind": "model check",
+  "ok": true,
+  "detail": "in the same runs no state rewrites a staging slot whose write is unacknowledged; without the wait of line 5 of algorithm 5.4 the model reaches such a state"
+ },
+ {
+  "id": "P5.4",
+  "title": "Throughput bound X <= N B / t_obs + N B / t_credit",
+  "kind": "random",
+  "ok": true,
+  "detail": "4,000 random traces: the bound held in every one; with full slots and no idle time the throughput reaches 1.014 of N B / t_credit, so the bound is tight"
+ },
+ {
+  "id": "P6.1",
+  "title": "The static detector never reports decode",
+  "kind": "exact",
+  "ok": true,
+  "detail": "no decode label for L=2..128 from every starting layer; 8,000 transfers at L=40 give 6605/1395/0 (thesis 6,605/1,395/0); 1,000 at L=32 give 781/219/0 (thesis 781/219/0); two passes of 32 give 55/9/0 (thesis 55/9/0)"
+ },
+ {
+  "id": "P6.2",
+  "title": "The training objective is strictly convex and has one minimizer",
+  "kind": "numeric",
+  "ok": true,
+  "detail": "smallest eigenvalue of the second-derivative matrix 0.0500 >= eta = 0.05 at four points; four starts reach the same weights within 1.8e-08; strict midpoint inequality on 2,000 random pairs"
+ },
+ {
+  "id": "P6.3",
+  "title": "A size cut-off per phase is representable",
+  "kind": "numeric",
+  "ok": true,
+  "detail": "200 random cut-offs, slopes and standardisations: the constructed weights give the stated score difference within 5.2e-14 and prefer the first state exactly below each cut-off"
+ },
+ {
+  "id": "P6.4-6.6",
+  "title": "Rule tree: field ownership, early stopping, linear cost",
+  "kind": "random",
+  "ok": true,
+  "detail": "30000 random decisions over 6,000 random policies with stateful classifiers: same decision and same owning rule with and without early stopping; node visits never above the size of the policy"
+ },
+ {
+  "id": "L6.7",
+  "title": "The rotation is orthogonal",
+  "kind": "exact",
+  "ok": true,
+  "detail": "H H^T = d I in integers for d = 1 .. 1024; R R^T = I, inner products and R^T R u = u within 1.4e-14"
+ },
+ {
+  "id": "L6.8",
+  "title": "Every rotated coordinate has mean 0 and variance 1/d",
+  "kind": "exact",
+  "ok": true,
+  "detail": "exact over all sign patterns, d=2: 4 patterns, d=4: 16 patterns, d=8: 256 patterns, d=16: 65536 patterns (rational arithmetic, equality not tolerance)"
+ },
+ {
+  "id": "P6.9",
+  "title": "Conditions of Lloyd and Max; the eight levels",
+  "kind": "numeric",
+  "ok": true,
+  "detail": "the fixed point for a normal variable is +-0.2451, 0.7560, 1.3439, 2.1519 (classical values within 5e-05) and 60 random changes all raise the error; the levels quoted in the thesis are reproduced within 5e-04; after 50 rounds a level is within 0.0002 of its cell mean, and 350 more rounds still move the levels by up to 0.007"
+ },
+ {
+  "id": "L6.10",
+  "title": "E[sign(X) Y] = sqrt(2/pi) cov / sigma for jointly normal X, Y",
+  "kind": "numeric",
+  "ok": true,
+  "detail": "numerical integration for four covariance matrices: largest difference 5.6e-14"
+ },
+ {
+  "id": "P6.11",
+  "title": "The estimate is unbiased for normal projections",
+  "kind": "numeric",
+  "ok": true,
+  "detail": "20,000 sketches, d=64, m=256: mean 38.8127 against the inner product 38.8224 (difference 0.3 standard errors)"
+ },
+ {
+  "id": "P6.12",
+  "title": "Standard deviation of the estimate is at most sqrt(pi/2m) |r| |q|",
+  "kind": "numeric",
+  "ok": true,
+  "detail": "standard deviation 4.421 with normal entries and 4.422 with +-1 entries, bound 5.057"
+ },
+ {
+  "id": "bias",
+  "title": "Bias of the estimate with +-1 projections at d = 64 (not a statement of the thesis)",
+  "kind": "numeric",
+  "ok": true,
+  "detail": "dense residual: relative bias +0.33% (standard error 0.08%); residual with two nonzero coordinates: +51.4%"
+ },
+ {
+  "id": "P6.13/14",
+  "title": "Storage tier: aligned offsets and lengths; no two blocks share space",
+  "kind": "random",
+  "ok": true,
+  "detail": "160000 random allocations and releases in 400 runs: every offset and size a multiple of 4,096; free extents sorted, disjoint, not adjacent and below the end; allocated ranges disjoint and below the end; free and allocated bytes add up to the end of the file"
+ },
+ {
+  "id": "P6.15",
+  "title": "What the checksum detects",
+  "kind": "exact",
+  "ok": true,
+  "detail": "x has order 2^32-1 modulo the generator (x^(2^32-1)=1 and not for the five maximal divisors); generator has 15 terms; on a 64-byte block all 512 single-bit and all 130816 two-bit changes are detected, all sampled changes within four bytes are detected, and a 15-bit change equal to the generator is not detected, as the remark after the proof says"
+ }
+]

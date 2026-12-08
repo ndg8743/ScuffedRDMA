@@ -1,0 +1,18 @@
+⚠ [18250/18260] Built ThesisMath.Rotation (30s)
+warning: ThesisMath/Rotation.lean: imports `Mathlib` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+⚠ [18251/18260] Built ThesisMath.CrcDetection (30s)
+warning: ThesisMath/CrcDetection.lean: imports `Mathlib` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+⚠ [18252/18260] Built ThesisMath.ThroughputBound (26s)
+warning: ThesisMath/ThroughputBound.lean: imports `Mathlib` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+⚠ [18253/18260] Ran ThesisMath.ThroughputBound:irArts
+warning: ThesisMath/ThroughputBound.lean: imports `Mathlib` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+⚠ [18254/18260] Ran ThesisMath.Rotation:irArts
+warning: ThesisMath/Rotation.lean: imports `Mathlib` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+⚠ [18255/18260] Ran ThesisMath.CrcDetection:irArts
+warning: ThesisMath/CrcDetection.lean: imports `Mathlib` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+⚠ [18256/18260] Built ThesisMath.Cutoff (26s)
+warning: ThesisMath/Cutoff.lean: imports `Mathlib` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+⚠ [18257/18260] Ran ThesisMath.Cutoff:irArts
+warning: ThesisMath/Cutoff.lean: imports `Mathlib` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+✔ [18258/18260] Built ThesisMath (16s)
+Build completed successfully (18260 jobs).

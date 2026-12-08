@@ -1,0 +1,9 @@
+✔ [2/18] Built ThesisCore.CacheExact (507ms)
+✔ [3/18] Built ThesisCore.PhaseDetector (770ms)
+✔ [4/18] Built ThesisCore.Channel (741ms)
+✔ [5/18] Built ThesisCore.Reassembly (618ms)
+✔ [6/18] Built ThesisCore.RuleTree (874ms)
+✔ [12/18] Built ThesisCore.Allocator (1.5s)
+✔ [14/18] Built ThesisCore.Crc32 (1.3s)
+✔ [16/18] Built ThesisCore (200ms)
+Build completed successfully (18 jobs).

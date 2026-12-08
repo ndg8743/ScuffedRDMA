@@ -1,0 +1,6 @@
+name = "thesiscore"
+version = "0.1.0"
+defaultTargets = ["ThesisCore"]
+
+[[lean_lib]]
+name = "ThesisCore"
