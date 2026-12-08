@@ -31,7 +31,7 @@ def("e01", () => {
 
 def("e40", () => {
   const s = newSlide("e40", "Title only", "What the home pair cost",
-    "The home pair was bought part by part, most of it used. The table gives what was paid for each part and what the same part costs to buy today.\n\nThe parts in the table cost 3,112 dollars, against more than 8,600 dollars today. Memory is the largest difference: the 192 gigabytes of DDR5 cost 338 dollars and are listed at about 3,000 dollars now. The two V100 cards cost 1,296 dollars and are listed at 2,300 dollars.\n\nThe table counts processors, memory, GPUs and the network. Boards, cases, power supplies and coolers are not in it.\n\nThis is the sense in which the hardware is commodity hardware: it is what a small group can buy.\n\nSources: order records of this work and its first progress report, January 2026 (what was paid; the two V100 cards were 626.40 and 669.60 dollars with tax). Listings read on December 7, 2026: 192 GB of DDR5 as two kits of 96 GB at 1,508.99 dollars each, and an RTX 5070 Ti at 1,599 dollars at Amazon, a Tesla V100 with 32 GB at 1,150 dollars at eBay, and the Xeon at 30 dollars. The prices of the Ryzen, the DDR4 memory and the network cards are those of January 2026.");
+    "The home pair was bought part by part, most of it used. The table gives what was paid for each part and what the same part costs to buy today.\n\nThe parts in the table cost 3,112 dollars, against more than 8,100 dollars today. Memory is the largest difference: the 192 gigabytes of DDR5 cost 338 dollars and are listed at about 3,000 dollars now. The two V100 cards cost 1,296 dollars and are listed at 2,300 dollars. The network cards cost today what they cost then.\n\nThe table counts processors, memory, GPUs and the network. Boards, cases, power supplies and coolers are not in it.\n\nThis is the sense in which the hardware is commodity hardware: it is what a small group can buy.\n\nSources: order records of this work and its first progress report, January 2026 (what was paid; the two V100 cards were 626.40 and 669.60 dollars with tax). Listings read on December 7, 2026: 192 GB of DDR5 as two kits of 96 GB at 1,508.99 dollars each, and an RTX 5070 Ti at 1,599 dollars at Amazon, a Tesla V100 with 32 GB at 1,150 dollars at eBay, and the Xeon at 30 dollars. A ConnectX-4 card with two 100 GbE ports is listed at 112.89 dollars at AliExpress on December 8, 2026, against 114 dollars paid for one. The prices of the Ryzen and the DDR4 memory are those of January 2026.");
   const usd = (t) => ({ text: t, options: { align: "right" } });
   const bottom = tbl(s, ["Part", "Paid", "List or market price"], [
     ["Server 3: Ryzen 9 7950X", usd("$351"), usd("$499")],
@@ -40,11 +40,11 @@ def("e40", () => {
     ["Server 4: Xeon E5-2697A v4", usd("$30"), usd("$30")],
     ["Server 4: 128 GB of DDR4 ECC memory", usd("$0"), usd("more than $400")],
     ["Server 4: 2 × Tesla V100, 32 GB each", usd("$1,296"), usd("$2,300")],
-    ["Network: two 100 GbE cards and a cable", usd("$272"), usd("more than $800")],
-    [bold("Total"), { text: "$3,112", options: { bold: true, align: "right" } }, { text: "more than $8,600", options: { bold: true, align: "right" } }],
+    ["Network: two 100 GbE cards and a cable", usd("$272"), usd("$272")],
+    [bold("Total"), { text: "$3,112", options: { bold: true, align: "right" } }, { text: "more than $8,100", options: { bold: true, align: "right" } }],
   ], MX, 1.5, CW, [5.4, 2.4, 4.133], { size: 18, rowH: 0.43, name: "cost of the home pair" });
-  note(s, "Right column: listings of December 7, 2026 for the DDR5 memory, the GPUs and the Xeon, and prices of January 2026 for the Ryzen, the DDR4 memory and the network. Boards, cases, power supplies and coolers are not counted.", { y: bottom + 0.2, h: 0.62, size: 15 });
-  src(s, ["order records and first progress report of this work (January 2026)", "Amazon and eBay, listings read on December 7, 2026"]);
+  note(s, "Right column: listings of December 2026 for the DDR5 memory, the GPUs, the Xeon and the network cards, and prices of January 2026 for the Ryzen and the DDR4 memory. Boards, cases, power supplies and coolers are not counted.", { y: bottom + 0.2, h: 0.62, size: 15 });
+  src(s, ["order records and first progress report of this work (January 2026)", "Amazon, eBay and AliExpress, listings read on December 7 and 8, 2026"]);
 });
 
 def("e44", () => {

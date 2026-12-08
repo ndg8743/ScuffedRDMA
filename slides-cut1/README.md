@@ -153,12 +153,13 @@ and from listings read on that day:
 | RTX 5070 Ti | $825 | $1,599 (Amazon); was $825 |
 | Xeon E5-2697A v4 | $30; was "about $300" together with the board | $30; was "more than $2,000" with the board |
 | 2 × Tesla V100 | $626.40 + $669.60 = $1,296, the two order totals in `order-v100-gpus.png` (one card is $620 before tax) | 2 × $1,150 = $2,300 (eBay); was $22,916 |
+| Network: two 100 GbE cards and a cable | $114 + $158 = $272 | $272, the same: a ConnectX-4 MCX456A-ECAT is listed at $112.89 (AliExpress, December 8, 2026); was "more than $800" |
 
 The board of server 4 and the row "case, power supply and cooler" were removed, so the table counts processors,
 memory, GPUs and the network, and the note under it says that boards, cases, power supplies and coolers are not
-counted. The Ryzen, the DDR4 memory and the network cards keep the price of January 2026 in the right column,
+counted. The Ryzen and the DDR4 memory keep the price of January 2026 in the right column,
 and the note says that too. The total paid is $3,112 (was "about $3,532") and the right column adds up to more
-than $8,600 (was "more than $30,000").
+than $8,100 (was "more than $30,000").
 
 Slide e44 sets the home pair beside the four systems that the report compared it with. The row of the home pair
 uses the total of slide e40: $3,112 for 80 GB of GPU memory, $39 a gigabyte. A year of renting one A100 with
