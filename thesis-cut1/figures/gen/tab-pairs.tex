@@ -1,0 +1,26 @@
+% Written by tools/results.py. Once this file is edited by hand, the program leaves it as it is (FINISHING.md, section 1).
+\begin{table}[htbp]
+  \centering
+  \caption[The two pairs at one operating point of each run]{Model-based benchmark results: The two pairs at one operating point of each run (E7 at 2,048 tokens, E8 at 4,096). The last column is the factor by which the home pair is ahead of or behind the lab pair, in the direction that is better for the quantity.}
+  \label{tab:pairs}
+  \small
+  \begin{tabular}{L{7.0cm}L{1.0cm}L{1.4cm}L{1.8cm}L{2.9cm}}
+    \toprule
+    Run and quantity & Unit & Lab pair & Home pair & Home pair is \\
+    \midrule
+    R1: bandwidth of the link & Gb/s & 9.80 & 60.0 & 6.12 times ahead \\
+    R1: latency of a small write, median & \textmu s & 21.5 & 0.88 & 24.4 times ahead \\
+    E1: 64-byte write through libfabric, median & \textmu s & 22.1 & 1.16 & 19.0 times ahead \\
+    E2: rate of bulk writes of 1 MiB & MB/s & 1{,}225 & 7{,}500 & 6.12 times ahead \\
+    E3: hot tail under cold writes, one endpoint & \textmu s & 6{,}851 & 1{,}118 & 6.13 times ahead \\
+    E3: hot tail under cold writes, two endpoints & \textmu s & 77.3 & 18.4 & 4.19 times ahead \\
+    E4: hot tail, reliable-datagram endpoints & \textmu s & 79.7 & 19.7 & 4.05 times ahead \\
+    E5: write, then read, median & \textmu s & 55.3 & 2.27 & 24.3 times ahead \\
+    E6: 32 MiB blob through the blob channel & ms & 34.2 & 29.2 & 1.17 times ahead \\
+    E7: first token, split on one GPU & ms & 240 & 279 & 1.16 times behind \\
+    E8: first token on one machine & ms & 145 & 238 & 1.64 times behind \\
+    E8: first token through the connector & ms & 475 & 630 & 1.33 times behind \\
+    E8: first token through NIXL & ms & 512 & 382 & 1.34 times ahead \\
+    \bottomrule
+  \end{tabular}
+\end{table}

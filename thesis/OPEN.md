@@ -19,7 +19,12 @@ is lost. `python3 thesis/tools/results.py --status` says which runs have a recor
   that the board starts with both V100 cards installed (run R0).
 - **Section 7.4.3** (`c07-testbed-method.tex`): the hash check of the connector across the lab pair, with E8.
   The text says it has not been run there.
-- **Sections 8.15.1 and 8.15.2** (`c08-results.tex`): check each reading against the measured values, and
+- **Section 8.15, the two pairs side by side** (`c08-results.tex`): the comparison shows a run as measured
+  only when it is recorded on both pairs, and the paragraph before each figure leaves with the model-based
+  values, so write the reading of the measured comparison. The protocol specifies E6 and E8 on the lab pair,
+  and `tools/results_measured.py` refuses their records from servers 3 and 4: either run them on the home
+  pair as well and let the reader accept them, or their rows stay out of the measured comparison.
+- **Sections 8.16.1 and 8.16.2** (`c08-results.tex`): check each reading against the measured values, and
   write the paragraph that reads them together.
 - **Section 9.9, Position of This Work** (`c09-related.tex`): one sentence that places the measured result
   among the related systems.

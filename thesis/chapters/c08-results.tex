@@ -12,6 +12,8 @@ eight experiments of \cref{sec:experiments}. Each section names the kind
 of evidence it holds: a recorded run with its results file, arithmetic, or
 a model-based result, named as such in its caption. Two earlier records of the Python pool are
 reported apart from the eight experiments, as they follow another protocol.
+After the experiments the two pairs of servers are set side by side
+(\cref{sec:res-pairs}).
 \Cref{ch:discussion} then discusses what the results allow us to state.
 
 \section{The Quantizer on a Real Model's Cache}
@@ -598,6 +600,49 @@ crossover between a smaller fixed cost and a larger cost per byte that the
 run has to confirm. On this link a faster transport therefore cannot
 shorten the first token of a single request, whereas fewer bytes and fewer
 copies can.}{}
+
+
+\section{The Two Pairs Side by Side}
+\label{sec:res-pairs}
+
+The eight experiments were reported one at a time, and several of their
+tables hold the lab pair alone. The two pairs are set beside each other
+here, first as hardware and then run by run, because they differ in
+opposite directions: one has the faster network and the other the faster
+GPUs. \Cref{tab:pairhw} repeats the hardware of \cref{tab:servers} by pair,
+and \cref{fig:pairhw} draws it as capacities.
+
+\input{figures/gen/tab-pairhw}
+
+\input{figures/gen/fig-pairhw}
+
+The home pair has the network. Its cards carry RDMA in hardware where the
+lab pair runs it in software, its cable has ten times the nominal rate, and
+behind the eight-lane slot of server 4 (\cref{ch:compat}) about six times
+the payload rate remains. The lab pair has the GPUs. Its prefill side holds
+two RTX 5090 cards against one RTX 5070 Ti, and its decode side holds three
+RTX 3090 cards, two generations after the Tesla V100 cards of server 4.
+A run that the link limits should therefore favor the home pair, and a run
+that the forward pass limits should favor the lab pair.
+\Cref{tab:pairs} gives one operating point of each run on both pairs, with
+the factor between them in its last column. The protocol specifies E6 and
+E8 on the lab pair and E7 on one GPU machine (\cref{tab:experiments}). The
+testbed model also computes them for the home pair, and those values appear
+only in this comparison.
+
+\input{figures/gen/tab-pairs}
+
+\input{figures/gen/read-pairs}
+
+\input{figures/gen/fig-pairs}
+
+\input{figures/gen/read-pairttft}
+
+\input{figures/gen/fig-pairttft}
+
+\input{figures/gen/read-paireff}
+
+\input{figures/gen/fig-paireff}
 
 
 \section{Discussion}

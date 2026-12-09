@@ -5,7 +5,7 @@ Commodity Ethernet" (Nathan Gopee, SUNY New Paltz, December 2026), with everythi
 
 | File | What it is |
 |---|---|
-| `thesis-defense.pptx` | The deck: 199 slides (192 and 7 of references), 16:9, speaker notes on every slide, 18 looping animations |
+| `thesis-defense.pptx` | The deck: 204 slides (197 and 7 of references), 16:9, speaker notes on every slide, 18 looping animations |
 | `thesis-defense-handout.pdf` | The same slides as a tagged PDF, with a still frame in place of every animation |
 
 Both files are version 15. The workflow `.github/workflows/build-thesis-defense.yml` builds them from the sources
@@ -18,6 +18,16 @@ the same when slides are added or moved. Slide numbers in this file are those of
 
 ## Changes of December 9, 2026
 
+- **The two pairs side by side.** Five slides follow "Steps of one transfer" (r31): the hardware of the two
+  pairs as a table (r33, slide 176) and as capacities (r34, 177), one operating point of every run as the factor
+  of the home pair against the lab pair (r35, 178), the time to first token on both pairs (r36, 179: E7 on one
+  GPU of each server, E8 by prompt length, and the three terms of E8), and the share of its own reference that
+  each pair reaches (r37, 180), whose last row is the speed-up of the split against one machine. The charts are
+  Figures 8.18 to 8.21 of the thesis, drawn by `../thesis/tools/results.py`, which also writes the line under
+  each. The hardware is read from `../thesis/data/hardware.json` and is no result; the other three charts hold
+  model-based results and name the testbed model in their source line. E6 and E8 are specified on the lab
+  pair, so their values for the home pair come from the testbed model alone, and the notes say so. Of the
+  five, r35 is on the defense route.
 - **The home pair at its slot limit.** The card of server 4 sits in a slot with eight lanes of PCIe 3.0, which
   carries about 60 Gb/s of payload under the 100 Gb/s cable. The testbed model was run again with the slot fixed
   at 60 Gb/s (`../thesis/data/results.json`, key `rerun`), and `tools/charts.py` drew the charts whose values
@@ -67,17 +77,17 @@ Version 15 follows the author's review of version 14 on December 4, 2026.
 | VI. Decisions per transfer | 98 to 113 | 11 of 16 |
 | VII. Compression and storage | 114 to 130 | 8 of 17 |
 | VIII. Testbed and method | 131 to 152 | 12 of 22 |
-| IX. Results | 153 to 177 | 16 of 25 |
-| X. Conclusions, with the references | 178 to 199 | 12 of 22 |
+| IX. Results | 153 to 182 | 17 of 30 |
+| X. Conclusions, with the references | 183 to 204 | 12 of 22 |
 
 Every part is linked from the Outline (slide 6) and from the footer of each slide. The deck has no other links
 between slides.
 
-Read in full, the speaker notes take about 95 minutes at 130 words a minute (12,409 words). The deck is kept
+Read in full, the speaker notes take about 103 minutes at 130 words a minute (13,369 words). The deck is kept
 whole so that a proof or a detail is at hand when the committee asks for it.
 
 The defense route is the deck without the slides listed in `SKIP` in `tools/deck/route.js` and without the
-references: 115 slides, 7,086 spoken words, about 55 minutes. It keeps one line of argument and leaves out
+references: 116 slides, 7,278 spoken words, about 56 minutes. It keeps one line of argument and leaves out
 
 - in part I, the dated milestones (h02 to h05), Amdahl's law and its example (h21, h22), and the two slides on
   GPUs (h23, h24);
@@ -89,7 +99,8 @@ references: 115 slides, 7,086 spoken words, about 55 minutes. It keeps one line 
 - in part VII, the comparison with TurboQuant (c22, c23), the construction of the rotation (c03, c21, c05), and
   the batching of the storage tier (c10);
 - in part VIII, the firmware work on server 4 (e21 to e27) except its summary (e20);
-- in part IX, the model-based results that the main line does not need (r20, r24, r22, r25 to r28, r31);
+- in part IX, the model-based results that the main line does not need (r20, r24, r22, r25 to r28, r31), and of
+  the two pairs side by side everything but the factor chart (r33, r34, r36, r37);
 - in part X, related work (z01, z02), the further future work (z09) and the references (z31 to z37);
 - the 20 slides with proofs and details (k31, p31, n21, n22, m51 to m56, d21 to d23, c31 to c33, e41 to e43,
   r41), each of which stands right after the slide it belongs to.

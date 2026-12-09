@@ -410,3 +410,118 @@ def test_a_cell_without_a_number_says_so_in_words(tmp_path):
     t = R.table_e3(source(tmp_path))
     assert R.NOT_RECORDED in t and R.NOT_RECORDED + "\\rvstar" not in t
     assert all(c for c in cells(t))
+
+
+# ----------------------------------------------------------------------------- the two pairs side by side
+def test_the_hardware_of_the_two_pairs_is_no_result():
+    """The hardware table and chart read thesis/data/hardware.json. They hold no value of a run and carry no label."""
+    hw = R.hardware()
+    assert [p["servers"] for p in hw["pairs"].values()] == [[1, 2], [3, 4]]
+    lab, home = hw["pairs"]["lab"], hw["pairs"]["home"]
+    assert home["usable_Gbps"] == 60 and abs(lab["usable_Gbps"] - 10 * 4096 / 4178) < 1e-9
+    assert round(lab["payload_MBps"]) == 1225 and round(home["payload_MBps"]) == 7500     # the ceilings of the table of bounds
+    assert abs(R.wire_ms("lab", 32 * R.MB) - 27.4) < 0.05 and abs(R.wire_ms("home", 32 * R.MB) - 4.47) < 0.01
+    t = R.table_pair_hw()
+    assert not R.has_label(t) and "\\waiting" not in t
+    assert "9.80 Gb/s, 1{,}225 MB/s & 60.0 Gb/s, 7{,}500 MB/s" in t
+    assert "2 $\\times$ RTX 5090 and 3 $\\times$ RTX 3090 & RTX 5070 Ti and 2 $\\times$ Tesla V100" in t
+    c = R.chart_pair_hw()
+    assert c.state == "measured" and not c.block and not R.has_label(c.figure())
+    assert "Source: testbed model" not in c.tikz() and c.take
+
+
+@needs_expected
+def test_the_hardware_file_agrees_with_the_results_file():
+    """Two files name the hardware while the results file of the model is in the tree. They say the same."""
+    doc = json.loads((ROOT / "thesis" / "data" / "results.json").read_text(encoding="utf-8"))
+    theirs = {x["id"]: x for x in doc["hardware"]["servers"]}
+    for x in R.hardware()["servers"]:
+        y = theirs[x["id"]]
+        assert y["cpu"].endswith(x["cpu"]) and y["ram_type"].startswith(x["ram_type"]), x["id"]
+        for k in ("ram_GB", "gpu", "gpu_count", "vram_each_GB", "nic"):
+            assert x[k] == y[k], (x["id"], k)
+        assert x["nic_rate_Gbps"] == y["nominal_link_Gbps"], x["id"]
+
+
+def test_the_comparison_of_the_pairs_shows_one_kind_only(tmp_path):
+    S = source(tmp_path)
+    st, rows = R.pair_rows(S)
+    assert (st, len(rows)) == (("expected", len(R.PAIR_ROWS)) if HAS_EXPECTED else ("blank", 0))
+    assert R.has_label(R.table_pairs(S)) == HAS_EXPECTED
+    assert [c.state for c in charts(S) if c.name in R.READINGS] == [st] * len(R.READINGS)
+    # a run on the lab pair alone: its rows leave the model-based comparison, and nothing is called measured
+    d = tmp_path / "benchmarks" / "results" / "fabric"
+    write(d, "s1_hol_blocking.json", hol_record())
+    S = source(tmp_path)
+    st, rows = R.pair_rows(S)
+    if HAS_EXPECTED:
+        assert st == "expected" and len(rows) == len(R.PAIR_ROWS) - 2 and not any(r[3] == "E3" for r, _, _ in rows)
+        assert R.has_label(R.table_pairs(S)) and "E3:" not in R.table_pairs(S)
+    else:
+        assert (st, rows) == ("blank", [])
+    # the same run on both pairs: the comparison is the recorded one, and no row of the model stays beside it
+    rec = hol_record()
+    rec["host"] = "s3"
+    for r in rec["rows"]:
+        r["hot_p99_us"] /= 4
+    write(d, "s3_hol_blocking.json", rec)
+    S = source(tmp_path)
+    st, rows = R.pair_rows(S)
+    assert st == "measured" and [r[3] for r, _, _ in rows] == ["E3", "E3"]
+    t = R.table_pairs(S)
+    assert not R.has_label(t) and t.count("4.00 times ahead") == 2 and R.NOT_ON_BOTH.strip() in t
+    assert "E1:" not in t and "E8:" not in t
+    c = R.chart_pairs(S)
+    assert c.state == "measured" and not R.has_label(c.figure()) and c.tikz().count("$\\times$4.00") == 2
+    assert "Source: testbed model" not in c.tikz() and not c.reading
+    files = R.render(S, charts(S))
+    assert files["read-pairs.tex"] == R.HEAD             # the reading of model-based values goes when a recorded one arrives
+
+
+def test_the_share_of_the_reference_shows_one_kind_only(tmp_path):
+    S = source(tmp_path)
+    st, rows = R.pair_eff(S)
+    assert (st, len(rows)) == (("expected", len(R.PAIR_EFF)) if HAS_EXPECTED else ("blank", 0))
+    write(tmp_path / "benchmarks" / "results" / "fabric", "s1_hol_blocking.json", hol_record())
+    S = source(tmp_path)
+    st, rows = R.pair_eff(S)
+    assert st == "measured" and len(rows) == 1 and rows[0][0].startswith("Hot tail") and rows[0][2] is None
+    assert abs(rows[0][1] - 100.0 * 100.0 / 120.0) < 1e-9         # the unloaded tail over the tail beside cold writes
+    c = R.chart_pair_eff(S)
+    assert c.state == "measured" and not R.has_label(c.figure()) and "Home pair" not in c.tikz() and not c.reading
+
+
+def test_hidden_expected_values_leave_the_comparison_blank(tmp_path):
+    S = source(tmp_path, show=False)
+    files = R.render(S, charts(S))
+    for name in R.READINGS:
+        assert files[f"read-{name}.tex"] == R.HEAD, name
+        assert files[f"fig-{name}.tex"].strip() == R.HEAD.strip(), name          # no figure and no placeholder
+    t = files["tab-pairs.tex"]
+    body = [line.rstrip("\\ ").split("&") for line in t.split("\\midrule")[1].split("\\bottomrule")[0].strip().splitlines()]
+    assert len(body) == len(R.PAIR_ROWS) and all(c.strip() == "" for r in body for c in r[2:])   # the units stay, the values go
+    assert "\\waiting{" in t and not R.has_label(t)
+    assert "fig:pairhw" in files["fig-pairhw.tex"] and "60.0 Gb/s" in files["tab-pairhw.tex"]   # the hardware is no expected value
+    v = files["values.tex"]
+    assert "\\csname rv@pairs-bw\\endcsname{\\blank}" in v and "\\csname rv@pairs-ttft\\endcsname{\\blank}" in v
+
+
+@needs_expected
+def test_the_comparison_of_the_pairs_names_the_model(tmp_path):
+    S = source(tmp_path)
+    cs = {c.name: c for c in charts(S)}
+    files = R.render(S, list(cs.values()))
+    text = files["tab-pairs.tex"] + files["tab-pairhw.tex"]
+    for name in R.READINGS:
+        c = cs[name]
+        assert c.state == "expected" and R.has_label(c.figure()) and c.take and c.reading, name
+        assert "model" in " ".join(c.reading.split(". ")[:2]), name      # said where the paragraph starts
+        assert files[f"read-{name}.tex"] == R.HEAD + c.reading + "\n", name
+        assert "\\begin{figure}" in files[f"fig-{name}.tex"] and c.reading not in files[f"fig-{name}.tex"], name
+        text += files[f"fig-{name}.tex"] + files[f"read-{name}.tex"] + c.take
+    for phrase in W.RETIRED:
+        assert not re.search(phrase, text, re.I), phrase
+    assert "6.12 times ahead" in files["tab-pairs.tex"] and "1.33 times behind" in files["tab-pairs.tex"]
+    v = files["values.tex"]
+    assert "\\csname rv@pairs-bw\\endcsname{6.12}" in v and "\\csname rv@pairs-ttft\\endcsname{1.33}" in v
+

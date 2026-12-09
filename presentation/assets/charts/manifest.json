@@ -190,7 +190,7 @@
    "state": "expected",
    "alt": "Line chart with both axes logarithmic: time to first token in milliseconds on one GPU against prompt length, for 128, 512, 1,024, 2,048 and 4,096 tokens. Single instance: 23.7, 33.2, 46.6, 76.6, 145. Split, connector, raw codec: 64.5, 100, 147, 240, 436. Split, connector, quantizer codec: 1,646, 6,433, 12,820, 25,590, 51,140. Split, NIXL connector: 42.9, 60.8, 84.1, 135, 243. Source: testbed model; matching hardware run not recorded.",
    "title": "E7: Split serving on a single GPU against a single instance",
-   "caption": "E7: Time to first token on one GPU against prompt length, for a single instance and for a prefill and a decode instance that exchange the cache through a connector.",
+   "caption": "E7: Time to first token on one GPU against prompt length, for one instance and for a prefill and a decode instance joined by a connector.",
    "provenance": {
     "run": "R6",
     "experiment": "E7",
@@ -258,10 +258,81 @@
    "state": "expected",
    "alt": "Two horizontal bar charts of the time in milliseconds that the nine steps of the connector path take for the 40 layers of a 4,096-token prompt of Granite 3.3 2B, in the order of the path. The first three steps run in the forward pass of the prefill server, the next four beside it, and the last two in the request on the decode server. Lab pair: gather blocks on the gpu 3.91; copy to host memory 59.5; pack 115; copy into a staging slot 40.5; on the wire 274; copy out of the receive slot 110; assemble the blob 42.8; unpack 43.6; copy into the gpu 72.1. Home pair: gather blocks on the gpu 4.42; copy to host memory 56.0; pack 105; copy into a staging slot 36.0; on the wire 44.7; copy out of the receive slot 202; assemble the blob 80.6; unpack 82.0; copy into the gpu 95.4. Source: testbed model; matching hardware run not recorded.",
    "title": "Time in each step of the connector path",
-   "caption": "The time in each step of the connector path for a 4,096-token prompt, summed over the 40 layers of Granite 3.3 2B, from server 1 to server 2 and from server 3 to server 4. The first three steps run inside the forward pass of the prefill server, the next four in the sender and receiver threads beside it, and the last two when the request reaches the decode server.",
+   "caption": "The time in each step of the connector path for a 4,096-token prompt, summed over the 40 layers of Granite 3.3 2B, from server 1 to server 2 and from server 3 to server 4. The first three steps run inside the forward pass of the prefill server, the next four in the sender and receiver threads beside it, and the last two on the decode server.",
    "provenance": {
     "run": "No instrumented run",
     "experiment": "P",
+    "state": "expected",
+    "records": [
+     "thesis/data/results.json"
+    ],
+    "qualification": "Model-based result; not a recorded measurement."
+   }
+  },
+  "pairhw": {
+   "w": 6.5,
+   "h": 2.5,
+   "state": "measured",
+   "alt": "Three bar charts of the hardware of the two pairs. Left, the rate of the link in gigabits per second: lab pair, cable 10.0 and usable 9.80; home pair, cable 100 and usable 60.0. Middle, memory in gigabytes: server 1 64; server 2 256; server 3 192; server 4 128. Right, GPU memory in gigabytes, with one segment of the bar for each card: server 1 64 in 2 RTX 5090 cards; server 2 72 in 3 RTX 3090 cards; server 3 16 in 1 RTX 5070 Ti card; server 4 64 in 2 Tesla V100 cards. Servers 1 and 2 are the lab pair and servers 3 and 4 the home pair.",
+   "title": "The two pairs as capacities",
+   "caption": "The two pairs as capacities: the rate of each cable beside the payload rate that the pair can use, and the memory and GPU memory of the four servers, with one segment for each GPU card. The usable rate is arithmetic: the cable less the overhead of each packet on the lab pair, and the eight-lane slot of server 4 on the home pair (the table of lower bounds).",
+   "take": "The home pair has the faster link, 60.0 Gb/s of payload against 9.80, and the lab pair the larger GPUs on its prefill side.",
+   "provenance": {
+    "run": "No run",
+    "state": "measured",
+    "records": [
+     "thesis/data/hardware.json"
+    ],
+    "qualification": "Hardware as installed, and arithmetic on the rate of each link; not a benchmark result."
+   }
+  },
+  "pairs": {
+   "w": 6.153,
+   "h": 3.313,
+   "state": "expected",
+   "alt": "Bar chart with a logarithmic horizontal axis that shows, for thirteen quantities, by what factor the home pair is ahead of or behind the lab pair, in the direction that is better for each quantity. A vertical line marks level, a bar to its right is the home pair ahead and a bar to its left the home pair behind. The rows of E7 are at 2,048 tokens and the rows of E8 at 4,096 tokens. R1: bandwidth of the link: 6.12 times ahead, 9.80 on the lab pair and 60.0 on the home pair in gigabits per second. R1: latency of a small write, median: 24.4 times ahead, 21.5 on the lab pair and 0.88 on the home pair in microseconds. E1: 64-byte write through libfabric, median: 19.0 times ahead, 22.1 on the lab pair and 1.16 on the home pair in microseconds. E2: rate of bulk writes of 1 MiB: 6.12 times ahead, 1,225 on the lab pair and 7,500 on the home pair in megabytes per second. E3: hot tail under cold writes, one endpoint: 6.13 times ahead, 6,851 on the lab pair and 1,118 on the home pair in microseconds. E3: hot tail under cold writes, two endpoints: 4.19 times ahead, 77.3 on the lab pair and 18.4 on the home pair in microseconds. E4: hot tail, reliable-datagram endpoints: 4.05 times ahead, 79.7 on the lab pair and 19.7 on the home pair in microseconds. E5: write, then read, median: 24.3 times ahead, 55.3 on the lab pair and 2.27 on the home pair in microseconds. E6: 32 MiB blob through the blob channel: 1.17 times ahead, 34.2 on the lab pair and 29.2 on the home pair in milliseconds. E7: first token, split on one GPU: 1.16 times behind, 240 on the lab pair and 279 on the home pair in milliseconds. E8: first token on one machine: 1.64 times behind, 145 on the lab pair and 238 on the home pair in milliseconds. E8: first token through the connector: 1.33 times behind, 475 on the lab pair and 630 on the home pair in milliseconds. E8: first token through NIXL: 1.34 times ahead, 512 on the lab pair and 382 on the home pair in milliseconds. Source: testbed model; matching hardware run not recorded.",
+   "title": "The home pair against the lab pair, run by run",
+   "caption": "The home pair against the lab pair at one operating point of each run (E7 at 2,048 tokens, E8 at 4,096). A bar right of the line is the home pair ahead by that factor, in the direction that is better for the quantity, and a bar to its left the home pair behind.",
+   "take": "The home pair is 6.12 times ahead on the bandwidth of the link and 1.33 times behind on the first token through the connector.",
+   "provenance": {
+    "run": "R1/R2/R5/R6/R7",
+    "experiment": "PAIRS",
+    "state": "expected",
+    "records": [
+     "thesis/data/results.json"
+    ],
+    "qualification": "Model-based result; not a recorded measurement."
+   }
+  },
+  "pairttft": {
+   "w": 6.333,
+   "h": 3.35,
+   "state": "expected",
+   "alt": "Three charts of the time to first token in milliseconds on both pairs. Left: a bar chart for one GPU of each of the four servers at 2,048 tokens, where servers 1 and 2 are the lab pair and servers 3 and 4 the home pair: server 1: single instance 76.6, split, connector 240, split, NIXL 135; server 2: single instance 169, split, connector 379, split, NIXL 245; server 3: single instance 116, split, connector 279, split, NIXL 180; server 4: single instance 272, split, connector 603, split, NIXL 376. Middle: a line chart with both axes logarithmic against prompt length, for 128, 512, 1,024, 2,048 and 4,096 tokens, with solid lines for the lab pair and dashed lines for the home pair. Lab pair, one machine: 23.7, 33.2, 46.6, 76.6, 145. Lab pair, connector on verbs: 67.8, 106, 156, 259, 475. Lab pair, NIXL, UCX: 54.0, 96.0, 153, 268, 512. Home pair, one machine: 23.4, 40.8, 64.7, 116, 238. Home pair, connector on verbs: 72.5, 122, 190, 331, 630. Home pair, NIXL, UCX: 48.6, 77.3, 118, 200, 382. Right: a stacked bar chart of the three terms for the connector on verbs at 4,096 tokens, with a black bar for the wire time of the cache: lab pair: prefill 336, cache transfer 129, first decode step 7.85, wire time of the cache 274; home pair: prefill 416, cache transfer 201, first decode step 8.68, wire time of the cache 44.7. Source: testbed model; matching hardware run not recorded.",
+   "title": "Time to first token on both pairs",
+   "caption": "The serving path on both pairs. Left, E7: time to first token on one GPU of each server. Middle, E8: time to first token against prompt length, with prefill on servers 1 and 3 and decode on servers 2 and 4. Right, the three terms of the equation of the time to first token for the connector at 4,096 tokens, with the wire time of the cache at the payload rate of each link (the table of lower bounds). The protocol specifies E8 on the lab pair, and the values of the home pair come from the testbed model alone.",
+   "take": "A 4,096-token prompt reaches its first token through the connector in 475 ms on the lab pair and in 630 ms on the home pair, whose link is faster and whose GPUs are slower.",
+   "provenance": {
+    "run": "R6/R7",
+    "experiment": "SERVE",
+    "state": "expected",
+    "records": [
+     "thesis/data/results.json"
+    ],
+    "qualification": "Model-based result; not a recorded measurement."
+   }
+  },
+  "paireff": {
+   "w": 6.04,
+   "h": 3.267,
+   "state": "expected",
+   "alt": "Horizontal bar chart that shows, for each quantity, how much of its reference each pair reaches, in percent, where 100 is the reference itself. Rate of the link, against the rate of its cable: 98 percent on the lab pair and 60 percent on the home pair; Small write on libfabric, against perftest: 97 percent on the lab pair and 76 percent on the home pair; Bulk writes, against the payload ceiling of the link: 100 percent on the lab pair and 100 percent on the home pair; Hot tail beside cold writes, against the unloaded tail: 100 percent on the lab pair and 22 percent on the home pair; 32 MiB blob, against its wire time: 80 percent on the lab pair and 15 percent on the home pair; First token of the split, against one machine: 31 percent on the lab pair and 38 percent on the home pair. Source: testbed model; matching hardware run not recorded.",
+   "title": "How much of its reference each pair reaches",
+   "caption": "How much of its own reference each pair reaches. A time divides its reference and a rate is divided by its reference, so 100 percent is the reference itself and a longer bar is closer to what the hardware allows. The last row is the speed-up of the split against one machine for a single request. A value above 100 is drawn as 100.",
+   "take": "The lab pair uses 98 % of its cable and the home pair 60 %; a 32 MiB blob moves at 80 % of the wire rate on the lab pair and at 15 % on the home pair.",
+   "provenance": {
+    "run": "R1/R2/R5/R7",
+    "experiment": "EFF",
     "state": "expected",
     "records": [
      "thesis/data/results.json"
@@ -817,6 +888,196 @@
     ],
     "qualification": "Model-based result; not a recorded measurement."
    }
+  },
+  "pairhw": {
+   "head": [
+    "",
+    "Lab pair",
+    "Home pair"
+   ],
+   "rows": [
+    [
+     "Servers",
+     "1 and 2",
+     "3 and 4"
+    ],
+    [
+     "Site",
+     "University laboratory",
+     "Home laboratory"
+    ],
+    [
+     "Processors",
+     "Threadripper 9960X and Threadripper 3960X",
+     "Ryzen 9 7950X and Xeon E5-2697A v4"
+    ],
+    [
+     "Memory",
+     "64 GB DDR5 and 256 GB DDR4",
+     "192 GB DDR5 and 128 GB DDR4"
+    ],
+    [
+     "GPUs",
+     "2 × RTX 5090 and 3 × RTX 3090",
+     "RTX 5070 Ti and 2 × Tesla V100"
+    ],
+    [
+     "GPU memory",
+     "64 GB and 72 GB",
+     "16 GB and 64 GB"
+    ],
+    [
+     "GPU generations",
+     "Blackwell and Ampere",
+     "Blackwell and Volta"
+    ],
+    [
+     "Network cards",
+     "Intel X710-DA2 and Aquantia AQC107",
+     "Mellanox ConnectX-4 in both servers"
+    ],
+    [
+     "Cable",
+     "10GbE, direct",
+     "100GbE, direct-attach copper"
+    ],
+    [
+     "RDMA",
+     "in software (Soft-RoCE)",
+     "in the card (RoCEv2)"
+    ],
+    [
+     "Usable payload rate",
+     "9.80 Gb/s, 1,225 MB/s",
+     "60.0 Gb/s, 7,500 MB/s"
+    ],
+    [
+     "What limits the link",
+     "the cable",
+     "the eight-lane PCIe 3.0 slot of server 4"
+    ]
+   ],
+   "state": "measured",
+   "provenance": {
+    "run": "No run",
+    "state": "measured",
+    "records": [
+     "thesis/data/hardware.json"
+    ],
+    "qualification": "Hardware as installed, and arithmetic on the rate of each link; not a benchmark result."
+   }
+  },
+  "pairs": {
+   "head": [
+    "Run and quantity",
+    "Unit",
+    "Lab pair",
+    "Home pair",
+    "Home pair is"
+   ],
+   "rows": [
+    [
+     "R1: bandwidth of the link",
+     "Gb/s",
+     "9.80",
+     "60.0",
+     "6.12 times ahead"
+    ],
+    [
+     "R1: latency of a small write, median",
+     "µs",
+     "21.5",
+     "0.88",
+     "24.4 times ahead"
+    ],
+    [
+     "E1: 64-byte write through libfabric, median",
+     "µs",
+     "22.1",
+     "1.16",
+     "19.0 times ahead"
+    ],
+    [
+     "E2: rate of bulk writes of 1 MiB",
+     "MB/s",
+     "1,225",
+     "7,500",
+     "6.12 times ahead"
+    ],
+    [
+     "E3: hot tail under cold writes, one endpoint",
+     "µs",
+     "6,851",
+     "1,118",
+     "6.13 times ahead"
+    ],
+    [
+     "E3: hot tail under cold writes, two endpoints",
+     "µs",
+     "77.3",
+     "18.4",
+     "4.19 times ahead"
+    ],
+    [
+     "E4: hot tail, reliable-datagram endpoints",
+     "µs",
+     "79.7",
+     "19.7",
+     "4.05 times ahead"
+    ],
+    [
+     "E5: write, then read, median",
+     "µs",
+     "55.3",
+     "2.27",
+     "24.3 times ahead"
+    ],
+    [
+     "E6: 32 MiB blob through the blob channel",
+     "ms",
+     "34.2",
+     "29.2",
+     "1.17 times ahead"
+    ],
+    [
+     "E7: first token, split on one GPU",
+     "ms",
+     "240",
+     "279",
+     "1.16 times behind"
+    ],
+    [
+     "E8: first token on one machine",
+     "ms",
+     "145",
+     "238",
+     "1.64 times behind"
+    ],
+    [
+     "E8: first token through the connector",
+     "ms",
+     "475",
+     "630",
+     "1.33 times behind"
+    ],
+    [
+     "E8: first token through NIXL",
+     "ms",
+     "512",
+     "382",
+     "1.34 times ahead"
+    ]
+   ],
+   "state": "expected",
+   "provenance": {
+    "run": "R1/R2/R5/R6/R7",
+    "experiment": "PAIRS",
+    "state": "expected",
+    "records": [
+     "thesis/data/results.json"
+    ],
+    "qualification": "Model-based result; not a recorded measurement."
+   }
   }
  },
  "states": {
@@ -865,7 +1126,12 @@
   "e3-home-factor": "60.6",
   "e8-share": "27.3",
   "e8m-share": "27.4",
-  "e8-over-single": "3.27"
+  "e8-over-single": "3.27",
+  "pairs-bw-lab": "9.80",
+  "pairs-bw-home": "60.0",
+  "pairs-bw": "6.12",
+  "pairs-ttft-home": "630",
+  "pairs-ttft": "1.33"
  },
  "provenance": {
   "quanterr": {
@@ -1002,6 +1268,41 @@
   "path": {
    "run": "No instrumented run",
    "experiment": "P",
+   "state": "expected",
+   "records": [
+    "thesis/data/results.json"
+   ],
+   "qualification": "Model-based result; not a recorded measurement."
+  },
+  "pairhw": {
+   "run": "No run",
+   "state": "measured",
+   "records": [
+    "thesis/data/hardware.json"
+   ],
+   "qualification": "Hardware as installed, and arithmetic on the rate of each link; not a benchmark result."
+  },
+  "pairs": {
+   "run": "R1/R2/R5/R6/R7",
+   "experiment": "PAIRS",
+   "state": "expected",
+   "records": [
+    "thesis/data/results.json"
+   ],
+   "qualification": "Model-based result; not a recorded measurement."
+  },
+  "pairttft": {
+   "run": "R6/R7",
+   "experiment": "SERVE",
+   "state": "expected",
+   "records": [
+    "thesis/data/results.json"
+   ],
+   "qualification": "Model-based result; not a recorded measurement."
+  },
+  "paireff": {
+   "run": "R1/R2/R5/R7",
+   "experiment": "EFF",
    "state": "expected",
    "records": [
     "thesis/data/results.json"

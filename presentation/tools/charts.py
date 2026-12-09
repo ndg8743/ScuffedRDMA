@@ -30,7 +30,10 @@ from PIL import Image, ImageChops  # noqa: E402
 DPI = 300
 # the charts of the deck, in the order of the talk; e8 and e8terms are the two panels that the thesis prints side by side
 NAMES = ("quanterr", "arch", "autokernel", "loopback", "baseline", "e1", "e2", "e3", "e4", "e5", "e6", "e7", "e8", "e8terms",
-         "summary", "path")
+         "summary", "path", "pairhw", "pairs", "pairttft", "paireff")
+# charts that read more than one run: the runs behind each, and the blocks whose records feed it
+GROUPS = {"ALL": ("R1", "E1", "E2", "E3", "E6", "E8"), "PAIRS": tuple(R.RUN_OF), "SERVE": ("E7", "E8"),
+          "EFF": ("R1", "E1", "E2", "E3", "E6", "E8")}
 
 
 def tex(s: str) -> str:
@@ -38,7 +41,9 @@ def tex(s: str) -> str:
     s = re.sub(r"\\[cC]ref\{tab:bounds\}", "the table of lower bounds", s)
     s = re.sub(r"\\[cC]ref\{eq:ttft\}", "the equation of the time to first token", s)
     s = re.sub(r"\\[cC]ref\{tab:loopback\}", "the table of the loopback run", s)
+    s = re.sub(r"\\[cC]ref\{tab:pairs\}", "the table of the two pairs in the thesis", s)
     s = re.sub(r"\\[cC]ref\{[^}]*\}", "the thesis", s)
+    s = s.replace("$\\times$", "×").replace("$\\div$", "÷")
     s = s.replace("{,}", ",").replace("\\textmu s", "µs").replace("\\textmu{}s", "µs").replace("\\%", "%").replace("\\,", " ")
     s = re.sub(r"\\nolinkurl\{([^}]*)\}", r"\1", s)
     return " ".join(s.replace("~", " ").split())
@@ -97,15 +102,21 @@ def build(out: Path = OUT) -> dict:
                 alt += " Source: testbed model; matching hardware run not recorded."
             manifest["charts"][n] = {"w": round(im.width / DPI, 3), "h": round(im.height / DPI, 3), "state": c.state, "alt": tex(alt),
                                      "title": tex(c.short), "caption": tex(c.caption)}
+            if c.take:                    # the one line that a slide takes from the chart, with the numbers of the chart
+                manifest["charts"][n]["take"] = tex(c.take)
     for name, f in R.TABLES.items():
         manifest["tables"][name] = dict(rows_of(f(S)), state=S.state(R.BLOCK_OF_TABLE[name]))
+    # the two pairs side by side: the hardware as installed, and one operating point of each run
+    manifest["tables"]["pairhw"] = dict(rows_of(R.table_pair_hw()), state="measured")
+    manifest["tables"]["pairs"] = dict(rows_of(R.table_pairs(S)), state=R.pair_rows(S)[0])
     v = R.values(S, list(charts.values()))
     manifest["values"] = {k: tex(x) for k, x in re.findall(r"rv@([\w-]+)\\endcsname\{((?:[^{}]|\{,\})*)\}", v)}
     # Per-chart/table run provenance: a result file may fill one block, not every block.
     by_key = {"baseline": ("R1", "R1"), **{f"e{i}": ("R2", f"E{i}") for i in range(1, 6)},
               "e6": ("R5", "E6"), "e7": ("R6", "E7"), "e8": ("R7", "E8"),
               "e8terms": ("R7", "E8"), "e8split": ("R7", "E8"), "e8pair": ("R7", "E8"),
-              "summary": ("R1/R2/R5/R7", "ALL"), "path": ("No instrumented run", "P")}
+              "summary": ("R1/R2/R5/R7", "ALL"), "path": ("No instrumented run", "P"),
+              "pairs": ("R1/R2/R5/R6/R7", "PAIRS"), "pairttft": ("R6/R7", "SERVE"), "paireff": ("R1/R2/R5/R7", "EFF")}
     component = {"quanterr": ["benchmarks/results/scuffed_quant_llm.json"],
                  "arch": ["benchmarks/results/test_arch/"],
                  "autokernel": ["benchmarks/results/test_arch/{cerberus,chimera}_auto_kernel.json"],
@@ -113,14 +124,17 @@ def build(out: Path = OUT) -> dict:
     manifest["provenance"] = {}
     for name, item in {**manifest["charts"], **manifest["tables"]}.items():
         state = item["state"]
-        if name in component:
+        if name == "pairhw":
+            prov = dict(run="No run", state=state, records=["thesis/data/hardware.json"],
+                        qualification="Hardware as installed, and arithmetic on the rate of each link; not a benchmark result.")
+        elif name in component:
             prov = dict(run="Exploratory observation" if name == "loopback" else "Recorded component",
                         state=state, records=component[name],
                         qualification="Recorded exploratory sweep; completion status not validated; UCX rows absent." if name == "loopback" else
                         "Recorded component benchmark; scope and limitations are in the thesis.")
         elif name in by_key:
             run, block = by_key[name]
-            blocks = ("R1", "E1", "E2", "E3", "E6", "E8") if block == "ALL" else (block,)
+            blocks = GROUPS.get(block, (block,))
             records = (["thesis/data/results.json"] if state == "expected" else
                        sorted({f for b in blocks for f in S.files.get(b, [])}) if state == "measured" else [])
             prov = dict(run=run, experiment=block, state=state, records=records,

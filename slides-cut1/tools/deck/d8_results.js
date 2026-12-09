@@ -145,6 +145,14 @@ chartSlide("r30", "summary", "What each part changes",
   said("summary", `the largest effect is in the order of messages: a factor of ${val("e3-factor")} on the hot tail of the lab pair.`),
   "This slide puts the comparisons on one scale. Each row names a quantity, then the part of our work and what it is compared with. A mark to the right of the line means our work is ahead by that factor, and a mark to the left means it is behind.\n\nThe separation of the classes is far to the right. The portable interface and the blob channel sit near the line, and the split against one machine is to the left, since for one request at a time the split is a cost.");
 
+// The two pairs on one scale: one operating point of every run, as the factor of the home pair against the lab pair.
+// The line under the chart is written by the program that draws it (thesis/tools/results.py), so it holds the numbers
+// of the chart. The deck of 199 slides has four more slides on the comparison (r33, r34, r36, r37).
+const PAIRS = rowsOf("pairs");                    // quantity, unit, lab pair, home pair, "6.12 times ahead"
+const homeIs = (start) => { const r = PAIRS.find((x) => x[0].startsWith(start)); if (!r) throw new Error("no comparison " + start); return r[4]; };
+chartSlide("r35", "pairs", "Home pair against lab pair", (CHARTS.charts.pairs || {}).take || "",
+  "This slide sets the two pairs of servers side by side. The home pair has the network: RDMA in the card, and about six times the payload rate. The lab pair has the GPUs. Each bar is the factor between the two pairs at one operating point of a run. Right of the line the home pair is ahead, and left of it the home pair is behind.\n\nWhere the network decides, the home pair is ahead: on the bandwidth of the link it is " + homeIs("R1: bandwidth") + ". Where the serving path decides, it is behind: on the first token through our connector it is " + homeIs("E8: first token through the connector") + ", because its GPUs are slower.\n\nE6 and E8 are specified on the lab pair, so their values for the home pair come from the testbed model alone.");
+
 // These observations come directly from the archived remote benchmark, not E3.
 // The one recorded run of the Python pool between two machines. A negative finding, traced in the code:
 // thesis section "A Recorded Remote Run of the Python Pool". The numbers are read from the results file.

@@ -57,7 +57,10 @@ RUN_OF = {"R1": "the link baselines (run R1)", "E1": "E1 (run R2)", "E2": "E2 (r
 # what a chart or table waits for; the keys of RUN_OF are the blocks that a results file can fill
 WAIT_FOR = dict(RUN_OF,
                 P="a record of the time in each step of the connector (no benchmark writes one yet)",
-                ALL="the link baselines and E1, E2, E3, E6 and E8 (runs R1, R2, R5 and R7)")
+                ALL="the link baselines and E1, E2, E3, E6 and E8 (runs R1, R2, R5 and R7)",
+                PAIRS="runs of one experiment on both pairs (R1 and R2 on both, R6 on servers 1 and 3)",
+                SERVE="E7 on a GPU of each pair and E8 (runs R6 and R7; the protocol specifies E8 on the lab pair)",
+                EFF="the link baselines, E1, E2, E3, E6 and E8 (runs R1, R2, R5 and R7)")
 PREDICTION = "model-based benchmark results"  # compact caption provenance
 NO_ESTIMATE = "not available"      # a cell of a table of expected values for which the model gives no value
 NOT_RECORDED = "not recorded"      # a cell of a table of measured values that no record fills
@@ -190,6 +193,8 @@ class Chart:
         self.name, self.label, self.short, self.caption, self.alt, self.body = name, label, short, caption, alt, body
         self.state, self.block, self.source = state, block, source
         self.lead = ""              # a paragraph that is printed before the figure and only when the figure is drawn
+        self.take = ""              # for the slides: the one line to take from the chart, as plain text
+        self.reading = ""           # a paragraph on the values of the chart, written to a file of its own (read-NAME.tex)
 
     def tikz(self) -> str:
         alt = " ".join(self.alt.split())
@@ -208,7 +213,7 @@ class Chart:
 def waiting(block: str, state: str, extra: str = "") -> str:
     """The note under a table. Only a blank table has one; a table of expected values is named in its caption."""
     if state == "blank":
-        return f"\\par\\smallskip\\waiting{{results from {RUN_OF[block]}}}"
+        return f"\\par\\smallskip\\waiting{{results from {RUN_OF.get(block) or WAIT_FOR[block]}}}"
     return ""
 
 
@@ -881,7 +886,139 @@ def chart_autokernel() -> Chart:
                  "bits per coordinate and the server.", alt, body, "measured", source="\\nolinkurl{benchmarks/results/test_arch/}")
 
 
-MEASURED_CHARTS: Tuple[Callable[[], Chart], ...] = (chart_quant_error, chart_arch, chart_autokernel, chart_loopback)
+# ----------------------------------------------------------------------------- the two pairs side by side: the hardware
+HARDWARE = THESIS / "data" / "hardware.json"
+PAIRS = (("lab", "1to2", "Lab pair"), ("home", HOME, "Home pair"))
+PAIR_FILL = {"lab": "draw=dBlue, fill=dBlue!55",
+             "home": "draw=dOrange, fill=dOrange!25, postaction={pattern=north east lines, pattern color=dOrange}"}
+
+
+def hardware() -> dict:
+    """The hardware as installed, with two rates for the link of each pair in Gb/s: that of the cable, and the payload
+    rate that the pair can use. The second is arithmetic: the cable less the overhead of each packet, or the slot of a
+    card where the slot carries less than that."""
+    hw = json.loads(HARDWARE.read_text(encoding="utf-8"))
+    share = hw["packet_bytes"] / (hw["packet_bytes"] + hw["packet_overhead_bytes"])
+    for p in hw["pairs"].values():
+        p["usable_Gbps"] = min(p["nominal_Gbps"] * share, p.get("slot_payload_Gbps", math.inf))
+        p["payload_MBps"] = p["usable_Gbps"] * 125.0
+    return hw
+
+
+def wire_ms(tb: str, size: int) -> float:
+    """Milliseconds that size bytes of payload need on the link of a pair at its usable rate: the lower bounds of the
+    results chapter."""
+    return size / (hardware()["pairs"][tb]["payload_MBps"] * 1e6) * 1e3
+
+
+def _low(name: str) -> str:
+    """A legend name inside a sentence: first letter in lower case, an acronym (NIXL, UCX) as it is."""
+    return name if name[:2].isupper() else name[0].lower() + name[1:]
+
+
+def _two(a: str, b: str, same: str = "{} in both servers") -> str:
+    return same.format(a) if a == b else f"{a} and {b}"
+
+
+def pair_hw_rows() -> List[List[str]]:
+    """The rows of the hardware table: in each cell the client and prefill side first, then the target and decode side."""
+    hw = hardware()
+    srv = {x["id"]: x for x in hw["servers"]}
+    cols = [(hw["pairs"][tb], [srv[i] for i in hw["pairs"][tb]["servers"]]) for tb, _, _ in PAIRS]
+    gpus = lambda x: (f"{x['gpu_count']} $\\times$ " if x["gpu_count"] > 1 else "") + x["gpu"]  # noqa: E731
+    rows = [
+        ["Servers"] + [f"{a['id']} and {b['id']}" for _, (a, b) in cols],
+        ["Site"] + [p["site"] for p, _ in cols],
+        ["Processors"] + [_two(a["cpu"], b["cpu"]) for _, (a, b) in cols],
+        ["Memory"] + [f"{a['ram_GB']} GB {a['ram_type']} and {b['ram_GB']} GB {b['ram_type']}" for _, (a, b) in cols],
+        ["GPUs"] + [f"{gpus(a)} and {gpus(b)}" for _, (a, b) in cols],
+        ["GPU memory"] + [f"{a['gpu_count'] * a['vram_each_GB']} GB and {b['gpu_count'] * b['vram_each_GB']} GB" for _, (a, b) in cols],
+        ["GPU generations"] + [_two(a["gpu_generation"], b["gpu_generation"]) for _, (a, b) in cols],
+        ["Network cards"] + [_two(a["nic"], b["nic"]) for _, (a, b) in cols],
+        ["Cable"] + [p["cable"] for p, _ in cols],
+        ["RDMA"] + [p["rdma"] for p, _ in cols],
+        ["Usable payload rate"] + [f"{num(p['usable_Gbps'])} Gb/s, {num(p['payload_MBps'])} MB/s" for p, _ in cols],
+        ["What limits the link"] + [p["limit"] for p, _ in cols],
+    ]
+    return rows
+
+
+def table_pair_hw() -> str:
+    return table("tab:pairhw", "The hardware of the two pairs",
+                 "The hardware of the two pairs. In each cell the first entry is the client and prefill side (servers 1 "
+                 "and 3) and the second the target and decode side (servers 2 and 4). The usable payload rate is "
+                 "arithmetic (\\cref{tab:bounds}), not a measurement.",
+                 "L{3.3cm}L{5.5cm}L{5.5cm}", ["", "Lab pair", "Home pair"], pair_hw_rows(), "", "fixed")
+
+
+def chart_pair_hw() -> Chart:
+    """The two pairs as capacities: the links, and the memory and GPU memory of the four servers."""
+    hw = hardware()
+    srv = {x["id"]: x for x in hw["servers"]}
+    ids = {tb: hw["pairs"][tb]["servers"] for tb, _, _ in PAIRS}
+    pos = {i: n for n, i in enumerate([i for tb, _, _ in PAIRS for i in ids[tb]], 1)}
+    pair_of = {i: tb for tb, _, _ in PAIRS for i in ids[tb]}
+    half = 0.27                                              # half the width of a bar, in units of the horizontal axis
+    common = ("width=0.33\\linewidth, height=5.0cm, xmin=0.4, xmax=4.6, xtick={1,2,3,4}, ymin=0, "
+              "title style={font=\\small, text height=1.7ex, text depth=0.5ex}")
+    none = "\\addplot[draw=none, forget plot] coordinates {(1,0)};"
+
+    def bar(tb: str, x: int, parts: Sequence[float], text: str) -> str:
+        """A bar at x that is stacked from its parts, with a text above it."""
+        out, y = [], 0.0
+        for p in parts:
+            out.append(f"\\path[{PAIR_FILL[tb]}] (axis cs:{x - half:.4g},{y:.4g}) rectangle (axis cs:{x + half:.4g},{y + p:.4g});")
+            y += p
+        out.append(f"\\node[font=\\footnotesize, text=dInk, anchor=south, inner sep=2pt] at (axis cs:{x},{y:.4g}) {{{text}}};")
+        return "\n    ".join(out)
+
+    link = "\n    ".join(bar(tb, 2 * n + k, [hw["pairs"][tb][q]], num(hw["pairs"][tb][q]))
+                         for n, (tb, _, _) in enumerate(PAIRS) for k, q in ((1, "nominal_Gbps"), (2, "usable_Gbps")))
+    ram = "\n    ".join(bar(pair_of[i], pos[i], [srv[i]["ram_GB"]], str(srv[i]["ram_GB"])) for i in pos)
+    vram = "\n    ".join(bar(pair_of[i], pos[i], [srv[i]["vram_each_GB"]] * srv[i]["gpu_count"],
+                             str(srv[i]["gpu_count"] * srv[i]["vram_each_GB"])) for i in pos)
+    servers = ",".join(str(i) for i in pos)
+    legend = "\n    ".join(f"\\addlegendimage{{area legend, {PAIR_FILL[tb]}}}\n    \\addlegendentry{{{name}}}" for tb, _, name in PAIRS)
+    body = f"""  \\begin{{axis}}[thesis chart, name=link, {common}, xticklabels={{cable, usable, cable, usable}},
+      xticklabel style={{font=\\scriptsize}}, ymax=118, ylabel={{Rate of the link (Gb/s)}}, title={{Links}}]
+    {none}
+    {link}
+  \\end{{axis}}
+  \\begin{{axis}}[thesis chart, name=ram, at={{(link.south east)}}, anchor=south west, xshift=15mm, {common},
+      xticklabels={{{servers}}}, xlabel={{Server}}, ymax=300, ylabel={{Memory (GB)}}, title={{Memory}},
+      legend style={{at={{(0.5,0)}}, anchor=north, yshift=-13mm, legend columns=2, /tikz/every even column/.append style={{column sep=10pt}}}}]
+    {none}
+    {legend}
+    {ram}
+  \\end{{axis}}
+  \\begin{{axis}}[thesis chart, at={{(ram.south east)}}, anchor=south west, xshift=15mm, {common},
+      xticklabels={{{servers}}}, xlabel={{Server}}, ymax=88, ylabel={{GPU memory (GB)}}, title={{GPU memory by card}}]
+    {none}
+    {vram}
+  \\end{{axis}}"""
+    name = {tb: n.lower() for tb, _, n in PAIRS}
+    alt = ("Three bar charts of the hardware of the two pairs. Left, the rate of the link in gigabits per second: "
+           + "; ".join(f"{name[tb]}, cable {plain(hw['pairs'][tb]['nominal_Gbps'])} and usable {plain(hw['pairs'][tb]['usable_Gbps'])}" for tb, _, _ in PAIRS)
+           + ". Middle, memory in gigabytes: "
+           + "; ".join(f"server {i} {srv[i]['ram_GB']}" for i in pos)
+           + ". Right, GPU memory in gigabytes, with one segment of the bar for each card: "
+           + "; ".join(f"server {i} {srv[i]['gpu_count'] * srv[i]['vram_each_GB']} in {srv[i]['gpu_count']} {srv[i]['gpu']} card{'s' if srv[i]['gpu_count'] > 1 else ''}" for i in pos)
+           + f". Servers {ids['lab'][0]} and {ids['lab'][1]} are the lab pair and servers {ids['home'][0]} and {ids['home'][1]} the home pair.")
+    c = Chart("pairhw", "fig:pairhw", "The two pairs as capacities",
+              "The two pairs as capacities: the rate of each cable beside the payload rate that the pair can use, and the "
+              "memory and GPU memory of the four servers, with one segment for each GPU card. The usable rate is arithmetic: "
+              "the cable less the overhead of each packet on the lab pair, and the eight-lane slot of server 4 on the home "
+              "pair (\\cref{tab:bounds}).",
+              alt, body, "measured", source="\\nolinkurl{thesis/data/hardware.json}")
+    c.take = (f"The home pair has the faster link, {plain(hw['pairs']['home']['usable_Gbps'])} Gb/s of payload against "
+              f"{plain(hw['pairs']['lab']['usable_Gbps'])}, and the lab pair the larger GPUs on its prefill side.")
+    return c
+
+
+MEASURED_CHARTS: Tuple[Callable[[], Chart], ...] = (chart_quant_error, chart_arch, chart_autokernel, chart_loopback,
+                                                         chart_pair_hw)
+
+
 def chart_e8_pair(S: Source) -> Chart:
     """E8 in one figure for the thesis: the five setups on the left, the three terms of the connector on the right."""
     st = S.state("E8")
@@ -928,8 +1065,414 @@ def chart_e8_pair(S: Source) -> Chart:
                  alt, body, st, "E8")
 
 
+# ----------------------------------------------------------------------------- the two pairs side by side: the runs
+E7_OF = {"lab": "server1", "home": "server3"}     # the GPU machine of each pair in E7: its client and prefill side
+UNIT_WORDS = {"Gb/s": "gigabits per second", "\\textmu s": "microseconds", "MB/s": "megabytes per second", "ms": "milliseconds"}
+# One operating point of each run on both pairs. Each row: the name of the quantity in the chart, what the table adds to
+# it, the unit, the block, the key of the value on a pair, and whether a lower value is better.
+PAIR_ROWS = (
+    ("R1: bandwidth of the link", "", "Gb/s", "R1", lambda tb, dn: _stock(tb, dn, "bw"), False),
+    ("R1: latency of a small write", ", median", "\\textmu s", "R1", lambda tb, dn: _stock(tb, dn, "lat50"), True),
+    ("E1: 64-byte write through libfabric", ", median", "\\textmu s", "E1", lambda tb, dn: f"E1|{dn}|fi-msg|64|p50", True),
+    ("E2: rate of bulk writes", " of 1 MiB", "MB/s", "E2", lambda tb, dn: f"E2|{dn}|fi-msg|poll|1048576|MBps", False),
+    ("E3: hot tail under cold writes, one endpoint", "", "\\textmu s", "E3", lambda tb, dn: f"E3|{dn}|fi-msg|1ep|64|1048576|p99", True),
+    ("E3: hot tail under cold writes, two endpoints", "", "\\textmu s", "E3", lambda tb, dn: f"E3|{dn}|fi-msg|2ep|64|1048576|p99", True),
+    ("E4: hot tail, reliable-datagram endpoints", "", "\\textmu s", "E4", lambda tb, dn: f"E4|{dn}|RDM/RDM|on|p99", True),
+    ("E5: write, then read", ", median", "\\textmu s", "E5", lambda tb, dn: f"E5|{dn}|fi-msg|read|64|p50", True),
+    ("E6: 32 MiB blob through the blob channel", "", "ms", "E6", lambda tb, dn: _blob(tb, dn, "verbs"), True),
+    ("E7: first token, split on one GPU", "", "ms", "E7", lambda tb, dn: f"E7|{E7_OF[tb]}|raw|{E7_LEN}", True),
+    ("E8: first token on one machine", "", "ms", "E8", lambda tb, dn: f"E8|{dn}|single|4096", True),
+    ("E8: first token through the connector", "", "ms", "E8", lambda tb, dn: f"E8|{dn}|verbs|4096", True),
+    ("E8: first token through NIXL", "", "ms", "E8", lambda tb, dn: f"E8|{dn}|nixl-ucx|4096", True),
+)
+NOT_ON_BOTH = " Comparisons without a recorded run on both pairs are not shown."
+
+
+def pair_point() -> str:
+    """The prompt lengths of the serving rows, said once in a caption."""
+    return f"E7 at {E7_LEN:,} tokens, E8 at 4,096"
+
+
+def pair_rows(S: Source) -> Tuple[str, List[tuple]]:
+    """The state of the comparison of the two pairs and its rows, each as (row, value on the lab pair, value on the home
+    pair).
+
+    One kind only, as in the summary chart. As soon as one run is recorded on both pairs, the rows are the recorded
+    comparisons and no others. Before that they are the model-based ones, without the rows of a run that is recorded
+    on one pair: the table of that run no longer shows the model, so the comparison does not either.
+    """
+    def both(r: tuple) -> Optional[tuple]:
+        a, b = (S.get(r[3], tb, r[4](tb, dn)) for tb, dn, _ in PAIRS)
+        return (r, a, b) if a and b else None
+
+    recorded = [x for x in (both(r) for r in PAIR_ROWS if S.has(r[3])) if x]
+    if recorded:
+        return "measured", recorded
+    if S.show_expected and S.expected:
+        rows = [x for x in (both(r) for r in PAIR_ROWS if not S.has(r[3])) if x]
+        if rows:
+            return "expected", rows
+    return "blank", []
+
+
+def pair_factor(row: tuple, lab: float, home: float) -> float:
+    """By what factor the home pair is ahead of the lab pair on a row, in the direction that is better for the quantity.
+    Below 1 the home pair is behind. It is the ratio of the two values that the table shows."""
+    return lab / home if row[5] else home / lab
+
+
+def _ahead(f: float) -> str:
+    return "level" if 0.995 <= f < 1.005 else f"{plain(f) if f >= 1 else plain(1 / f)} times {'ahead' if f >= 1 else 'behind'}"
+
+
+def table_pairs(S: Source) -> str:
+    st, rows = pair_rows(S)
+    shown = rows or [(r, None, None) for r in PAIR_ROWS]            # a blank table keeps its rows
+    body = [[f"{r[0]}{r[1]}", r[2], cell(a), cell(b), _ahead(pair_factor(r, a, b)).replace(",", "{,}") if a and b else ""]
+            for r, a, b in shown]
+    rest = NOT_ON_BOTH if st == "measured" and len(rows) < len(PAIR_ROWS) else ""
+    return table("tab:pairs", "The two pairs at one operating point of each run",
+                 f"The two pairs at one operating point of each run ({pair_point()}). The last column is the factor by which the "
+                 "home pair is ahead of or behind the lab pair, in the direction that is better for the quantity." + rest,
+                 "L{7.0cm}L{1.0cm}L{1.4cm}L{1.8cm}L{2.9cm}", ["Run and quantity", "Unit", "Lab pair", "Home pair", "Home pair is"], body,
+                 "PAIRS", st)
+
+
+def _val(rows: Sequence[tuple], start: str) -> Optional[tuple]:
+    """(lab, home, factor) of the row whose name starts with the given words, when the comparison shows it."""
+    for r, a, b in rows:
+        if r[0].startswith(start):
+            return a, b, pair_factor(r, a, b)
+    return None
+
+
+PAIR_MARK = {"home": ("dOrange", "square*"), "lab": ("dBlue", "*")}     # a bar is drawn in the colour of the pair that is ahead
+
+
+def chart_pairs(S: Source) -> Chart:
+    """Every run on one scale: by what factor the home pair is ahead of or behind the lab pair."""
+    st, rows = pair_rows(S)
+    n = len(rows)
+    fs = [pair_factor(r, a, b) for r, a, b in rows]
+    xmin, xmax = min([0.4] + [f / 1.7 for f in fs]), max([64.0] + [f * 2.7 for f in fs])
+    steps = ((0.0001, 0.001, 0.01, 0.1, 1, 10, 100, 1000, 10000) if xmax / xmin > 3000 else
+             (0.01, 0.02, 0.05, 0.1, 0.2, 0.5, 1, 2, 5, 10, 20, 50, 100, 200, 500, 1000))
+    ticks = [t for t in steps if xmin <= t <= xmax]
+    tick_text = lambda t: "level" if t == 1 else ((f"$\\times${t:,g}" if t > 1 else f"$\\div${1 / t:,.0f}").replace(",", "{,}"))  # noqa: E731
+    bars, marks, notes, words = [], {"home": [], "lab": []}, [], []
+    for i, ((r, a, b), f) in enumerate(zip(rows, fs), 1):
+        level = 0.995 <= f < 1.005
+        who = "home" if f >= 1 else "lab"
+        text = "level" if level else (f"$\\times${num(f)}" if f >= 1 else f"$\\div${num(1 / f)}")
+        if not level:
+            bars.append(f"\\addplot[draw={PAIR_MARK[who][0]}, line width=3pt, forget plot] coordinates {{(1,{i}) ({f:.4g},{i})}};")
+        marks[who].append(f"({f:.4g},{i})")
+        notes.append(f"\\node[font=\\footnotesize, text=dInk, anchor=west, inner sep=5pt] at (axis cs:{max(f, 1.0):.4g},{i}) {{{text}}};")
+        words.append(f"{r[0]}{r[1]}: {_ahead(f)}, {plain(a)} on the lab pair and {plain(b)} on the home pair in {UNIT_WORDS[r[2]]}")
+    dots = [f"\\addplot[only marks, mark={PAIR_MARK[who][1]}, mark size=2.3pt, color={PAIR_MARK[who][0]}, forget plot] "
+            f"coordinates {{{' '.join(pts)}}};" for who, pts in marks.items() if pts]
+    plots = "\n    ".join(bars + dots + notes)
+    body = f"""  \\begin{{semilogxaxis}}[thesis chart, scale only axis, width=0.5\\linewidth, height={0.5 + 0.45 * max(n, 3):.1f}cm, clip=false,
+      ytick={{{",".join(str(i) for i in range(1, n + 1))}}}, yticklabels={{{",".join("{" + r[0] + "}" for r, _, _ in rows)}}},
+      y dir=reverse, ymin=0.4, ymax={n + 0.6},
+      yticklabel style={{font=\\footnotesize, align=right, text width=7.4cm, execute at begin node={{\\hyphenpenalty=10000 \\exhyphenpenalty=10000 }}}},
+      xmin={xmin:.4g}, xmax={xmax:.4g}, xtick={{{",".join(f"{t:g}" for t in ticks)}}}, xticklabels={{{",".join("{" + tick_text(t) + "}" for t in ticks)}}},
+      xlabel={{Factor between the two pairs (logarithmic scale)}}, xminorticks=false,
+      xticklabel style={{font=\\footnotesize}}, xmajorgrids, ymajorgrids=false]
+    \\addplot[draw=dInk, line width=0.8pt, forget plot] coordinates {{(1,0.4) (1,{n + 0.6})}};
+    \\node[font=\\footnotesize, text=dInk, anchor=south east, inner sep=3pt] at (axis cs:1,0.4) {{$\\leftarrow$ home pair behind}};
+    \\node[font=\\footnotesize, text=dInk, anchor=south west, inner sep=3pt] at (axis cs:1,0.4) {{home pair ahead $\\rightarrow$}};
+    {plots}
+  \\end{{semilogxaxis}}"""
+    count = {13: "thirteen", 12: "twelve", 11: "eleven", 10: "ten", 9: "nine", 8: "eight", 7: "seven", 6: "six", 5: "five", 4: "four",
+             3: "three", 2: "two", 1: "one"}.get(n, str(n))
+    alt = (f"Bar chart with a logarithmic horizontal axis that shows, for {count} quantities, by what factor the home pair is ahead "
+           "of or behind the lab pair, in the direction that is better for each quantity. A vertical line marks level, a bar to "
+           f"its right is the home pair ahead and a bar to its left the home pair behind. The rows of E7 are at {E7_LEN:,} tokens "
+           "and the rows of E8 at 4,096 tokens. " + ". ".join(words) + ".")
+    cap = (f"The home pair against the lab pair at one operating point of each run ({pair_point()}). A bar right of the "
+           "line is the home pair ahead by that factor, in the direction that is better for the quantity, and a bar to its "
+           "left the home pair behind." + (NOT_ON_BOTH if st == "measured" and n < len(PAIR_ROWS) else ""))
+    c = Chart("pairs", "fig:pairs", "The home pair against the lab pair, run by run", cap, alt, body, st, "PAIRS")
+    bw, lat, one, two = (_val(rows, k) for k in ("R1: bandwidth", "E1:", "E3: hot tail under cold writes, one", "E3: hot tail under cold writes, two"))
+    single, split, nixl = (_val(rows, k) for k in ("E8: first token on one machine", "E8: first token through the connector", "E8: first token through NIXL"))
+    c.take = "Each bar is the factor between the two pairs at one operating point of a run."
+    if bw and split:
+        c.take = (f"The home pair is {plain(bw[2])} times ahead on the bandwidth of the link and "
+                  f"{plain(1 / split[2])} times behind on the first token through the connector."
+                  if bw[2] >= 1 > split[2] else
+                  f"On the bandwidth of the link the home pair is {_ahead(bw[2])}, and on the first token through the "
+                  f"connector it is {_ahead(split[2])}.")
+    tr = [S.get("E8", tb, f"E8|{dn}|nixl-ucx|4096|transfer") for tb, dn, _ in PAIRS]
+    if st == "expected" and all((bw, lat, one, two, single, split, nixl)) and all(tr) and split[2] < 1 and single[2] < 1 and nixl[2] > 1:
+        c.reading = ("\\Cref{fig:pairs} sets one operating point of every run on the lab pair beside the same point on the home "
+                  "pair, as the factor between the two. In the model the home pair is ahead wherever the network decides the value. Its link "
+                  f"carries {num(bw[1])} Gb/s against {num(bw[0])}, a factor of {num(bw[2])}. A 64-byte write through libfabric "
+                  f"has a median of {num(lat[1])}\\us{{}} against {num(lat[0])}\\us, a factor of {num(lat[2])}, and the hot tail "
+                  f"under cold writes is lower by a factor of {num(one[2])} on one endpoint and of {num(two[2])} on two. The "
+                  "home pair is behind wherever the serving path decides. The first token of a 4,096-token prompt takes "
+                  f"{num(single[1])} ms against {num(single[0])} ms on one machine and {num(split[1])} ms against "
+                  f"{num(split[0])} ms through the connector, {num(1 / single[2])} and {num(1 / split[2])} times as long, "
+                  f"although the cache crosses a link that is {num(bw[2])} times faster. Of the serving setups only NIXL "
+                  f"gains, with {num(nixl[1])} ms against {num(nixl[0])} ms: its transfer runs after the prefill pass and "
+                  f"takes {num(tr[1])} ms on the home pair against {num(tr[0])} ms.")
+    return c
+
+
+def _log_axis(values: Sequence[float]) -> Tuple[float, float, List[float]]:
+    """Limits and ticks at 1, 2 and 5 of each decade for a logarithmic axis that holds the values with some room."""
+    steps = [m * 10.0 ** e for e in range(-3, 7) for m in (1, 2, 5)]
+    lo, hi = min(values) * 0.8, max(values) * 1.25
+    low = max([s for s in steps if s <= lo] or steps[:1])
+    high = min([s for s in steps if s >= hi] or steps[-1:])
+    return low, high, [s for s in steps if low <= s <= high]
+
+
+def chart_pair_ttft(S: Source) -> Chart:
+    """The serving path on both pairs: E7 on the GPU of each server, E8 by prompt length, and the three terms of E8."""
+    recorded = [b for b in ("E7", "E8") if S.has(b)]
+    st = "measured" if recorded else ("expected" if S.show_expected and S.expected else "blank")
+    use = set(recorded) if recorded else ({"E7", "E8"} if st == "expected" else set())
+
+    def get(block: str, tb: str, key: str) -> Optional[float]:
+        return S.get(block, tb, key) if block in use else None
+
+    title = "title style={font=\\small, text height=1.7ex, text depth=0.5ex}"
+    under = "legend style={{at={{({},0)}}, anchor={}, yshift=-16.5mm, legend columns={}, font=\\scriptsize, /tikz/every even column/.append style={{column sep=6pt}}}}"
+    thousands = lambda v: f"{v:,g}".replace(",", "{,}")  # noqa: E731
+    # -- left: one GPU, every server
+    one = (("single", "Single instance", "draw=dGray, fill=dGray!30"),
+           ("raw", "Split, connector", "draw=dBlue, fill=dBlue!55"),
+           ("nixl", "Split, NIXL", "draw=dGreen, fill=dGreen!25, postaction={pattern=horizontal lines, pattern color=dGreen}"))
+    pair_of = {s: tb for tb, _, _ in PAIRS for s in hardware()["pairs"][tb]["servers"]}
+    gpu = {k: [(s, get("E7", pair_of[s], f"E7|server{s}|{k}|{E7_LEN}")) for s in sorted(pair_of)] for k, _, _ in one}
+    # -- middle: across machines, by prompt length
+    setups = (("single", "One machine", "e"), ("verbs", "Connector on verbs", "a"), ("nixl-ucx", "NIXL, UCX", "c"))
+    lines = {(tb, k): [(L, get("E8", tb, f"E8|{dn}|{k}|{L}")) for L in LENS] for tb, dn, _ in PAIRS for k, _, _ in setups}
+    # -- right: the three terms of the connector at the longest prompt
+    terms = (("prefill", "Prefill", "dBlue", "north east lines"), ("transfer", "Cache transfer", "dOrange", "crosshatch dots"),
+             ("first_decode", "First decode step", "dGreen", "horizontal lines"))
+    stack = {k: [(x, get("E8", tb, f"E8|{dn}|verbs|4096|{k}")) for x, (tb, dn, _) in enumerate(PAIRS, 1)] for k, _, _, _ in terms}
+    cache = 4096 * 80 * KB                                   # bytes of the cache of a 4,096-token prompt of Granite 3.3 2B
+    have = [x for x, _ in next(iter(stack.values())) if all(dict(stack[k]).get(x) is not None for k, _, _, _ in terms)]
+    wire = [(x, wire_ms(tb, cache)) for x, (tb, _, _) in enumerate(PAIRS, 1) if x in have]
+
+    def panel_gpu(at: str) -> str:
+        plots = [f"\\addplot[area legend, {sty}] coordinates {{{coords(gpu[k])}}};\n    \\addlegendentry{{{name}}}" for k, name, sty in one
+                 if any(v is not None for _, v in gpu[k])]
+        ticks = ",".join("{" + f"{s}\\\\{pair_of[s]}" + "}" for s in sorted(pair_of))
+        return f"""  \\begin{{axis}}[thesis chart, {at}, width=0.325\\linewidth, height=5.6cm, ybar=0.6pt, bar width=4.4pt,
+      xmin=0.4, xmax=4.6, xtick={{1,2,3,4}}, xticklabels={{{ticks}}}, xticklabel style={{font=\\scriptsize, align=center}},
+      xlabel={{Server and pair}}, ymin=0, enlarge y limits={{upper, value=0.06}}, ylabel={{Time to first token (ms)}},
+      title={{E7: one GPU, {thousands(E7_LEN)} tokens}}, {title}, {under.format("0.5", "north", 1)}]
+    {chr(10).join("    " + p for p in plots).strip()}
+  \\end{{axis}}"""
+
+    def panel_lines(at: str) -> str:
+        shown = [tb for tb, _, _ in PAIRS if any(v is not None for k, _, _ in setups for _, v in lines[(tb, k)])]
+        first = shown[0]                                      # the pair whose lines carry the legend entries of the setups
+        dashes = {"lab": "", "home": ", densely dashed"}
+        names = {tb: n.lower() for tb, _, n in PAIRS}
+        key = [f"\\draw[draw=dInk, line width=0.9pt{dashes[tb]}] (rel axis cs:0.05,{0.93 - 0.085 * i:.3f}) -- (rel axis cs:0.19,{0.93 - 0.085 * i:.3f}) "
+               f"node[right, font=\\scriptsize, text=dInk, inner sep=2.5pt] {{{names[tb]}}};" for i, tb in enumerate(shown)] if len(shown) > 1 else []
+        plots = []
+        for k, name, sty in setups:
+            for tb in shown:
+                pts = lines[(tb, k)]
+                if not any(v is not None for _, v in pts):
+                    continue
+                dash = "" if tb == "lab" else "densely dashed, mark options={solid, fill=white}"
+                if tb == first:
+                    plots.append(line(sty, coords(pts), dash) + f"\n    \\addlegendentry{{{name}}}")
+                else:
+                    plots.append(line(sty, coords(pts), (dash + ", " if dash else "") + "forget plot"))
+        plots += key
+        low, high, yt = _log_axis([v for pts in lines.values() for _, v in pts if v is not None])
+        return f"""  \\begin{{loglogaxis}}[thesis chart, {at}, width=0.355\\linewidth, height=5.6cm,
+      xlabel={{Prompt length (tokens)}}, xtick={{{",".join(str(L) for L in LENS)}}}, xticklabels={{{",".join("{" + ("" if L == 2048 else thousands(L)) + "}" for L in LENS)}}},
+      xticklabel style={{font=\\scriptsize}}, xminorticks=false, yminorticks=false, ymin={low:g}, ymax={high:g},
+      ytick={{{",".join(f"{t:g}" for t in yt)}}}, yticklabels={{{",".join("{" + thousands(t) + "}" for t in yt)}}},
+      yticklabel style={{font=\\scriptsize}}, ylabel={{Time to first token (ms)}}, title={{E8: across machines}}, {title},
+      {under.format("0.5", "north", 1)}]
+    {chr(10).join("    " + p for p in plots).strip()}
+  \\end{{loglogaxis}}"""
+
+    def panel_terms(at: str) -> str:
+        bars = [f"\\addplot[area legend, draw={col}, fill={col}!30, postaction={{pattern={pat}, pattern color={col}}}] coordinates "
+                f"{{{coords((x, v) for x, v in stack[k] if x in have)}}};\n    \\addlegendentry{{{name}}}" for k, name, col, pat in terms]
+        names = ",".join(PAIRS[x - 1][2].split()[0] for x in have)
+        return f"""  \\begin{{axis}}[thesis chart, {at}, width=0.285\\linewidth, height=5.6cm, ybar stacked, bar width=15pt,
+      xmin=0.3, xmax=2.7, xtick={{{",".join(str(x) for x in have)}}}, xticklabels={{{names}}}, xticklabel style={{font=\\scriptsize}},
+      xlabel={{Pair, 4{{,}}096 tokens}}, ymin=0, enlarge y limits={{upper, value=0.06}}, ylabel={{Time (ms)}}, title={{E8: three terms}}, {title},
+      {under.format("1", "north east", 1)}]
+    {chr(10).join("    " + p for p in bars).strip()}
+    \\addplot[only marks, mark=-, mark size=10pt, line width=1.4pt, draw=dInk, stack plots=false,
+        legend image code/.code={{\\draw[draw=dInk, line width=1.4pt] (0cm,0cm) -- (0.6cm,0cm);}}] coordinates {{{coords(wire)}}};
+    \\addlegendentry{{Wire time of the cache}}
+  \\end{{axis}}"""
+
+    panels = []
+    if any(v is not None for pts in gpu.values() for _, v in pts):
+        panels.append(("gpu", panel_gpu, 0))
+    if any(v is not None for pts in lines.values() for _, v in pts):
+        panels.append(("len", panel_lines, 16))
+    if have:
+        panels.append(("terms", panel_terms, 14))
+    if not panels and st == "measured":
+        st = "blank"                                         # the records hold none of the values of this figure
+    parts, prev = [], ""
+    for name, f, gap in panels:
+        parts.append(f(f"name={name}" + (f", at={{({prev}.south east)}}, anchor=south west, xshift={gap}mm" if prev else "")))
+        prev = name
+    w_gpu = "; ".join(f"server {s}: " + ", ".join(f"{_low(name)} {plain(dict(gpu[k])[s])}" for k, name, _ in one if dict(gpu[k])[s] is not None)
+                      for s in sorted(pair_of) if any(dict(gpu[k])[s] is not None for k, _, _ in one))
+    w_len = ". ".join(f"{pn}, {_low(name)}: " + ", ".join(plain(v) for _, v in lines[(tb, k)] if v is not None)
+                      for tb, _, pn in PAIRS for k, name, _ in setups if any(v is not None for _, v in lines[(tb, k)]))
+    w_terms = "; ".join(f"{PAIRS[x - 1][2].lower()}: " + ", ".join(f"{_low(name)} {plain(dict(stack[k])[x])}" for k, name, _, _ in terms)
+                        + f", wire time of the cache {plain(dict(wire)[x])}" for x in have)
+    said = []
+    if w_gpu:
+        said.append(f"A bar chart for one GPU of each of the four servers at {E7_LEN:,} tokens, where servers 1 and 2 are the lab "
+                    "pair and servers 3 and 4 the home pair: " + w_gpu + ".")
+    if w_len:
+        said.append("A line chart with both axes logarithmic against prompt length, for 128, 512, 1,024, 2,048 and 4,096 "
+                    "tokens, with solid lines for the lab pair and dashed lines for the home pair. " + w_len + ".")
+    if w_terms:
+        said.append("A stacked bar chart of the three terms for the connector on verbs at 4,096 tokens, with a black bar "
+                    "for the wire time of the cache: " + w_terms + ".")
+    order = ("Left", "Middle", "Right") if len(said) == 3 else ("Left", "Right")
+    alt = (f"{ {3: 'Three charts', 2: 'Two charts', 1: 'A chart'}.get(len(said), 'Charts') } of the time to first token in "
+           "milliseconds on both pairs. "
+           + " ".join((f"{order[i]}: " + s[0].lower() + s[1:]) if len(said) > 1 else s for i, s in enumerate(said)))
+    cap_of = {"gpu": "E7: time to first token on one GPU of each server",
+              "len": "E8: time to first token against prompt length, with prefill on servers 1 and 3 and decode on servers 2 and 4",
+              "terms": "the three terms of \\cref{eq:ttft} for the connector at 4{,}096 tokens, with the wire time of the cache "
+                       "at the payload rate of each link (\\cref{tab:bounds})"}
+    where = ("Left", "Middle", "Right") if len(panels) == 3 else ("Left", "Right")
+    cap = ("The serving path on both pairs. "
+           + " ".join(f"{where[i]}, {cap_of[name]}." if len(panels) > 1 else cap_of[name][0].upper() + cap_of[name][1:] + "."
+                      for i, (name, _, _) in enumerate(panels))
+           + (" The protocol specifies E8 on the lab pair, and the values of the home pair come from the testbed model alone."
+              if st == "expected" else ""))
+    c = Chart("pairttft", "fig:pairttft", "Time to first token on both pairs", cap, alt, "\n".join(parts), st, "SERVE")
+    t = {(x, k): dict(stack[k]).get(x) for x in (1, 2) for k, _, _, _ in terms}
+    first = [dict(lines[(tb, "verbs")]).get(4096) for tb, _, _ in PAIRS]
+    c.take = "The time to first token on one GPU and across machines, as far as it is recorded."
+    if first[0] and not first[1]:
+        c.take = f"A 4,096-token prompt reaches its first token through the connector in {plain(first[0])} ms on the lab pair."
+    if all(first):
+        c.take = (f"A 4,096-token prompt reaches its first token through the connector in {plain(first[0])} ms on the lab pair "
+                  f"and in {plain(first[1])} ms on the home pair" + (", whose link is faster and whose GPUs are slower."
+                                                                      if first[1] > first[0] else "."))
+    g = {s: dict(gpu["single"]).get(s) for s in (1, 2, 3, 4)}
+    if st == "expected" and len(have) == 2 and all(first) and all(g.values()) and first[1] > first[0]:
+        c.reading = ("\\Cref{fig:pairttft} gives the serving path on both pairs as the testbed model computes it. On one GPU the order of the servers is that of "
+                  f"their cards: at {E7_LEN:,} tokens a single instance reaches its first token after {num(g[1])} ms on server 1, "
+                  f"{num(g[3])} ms on server 3, {num(g[2])} ms on server 2 and {num(g[4])} ms on server 4. Across machines the "
+                  "three terms of the connector show where the time of the home pair goes. At 4,096 tokens its prefill pass "
+                  f"takes {num(t[(2, 'prefill')])} ms on server 3 against {num(t[(1, 'prefill')])} ms on server 1, and its "
+                  f"transfer term, the loading of the cache on the decode side, {num(t[(2, 'transfer')])} ms against "
+                  f"{num(t[(1, 'transfer')])} ms, while the wire time of the cache falls from {num(dict(wire)[1])} to "
+                  f"{num(dict(wire)[2])} ms. On both pairs the connector sends each layer while the next is computed, so the "
+                  "faster link shortens a time that was already hidden behind the prefill pass."
+                  ).replace(f"{E7_LEN:,}", f"{E7_LEN:,}".replace(",", "{,}")).replace("4,096", "4{,}096")
+    return c
+
+
+# How close each pair comes to its own reference. Each row: the label, the blocks it reads, and two functions of
+# (get, pair, direction, hardware of the pair) whose quotient is the share: the reference over the value for a time,
+# the value over the reference for a rate.
+PAIR_EFF = (
+    ("Rate of the link, against the rate of its cable", ("R1",),
+     lambda g, tb, dn, hw: g("R1", _stock(tb, dn, "bw")), lambda g, tb, dn, hw: hw["nominal_Gbps"]),
+    ("Small write on libfabric, against perftest", ("R1", "E1"),
+     lambda g, tb, dn, hw: g("R1", _stock(tb, dn, "lat50")), lambda g, tb, dn, hw: g("E1", f"E1|{dn}|fi-msg|64|p50")),
+    ("Bulk writes, against the payload ceiling of the link", ("E2",),
+     lambda g, tb, dn, hw: g("E2", f"E2|{dn}|fi-msg|poll|1048576|MBps"), lambda g, tb, dn, hw: hw["payload_MBps"]),
+    ("Hot tail beside cold writes, against the unloaded tail", ("E3",),
+     lambda g, tb, dn, hw: g("E3", f"E3|{dn}|fi-msg|2ep|64|off|p99"), lambda g, tb, dn, hw: g("E3", f"E3|{dn}|fi-msg|2ep|64|1048576|p99")),
+    ("32 MiB blob, against its wire time", ("E6",),
+     lambda g, tb, dn, hw: wire_ms(tb, 32 * MB), lambda g, tb, dn, hw: g("E6", _blob(tb, dn, "verbs"))),
+    ("First token of the split, against one machine", ("E8",),
+     lambda g, tb, dn, hw: g("E8", f"E8|{dn}|single|4096"), lambda g, tb, dn, hw: g("E8", f"E8|{dn}|verbs|4096")),
+)
+
+
+def pair_eff(S: Source) -> Tuple[str, List[tuple]]:
+    """The state of the efficiency chart and its rows, each as (label, share on the lab pair, share on the home pair) in
+    percent. One kind only, by the rule of pair_rows; a row needs its value on one pair at least."""
+    hw = hardware()["pairs"]
+
+    def row(r: tuple) -> Optional[tuple]:
+        out = []
+        for tb, dn, _ in PAIRS:
+            g = lambda block, key: S.get(block, tb, key)  # noqa: E731
+            a, b = r[2](g, tb, dn, hw[tb]), r[3](g, tb, dn, hw[tb])
+            out.append(100.0 * a / b if a and b else None)
+        return (r[0], out[0], out[1]) if any(v is not None for v in out) else None
+
+    recorded = [x for x in (row(r) for r in PAIR_EFF if all(S.has(b) for b in r[1])) if x]
+    if recorded:
+        return "measured", recorded
+    if S.show_expected and S.expected:
+        rows = [x for x in (row(r) for r in PAIR_EFF if not any(S.has(b) for b in r[1])) if x]
+        if rows:
+            return "expected", rows
+    return "blank", []
+
+
+def chart_pair_eff(S: Source) -> Chart:
+    """How much of its own reference each pair reaches, in percent."""
+    st, rows = pair_eff(S)
+    n = len(rows)
+    whole = lambda v: f"{min(v, 100.0):.0f}"  # noqa: E731
+    plots = []
+    for x, (tb, _, name) in reversed(list(enumerate(PAIRS, 1))):       # drawn from the bottom of a row: the lab pair ends on top
+        pts = " ".join(f"({min(r[x], 100.0):.4g},{i}) [{whole(r[x])}]" for i, r in enumerate(rows, 1) if r[x] is not None)
+        if pts:
+            plots.append(f"\\addplot[area legend, {PAIR_FILL[tb]}] coordinates {{{pts}}};\n    \\addlegendentry{{{name}}}")
+    body = f"""  \\begin{{axis}}[thesis chart, scale only axis, width=0.42\\linewidth, height={0.4 + 0.95 * max(n, 3):.1f}cm, xbar=1.5pt, bar width=6.5pt,
+      ytick={{{",".join(str(i) for i in range(1, n + 1))}}}, yticklabels={{{",".join("{" + r[0] + "}" for r in rows)}}},
+      y dir=reverse, ymin=0.4, ymax={n + 0.6},
+      yticklabel style={{font=\\footnotesize, align=right, text width=8.2cm, execute at begin node={{\\hyphenpenalty=10000 \\exhyphenpenalty=10000 }}}},
+      xmin=0, xmax=116, xtick={{0,25,50,75,100}}, xlabel={{Share of the reference (\\%)}}, xmajorgrids, ymajorgrids=false,
+      nodes near coords, nodes near coords style={{font=\\scriptsize, text=dInk, anchor=west, inner sep=2.5pt}}, point meta=explicit symbolic,
+      reverse legend, legend style={{at={{(0.5,1.02)}}, anchor=south, legend columns=2, /tikz/every even column/.append style={{column sep=10pt}}}}]
+    {chr(10).join("    " + p for p in plots).strip()}
+  \\end{{axis}}"""
+    capped = any(v is not None and v > 100.5 for r in rows for v in r[1:])
+    words = "; ".join(f"{r[0]}: " + " and ".join(f"{whole(v)} percent on the {name.lower()}" for v, (_, _, name) in zip(r[1:], PAIRS) if v is not None)
+                      for r in rows)
+    alt = ("Horizontal bar chart that shows, for each quantity, how much of its reference each pair reaches, in percent, where "
+           "100 is the reference itself. " + words + ".")
+    cap = ("How much of its own reference each pair reaches. A time divides its reference and a rate is divided by its "
+           "reference, so 100 percent is the reference itself and a longer bar is closer to what the hardware allows. The last "
+           "row is the speed-up of the split against one machine for a single request."
+           + (" A value above 100 is drawn as 100." if capped else ""))
+    c = Chart("paireff", "fig:paireff", "How much of its reference each pair reaches", cap, alt, body, st, "EFF")
+    by = {r[0].split(",")[0]: r for r in rows}
+    link, blob, small, split = (by.get(k) for k in ("Rate of the link", "32 MiB blob", "Small write on libfabric", "First token of the split"))
+    c.take = "Each bar is the share of its own reference that a pair reaches."
+    if link and blob and None not in link[1:] + blob[1:]:
+        c.take = (f"The lab pair uses {whole(link[1])} % of its cable and the home pair {whole(link[2])} %; a 32 MiB blob moves at "
+                  f"{whole(blob[1])} % of the wire rate on the lab pair and at {whole(blob[2])} % on the home pair.")
+    if st == "expected" and all((link, blob, small, split)) and None not in link[1:] + blob[1:] + small[1:] + split[1:]:
+        c.reading = ("\\Cref{fig:paireff} asks a different question of the same values: how much of its own reference each pair "
+                  f"reaches. In the model the lab pair carries {whole(link[1])} percent of the rate of its cable and the home pair "
+                  f"{whole(link[2])} percent, the share that the slot of server 4 leaves. A small write through libfabric stays at "
+                  f"{whole(small[1])} and {whole(small[2])} percent of perftest, as the same library code weighs more on a path "
+                  f"that is shorter. A 32 MiB blob moves at {whole(blob[1])} percent of the wire rate on the lab pair and at "
+                  f"{whole(blob[2])} percent on the home pair, where the copies through host memory set the pace and the link "
+                  f"does not. The last row is the speed-up of the split against one machine for a single request, "
+                  f"{num(split[1] / 100)} on the lab pair and {num(split[2] / 100)} on the home pair: on both pairs the split is "
+                  "a cost for one request at a time. The lab pair is therefore the slower pair that uses its hardware fully, "
+                  "and the home pair the faster one whose link waits on the machines at its ends.")
+    return c
+
+
 TRANSPORT_CHARTS: Tuple[Callable[[Source], Chart], ...] = (chart_baseline, chart_e1, chart_e2, chart_e3, chart_e4, chart_e5, chart_e6,
-                                                           chart_e7, chart_e8, chart_e8_terms, chart_e8_pair, chart_path, chart_summary)
+                                                           chart_e7, chart_e8, chart_e8_terms, chart_e8_pair, chart_path, chart_summary,
+                                                           chart_pairs, chart_pair_ttft, chart_pair_eff)
 
 
 # ----------------------------------------------------------------------------- tables of the transport runs
@@ -1116,6 +1659,7 @@ TABLES: Dict[str, Callable[[Source], str]] = {
     "baseline": table_baseline, "e1": table_e1, "e2": table_e2, "e3": table_e3, "e4": table_e4, "e5": table_e5, "e6": table_e6,
     "e7": table_e7, "e8": table_e8, "e8split": table_e8split}
 
+READINGS = ("pairs", "pairttft", "paireff")     # charts whose reading is written to read-NAME.tex
 SLIDES_ONLY = ("e8", "e8terms")      # drawn for the slides; the thesis shows the two as one figure (e8pair)
 # which placeholder boxes a chart replaces while its run has no file and expected values are hidden
 PENDING_OF = {"baseline": ("fig:pending-10g-baseline", "fig:pending-100g-baseline"), "e1": ("fig:pending-e1",), "e2": ("fig:pending-e2",),
@@ -1168,6 +1712,12 @@ def values(S: Source, charts: Sequence["Chart"] = ()) -> str:
     put("e8-share", over("e8-transfer", "e8-verbs", 100.0), "E8")       # share of the transfer term at 4,096 tokens, percent
     put("e8m-share", over("e8m-transfer", "e8m-verbs", 100.0), "E8")    # and at 2,048 tokens
     put("e8-over-single", over("e8-verbs", "e8-single"), "E8")          # the split against one machine
+    # the two pairs side by side: the home pair over the lab pair on the rate of the link and on the first token
+    put("pairs-bw-lab", S.get("R1", "lab", _stock("lab", "1to2", "bw")), "R1")
+    put("pairs-bw-home", S.get("R1", "home", _stock("home", HOME, "bw")), "R1")
+    put("pairs-bw", over("pairs-bw-home", "pairs-bw-lab"), "R1")
+    put("pairs-ttft-home", S.get("E8", "home", f"E8|{HOME}|verbs|4096"), "E8")
+    put("pairs-ttft", over("pairs-ttft-home", "e8-verbs"), "E8")
     for b in RUN_OF:
         out.append(f"\\expandafter\\def\\csname rs@{b}\\endcsname{{{S.state(b)}}}")
         out.append(f"\\expandafter\\let\\csname rvif@{b}\\endcsname\\rvpick{'first' if S.state(b) == 'expected' else 'second'}")
@@ -1290,10 +1840,15 @@ def render(S: Source, charts: Sequence[Chart]) -> Dict[str, str]:
     out = {"expected-note.tex": HEAD + expected_note(S)}
     for name, f in TABLES.items():
         out[f"tab-{name}.tex"] = HEAD + f(S)
+    out["tab-pairhw.tex"] = HEAD + table_pair_hw()
+    out["tab-pairs.tex"] = HEAD + table_pairs(S)
     for c in charts:
         body = "\n".join(pending[k] for k in PENDING_OF.get(c.name, ())) + "\n" if c.state == "blank" else c.figure()
         out[f"fig-{c.name}.tex"] = HEAD + body
     out["impact-reading.tex"] = HEAD + impact_reading(S)
+    for c in charts:                     # the readings of the comparison of the two pairs; empty unless the values are model-based
+        if c.name in READINGS:
+            out[f"read-{c.name}.tex"] = HEAD + (c.reading + "\n" if c.reading and c.state != "blank" else "")
     out["values.tex"] = values(S, charts)
     return out
 
@@ -1345,6 +1900,7 @@ def preview(charts: Sequence[Chart], out: Path) -> Path:
            "\\expandafter\\def\\csname pv@tab:bounds\\endcsname{the table of bounds}",
            "\\expandafter\\def\\csname pv@eq:ttft\\endcsname{the equation of the time to first token}",
            "\\expandafter\\def\\csname pv@tab:loopback\\endcsname{the table of the loopback run}",
+           "\\expandafter\\def\\csname pv@tab:pairs\\endcsname{the table of the two pairs}",
            "\\pagestyle{empty}", "\\begin{document}"]
     n_exp = sum(c.state == "expected" for c in charts)
     doc += [f"\\noindent\\textbf{{Charts of the results chapter.}} {len(charts)} charts, one to a page. {len(charts) - n_exp} are drawn "
@@ -1409,6 +1965,9 @@ def report(S: Source, charts: Sequence[Chart], gen: Optional[Path] = None) -> Tu
             look.append(f"table {name}: {empty} of {len(c)} cells have no value although its run is recorded")
         elif st == "expected" and empty:
             look.append(f"table {name}: {empty} of {len(c)} cells say \"{NO_ESTIMATE}\": the model gives no value there, only the run does")
+    pst, prows = pair_rows(S)
+    lines.append(f"  tab-{'pairs':9s} {pst:9s} {len(prows)} of {len(PAIR_ROWS)} comparisons hold a value on both pairs")
+    lines.append(f"  tab-{'pairhw':9s} {'fixed':9s} the hardware as installed (data/hardware.json), no run")
     lines.append("Figures")
     for c in charts:
         if c.block and c.name not in SLIDES_ONLY:

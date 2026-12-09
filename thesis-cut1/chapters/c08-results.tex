@@ -600,6 +600,22 @@ shorten the first token of a single request, whereas fewer bytes and fewer
 copies can.}{}
 
 
+\section{The Two Pairs Side by Side}
+\label{sec:res-pairs}
+
+The two pairs differ in opposite directions (\cref{tab:servers}). The home
+pair has RDMA in its cards and about six times the payload rate of the lab
+pair, and the lab pair has the faster GPUs. \Rf{pairs} sets one operating
+point of every run on both pairs.
+\ifexpected{R1}{\ifexpected{E8}{In the model the home pair is \rv{pairs-bw} times ahead on
+the bandwidth of the link and \rv{pairs-ttft} times behind on the first
+token through the connector: its link is faster and its GPUs are slower.
+The protocol specifies E6 and E8 on the lab pair, and their values for the
+home pair come from the testbed model alone.}{}}{}
+
+\input{figures/gen/fig-pairs}
+
+
 \section{Discussion}
 \label{ch:discussion}
 

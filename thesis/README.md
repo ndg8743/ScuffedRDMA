@@ -3,7 +3,7 @@
 Adaptive RDMA Middleware for Disaggregated LLM Inference over Commodity Ethernet.
 Nathan Gopee, M.S. Computer Science, SUNY New Paltz.
 
-The built PDF is `thesis.pdf` in this folder (about 173 pages). The main file is `thesis.tex`, and it
+The built PDF is `thesis.pdf` in this folder (about 178 pages). The main file is `thesis.tex`, and it
 must be compiled with LuaLaTeX from TeX Live 2025 or later.
 
 ## Install LaTeX
@@ -109,6 +109,11 @@ the results files of the repository and leaves a file that was edited by hand as
 with `--overwrite`.
 
     python3 tools/results.py --status     # which run has a results file, and what is still open
+
+Section 8.15 sets the two pairs of servers side by side. Its hardware table and chart read
+`data/hardware.json`, the hardware as installed, and hold no result. Its other table and its three charts are
+drawn from the same values as the tables of the runs, with the same rule: one kind of value only, and the
+words "model-based benchmark results" in the caption while the values are those of the testbed model.
 
 `RESULTS-PROVENANCE.md` says where each number comes from, and `OPEN.md` holds the open tasks.
 

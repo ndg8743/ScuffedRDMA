@@ -190,12 +190,15 @@ Nothing in this part needs the program.
 | Tables 8.6 to 8.10 (E1 to E5) | `tab-e1.tex` to `tab-e5.tex` |
 | Table 8.11 (E6) and Table 8.12 (E7) | `tab-e6.tex`, `tab-e7.tex` |
 | Tables 8.13 and 8.14 (E8) | `tab-e8.tex`, `tab-e8split.tex` |
-| Figure 8.10 (link baselines) | `fig-baseline.tex` |
-| Figures 8.11 to 8.17 (E1 to E7) | `fig-e1.tex` to `fig-e7.tex` |
-| Figure 8.18 (E8) | `fig-e8pair.tex` |
-| Figure 8.19 (summary) and Figure 8.20 (connector path) | `fig-summary.tex`, `fig-path.tex` |
-| Numbers in sentences (abstract, sections 8.15, 10.1 and 10.3) | `values.tex`, one line for each number |
-| The paragraph after Figure 8.20 | `impact-reading.tex` |
+| Figure 8.9 (link baselines) | `fig-baseline.tex` |
+| Figures 8.10 to 8.16 (E1 to E7) | `fig-e1.tex` to `fig-e7.tex` |
+| Figure 8.17 (E8) | `fig-e8pair.tex` |
+| Table 8.15 and Figure 8.18 (the hardware of the two pairs; no run fills them) | `tab-pairhw.tex`, `fig-pairhw.tex` |
+| Table 8.16 and Figures 8.19 to 8.21 (the two pairs side by side) | `tab-pairs.tex`, `fig-pairs.tex`, `fig-pairttft.tex`, `fig-paireff.tex` |
+| The paragraph before each of Figures 8.19 to 8.21 | `read-pairs.tex`, `read-pairttft.tex`, `read-paireff.tex` |
+| Figure 8.22 (summary) and Figure 8.23 (connector path) | `fig-summary.tex`, `fig-path.tex` |
+| Numbers in sentences (abstract, sections 8.16, 10.1 and 10.3) | `values.tex`, one line for each number |
+| The paragraph after Figure 8.23 | `impact-reading.tex` |
 
 `fig-e8.tex` and `fig-e8terms.tex` are drawn for the slides and are not part of the thesis.
 
@@ -252,13 +255,14 @@ and the expected values, and what you typed is gone, so commit before you use it
 | Tables 8.4 and 8.6 to 8.14 | `figures/gen/tab-*.tex` | the run of each table |
 | Figures of sections 8.6 to 8.15 | `figures/gen/fig-*.tex` | the run of each figure |
 | Abstract, three numbers (`chapters/00-abstract.tex`, lines 25 to 27) | `\rv{e3-two}`, `\rv{e3-one}`, `\rv{e8m-share}` | E3, E8 |
-| Section 8.15.1, finding on order (`c08-results.tex`, lines 480 and 481) | `\rv{e3-one}`, `\rv{e3-two}`, `\rv{e3-none}` | E3 |
-| Section 8.15.2 (`c08-results.tex`, lines 507 to 542) | `\rv{...}` for E1, E3, E6, E8 | those runs |
+| Section 8.16.1, finding on order (`c08-results.tex`, lines 680 and 681) | `\rv{e3-one}`, `\rv{e3-two}`, `\rv{e3-none}` | E3 |
+| Section 8.16.2 (`c08-results.tex`, lines 701 to 747) | `\rv{...}` for E1, E3, E6, E8 | those runs |
 | Section 10.1 (`c10-conclusion.tex`, lines 24 to 26, 38, 39, 49) | `\rv{...}` | E3; E1 and E2; E8 |
 | Section 10.3 (`c10-conclusion.tex`, lines 126 to 129) | `\rv{e3-two}`, `\rv{e3-one}`, `\rv{e8m-verbs}` | E3, E8 |
-| The words "In the model" and the sentences that say no run is recorded (abstract, sections 1.2, 7.4.5, 8, 8.15, 10.1, 10.3, A.2) | `\ifexpected{block}{...}{...}` | gone when the block is measured |
+| The words "In the model" and the sentences that say no run is recorded (abstract, sections 1.2, 7.4.5, 8, 8.16, 10.1, 10.3, A.2) | `\ifexpected{block}{...}{...}` | gone when the block is measured |
 | The paragraph on expected values at the end of section 7.4.1 | `figures/gen/expected-note.tex` | gone when every run is recorded |
-| The last paragraph of section 8.15.2 ("Read together, the model-based results ...") | `figures/gen/impact-reading.tex` | gone with the first measured row of the summary figure |
+| The last paragraph of section 8.16.2 ("Read together, the model-based results ...") | `figures/gen/impact-reading.tex` | gone with the first measured row of the summary figure |
+| The paragraph before each of Figures 8.19 to 8.21 in section 8.15 | `figures/gen/read-pairs.tex`, `read-pairttft.tex`, `read-paireff.tex` | gone with the first measured value of its figure |
 
 The numbers behind `\rv{name}` are listed in `figures/gen/values.tex`. To quote another number in a
 sentence, add a line to the list `want` in the function `values` of `tools/results.py`.
@@ -272,7 +276,7 @@ each. `NOTES.md` lists what is still printed with a star: the four placeholders 
 
 ## 6. What no run fills yet
 
-- **The figure of the connector path** (nine steps, section 8.15.2). No benchmark records the steps, so it has
+- **The figure of the connector path** (nine steps, section 8.16.2). No benchmark records the steps, so it has
   no measured form. It leaves with the expected values in section 7, together with its paragraph. To keep it,
   the connector has to record the time of each step, and a reader for that record has to be added.
 - **Table 8.7, column "Processor load"** (E2). The benchmark does not record it in its bandwidth mode. Add it

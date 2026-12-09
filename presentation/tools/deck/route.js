@@ -32,8 +32,10 @@ const SKIP = DETAILS.concat([
   "c22", "c23", "c03", "c21", "c05", "c10",
   // VIII. the firmware work on server 4, except its summary (e20). The cost of the home pair (e40) and of similar systems (e44) stays on the route.
   "e21", "e22", "e23", "e24", "e25", "e26", "e27",
-  // IX. the model-based results that the main line does not need: the links alone, E2, E4 to E7, and two views of E8
-  "r20", "r24", "r22", "r25", "r26", "r27", "r28", "r31",
+  // IX. the model-based results that the main line does not need: the links alone, E2, E4 to E7, and two views of E8.
+  // Of the two pairs side by side, the factor chart (r35) is on the route; the hardware as a table and as a picture
+  // (r33, r34), the first token on both pairs (r36) and the share of its reference (r37) stay for questions.
+  "r20", "r24", "r22", "r25", "r26", "r27", "r28", "r31", "r33", "r34", "r36", "r37",
   // X. related work and the further future work
   "z01", "z02", "z09",
 ]);

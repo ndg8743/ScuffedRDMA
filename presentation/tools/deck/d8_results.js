@@ -26,7 +26,7 @@ function chartSlide(id, key, title, takeText, notes, o = {}) {
     const s = newSlide(id, "Title only", title, (expected(key) ? PRED + "\n\n" : "") + notes + "\n\n" + sourceNote(key));
     chart(s, key, { y: 1.42, h: o.h || 4.3 });
     take(s, takeText, { y: 5.8 });
-    src(s, sourceOf(key));
+    src(s, o.source || sourceOf(key));
   });
 }
 
@@ -209,6 +209,34 @@ chartSlide("r30", "summary", "What each part changes",
 chartSlide("r31", "path", "Steps of one transfer",
   said("path", "the wire is the longest of the nine steps on the lab pair, and it runs beside the forward pass."),
   "This follows the cache of one 4,096-token prompt through the nine steps of the connector. The first three steps run inside the forward pass of the prefill server, the next four beside it, and the last two when the request reaches the decode server.\n\nThe nine step timings are model-based results, not recorded component timings.");
+
+// The two pairs side by side: the hardware, one operating point of every run, the serving path, and the share of its
+// own reference that each pair reaches. The line under each chart is written by the program that draws the chart
+// (thesis/tools/results.py), so it holds the numbers of the chart.
+const takeOf = (key) => (CHARTS.charts[key] || {}).take || "";
+const PAIRS = rowsOf("pairs");                    // quantity, unit, lab pair, home pair, "6.12 times ahead"
+const homeIs = (start) => { const r = PAIRS.find((x) => x[0].startsWith(start)); if (!r) throw new Error("no comparison " + start); return r[4]; };
+const HW_SRC = "hardware as installed (thesis, Chapter 7); the usable rate of each link is arithmetic";
+
+def("r33", () => {
+  const s = newSlide("r33", "Title only", "The two pairs side by side",
+    "Before the results of the two pairs are compared, this is what each pair is. In each cell the first entry is the client and prefill side, servers 1 and 3, and the second the target and decode side, servers 2 and 4.\n\nThe home pair has the network: RDMA in the card where the lab pair runs it in software, and a cable of 100 gigabits per second, of which the eight-lane slot of server 4 leaves about 60. The lab pair has the GPUs: two RTX 5090 cards against one RTX 5070 Ti on the prefill side, and RTX 3090 cards against Tesla V100 cards on the decode side.\n\nSo a run that the link limits should favor the home pair, and a run that the forward pass limits should favor the lab pair.\n\n" + sourceNote("pairhw"));
+  thesisTable(s, "pairhw", [2.6, 4.6665, 4.6665], { y: 1.42, size: 14, rowH: 0.36, headH: 0.36 });
+  src(s, HW_SRC);
+});
+
+chartSlide("r34", "pairhw", "The two pairs as capacities", takeOf("pairhw"),
+  "The same hardware as a picture. On the left is the rate of each link: the cable, and beside it the payload rate that the pair can use. The lab pair uses its cable almost fully. The home pair has a cable of 100 gigabits per second and can use 60, the limit of the eight-lane slot of server 4.\n\nIn the middle is the memory of the four servers and on the right their GPU memory, with one segment for each card. Server 3, the prefill side of the home pair, has one card of 16 gigabytes, and that card decides the serving results of the home pair.",
+  { source: HW_SRC });
+
+chartSlide("r35", "pairs", "Home pair against lab pair", takeOf("pairs"),
+  "This slide sets one operating point of every run on the lab pair beside the same point on the home pair. Each bar is the factor between the two pairs, in the direction that is better for the quantity. Right of the line the home pair is ahead, and left of it the home pair is behind.\n\nThe upper rows are the runs that the network decides: on the bandwidth of the link the home pair is " + homeIs("R1: bandwidth") + ". The lower rows are the serving path: on the first token through our connector the home pair is " + homeIs("E8: first token through the connector") + ", because its GPUs are slower, although its link is faster.\n\nThe protocol specifies E6 and E8 on the lab pair. Their values for the home pair come from the testbed model alone.");
+
+chartSlide("r36", "pairttft", "First token on both pairs", takeOf("pairttft"),
+  "This is the serving path on both pairs. On the left is E7, the time to first token on one GPU of each of the four servers at 2,048 tokens: a single instance, the split through our connector, and the split through NIXL. The order of the servers is the order of their cards.\n\nIn the middle is E8, the time to first token across machines against the length of the prompt. Solid lines are the lab pair and dashed lines the home pair.\n\nOn the right are the three terms of our connector at 4,096 tokens. The black bar is the wire time of the cache, which is shorter on the home pair. The column of the home pair is still higher, because its prefill pass and the loading of the cache on its decode side take longer. The connector sends each layer while the next is computed, so the faster link shortens a time that was already hidden behind the prefill pass.\n\nThe protocol specifies E8 on the lab pair. The values of the home pair come from the testbed model alone.");
+
+chartSlide("r37", "paireff", "How much of its hardware each pair uses", takeOf("paireff"),
+  "This slide asks how much of its own reference each pair reaches. A time divides its reference and a rate is divided by its reference, so 100 percent is the reference itself, and a longer bar is closer to what the hardware allows.\n\nThe lab pair carries almost the full rate of its cable, and the home pair the share that the slot of server 4 leaves. A 32 MiB blob moves near the wire rate on the lab pair and far below it on the home pair, where the copies through host memory set the pace and the link does not.\n\nThe last row is the speed-up of the split against one machine for a single request. It is below one on both pairs: for one request at a time the split is a cost.\n\nSo the lab pair is the slower pair that uses its hardware fully, and the home pair is the faster pair whose link waits on the machines at its ends.");
 
 // These observations come directly from the archived remote benchmark, not E3.
 // The one recorded run of the Python pool between two machines. A negative finding, traced in the code:

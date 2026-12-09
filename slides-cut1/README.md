@@ -1,12 +1,12 @@
 # Thesis defense presentation, cut 1
 
-The cut version of the defense deck: 119 slides in place of 199. The deck it was cut from is in
-`../presentation` and stays there as it was. Both are for the M.S. thesis "Adaptive RDMA Middleware for
+The cut version of the defense deck: 120 slides. The deck it was cut from is in `../presentation`; it had 199
+slides at the time of the cut and has 204 since the comparison of the two pairs was added on December 9, 2026. Both are for the M.S. thesis "Adaptive RDMA Middleware for
 Disaggregated LLM Inference over Commodity Ethernet" (Nathan Gopee, SUNY New Paltz, December 2026).
 
 | File | What it is |
 |---|---|
-| `slides-cut1.pptx` | The deck: 119 slides (102 of the talk, 12 of backup, 5 of references), 16:9, speaker notes on every slide, 8 looping animations and the title strip |
+| `slides-cut1.pptx` | The deck: 120 slides (103 of the talk, 12 of backup, 5 of references), 16:9, speaker notes on every slide, 8 looping animations and the title strip |
 | `slides-cut1-handout.pdf` | The same slides as a tagged PDF, with a still frame in place of every animation |
 | `tools/deck` | The slide generator of this version |
 | `tools/post.py`, `tools/check2.py`, `tools/validate.py` | The step after the generator and the two checks |
@@ -27,6 +27,14 @@ the same when slides are added or moved. Slide numbers under "Version 16" and "T
 
 ## Changes of December 9, 2026
 
+- **The two pairs side by side.** "Home pair against lab pair" (r35, slide 90) follows the summary chart. It
+  sets one operating point of every run on the lab pair beside the same point on the home pair, as the factor
+  between the two: the home pair is ahead where the network decides and behind where the serving path decides.
+  The chart is Figure 8.18 of the cut thesis, drawn by `../thesis/tools/results.py`, which also writes the line
+  under it. E6 and E8 are specified on the lab pair, so their values for the home pair come from the testbed
+  model alone, and the notes say so. This is the 120th slide: the deck is at its limit. The deck in
+  `../presentation` has four more slides on the comparison (r33, r34, r36, r37): the hardware as a table and as
+  a picture, the first token on both pairs, and the share of its own reference that each pair reaches.
 - **The home pair at its slot limit.** The card of server 4 sits in a slot with eight lanes of PCIe 3.0, which
   carries about 60 Gb/s of payload under the 100 Gb/s cable. The testbed model was run again with the slot fixed
   at 60 Gb/s (`../thesis/data/results.json`, key `rerun`), and `tools/charts.py` drew the charts whose values
@@ -42,15 +50,15 @@ the same when slides are added or moved. Slide numbers under "Version 16" and "T
 
 Version 16 follows the audit of December 7, 2026 and the author's answers to it: one deck of at most 120 slides,
 three pairs of slides merged, the 84 slides outside the defense route consolidated, what repeats removed, shorter
-explanations, and slides added on the model, on efficiency, on training and on security. The deck has 119
-slides: 102 of the talk, 12 of backup and 5 of references. The notes of the talk take about 55 minutes, as
-before. `build.js` prints a warning above 120 slides.
+explanations, and slides added on the model, on efficiency, on training and on security. The deck had 119
+slides: 102 of the talk, 12 of backup and 5 of references. With the slide of December 9, 2026 (r35) it has 120
+and the talk 103. The notes of the talk take about 56 minutes. `build.js` prints a warning above 120 slides.
 
 - **The talk is the deck up to "Questions".** `tools/deck/route.js` no longer lists what to leave out. The slides
   after "Questions" are a part of their own, "Backup", which the footer of every slide links: twelve slides for
   questions (x01 to x12) and the references (x91 to x95). Version 13 had removed the backup part and put each
   detail after the slide it belongs to. It returns here without Proof and Back buttons, because a consolidated
-  slide belongs to several slides of the talk, and because the talk can then be given from slide 1 to slide 102
+  slide belongs to several slides of the talk, and because the talk can then be given from slide 1 to slide 103
   without passing over a slide.
 - **Added** (`tools/deck/d11_added.js`): the ideas and the hardware they waited for (h28), how the weights are
   found (k11), how prediction sets the speed (k13, in place of the table k07), scaling laws (k12), a timeline of
@@ -132,14 +140,14 @@ Version 15 follows the author's review of version 14 on December 4, 2026.
 | VI. Decisions per transfer | 52 to 60 |
 | VII. Compression and storage | 61 to 68 |
 | VIII. Testbed and method | 69 to 78 |
-| IX. Results | 79 to 90 |
-| X. Conclusions | 91 to 102 |
-| Backup, with the references | 103 to 119 |
+| IX. Results | 79 to 91 |
+| X. Conclusions | 92 to 103 |
+| Backup, with the references | 104 to 120 |
 
 Every part is linked from the Outline (slide 6) and from the footer of each slide. The deck has no other links
 between slides.
 
-The talk is slides 1 to 102: 7,150 spoken words, about 55 minutes at 130 words a minute. The 17 slides after
+The talk is slides 1 to 103: 7,327 spoken words, about 56 minutes at 130 words a minute. The 17 slides after
 "Questions" are not part of it. Twelve of them hold, in consolidated form, what the deck of 199 slides kept
 outside its defense route, so that a proof or a detail is at hand when the committee asks for it, and five list
 the references.
@@ -150,7 +158,7 @@ slides of the talk and the slides after it. The notes of the Outline state both 
 The minutes count the notes only. A paragraph of the notes that starts with "For questions:" is kept for a
 question from the audience, one that starts with "Sources:" names the sources of the slide, and one that starts
 with "Run:" is the record of the run behind a result; none of them is counted. Animations and questions take
-time on top of the 55 minutes of notes. To shorten the talk without removing a slide, add its id to `SKIP` in
+time on top of the 56 minutes of notes. To shorten the talk without removing a slide, add its id to `SKIP` in
 `tools/deck/route.js`: the two cost slides (e40, e44) are about 1.5 minutes together.
 
 ## The cost comparison (slides e40 and e44)

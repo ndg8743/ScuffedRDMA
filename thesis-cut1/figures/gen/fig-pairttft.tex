@@ -1,0 +1,52 @@
+% Written by tools/results.py. Once this file is edited by hand, the program leaves it as it is (FINISHING.md, section 1).
+\begin{figure}[htbp]
+  \centering
+  \begin{tikzpicture}[diagram,
+    alt={Three charts of the time to first token in milliseconds on both pairs. Left: a bar chart for one GPU of each of the four servers at 2,048 tokens, where servers 1 and 2 are the lab pair and servers 3 and 4 the home pair: server 1: single instance 76.6, split, connector 240, split, NIXL 135; server 2: single instance 169, split, connector 379, split, NIXL 245; server 3: single instance 116, split, connector 279, split, NIXL 180; server 4: single instance 272, split, connector 603, split, NIXL 376. Middle: a line chart with both axes logarithmic against prompt length, for 128, 512, 1,024, 2,048 and 4,096 tokens, with solid lines for the lab pair and dashed lines for the home pair. Lab pair, one machine: 23.7, 33.2, 46.6, 76.6, 145. Lab pair, connector on verbs: 67.8, 106, 156, 259, 475. Lab pair, NIXL, UCX: 54.0, 96.0, 153, 268, 512. Home pair, one machine: 23.4, 40.8, 64.7, 116, 238. Home pair, connector on verbs: 72.5, 122, 190, 331, 630. Home pair, NIXL, UCX: 48.6, 77.3, 118, 200, 382. Right: a stacked bar chart of the three terms for the connector on verbs at 4,096 tokens, with a black bar for the wire time of the cache: lab pair: prefill 336, cache transfer 129, first decode step 7.85, wire time of the cache 274; home pair: prefill 416, cache transfer 201, first decode step 8.68, wire time of the cache 44.7. Source: testbed model; matching hardware run not recorded.}]
+  \begin{axis}[thesis chart, name=gpu, width=0.325\linewidth, height=5.6cm, ybar=0.6pt, bar width=4.4pt,
+      xmin=0.4, xmax=4.6, xtick={1,2,3,4}, xticklabels={{1\\lab},{2\\lab},{3\\home},{4\\home}}, xticklabel style={font=\scriptsize, align=center},
+      xlabel={Server and pair}, ymin=0, enlarge y limits={upper, value=0.06}, ylabel={Time to first token (ms)},
+      title={E7: one GPU, 2{,}048 tokens}, title style={font=\small, text height=1.7ex, text depth=0.5ex}, legend style={at={(0.5,0)}, anchor=north, yshift=-16.5mm, legend columns=1, font=\scriptsize, /tikz/every even column/.append style={column sep=6pt}}]
+    \addplot[area legend, draw=dGray, fill=dGray!30] coordinates {(1,76.6) (2,169) (3,116.3) (4,271.9)};
+    \addlegendentry{Single instance}
+    \addplot[area legend, draw=dBlue, fill=dBlue!55] coordinates {(1,239.6) (2,379.3) (3,278.8) (4,603.2)};
+    \addlegendentry{Split, connector}
+    \addplot[area legend, draw=dGreen, fill=dGreen!25, postaction={pattern=horizontal lines, pattern color=dGreen}] coordinates {(1,134.7) (2,244.8) (3,179.9) (4,375.5)};
+    \addlegendentry{Split, NIXL}
+  \end{axis}
+  \begin{loglogaxis}[thesis chart, name=len, at={(gpu.south east)}, anchor=south west, xshift=16mm, width=0.355\linewidth, height=5.6cm,
+      xlabel={Prompt length (tokens)}, xtick={128,512,1024,2048,4096}, xticklabels={{128},{512},{1{,}024},{},{4{,}096}},
+      xticklabel style={font=\scriptsize}, xminorticks=false, yminorticks=false, ymin=10, ymax=1000,
+      ytick={10,20,50,100,200,500,1000}, yticklabels={{10},{20},{50},{100},{200},{500},{1{,}000}},
+      yticklabel style={font=\scriptsize}, ylabel={Time to first token (ms)}, title={E8: across machines}, title style={font=\small, text height=1.7ex, text depth=0.5ex},
+      legend style={at={(0.5,0)}, anchor=north, yshift=-16.5mm, legend columns=1, font=\scriptsize, /tikz/every even column/.append style={column sep=6pt}}]
+    \addplot[draw=dGray, line width=0.9pt, mark=o, mark size=1.8pt, mark options={solid}] coordinates {(128,23.71) (512,33.21) (1024,46.6) (2048,76.6) (4096,145.1)};
+    \addlegendentry{One machine}
+    \addplot[draw=dGray, line width=0.9pt, mark=o, mark size=1.8pt, mark options={solid}, densely dashed, mark options={solid, fill=white}, forget plot] coordinates {(128,23.44) (512,40.83) (1024,64.71) (2048,116.3) (4096,238.3)};
+    \addplot[draw=dBlue, line width=0.9pt, mark=*, mark size=1.8pt, mark options={fill=dBlue, solid}] coordinates {(128,67.78) (512,106.1) (1024,155.5) (2048,258.8) (4096,474.6)};
+    \addlegendentry{Connector on verbs}
+    \addplot[draw=dBlue, line width=0.9pt, mark=*, mark size=1.8pt, mark options={fill=dBlue, solid}, densely dashed, mark options={solid, fill=white}, forget plot] coordinates {(128,72.52) (512,122.1) (1024,189.7) (2048,331.3) (4096,629.5)};
+    \addplot[draw=dGreen, line width=0.9pt, mark=triangle*, mark size=2.2pt, mark options={fill=dGreen, solid}] coordinates {(128,53.95) (512,96.02) (1024,152.7) (2048,268.3) (4096,512.2)};
+    \addlegendentry{NIXL, UCX}
+    \addplot[draw=dGreen, line width=0.9pt, mark=triangle*, mark size=2.2pt, mark options={fill=dGreen, solid}, densely dashed, mark options={solid, fill=white}, forget plot] coordinates {(128,48.65) (512,77.33) (1024,118.1) (2048,200) (4096,381.9)};
+    \draw[draw=dInk, line width=0.9pt] (rel axis cs:0.05,0.930) -- (rel axis cs:0.19,0.930) node[right, font=\scriptsize, text=dInk, inner sep=2.5pt] {lab pair};
+    \draw[draw=dInk, line width=0.9pt, densely dashed] (rel axis cs:0.05,0.845) -- (rel axis cs:0.19,0.845) node[right, font=\scriptsize, text=dInk, inner sep=2.5pt] {home pair};
+  \end{loglogaxis}
+  \begin{axis}[thesis chart, name=terms, at={(len.south east)}, anchor=south west, xshift=14mm, width=0.285\linewidth, height=5.6cm, ybar stacked, bar width=15pt,
+      xmin=0.3, xmax=2.7, xtick={1,2}, xticklabels={Lab,Home}, xticklabel style={font=\scriptsize},
+      xlabel={Pair, 4{,}096 tokens}, ymin=0, enlarge y limits={upper, value=0.06}, ylabel={Time (ms)}, title={E8: three terms}, title style={font=\small, text height=1.7ex, text depth=0.5ex},
+      legend style={at={(1,0)}, anchor=north east, yshift=-16.5mm, legend columns=1, font=\scriptsize, /tikz/every even column/.append style={column sep=6pt}}]
+    \addplot[area legend, draw=dBlue, fill=dBlue!30, postaction={pattern=north east lines, pattern color=dBlue}] coordinates {(1,336.5) (2,416.5)};
+    \addlegendentry{Prefill}
+    \addplot[area legend, draw=dOrange, fill=dOrange!30, postaction={pattern=crosshatch dots, pattern color=dOrange}] coordinates {(1,129.4) (2,200.7)};
+    \addlegendentry{Cache transfer}
+    \addplot[area legend, draw=dGreen, fill=dGreen!30, postaction={pattern=horizontal lines, pattern color=dGreen}] coordinates {(1,7.849) (2,8.678)};
+    \addlegendentry{First decode step}
+    \addplot[only marks, mark=-, mark size=10pt, line width=1.4pt, draw=dInk, stack plots=false,
+        legend image code/.code={\draw[draw=dInk, line width=1.4pt] (0cm,0cm) -- (0.6cm,0cm);}] coordinates {(1,273.809) (2,44.7392)};
+    \addlegendentry{Wire time of the cache}
+  \end{axis}
+\end{tikzpicture}
+  \caption[Time to first token on both pairs]{Model-based benchmark results: The serving path on both pairs. Left, E7: time to first token on one GPU of each server. Middle, E8: time to first token against prompt length, with prefill on servers 1 and 3 and decode on servers 2 and 4. Right, the three terms of \cref{eq:ttft} for the connector at 4{,}096 tokens, with the wire time of the cache at the payload rate of each link (\cref{tab:bounds}). The protocol specifies E8 on the lab pair, and the values of the home pair come from the testbed model alone.}
+  \label{fig:pairttft}
+\end{figure}

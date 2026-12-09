@@ -1,0 +1,30 @@
+{
+ "_about": "The hardware of the testbed as installed (thesis, Tables 7.1 and 7.2) and the two links. tools/results.py draws the comparison of the two pairs from this file. Nothing here is a measurement: the rates of the links are nominal rates and arithmetic limits.",
+ "packet_bytes": 4096,
+ "packet_overhead_bytes": 82,
+ "servers": [
+  {"id": 1, "pair": "lab", "role": "client and prefill side", "board": "ASUS Pro WS TRX50-SAGE WIFI",
+   "cpu": "Threadripper 9960X", "ram_GB": 64, "ram_type": "DDR5",
+   "gpu": "RTX 5090", "gpu_count": 2, "vram_each_GB": 32, "gpu_generation": "Blackwell",
+   "nic": "Intel X710-DA2", "nic_rate_Gbps": 10},
+  {"id": 2, "pair": "lab", "role": "target and decode side", "board": "ASRock TRX40 Creator",
+   "cpu": "Threadripper 3960X", "ram_GB": 256, "ram_type": "DDR4",
+   "gpu": "RTX 3090", "gpu_count": 3, "vram_each_GB": 24, "gpu_generation": "Ampere",
+   "nic": "Aquantia AQC107", "nic_rate_Gbps": 10},
+  {"id": 3, "pair": "home", "role": "client and prefill side", "board": "Gigabyte B850 AI TOP",
+   "cpu": "Ryzen 9 7950X", "ram_GB": 192, "ram_type": "DDR5",
+   "gpu": "RTX 5070 Ti", "gpu_count": 1, "vram_each_GB": 16, "gpu_generation": "Blackwell",
+   "nic": "Mellanox ConnectX-4", "nic_rate_Gbps": 100},
+  {"id": 4, "pair": "home", "role": "target and decode side", "board": "Gigabyte GA-X99-UD4P",
+   "cpu": "Xeon E5-2697A v4", "ram_GB": 128, "ram_type": "DDR4",
+   "gpu": "Tesla V100", "gpu_count": 2, "vram_each_GB": 32, "gpu_generation": "Volta",
+   "nic": "Mellanox ConnectX-4", "nic_rate_Gbps": 100, "nic_slot": "PCIe 3.0, eight lanes"}
+ ],
+ "pairs": {
+  "lab": {"servers": [1, 2], "site": "University laboratory", "cable": "10GbE, direct",
+          "nominal_Gbps": 10, "rdma": "in software (Soft-RoCE)", "limit": "the cable"},
+  "home": {"servers": [3, 4], "site": "Home laboratory", "cable": "100GbE, direct-attach copper",
+           "nominal_Gbps": 100, "rdma": "in the card (RoCEv2)", "slot_payload_Gbps": 60,
+           "limit": "the eight-lane PCIe 3.0 slot of server 4"}
+ }
+}

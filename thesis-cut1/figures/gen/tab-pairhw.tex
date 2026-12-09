@@ -1,0 +1,25 @@
+% Written by tools/results.py. Once this file is edited by hand, the program leaves it as it is (FINISHING.md, section 1).
+\begin{table}[htbp]
+  \centering
+  \caption[The hardware of the two pairs]{The hardware of the two pairs. In each cell the first entry is the client and prefill side (servers 1 and 3) and the second the target and decode side (servers 2 and 4). The usable payload rate is arithmetic (\cref{tab:bounds}), not a measurement.}
+  \label{tab:pairhw}
+  \small
+  \begin{tabular}{L{3.3cm}L{5.5cm}L{5.5cm}}
+    \toprule
+     & Lab pair & Home pair \\
+    \midrule
+    Servers & 1 and 2 & 3 and 4 \\
+    Site & University laboratory & Home laboratory \\
+    Processors & Threadripper 9960X and Threadripper 3960X & Ryzen 9 7950X and Xeon E5-2697A v4 \\
+    Memory & 64 GB DDR5 and 256 GB DDR4 & 192 GB DDR5 and 128 GB DDR4 \\
+    GPUs & 2 $\times$ RTX 5090 and 3 $\times$ RTX 3090 & RTX 5070 Ti and 2 $\times$ Tesla V100 \\
+    GPU memory & 64 GB and 72 GB & 16 GB and 64 GB \\
+    GPU generations & Blackwell and Ampere & Blackwell and Volta \\
+    Network cards & Intel X710-DA2 and Aquantia AQC107 & Mellanox ConnectX-4 in both servers \\
+    Cable & 10GbE, direct & 100GbE, direct-attach copper \\
+    RDMA & in software (Soft-RoCE) & in the card (RoCEv2) \\
+    Usable payload rate & 9.80 Gb/s, 1{,}225 MB/s & 60.0 Gb/s, 7{,}500 MB/s \\
+    What limits the link & the cable & the eight-lane PCIe 3.0 slot of server 4 \\
+    \bottomrule
+  \end{tabular}
+\end{table}
