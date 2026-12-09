@@ -11,7 +11,7 @@ Disaggregated LLM Inference over Commodity Ethernet" (Nathan Gopee, SUNY New Pal
 | `tools/deck` | The slide generator of this version |
 | `tools/post.py`, `tools/check2.py`, `tools/validate.py` | The step after the generator and the two checks |
 
-The two files were built by hand from the sources in this folder on December 7, 2026. The workflow
+The two files were built by hand from the sources in this folder on December 9, 2026. The workflow
 `.github/workflows/build-thesis-defense.yml` builds `../presentation` and does not build this folder. The
 pictures, formulas and animations are those of `../presentation/assets`, which this folder reads and does not
 copy. The sources named on the slides come from `../thesis/refs.bib` and `../thesis-cut1/refs-added.bib`. The
@@ -24,6 +24,19 @@ A slide is named by its id (`h26`, `p22`). The id is the first argument of `def`
 the same when slides are added or moved. Slide numbers under "Version 16" and "The talk" are those of version
 16. The sections after them describe slides as they stood in version 15 and give the numbers of that version;
 `node tools/deck/words.js --route` prints the number of every id.
+
+## Changes of December 9, 2026
+
+- **The home pair at its slot limit.** The card of server 4 sits in a slot with eight lanes of PCIe 3.0, which
+  carries about 60 Gb/s of payload under the 100 Gb/s cable. The testbed model was run again with the slot fixed
+  at 60 Gb/s (`../thesis/data/results.json`, key `rerun`), and `tools/charts.py` drew the charts whose values
+  moved: the baseline, E1, E2, E3, E5, the steps of one transfer and the summary. The home pair carries 60.0 Gb/s
+  and 7,500 MB/s where the slides said 55.3 Gb/s and 6,912 MB/s. The slides that gave arithmetic for a link of
+  100 Gb/s give it for the home pair at 60 Gb/s: the credit slide (m10, 4.5 ms), the staging slide (m14, 38 %)
+  and the table of hardware limits.
+- **No banner, and no "preview".** The line "LAYOUT PREVIEW" above every slide is gone. A result without a
+  recorded run is called a model-based result in the status table of r01, in the answers to the research
+  questions and in the notes, and its slide names the testbed model in the source line at its foot.
 
 ## Version 16
 
@@ -77,8 +90,8 @@ before. `build.js` prints a warning above 120 slides.
   with the animations that its slide modules name.
 - **Notes.** The longest notes are shorter, and the record of a run under a result ("Run: R2. ...") is not counted
   as spoken.
-- **The banner** at the top of every slide is written with a colon and at 11 points, so `tools/check2.py` reports
-  no problem.
+- **The banner** at the top of every slide was written with a colon and at 11 points. It was taken out on
+  December 9, 2026.
 - **To bring a slide back,** copy its `def` from version 15 (`../presentation/tools/deck/<file>`)
   into the module of its part, and take another slide out.
 

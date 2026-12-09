@@ -292,17 +292,17 @@ def chart_e2(S: Source) -> Chart:
             words.append(f"{name}: " + ", ".join(plain(v) for _, v in pts if v is not None))
     body = f"""  \\begin{{loglogaxis}}[thesis chart, height=5.0cm, xlabel={{Write size}}, ylabel={{Throughput (MB/s)}},
       xtick={{{",".join(str(s) for s in SIZES_E2)}}}, xticklabels={{{",".join(size_label(s) for s in SIZES_E2)}}},
-      ymin=300, ymax=30000, {below(2)}]
+      ymin=300, ymax=20000, {below(2)}]
     \\addplot[{LINE["ref"]}, forget plot] coordinates {{(4096,1225) (16777216,1225)}};
-    \\addplot[{LINE["ref"]}, forget plot] coordinates {{(4096,12255) (16777216,12255)}};
+    \\addplot[{LINE["ref"]}, forget plot] coordinates {{(4096,7500) (16777216,7500)}};
     \\node[small text, anchor=south east] at (axis cs:16777216,1260) {{payload rate of a 10 Gb/s link}};
-    \\node[small text, anchor=south east] at (axis cs:16777216,12600) {{payload rate of a 100 Gb/s link}};
+    \\node[small text, anchor=north east] at (axis cs:16777216,7150) {{limit of the eight-lane slot of the home pair, 60 Gb/s}};
     {chr(10).join("    " + p for p in plots).strip()}
     {tag(st, "0.985,0.03")}
   \\end{{loglogaxis}}"""
     alt = ("Line chart with both axes logarithmic: throughput of bulk writes in megabytes per second against write size, for "
            + ", ".join(size_label(s) for s in SIZES_E2) + ", with 16 writes in flight. Two dashed reference lines mark the payload "
-           "rate of a 10 gigabit link, 1,225, and of a 100 gigabit link, 12,255. " + ". ".join(words) + ".")
+           "rate of a 10 gigabit link, 1,225, and the limit of the eight-lane slot of the home pair, 7,500. " + ". ".join(words) + ".")
     return Chart("e2", "fig:e2", "E2: Bandwidth of bulk writes against write size",
                  "E2: Throughput of bulk writes against write size with 16 writes in flight. The dashed lines are the payload "
                  "rates of \\cref{tab:bounds}.", alt, body, st, "E2")
@@ -470,8 +470,8 @@ def chart_e7(S: Source) -> Chart:
     alt = ("Line chart with both axes logarithmic: time to first token in milliseconds on one GPU against prompt length, for 128, "
            "512, 1,024, 2,048 and 4,096 tokens. " + ". ".join(words) + ".")
     return Chart("e7", "fig:e7", "E7: Split serving on a single GPU against a single instance",
-                 "E7: Time to first token on one GPU against prompt length, for a single instance and for a prefill and a decode "
-                 "instance that exchange the cache through a connector.", alt, body, st, "E7")
+                 "E7: Time to first token on one GPU against prompt length, for one instance and for a prefill and a decode "
+                 "instance joined by a connector.", alt, body, st, "E7")
 
 
 E8_ROWS = (("single", "One machine, no transfer", "e"), ("verbs", "Connector over libfabric verbs", "a"),
@@ -580,8 +580,8 @@ def chart_path(S: Source) -> Chart:
     c = Chart("path", "fig:path", "Time in each step of the connector path",
               "The time in each step of the connector path for a 4,096-token prompt, summed over the 40 layers of Granite 3.3 2B, "
               "from server 1 to server 2 and from server 3 to server 4. The first three steps run inside the forward pass of the "
-              "prefill server, the next four in the sender and receiver threads beside it, and the last two when the request "
-              "reaches the decode server.", alt, a + "\n" + b, st, "P")
+              "prefill server, the next four in the sender and receiver threads beside it, and the last two on the decode "
+              "server.", alt, a + "\n" + b, st, "P")
 
     def part(tb: str, dn: str, g: int) -> Optional[str]:
         v = [value(tb, dn, k) for k, _, gg in PATH_STEPS if gg == g]
@@ -976,7 +976,7 @@ def table_baseline(S: Source) -> str:
             ("Home pair, RoCEv2, server 4 to server 3", "home", "R1|home|4to3")]
     body = [[n] + [cell(S.get("R1", tb, f"{k}|{q}")) for q in ("bw", "lat50", "lat99", "cpu")] for n, tb, k in rows]
     short = "Link baselines measured with perftest" if st != "expected" else "Link baselines of both pairs"
-    words = short if st != "expected" else "Link baselines of both pairs, in the quantities that perftest reports"
+    words = short if st != "expected" else "Link baselines of both pairs, as perftest reports them"
     return table("tab:baseline", short, words + ".",
                  "L{5.2cm}L{2.0cm}L{2.0cm}L{1.8cm}L{2.6cm}",
                  ["Link and transport", "Bandwidth, Gb/s", "Median latency, \\textmu s", "99th, \\textmu s",
@@ -1031,7 +1031,7 @@ def table_e4(S: Source) -> str:
              cell(S.get("E4", "lab", f"E4|1to2|{k}|pen")), cell(S.get("E4", "lab", f"E4|1to2|{k}|MBps"))] for k, n in E4_ROWS]
     return table("tab:e4", "E4: Hot tail latency under load for six configurations",
                  "E4: 99th percentile round trip of 64-byte hot writes in microseconds, unloaded and under a stream of 1 MiB cold "
-                 "writes, for six configurations of the pool on libfabric.", "L{6.0cm}L{2.0cm}L{2.0cm}L{1.6cm}L{2.0cm}",
+                 "writes, for six libfabric configurations.", "L{6.0cm}L{2.0cm}L{2.0cm}L{1.6cm}L{2.0cm}",
                  ["Configuration", "Hot 99th, no cold", "Hot 99th, loaded", "Penalty", "Cold MB/s"], body, "E4", st,
                  source="benchmarks/results/fabric/")
 

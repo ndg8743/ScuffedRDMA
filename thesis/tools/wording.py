@@ -24,6 +24,10 @@ RETIRED = (
     r"what\s+is\s+measured,?\s+and\s+what\s+is\s+predicted",
     r"predicted\s+by\s+a\s+model",
     r"model\s+prediction\b",
+    # the words of the layout preview of December 2026, taken out on December 9
+    r"benchmark\s+preview",
+    r"layout\s+preview",
+    r"preview\s+notice",
 )
 WHERE = (
     ("thesis", ("*.tex",)),
@@ -32,6 +36,11 @@ WHERE = (
     ("thesis/figures/gen", ("*.tex",)),
     ("presentation/tools/deck", ("d*.js", "lib.js")),
     ("presentation/assets/charts", ("manifest.json",)),
+    ("thesis-cut1", ("*.tex",)),
+    ("thesis-cut1/chapters", ("*.tex",)),
+    ("thesis-cut1/figures", ("*.tex",)),
+    ("thesis-cut1/figures/gen", ("*.tex",)),
+    ("slides-cut1/tools/deck", ("d*.js", "lib.js")),
 )
 
 

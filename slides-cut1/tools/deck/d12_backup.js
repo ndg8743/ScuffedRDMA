@@ -233,7 +233,7 @@ def("x11", () => {
   const rowsOf = (key) => CHARTS.tables[key].rows;
   const B0 = rowsOf("baseline"), T4 = rowsOf("e4"), T5 = rowsOf("e5"), T7 = rowsOf("e7");
   const s = newSlide("x11", "Title only", "The other experiments of the testbed model",
-    ASK + " These benchmark preview results describe the expected performance of the specified configurations. They are not hardware measurements. The talk shows E1, E3 and E8, and this slide gives the one line to take from each of the others. Their tables and charts are in Chapter 8 of the thesis.");
+    ASK + " These are model-based results: the testbed model gives the expected performance of the specified configurations. They are not hardware measurements. The talk shows E1, E3 and E8, and this slide gives the one line to take from each of the others. Their tables and charts are in Chapter 8 of the thesis.");
   tbl(s, ["Experiment", "What the testbed model gives"], [
     [bold("The two links alone"), `Soft-RoCE with large frames carries ${B0[2][1]} Gb/s on the lab pair, and the home pair ${B0[3][1]} Gb/s`],
     [bold("E2: bulk writes by stack"), `bulk writes reach the payload rate of the link on both stacks: ${val("e2-fi")} MB/s on the lab pair`],

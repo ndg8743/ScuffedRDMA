@@ -13,17 +13,33 @@ there as it was. This folder follows the audit of December 7, 2026 and the autho
 
 ## The draft PDF
 
-`thesis-cut1.pdf` was built by hand with XeLaTeX on TeX Live 2023, without tagging and with another math
-font, because the workspace it was built in has no newer TeX. It is for reading and for counting pages. The
-workflow `.github/workflows/build-thesis-defense.yml` builds `../thesis` with LuaLaTeX as a tagged PDF and does
-not build this folder. A LuaLaTeX build of this folder can break a page differently, and one page is left
-under the limit, so count the pages again on that build:
+`thesis-cut1.pdf` was built by hand on December 9, 2026 with LuaLaTeX on TeX Live 2023, in the fonts of the
+thesis and without tagging, because the workspace it was built in has no newer TeX: a copy of `thesis.tex` was
+built without `\DocumentMetadata` and without the heading templates. It is for reading and for counting pages.
+The workflow `.github/workflows/build-thesis-defense.yml` builds `../thesis` with LuaLaTeX as a tagged PDF and
+does not build this folder. A build on a newer TeX can break a page differently, one page is left under the
+limit, and chapter 8 ends on the last line of its page, so count the pages again on that build:
 
     cd thesis-cut1 && latexmk -lualatex thesis.tex
     cd .. && python3 thesis/tools/checkbuild.py thesis-cut1
 
 On the draft, `checkbuild.py` reports 149 pages without the bibliography, no undefined reference or citation
 and no overfull line. Its one failure is that the draft is not tagged.
+
+## Changes of December 9, 2026
+
+These changes are the same in `../thesis`.
+
+- **The home pair at its slot limit.** The card of server 4 sits in a slot with eight lanes of PCIe 3.0, which
+  carries about 60 Gb/s of payload under the 100 Gb/s cable. The testbed model was run again with the slot fixed
+  at 60 Gb/s (`../thesis/data/results.json`, key `rerun`). The home pair carries 60.0 Gb/s and 7,500 MB/s where
+  the text said 55.3 Gb/s and 6,912 MB/s, and its shared tail in E3 is 1,118 against 18.4 microseconds, a factor
+  of 61. Table 8.5 gives the lower bounds at 10 and at 60 Gb/s, Figure 8.11 marks the slot limit, and chapters
+  5 and 7 give the credit window (4.5 ms) and the share of the staging copy (38 percent) at 60 Gb/s.
+- **No "preview".** A result without a recorded run is called a model-based result, in the text and in its
+  caption. The block of `thesis.tex` that took the words "model-based" out of the captions is removed, so a
+  caption prints what `../thesis/tools/results.py` writes.
+- **Four captions are shorter** (Tables 8.4 and 8.9, Figures 8.16 and 8.19), so that the page count stays at 149.
 
 ## What differs from `../thesis`
 
@@ -46,9 +62,10 @@ and no overfull line. Its one failure is that the draft is not tagged.
 ## Not changed, and open
 
 - Chapter 8 and the abstract are as in `../thesis`. The link baselines and the experiments E1 to E8 of chapter 8
-  are model output under captions that read "Benchmark results". Section 8.4 has one reference to correct
+  are model output, and each of their captions says so ("model-based benchmark results"). Section 8.4 has one
+  reference to correct
   (`\cref{ch:shrink}` should be `\cref{sec:tier}`), and Section 8.5 on the Python pool was to be shortened.
 - The renames for consistency (laboratory pair, Soft-RoCE, KiB) are not applied.
 - The approval page still carries its note for text to be confirmed, and the acknowledgments are to be written.
-- `figures/gen` is a copy of December 7, 2026. `../thesis/tools/results.py` writes into `../thesis/figures/gen`,
-  so after new results copy that folder here again. `../thesis/tools/wording.py` reads `../thesis` only.
+- `figures/gen` is a copy of December 9, 2026. `../thesis/tools/results.py` writes into `../thesis/figures/gen`,
+  so after new results copy that folder here again. `../thesis/tools/wording.py` reads both folders.

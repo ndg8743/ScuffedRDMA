@@ -79,7 +79,7 @@ const PARTS = [
   { key: "d", n: "VI", title: "Decisions per transfer", nav: "Decisions", line: "A classifier, a rule tree, a controller, and what is proved" },
   { key: "c", n: "VII", title: "Compression and storage", nav: "Compression", line: "Fewer bytes on the wire, and a place for them to wait" },
   { key: "e", n: "VIII", title: "Testbed and method", nav: "Method", line: "Four servers, the firmware work, and how a result is taken" },
-  { key: "r", n: "IX", title: "Results", nav: "Results", line: "Measurements, arithmetic, and benchmark preview results" },
+  { key: "r", n: "IX", title: "Results", nav: "Results", line: "Measurements, arithmetic, and model-based results" },
   { key: "z", n: "X", title: "Conclusions", nav: "Conclusions", line: "Answers, limitations, security, future work, and efficiency" },
   // after the Questions slide: the consolidated details for questions, and the references (d12_backup.js). It has no
   // numeral, so the Outline and the part openers do not list it; the footer does, as "Backup".
@@ -150,7 +150,6 @@ function newSlide(id, layout, title, notes) {
   const s = pres.addSlide({ masterName: layout, sectionTitle: part.section });
   s._id = id; s._layout = layout; s._notes = notes || ""; s._part = part;
   s.addText(title, { placeholder: "title" });
-  s.addText("LAYOUT PREVIEW: INCLUDES UNMEASURED VALUES", { x: 6.4, y: 0.06, w: 6.5, h: 0.22, margin: 0, fontSize: 11, color: GRAY, align: "right", isTextBox: true, objectName: "preview notice" });
   open_.push(s);
   return s;
 }

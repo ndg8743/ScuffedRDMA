@@ -16,6 +16,20 @@ A slide is named by its id (`h26`, `p22`). The id is the first argument of `def`
 the same when slides are added or moved. Slide numbers in this file are those of version 15, and
 `node tools/deck/words.js --route` prints the number of every id.
 
+## Changes of December 9, 2026
+
+- **The home pair at its slot limit.** The card of server 4 sits in a slot with eight lanes of PCIe 3.0, which
+  carries about 60 Gb/s of payload under the 100 Gb/s cable. The testbed model was run again with the slot fixed
+  at 60 Gb/s (`../thesis/data/results.json`, key `rerun`), and `tools/charts.py` drew the charts whose values
+  moved: the baseline, E1, E2, E3, E5, the steps of one transfer and the summary. The home pair carries 60.0 Gb/s
+  and 7,500 MB/s where the slides said 55.3 Gb/s and 6,912 MB/s. The slides that gave arithmetic for a link of
+  100 Gb/s give it for the home pair at 60 Gb/s: the credit slide (m10, 4.5 ms), the staging slide (m14, 38 %)
+  and the table of hardware limits, and "The wire time" (r07) and "Lower bounds for both link rates" (p31).
+- **No banner, and no "preview".** The line "LAYOUT PREVIEW" above every slide is gone. A result without a
+  recorded run is called a model-based result in the status table of r01, in the answers to the research
+  questions and in the notes, and its slide names the testbed model in the source line at its foot. "Findings" (r11) has
+  that source line now, for its last bullet.
+
 ## Version 15
 
 Version 15 follows the author's review of version 14 on December 4, 2026.

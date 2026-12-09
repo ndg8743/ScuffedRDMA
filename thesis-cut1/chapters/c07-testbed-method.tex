@@ -244,7 +244,7 @@ module did not load (\cref{ch:bringup}). Every transfer therefore copies the cac
 and copies it back to GPU memory on the other side. The copy is not free, but
 its weight depends on the link. If host copies run at 20 GB/s, an assumed
 figure, the copy adds about 6 percent to the wire time of a 10 Gb/s link and
-about 62 percent to that of a 100 Gb/s link. On the lab pair the wire
+about 38 percent at the 60 Gb/s that the home pair delivers. On the lab pair the wire
 dominates (\cref{eq:staging}).
 
 The two GPU generations of the lab pair call for a neutral byte format. The
@@ -261,7 +261,7 @@ handling, not in transport type (\cref{ch:rdma,ch:libfabric}).
 
 Two limits belong to server 4. Its 100 gigabit network card sits in a slot
 that is electrically connected by eight lanes of third-generation PCI
-Express, about 63 Gb/s before overhead, so numbers from the home pair are
+Express, 63 Gb/s on the lanes and about 60 Gb/s of payload, so numbers from the home pair are
 bounded by that slot, not by the cable. In addition, the kernel shipped with
 the hypervisor on server 4 lacks the option that the GPUDirect module needs.
 The rebuilt kernel was never installed, so server 4 contributes hardware RoCE
@@ -522,4 +522,4 @@ the first token and 5 ms between tokens, and it measured 41.8 ms and 5.3 ms at
 the median.
 
 The next chapter reports the results obtained under these rules\ifexpected{E3}{ and,
-for the transport experiments, the benchmark preview results}{}.
+for the transport experiments, the model-based results}{}.

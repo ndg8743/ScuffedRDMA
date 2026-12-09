@@ -207,16 +207,16 @@ def("r41", () => {
 
 def("p31", () => {
   const s = newSlide("p31", "Title only", "Lower bounds for both link rates",
-    "The lower bounds from arithmetic, for both link speeds. A measured transfer will take longer than the value in its row.");
+    "The lower bounds from arithmetic, for both pairs. The laboratory pair has a link of 10 gigabits per second. The home pair has a cable of 100 gigabits per second, and the eight-lane slot under the card of server 4 carries about 60, so 60 is its limit. A measured transfer will take longer than the value in its row.");
   const b = (t) => ({ text: t, options: { bold: true } });
-  tbl(s, ["Quantity", "10 Gb/s", "100 Gb/s"], [
-    ["Highest payload rate", "1,225 MB/s", "12,255 MB/s"], ["One write of 1 MiB", "0.86 ms", "0.086 ms"], ["A blob of 32 MiB, the whole window", "27.4 ms", "2.7 ms"],
-    ["Cache of a 128-token prompt (10 MiB)", "8.6 ms", "0.9 ms"], ["512 tokens (40 MiB)", "34.2 ms", "3.4 ms"], ["1,024 tokens (80 MiB)", "68.5 ms", "6.8 ms"],
-    [b("2,048 tokens (160 MiB)"), b("136.9 ms"), b("13.7 ms")], ["4,096 tokens (320 MiB)", "273.8 ms", "27.4 ms"],
+  tbl(s, ["Quantity", "10 Gb/s", "60 Gb/s"], [
+    ["Highest payload rate", "1,225 MB/s", "7,500 MB/s"], ["One write of 1 MiB", "0.86 ms", "0.14 ms"], ["A blob of 32 MiB, the whole window", "27.4 ms", "4.5 ms"],
+    ["Cache of a 128-token prompt (10 MiB)", "8.6 ms", "1.4 ms"], ["512 tokens (40 MiB)", "34.2 ms", "5.6 ms"], ["1,024 tokens (80 MiB)", "68.5 ms", "11.2 ms"],
+    [b("2,048 tokens (160 MiB)"), b("136.9 ms"), b("22.4 ms")], ["4,096 tokens (320 MiB)", "273.8 ms", "44.7 ms"],
   ], MX, 1.62, 8.2, [4.6, 1.8, 1.8], { size: 18, rowH: 0.46, align: ["left", "right", "right"], name: "lower bounds" });
   T(s, [{ text: "How they are computed.  ", options: { bold: true } }, { text: "Packets of 4,096 bytes with 82 bytes of headers, trailer and gap. 80 KiB of cache per token." }], 9.3, 1.7, 3.33, 1.9, { fontSize: 17, objectName: "method" });
   T(s, [{ text: "Without overhead.  ", options: { bold: true } }, { text: "160 MiB at 10 Gb/s is 134.2 ms." }], 9.3, 3.7, 3.33, 1.0, { fontSize: 17, objectName: "without overhead" });
-  note(s, "Computed from the sizes and the link rate.", { y: 6.12, h: 0.4, size: 17 });
+  note(s, "Computed from the sizes and the link rate. 60 Gb/s is the limit of the eight-lane slot of the home pair.", { y: 6.12, h: 0.4, size: 17 });
 }, { after: "p03" });
 
 def("n21", () => {

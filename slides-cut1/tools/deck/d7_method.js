@@ -94,7 +94,7 @@ def("e03", () => {
     ["The network cards cannot reach the GPUs directly", "The cache is staged through host memory"],
     ["Two GPU generations", "A neutral byte format on the wire"],
     ["Write and read need connected reliable queue pairs", "Both classes use reliable connections"],
-    ["The network card of server 4 sits in a slot with eight PCI Express lanes", "About 63 Gb/s before overhead, so the slot bounds the numbers from the home pair"],
+    ["The network card of server 4 sits in a slot with eight PCI Express lanes", "63 Gb/s on the lanes and about 60 Gb/s of payload, so the slot bounds the numbers from the home pair"],
   ], MX, 1.66, CW, [5.2, 6.733], { size: 17, rowH: 0.66, name: "limits and decisions" });
 });
 

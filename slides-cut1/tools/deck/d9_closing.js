@@ -8,14 +8,14 @@ const bold = (t) => ({ text: t, options: { bold: true } });
 opener("z", "What remains is to answer the three questions as far as the evidence allows, and to say what is open and what the work was for.");
 
 // one research question: the question, what is established, what the experiment gives, the limit.
-// The second row says that its numbers are preview values until a matching record is available.
+// The second row says that its numbers are model-based values until a matching record is available.
 function answer(id, n, title, q, est, key, numbers, limit, notes) {
   def(id, () => {
-    const s = newSlide(id, "Title only", title, notes + (expected(key) ? "\n\nThe numerical comparison uses benchmark preview results; the established statement and its limits are separate." : ""));
+    const s = newSlide(id, "Title only", title, notes + (expected(key) ? "\n\nThe numerical comparison uses model-based results; the established statement and its limits are separate." : ""));
     claim(s, "RQ" + n, q, MX, 1.62, CW, 1.2, { size: 20 });
     tbl(s, null, [
       [bold("Established"), est],
-      [bold(expected(key) ? "Simulated" : "Measured"), numbers],
+      [bold(expected(key) ? "Model-based" : "Measured"), numbers],
       [bold("Limit"), limit],
     ], MX, 3.05, CW, [2.3, 9.633], { size: 19, rowH: 0.95, name: "answer to question " + n });
     src(s, sourceOf(key));

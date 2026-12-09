@@ -504,8 +504,8 @@ proof in \cref{sec:proofs-blob} counts over a finite period and needs no
 steady state. The bound sizes
 the window. With the defaults, $N B = 32$ MiB can be in
 flight. A 10 gigabit link is the tighter limit as long as $t_{\text{credit}}$
-stays under about 27 ms, and a 100 gigabit link as long as it stays under
-about 2.7 ms. On the
+stays under about 27 ms, and at the 60 gigabits of the home pair under
+about 4.5 ms. On the
 lab pair the window is therefore not the bottleneck unless credit processing
 is delayed by tens of milliseconds, which is the reason credits are kept off
 the cold endpoint.
@@ -807,8 +807,8 @@ bytes therefore does not depend on their number:
   \label{eq:staging}
 \end{equation}}
 For an assumed $P$ of 20 GB/s this ratio is about 6 percent at 10 gigabits
-per second and 62 percent at 100, which means that the copy is a minor cost
-on the lab pair and a major one on the faster link. The copy rate is an
+per second and 38 percent at 60, which means that the copy is a minor cost
+on the lab pair and a major one on the home pair. The copy rate is an
 assumption, and E7 times the real copies. One current server design pairs
 each 800 gigabit card with a PCIe link to the host of about 500 gigabits
 \citep{zhou2026distml}, which caps staging.

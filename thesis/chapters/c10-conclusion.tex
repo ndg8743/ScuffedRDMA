@@ -40,9 +40,9 @@ of the connector still serializes both classes in one queue
 The second question concerned the price of portability. \emph{\rqtwo}
 The comparison is a controlled one, as the two implementations stand behind
 one interface and can be tested by the same benchmark source
-(\cref{sec:pool,sec:sfbench}). \ifexpected{E1}{For the E1 benchmark preview result on}{On} the lab pair, a 64-byte write takes
+(\cref{sec:pool,sec:sfbench}). \ifexpected{E1}{For the E1 model-based result on}{On} the lab pair, a 64-byte write takes
 \rv{e1-verbs}\us{} at the median on raw verbs and \rv{e1-fi}\us{} on libfabric with
-connected endpoints. \ifexpected{E2}{For the E2 benchmark preview result,}{For the E2 measurement,} the cold class reaches \rv{e2-verbs} and \rv{e2-fi} MB/s on
+connected endpoints. \ifexpected{E2}{For the E2 model-based result,}{For the E2 measurement,} the cold class reaches \rv{e2-verbs} and \rv{e2-fi} MB/s on
 the two stacks for 1 MB writes (\cref{tab:e1,tab:e2}), while \cref{tab:e5}
 compares completion latency; instruction counts require a matching counter record. The
 answer holds for one version of the library and for its verbs provider on
@@ -51,7 +51,7 @@ these two pairs of machines.
 The third question concerned the request as a user sees it. \emph{\rqthree}
 Arithmetic puts the wire time of the cache of a 2,048-token prompt at no less than 134 ms on the laboratory link
 (\cref{eq:wiretime}). The connector sends during the prefill pass, so only a part of that time
-follows it: for that prompt \ifexpected{E8}{the E8 benchmark preview result places the transfer term at}{the transfer term is}
+follows it: for that prompt \ifexpected{E8}{the E8 model-based result places the transfer term at}{the transfer term is}
 \rv{e8m-transfer} ms, which is \rv{e8m-share} percent of a time to first token of \rv{e8m-verbs} ms
 (\cref{tab:e8split}). Its second half is answered for
 each component separately and not for the three together, as the components
@@ -97,7 +97,7 @@ pass. A split deployment on such a link can serve a conversation, and it
 cannot serve a loop that needs an answer within tens of milliseconds,
 whatever the middleware does. The quantizer moves that floor, since half
 the bytes need half the time. The separation of the classes acts on the
-tail: in the benchmark preview result of E3 a control message behind a stream of
+tail: in the model-based result of E3 a control message behind a stream of
 1 MiB writes arrives within \rv{e3-two}\us{} at the 99th percentile on its
 own endpoint and within \rv{e3-one}\us{} on a shared one (\cref{tab:e3}),
 and a bound on that tail is what allows a system to promise a time at all.

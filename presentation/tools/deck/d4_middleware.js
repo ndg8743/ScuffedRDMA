@@ -147,7 +147,7 @@ def("m10", () => {
   const s = newSlide("m10", "Text and figure", "Why credits travel on the hot endpoint",
     "The bound explains a design choice. The window is 32 mebibytes, so the link remains the tighter limit as long as a credit returns quickly, which is why the credits are kept off the cold endpoint.");
   B(s, ["The window is 32 MiB in flight",
-    "At 10 Gb/s the link is the tighter limit while a credit returns within about 27 ms; at 100 Gb/s, within about 2.7 ms",
+    "At 10 Gb/s the link is the tighter limit while a credit returns within about 27 ms; at the home pair's 60 Gb/s, within about 4.5 ms",
     "Credits therefore need to come back quickly, so they are kept off the cold endpoint"]);
   eq(s, "bound", FX, 1.75, { size: 34 });
   eq(s, "window", FX, 3.25, { size: 22 });
@@ -331,14 +331,14 @@ def("m43", () => {
 def("m14", () => {
   const s = newSlide("m14", "Text and figure", "The cost of staging through host memory",
     "Because the network cards in the laboratory cannot reach the GPUs directly, each block is copied to host memory first. The cost of that copy relative to the wire time depends on the link rate and the copy rate.\n\n" +
-    "For an assumed copy rate it is small at 10 gigabits and large at 100. E7 times the real copies.");
+    "For an assumed copy rate it is small at 10 gigabits and large at 60 gigabits, the rate that the home pair delivers. E7 times the real copies.");
   B(s, ["The network cards cannot reach the GPUs directly, so blocks are copied to host memory first",
     "Relative to the wire time, the copy costs the link rate over eight times the copy rate",
     "Experiment E7 times the real copies"]);
   eq(s, "staging", FX, 1.75, { size: 26, maxW: FW });
   T(s, "Copy time as a share of the wire time", FX, 3.05, FW, 0.38, { fontSize: 18, color: GRAY, objectName: "label" });
   stat(s, "6 %", "at 10 Gb/s", FX, 3.45, 2.7, { size: 54, lh: 0.4 });
-  stat(s, "62 %", "at 100 Gb/s", FX + 2.95, 3.45, 2.7, { size: 54, lh: 0.4 });
+  stat(s, "38 %", "at 60 Gb/s", FX + 2.95, 3.45, 2.7, { size: 54, lh: 0.4 });
   note(s, "Computed for an assumed copy rate of 20 GB/s.", { x: FX, y: 5.05, w: FW, h: 0.45, size: 17 });
 });
 
