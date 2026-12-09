@@ -35,7 +35,8 @@ const SKIP = DETAILS.concat([
   // IX. the model-based results that the main line does not need: the links alone, E2, E4 to E7, and two views of E8.
   // Of the two pairs side by side, the factor chart (r35) is on the route; the hardware as a table and as a picture
   // (r33, r34), the first token on both pairs (r36) and the share of its reference (r37) stay for questions.
-  "r20", "r24", "r22", "r25", "r26", "r27", "r28", "r31", "r33", "r34", "r36", "r37",
+  // The comparisons before and after (r38) are on the route, and the same factors on one scale (r30) stay for questions.
+  "r20", "r24", "r22", "r25", "r26", "r27", "r28", "r30", "r31", "r33", "r34", "r36", "r37",
   // X. related work and the further future work
   "z01", "z02", "z09",
 ]);

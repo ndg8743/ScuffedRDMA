@@ -25,7 +25,10 @@ is lost. `python3 thesis/tools/results.py --status` says which runs have a recor
   and `tools/results_measured.py` refuses their records from servers 3 and 4: either run them on the home
   pair as well and let the reader accept them, or their rows stay out of the measured comparison.
 - **Sections 8.16.1 and 8.16.2** (`c08-results.tex`): check each reading against the measured values, and
-  write the paragraph that reads them together.
+  write the paragraph that reads them together. The table and the figure of the comparisons before and after
+  (Table 8.17, Figure 8.22) draw a comparison as measured only when both of its values are recorded, and the
+  paragraph that reads them leaves with the model-based values, so write the reading of the measured ones. Their
+  rows of E6 and E8 on the home pair stay out of the measured form for the reason given under section 8.15.
 - **Section 9.9, Position of This Work** (`c09-related.tex`): one sentence that places the measured result
   among the related systems.
 - **Section 10.1** (`c10-conclusion.tex`): one sentence with the answer to each of the three research

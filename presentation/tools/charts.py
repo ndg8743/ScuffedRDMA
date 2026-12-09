@@ -30,7 +30,7 @@ from PIL import Image, ImageChops  # noqa: E402
 DPI = 300
 # the charts of the deck, in the order of the talk; e8 and e8terms are the two panels that the thesis prints side by side
 NAMES = ("quanterr", "arch", "autokernel", "loopback", "baseline", "e1", "e2", "e3", "e4", "e5", "e6", "e7", "e8", "e8terms",
-         "summary", "path", "pairhw", "pairs", "pairttft", "paireff")
+         "summary", "path", "pairhw", "pairs", "pairttft", "paireff", "speedup")
 # charts that read more than one run: the runs behind each, and the blocks whose records feed it
 GROUPS = {"ALL": ("R1", "E1", "E2", "E3", "E6", "E8"), "PAIRS": tuple(R.RUN_OF), "SERVE": ("E7", "E8"),
           "EFF": ("R1", "E1", "E2", "E3", "E6", "E8")}
@@ -43,7 +43,7 @@ def tex(s: str) -> str:
     s = re.sub(r"\\[cC]ref\{tab:loopback\}", "the table of the loopback run", s)
     s = re.sub(r"\\[cC]ref\{tab:pairs\}", "the table of the two pairs in the thesis", s)
     s = re.sub(r"\\[cC]ref\{[^}]*\}", "the thesis", s)
-    s = s.replace("$\\times$", "×").replace("$\\div$", "÷")
+    s = s.replace("$\\times$", "×").replace("$\\div$", "÷").replace("$\\rightarrow$", "→")
     s = s.replace("{,}", ",").replace("\\textmu s", "µs").replace("\\textmu{}s", "µs").replace("\\%", "%").replace("\\,", " ")
     s = re.sub(r"\\nolinkurl\{([^}]*)\}", r"\1", s)
     return " ".join(s.replace("~", " ").split())
@@ -116,7 +116,8 @@ def build(out: Path = OUT) -> dict:
               "e6": ("R5", "E6"), "e7": ("R6", "E7"), "e8": ("R7", "E8"),
               "e8terms": ("R7", "E8"), "e8split": ("R7", "E8"), "e8pair": ("R7", "E8"),
               "summary": ("R1/R2/R5/R7", "ALL"), "path": ("No instrumented run", "P"),
-              "pairs": ("R1/R2/R5/R6/R7", "PAIRS"), "pairttft": ("R6/R7", "SERVE"), "paireff": ("R1/R2/R5/R7", "EFF")}
+              "pairs": ("R1/R2/R5/R6/R7", "PAIRS"), "pairttft": ("R6/R7", "SERVE"), "paireff": ("R1/R2/R5/R7", "EFF"),
+              "speedup": ("R1/R2/R5/R7", "ALL")}
     component = {"quanterr": ["benchmarks/results/scuffed_quant_llm.json"],
                  "arch": ["benchmarks/results/test_arch/"],
                  "autokernel": ["benchmarks/results/test_arch/{cerberus,chimera}_auto_kernel.json"],

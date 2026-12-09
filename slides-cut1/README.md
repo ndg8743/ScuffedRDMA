@@ -1,7 +1,7 @@
 # Thesis defense presentation, cut 1
 
 The cut version of the defense deck: 120 slides. The deck it was cut from is in `../presentation`; it had 199
-slides at the time of the cut and has 204 since the comparison of the two pairs was added on December 9, 2026. Both are for the M.S. thesis "Adaptive RDMA Middleware for
+slides at the time of the cut and has 205 since the comparison of the two pairs and the before-and-after slide were added on December 9, 2026. Both are for the M.S. thesis "Adaptive RDMA Middleware for
 Disaggregated LLM Inference over Commodity Ethernet" (Nathan Gopee, SUNY New Paltz, December 2026).
 
 | File | What it is |
@@ -27,8 +27,19 @@ the same when slides are added or moved. Slide numbers under "Version 16" and "T
 
 ## Changes of December 9, 2026
 
-- **The two pairs side by side.** "Home pair against lab pair" (r35, slide 90) follows the summary chart. It
-  sets one operating point of every run on the lab pair beside the same point on the home pair, as the factor
+- **Before and after.** "Before and after: what each part changes" (r38, slide 89) stands where the summary
+  chart "What each part changes" (r30) stood. Each of the eight comparisons of the transport experiments is a
+  row with two bars, the value without the part of our work that the row names and the value with it, on the
+  lab pair at the left and on the home pair at the right, and with the factor between the two beside them: the
+  speed-up, or the loss where it carries a division sign. The summary chart gave the same factors on one scale
+  without the values. The chart is Figure 8.19 of the cut thesis, drawn by `../thesis/tools/results.py`. Its
+  values are model-based results and its source line names the testbed model; the rows of E6 and E8 on the home
+  pair come from the testbed model alone, and the notes say so. The one large gain is the separation of the
+  classes (the hot tail, 88.6 times on the lab pair and 60.6 times on the home pair); the other comparisons lie
+  between 3.27 times behind and 1.12 times ahead, and the slide shows them as they are. The deck stays at 120
+  slides because one slide took the place of another; the deck in `../presentation` has both.
+- **The two pairs side by side.** "Home pair against lab pair" (r35, slide 90) follows the before-and-after
+  slide. It sets one operating point of every run on the lab pair beside the same point on the home pair, as the factor
   between the two: the home pair is ahead where the network decides and behind where the serving path decides.
   The chart is Figure 8.18 of the cut thesis, drawn by `../thesis/tools/results.py`, which also writes the line
   under it. E6 and E8 are specified on the lab pair, so their values for the home pair come from the testbed
@@ -52,7 +63,7 @@ Version 16 follows the audit of December 7, 2026 and the author's answers to it:
 three pairs of slides merged, the 84 slides outside the defense route consolidated, what repeats removed, shorter
 explanations, and slides added on the model, on efficiency, on training and on security. The deck had 119
 slides: 102 of the talk, 12 of backup and 5 of references. With the slide of December 9, 2026 (r35) it has 120
-and the talk 103. The notes of the talk take about 56 minutes. `build.js` prints a warning above 120 slides.
+and the talk 103. The notes of the talk take about 57 minutes. `build.js` prints a warning above 120 slides.
 
 - **The talk is the deck up to "Questions".** `tools/deck/route.js` no longer lists what to leave out. The slides
   after "Questions" are a part of their own, "Backup", which the footer of every slide links: twelve slides for
@@ -147,7 +158,7 @@ Version 15 follows the author's review of version 14 on December 4, 2026.
 Every part is linked from the Outline (slide 6) and from the footer of each slide. The deck has no other links
 between slides.
 
-The talk is slides 1 to 103: 7,327 spoken words, about 56 minutes at 130 words a minute. The 17 slides after
+The talk is slides 1 to 103: 7,387 spoken words, about 57 minutes at 130 words a minute. The 17 slides after
 "Questions" are not part of it. Twelve of them hold, in consolidated form, what the deck of 199 slides kept
 outside its defense route, so that a proof or a detail is at hand when the committee asks for it, and five list
 the references.
@@ -158,7 +169,7 @@ slides of the talk and the slides after it. The notes of the Outline state both 
 The minutes count the notes only. A paragraph of the notes that starts with "For questions:" is kept for a
 question from the audience, one that starts with "Sources:" names the sources of the slide, and one that starts
 with "Run:" is the record of the run behind a result; none of them is counted. Animations and questions take
-time on top of the 56 minutes of notes. To shorten the talk without removing a slide, add its id to `SKIP` in
+time on top of the 57 minutes of notes. To shorten the talk without removing a slide, add its id to `SKIP` in
 `tools/deck/route.js`: the two cost slides (e40, e44) are about 1.5 minutes together.
 
 ## The cost comparison (slides e40 and e44)

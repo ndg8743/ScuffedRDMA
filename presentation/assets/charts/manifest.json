@@ -339,6 +339,24 @@
     ],
     "qualification": "Model-based result; not a recorded measurement."
    }
+  },
+  "speedup": {
+   "w": 6.08,
+   "h": 3.58,
+   "state": "expected",
+   "alt": "Bar chart in two panels, one for the lab pair and one for the home pair, with eight comparisons as rows. In each row an upper bar gives the value before the part of this work that the row names and a lower bar the value after it, each drawn against the larger of the two, with the value at its end and the factor between the two at the right. Small write, median in microseconds, perftest then our pool on libfabric: lab pair 21.5 before and 22.1 after, 1.03 times behind; home pair 0.88 before and 1.16 after, 1.32 times behind. Bulk rate in gigabits per second, perftest then our pool on libfabric: lab pair 9.80 before and 9.80 after, level; home pair 60.0 before and 60.0 after, level. Hot tail under bulk writes in microseconds, one endpoint then two endpoints: lab pair 6,851 before and 77.3 after, 88.6 times ahead; home pair 1,118 before and 18.4 after, 60.6 times ahead. Bulk rate in that test in gigabits per second, one endpoint then two endpoints: lab pair 9.80 before and 9.80 after, level; home pair 60.0 before and 60.0 after, level. 32 MiB blob in milliseconds, plain TCP then our blob channel: lab pair 31.5 before and 34.2 after, 1.09 times behind; home pair 32.8 before and 29.2 after, 1.12 times ahead. First token in milliseconds, one machine then the split: lab pair 145 before and 475 after, 3.27 times behind; home pair 238 before and 630 after, 2.64 times behind. First token in milliseconds, NIXL then our connector: lab pair 512 before and 475 after, 1.08 times ahead; home pair 382 before and 630 after, 1.65 times behind. First token in milliseconds, our connector on TCP then on verbs: lab pair 473 before and 475 after, level; home pair 630 before and 630 after, level. Source: testbed model; matching hardware run not recorded.",
+   "title": "Before and after on both pairs",
+   "caption": "Before and after on both pairs. In each row the upper bar is the value before the part of this work that the row names and the lower bar the value after it, each drawn against the larger of the two; the factor is the speed-up (×) or the loss (÷). Small writes are 64 bytes (the median, and the 99th percentile for the hot tail), bulk writes 1 MiB, and prompts 4,096 tokens. The protocol specifies E6 and E8 on the lab pair, so the last four rows of the home pair come from the testbed model alone.",
+   "take": "Two endpoints shorten the hot tail 88.6 times on the lab pair and 60.6 times on the home pair. The other comparisons lie between 3.27 times behind and 1.12 times ahead.",
+   "provenance": {
+    "run": "R1/R2/R5/R7",
+    "experiment": "ALL",
+    "state": "expected",
+    "records": [
+     "thesis/data/results.json"
+    ],
+    "qualification": "Model-based result; not a recorded measurement."
+   }
   }
  },
  "tables": {
@@ -1131,7 +1149,9 @@
   "pairs-bw-home": "60.0",
   "pairs-bw": "6.12",
   "pairs-ttft-home": "630",
-  "pairs-ttft": "1.33"
+  "pairs-ttft": "1.33",
+  "e8-home-nixl": "382",
+  "speedup-nixl-home": "1.65"
  },
  "provenance": {
   "quanterr": {
@@ -1303,6 +1323,15 @@
   "paireff": {
    "run": "R1/R2/R5/R7",
    "experiment": "EFF",
+   "state": "expected",
+   "records": [
+    "thesis/data/results.json"
+   ],
+   "qualification": "Model-based result; not a recorded measurement."
+  },
+  "speedup": {
+   "run": "R1/R2/R5/R7",
+   "experiment": "ALL",
    "state": "expected",
    "records": [
     "thesis/data/results.json"

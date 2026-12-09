@@ -28,15 +28,24 @@ and no overfull line. Its one failure is that the draft is not tagged.
 
 ## Changes of December 9, 2026
 
-These changes are the same in `../thesis`, except where the comparison of the two pairs says otherwise.
+These changes are the same in `../thesis`, except where the first two say otherwise.
 
+- **Before and after** (section 8.16.2). Figure 8.19 shows each of the eight comparisons of the transport
+  experiments before and after on both pairs: the value without the part of this work that the row names, the
+  value with it, and the factor between them, which is the speed-up or the loss. It stands where the summary on
+  one scale stood, which gave the same factors without the values, so the count is unchanged: 150 pages without
+  the bibliography, which is the limit. `../thesis` has both figures, the values as a table (its Table 8.17)
+  and a paragraph that reads them. Here one sentence of the lead carries the reading that the summary did not
+  show: on the home pair the connector is 1.65 times behind NIXL. The values are model-based and the caption
+  says so; the rows of E6 and E8 on the home pair come from the testbed model alone.
 - **The two pairs side by side** (section 8.15, one page). One paragraph and Figure 8.18 set one operating
   point of every run on the lab pair beside the same point on the home pair, as the factor between the two.
   `../thesis` has the whole comparison in its section 8.15: the hardware of the two pairs as a table and a
   chart, the table of the operating points, the time to first token on both pairs, and the share of its own
   reference that each pair reaches. Here it is the one figure, because the page it takes is the last one
   under the limit: the thesis has 150 pages without the bibliography. The figures after it moved by one
-  (the summary is Figure 8.19, the connector path Figure 8.20), and the Discussion is section 8.16.
+  (the comparisons before and after are Figure 8.19, the connector path Figure 8.20), and the Discussion is
+  section 8.16.
 - **The home pair at its slot limit.** The card of server 4 sits in a slot with eight lanes of PCIe 3.0, which
   carries about 60 Gb/s of payload under the 100 Gb/s cable. The testbed model was run again with the slot fixed
   at 60 Gb/s (`../thesis/data/results.json`, key `rerun`). The home pair carries 60.0 Gb/s and 7,500 MB/s where

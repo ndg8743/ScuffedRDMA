@@ -202,6 +202,13 @@ chartSlide("r29", "e8terms", "E8: the three terms",
   said("e8terms", `at 2,048 tokens the transfer term is ${val("e8m-transfer")} ms, which is ${val("e8m-share")} % of ${val("e8m-verbs")} ms.`),
   "Each column is the time to first token of our connector over verbs, divided into prefill, cache transfer and the first decode step. The black bar is the wire time of the cache.\n\nThe connector sends each layer while the prefill pass computes the next, so the bar is read against the whole column and not against the transfer term alone.");
 
+// Before and after on both pairs: the comparisons of the summary chart as values, with the factor between the two.
+// The line under the chart is written by the program that draws it (thesis/tools/results.py). This slide is on the
+// defense route; the summary chart after it (r30) gives the same factors on one scale and stays for questions.
+const BEFORE_AFTER = "This slide sets each comparison before and after. The gray bar is the value without the part of our work that the row names, and the colored bar the value with it, on the lab pair at the left and on the home pair at the right. The factor beside each is the speed-up, or the loss where it carries a division sign.";
+chartSlide("r38", "speedup", "Before and after: what each part changes", (CHARTS.charts.speedup || {}).take || "",
+  BEFORE_AFTER + (expected("speedup") ? "\n\nThe separation of the classes is the one large gain: two endpoints shorten the hot tail " + val("e3-factor") + " times on the lab pair and " + val("e3-home-factor") + " times on the home pair, and the bulk stream keeps its rate. The portable interface and the blob channel stay near level.\n\nOn the serving path the split is a cost for one request at a time. Our connector is slightly ahead of NIXL on the lab pair and behind it on the home pair, whose values for E6 and E8 come from the testbed model alone." : ""));
+
 chartSlide("r30", "summary", "What each part changes",
   said("summary", `the largest effect is in the order of messages: a factor of ${val("e3-factor")} on the hot tail of the lab pair.`),
   "This slide puts the comparisons on one scale. Each row names a quantity, then the part of our work and what it is compared with. A mark to the right of the line means our work is ahead by that factor, and a mark to the left means it is behind.\n\nThe separation of the classes is far to the right. The portable interface and the blob channel sit near the line, and the split against one machine is to the left, since for one request at a time the split is a cost.");

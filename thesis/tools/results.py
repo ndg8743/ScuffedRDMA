@@ -1470,9 +1470,181 @@ def chart_pair_eff(S: Source) -> Chart:
     return c
 
 
+# ----------------------------------------------------------------------------- before and after, on both pairs
+# The comparisons of the summary chart as values. For each row of SUMMARY_ROWS, in its order: the quantity, its unit,
+# what stands before the part of this work that the row names, what stands after it, and what divides the values of
+# the tables to give that unit (the tables of E2 and E3 hold MB/s, and 125 MB/s are 1 Gb/s).
+SPEEDUP_NAMES = (
+    ("Small write, median", "\\textmu s", "perftest", "our pool on libfabric", 1.0),
+    ("Bulk rate", "Gb/s", "perftest", "our pool on libfabric", 125.0),
+    ("Hot tail under bulk writes", "\\textmu s", "one endpoint", "two endpoints", 1.0),
+    ("Bulk rate in that test", "Gb/s", "one endpoint", "two endpoints", 125.0),
+    ("32 MiB blob", "ms", "plain TCP", "our blob channel", 1.0),
+    ("First token", "ms", "one machine", "the split", 1.0),
+    ("First token", "ms", "NIXL", "our connector", 1.0),
+    ("First token", "ms", "our connector on TCP", "on verbs", 1.0),
+)
+SPEEDUP_POINT = ("Small writes are 64 bytes (the median, and the 99th percentile for the hot tail), bulk writes 1 MiB, and "
+                 "prompts 4{,}096 tokens.")
+SPEEDUP_FILL = "draw=dGray, fill=dGray!30"          # the bar of the value before; the bar after it has the fill of its pair
+
+
+def speedup_rows(S: Source) -> Tuple[str, List[tuple]]:
+    """The state of the before-and-after comparison and its rows, each as (index into SUMMARY_ROWS, the cell of the lab
+    pair, the cell of the home pair). A cell is (value before, value after, factor) or None, and the factor is that of
+    summary_ratio: above 1 this work is ahead, in the direction that is better for the quantity.
+
+    One kind only, by the rule of pair_rows. As soon as one comparison has a record of both of its runs, the rows are
+    the recorded comparisons and no others. Before that they are the model-based ones whose runs have no record.
+    """
+    def cell_of(row: tuple, tb: str, dn: str, shown: float) -> Optional[tuple]:
+        _, _, low, (bn, fn), (bd, fd), scale, _ = row
+        after, before = S.get(bn, tb, fn(tb, dn)), S.get(bd, tb, fd(tb, dn))
+        if not after or not before:
+            return None
+        before *= scale
+        return before / shown, after / shown, (before / after if low else after / before)
+
+    def one(i: int) -> Optional[tuple]:
+        cells = [cell_of(SUMMARY_ROWS[i], tb, dn, SPEEDUP_NAMES[i][4]) for tb, dn, _ in PAIRS]
+        return (i, cells[0], cells[1]) if any(cells) else None
+
+    blocks = [(r[3][0], r[4][0]) for r in SUMMARY_ROWS]
+    recorded = [x for x in (one(i) for i, (a, b) in enumerate(blocks) if S.has(a) and S.has(b)) if x]
+    if recorded:
+        return "measured", recorded
+    if S.show_expected and S.expected:
+        rows = [x for x in (one(i) for i, (a, b) in enumerate(blocks) if not S.has(a) and not S.has(b)) if x]
+        if rows:
+            return "expected", rows
+    return "blank", []
+
+
+def _factor(f: float) -> str:
+    return "level" if 0.995 <= f < 1.005 else (f"$\\times${num(f)}" if f >= 1 else f"$\\div${num(1 / f)}")
+
+
+def table_speedup(S: Source) -> str:
+    st, rows = speedup_rows(S)
+    shown = rows or [(i, None, None) for i in range(len(SUMMARY_ROWS))]             # a blank table keeps its rows
+    body = []
+    for i, lab, home in shown:
+        q, unit, before, after, _ = SPEEDUP_NAMES[i]
+        r = [f"{q} ({unit}): {before}, then {after}"]
+        for c in (lab, home):
+            r += [cell(c[0]), cell(c[1]), _factor(c[2])] if c else ["", "", ""]
+        body.append(r)
+    rest = " Comparisons without a recorded run are not shown." if st == "measured" and len(rows) < len(SUMMARY_ROWS) else ""
+    return table("tab:speedup", "Before and after on both pairs",
+                 "Before and after on both pairs: each quantity without the part of this work that the row names and with "
+                 "it. The factor is the speed-up ($\\times$) or the loss ($\\div$), in the direction that is better for the "
+                 "quantity. " + SPEEDUP_POINT + rest,
+                 "L{5.4cm}" + "L{1.35cm}" * 6,
+                 ["Quantity, before and after", "Lab, before", "Lab, after", "Lab, factor", "Home, before", "Home, after", "Home, factor"],
+                 body, "ALL", st)
+
+
+def chart_speedup(S: Source) -> Chart:
+    """Before and after on both pairs: the two values of each comparison as bars, and the factor between them."""
+    st, rows = speedup_rows(S)
+    n = len(rows)
+    xmax, half, off = 205.0, 0.15, 0.185       # a full bar is 100; a pair of bars sits off above and below its row
+    height = 0.2 + 0.9 * max(n, 3)
+    labels = ",".join("{" + f"{SPEEDUP_NAMES[i][0]} ({SPEEDUP_NAMES[i][1]})\\\\{SPEEDUP_NAMES[i][2]} $\\rightarrow$ {SPEEDUP_NAMES[i][3]}" + "}"
+                      for i, _, _ in rows)
+    ticks = ",".join(str(k) for k in range(1, n + 1))
+
+    def panel(x: int) -> str:
+        tb = PAIRS[x][0]
+        out = []
+        for k, row in enumerate(rows, 1):
+            c = row[1 + x]
+            if c is None:
+                continue
+            top = max(c[0], c[1])
+            for v, y, fill in ((c[0], k - off, SPEEDUP_FILL), (c[1], k + off, PAIR_FILL[tb])):
+                out.append(f"\\path[{fill}] (axis cs:0,{y - half:.4g}) rectangle (axis cs:{100 * v / top:.4g},{y + half:.4g});")
+                out.append(f"\\node[font=\\footnotesize, text=dInk, anchor=west, inner sep=2.5pt] at (axis cs:{100 * v / top:.4g},{y:.4g}) {{{num(v)}}};")
+            out.append(f"\\node[font=\\small, text=dInk, anchor=east, inner sep=0pt] at (axis cs:{xmax:.4g},{k}) {{{_factor(c[2])}}};")
+        out.append(f"\\node[font=\\small, text=dInk, anchor=base west, inner sep=0pt, yshift=6pt] at (axis cs:0,0.4) {{{PAIRS[x][2]}}};")
+        out.append(f"\\node[font=\\small, text=dInk, anchor=base east, inner sep=0pt, yshift=6pt] at (axis cs:{xmax:.4g},0.4) {{factor}};")
+        return "\n    ".join(out)
+
+    common = (f"thesis chart, scale only axis, width=4.6cm, height={height:.1f}cm, clip=false, xmin=0, xmax={xmax:.4g}, "
+              f"ymin=0.4, ymax={n + 0.6}, y dir=reverse, axis x line=none, ymajorgrids=false, ytick={{{ticks}}}, "
+              "ytick style={draw=none}")
+    none = "\\addplot[draw=none, forget plot] coordinates {(0,1)};"
+    shown = [x for x in range(len(PAIRS)) if any(row[1 + x] for row in rows)]          # a pair without a value has no panel
+    legend = "\n    ".join([f"\\addlegendimage{{area legend, {SPEEDUP_FILL}}}\n    \\addlegendentry{{Before}}"]
+                           + [f"\\addlegendimage{{area legend, {PAIR_FILL[PAIRS[x][0]]}}}\n    \\addlegendentry{{After, {PAIRS[x][2].lower()}}}"
+                              for x in shown])
+    axes = []
+    for k, x in enumerate(shown):
+        opts = common + (f", name=panel{k}, yticklabels={{{labels}}},\n      yticklabel style={{font=\\footnotesize, align=right, text width=6.1cm, "
+                         "execute at begin node={\\hyphenpenalty=10000 \\exhyphenpenalty=10000 }}" if k == 0 else
+                         f", name=panel{k}, at={{(panel{k - 1}.south east)}}, anchor=south west, xshift=5mm, yticklabels={{}}")
+        last = k == len(shown) - 1
+        if last:                          # the legend under the panels: under the middle of two, or under the one
+            opts += (",\n      legend style={at={(" + ("0,0" if k else "0.5,0") + ")}, anchor=north, " + ("xshift=-2.5mm, " if k else "")
+                     + f"yshift=-3mm, legend columns={1 + len(shown)}, /tikz/every even column/.append style={{column sep=10pt}}}}")
+        axes.append(f"  \\begin{{axis}}[{opts}]\n    {none}\n    " + (legend + "\n    " if last else "") + f"{panel(x)}\n  \\end{{axis}}")
+    body = "\n".join(axes)
+    words = []
+    for i, lab, home in rows:
+        q, unit, before, after, _ = SPEEDUP_NAMES[i]
+        parts = [f"{name.lower()} {plain(c[0])} before and {plain(c[1])} after, "
+                 + ("level" if 0.995 <= c[2] < 1.005 else f"{plain(c[2]) if c[2] >= 1 else plain(1 / c[2])} times {'ahead' if c[2] >= 1 else 'behind'}")
+                 for c, (_, _, name) in zip((lab, home), PAIRS) if c]
+        words.append(f"{q} in {UNIT_WORDS[unit]}, {before} then {after}: " + "; ".join(parts))
+    count = {8: "eight", 7: "seven", 6: "six", 5: "five", 4: "four", 3: "three", 2: "two", 1: "one"}.get(n, str(n))
+    where = ("in two panels, one for the lab pair and one for the home pair," if len(shown) == 2 else
+             f"for the {PAIRS[shown[0]][2].lower()}," if shown else "")
+    alt = (f"Bar chart {where} with {count} comparisons as rows. In each "
+           "row an upper bar gives the value before the part of this work that the row names and a lower bar the value after "
+           "it, each drawn against the larger of the two, with the value at its end and the factor between the two at the "
+           "right. " + ". ".join(words) + ".")
+    serving = any(SUMMARY_ROWS[i][3][0] in ("E6", "E8") and home for i, _, home in rows)
+    cap = (("Before and after on both pairs" if len(shown) != 1 else f"Before and after on the {PAIRS[shown[0]][2].lower()}")
+           + ". In each row the upper bar is the value before the part of this work that the row "
+           "names and the lower bar the value after it, each drawn against the larger of the two; the factor is the speed-up "
+           "($\\times$) or the loss ($\\div$). " + SPEEDUP_POINT
+           + (" The protocol specifies E6 and E8 on the lab pair, so the last four rows of the home pair come from the testbed "
+              "model alone." if st == "expected" and serving and n == len(SUMMARY_ROWS) else "")
+           + (" Comparisons without a recorded run are not shown." if st == "measured" and n < len(SUMMARY_ROWS) else ""))
+    c = Chart("speedup", "fig:speedup", "Before and after on both pairs", cap, alt, body, st, "ALL")
+    by = {i: (lab, home) for i, lab, home in rows}
+    hol = by.get(2)
+    rest = [x[2] for i, pair in by.items() if i != 2 for x in pair if x]
+    c.take = "Each pair of bars is one quantity before and after a part of this work, with the factor between the two."
+    tails = [(x[2], name.lower()) for x, (_, _, name) in zip(hol or (), PAIRS) if x]
+    if tails and min(f for f, _ in tails) > max(rest + [1.005]):        # the separation of the classes leads: say so, then the rest
+        def side(f: float) -> str:
+            return "level" if 0.995 <= f < 1.005 else f"{plain(f)} times ahead" if f >= 1 else f"{plain(1 / f)} times behind"
+        c.take = "Two endpoints shorten the hot tail " + " and ".join(f"{plain(f)} times on the {name}" for f, name in tails) + "."
+        if rest and side(min(rest)) == side(max(rest)):
+            c.take += f" The other comparison{'s are' if len(rest) > 1 else ' is'} {side(min(rest))}."
+        elif rest:
+            c.take += f" The other comparisons lie between {side(min(rest))} and {side(max(rest))}."
+    full = st == "expected" and n == len(SUMMARY_ROWS) and all(lab and home for _, lab, home in rows)
+    if full:
+        _, _, _, _, blob, single, nixl, _ = [by[i] for i in range(len(SUMMARY_ROWS))]
+        if (hol[0][2] > 1 and hol[1][2] > 1 and blob[0][2] < 1 < blob[1][2] and single[0][2] < single[1][2] < 1
+                and nixl[0][2] > 1 > nixl[1][2]):
+            c.reading = ("\\Cref{tab:speedup} holds the values of \\cref{fig:speedup}. In the model the two pairs agree on the "
+                         "transport rows: the separation of the classes is the one large gain on both, and the bulk stream keeps "
+                         "its rate on both. They differ on the serving rows, which the protocol specifies on the lab pair and "
+                         "which the testbed model alone gives for the home pair. There the blob channel is "
+                         f"{num(blob[1][2])} times ahead of a plain TCP stream where it is {num(1 / blob[0][2])} times behind on "
+                         f"the lab pair, a single request pays {num(1 / single[1][2])} times for the split against "
+                         f"{num(1 / single[0][2])}, and the connector is {num(1 / nixl[1][2])} times behind NIXL where it is "
+                         f"{num(nixl[0][2])} times ahead on the lab pair: the transfer of NIXL after the prefill pass shortens with "
+                         "the faster link, and the steps of the connector in host memory do not.")
+    return c
+
+
 TRANSPORT_CHARTS: Tuple[Callable[[Source], Chart], ...] = (chart_baseline, chart_e1, chart_e2, chart_e3, chart_e4, chart_e5, chart_e6,
                                                            chart_e7, chart_e8, chart_e8_terms, chart_e8_pair, chart_path, chart_summary,
-                                                           chart_pairs, chart_pair_ttft, chart_pair_eff)
+                                                           chart_pairs, chart_pair_ttft, chart_pair_eff, chart_speedup)
 
 
 # ----------------------------------------------------------------------------- tables of the transport runs
@@ -1659,7 +1831,7 @@ TABLES: Dict[str, Callable[[Source], str]] = {
     "baseline": table_baseline, "e1": table_e1, "e2": table_e2, "e3": table_e3, "e4": table_e4, "e5": table_e5, "e6": table_e6,
     "e7": table_e7, "e8": table_e8, "e8split": table_e8split}
 
-READINGS = ("pairs", "pairttft", "paireff")     # charts whose reading is written to read-NAME.tex
+READINGS = ("pairs", "pairttft", "paireff", "speedup")     # charts whose reading is written to read-NAME.tex
 SLIDES_ONLY = ("e8", "e8terms")      # drawn for the slides; the thesis shows the two as one figure (e8pair)
 # which placeholder boxes a chart replaces while its run has no file and expected values are hidden
 PENDING_OF = {"baseline": ("fig:pending-10g-baseline", "fig:pending-100g-baseline"), "e1": ("fig:pending-e1",), "e2": ("fig:pending-e2",),
@@ -1718,6 +1890,9 @@ def values(S: Source, charts: Sequence["Chart"] = ()) -> str:
     put("pairs-bw", over("pairs-bw-home", "pairs-bw-lab"), "R1")
     put("pairs-ttft-home", S.get("E8", "home", f"E8|{HOME}|verbs|4096"), "E8")
     put("pairs-ttft", over("pairs-ttft-home", "e8-verbs"), "E8")
+    # before and after on the home pair: the first token through the connector over that through NIXL
+    put("e8-home-nixl", S.get("E8", "home", f"E8|{HOME}|nixl-ucx|4096"), "E8")
+    put("speedup-nixl-home", over("pairs-ttft-home", "e8-home-nixl"), "E8")
     for b in RUN_OF:
         out.append(f"\\expandafter\\def\\csname rs@{b}\\endcsname{{{S.state(b)}}}")
         out.append(f"\\expandafter\\let\\csname rvif@{b}\\endcsname\\rvpick{'first' if S.state(b) == 'expected' else 'second'}")
@@ -1842,6 +2017,7 @@ def render(S: Source, charts: Sequence[Chart]) -> Dict[str, str]:
         out[f"tab-{name}.tex"] = HEAD + f(S)
     out["tab-pairhw.tex"] = HEAD + table_pair_hw()
     out["tab-pairs.tex"] = HEAD + table_pairs(S)
+    out["tab-speedup.tex"] = HEAD + table_speedup(S)
     for c in charts:
         body = "\n".join(pending[k] for k in PENDING_OF.get(c.name, ())) + "\n" if c.state == "blank" else c.figure()
         out[f"fig-{c.name}.tex"] = HEAD + body
@@ -1901,6 +2077,7 @@ def preview(charts: Sequence[Chart], out: Path) -> Path:
            "\\expandafter\\def\\csname pv@eq:ttft\\endcsname{the equation of the time to first token}",
            "\\expandafter\\def\\csname pv@tab:loopback\\endcsname{the table of the loopback run}",
            "\\expandafter\\def\\csname pv@tab:pairs\\endcsname{the table of the two pairs}",
+           "\\expandafter\\def\\csname pv@tab:speedup\\endcsname{the table of the values before and after}",
            "\\pagestyle{empty}", "\\begin{document}"]
     n_exp = sum(c.state == "expected" for c in charts)
     doc += [f"\\noindent\\textbf{{Charts of the results chapter.}} {len(charts)} charts, one to a page. {len(charts) - n_exp} are drawn "
@@ -1968,6 +2145,8 @@ def report(S: Source, charts: Sequence[Chart], gen: Optional[Path] = None) -> Tu
     pst, prows = pair_rows(S)
     lines.append(f"  tab-{'pairs':9s} {pst:9s} {len(prows)} of {len(PAIR_ROWS)} comparisons hold a value on both pairs")
     lines.append(f"  tab-{'pairhw':9s} {'fixed':9s} the hardware as installed (data/hardware.json), no run")
+    sst, srows = speedup_rows(S)
+    lines.append(f"  tab-{'speedup':9s} {sst:9s} {len(srows)} of {len(SUMMARY_ROWS)} comparisons hold their values before and after")
     lines.append("Figures")
     for c in charts:
         if c.block and c.name not in SLIDES_ONLY:

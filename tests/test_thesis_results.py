@@ -525,3 +525,51 @@ def test_the_comparison_of_the_pairs_names_the_model(tmp_path):
     v = files["values.tex"]
     assert "\\csname rv@pairs-bw\\endcsname{6.12}" in v and "\\csname rv@pairs-ttft\\endcsname{1.33}" in v
 
+
+
+# ----------------------------------------------------------------------------- before and after, on both pairs
+def test_before_and_after_shows_one_kind_only(tmp_path):
+    S = source(tmp_path)
+    st, rows = R.speedup_rows(S)
+    assert (st, len(rows)) == (("expected", len(R.SUMMARY_ROWS)) if HAS_EXPECTED else ("blank", 0))
+    write(tmp_path / "benchmarks" / "results" / "fabric", "s1_hol_blocking.json", hol_record())
+    S = source(tmp_path)
+    st, rows = R.speedup_rows(S)
+    assert st == "measured" and [i for i, _, _ in rows] == [i for i, r in enumerate(R.SUMMARY_ROWS) if r[3][0] == "E3"]
+    _, lab, home = rows[0]                     # the record is of server 1: the lab pair has the row, the home pair has not
+    assert home is None and lab[:2] == (4000.0, 120.0) and abs(lab[2] - 4000.0 / 120.0) < 1e-9
+    assert rows[1][1] == (8.0, 8.0, 1.0)       # 1,000 MB/s beside one endpoint and beside two, in Gb/s
+    c = R.chart_speedup(S)
+    assert c.state == "measured" and not R.has_label(c.figure()) and not c.reading
+    assert "$\\times$33.3" in c.tikz() and "33.3 times ahead" in c.tikz() and "Home pair" not in c.tikz() and "home pair" not in c.tikz()
+    assert "Comparisons without a recorded run are not shown." in c.figure() and "testbed model" not in c.figure()
+    t = R.table_speedup(S)
+    assert not R.has_label(t) and "$\\times$33.3" in t and R.NOT_RECORDED in t and R.NO_ESTIMATE not in t
+
+
+def test_hidden_expected_values_leave_before_and_after_blank(tmp_path):
+    S = source(tmp_path, show=False)
+    files = R.render(S, charts(S))
+    t = files["tab-speedup.tex"]
+    assert len(cells(t)) == 6 * len(R.SUMMARY_ROWS) and all(c == "" for c in cells(t))
+    assert "\\waiting{" in t and not R.has_label(t)
+    assert "\\csname rv@speedup-nixl-home\\endcsname{\\blank}" in files["values.tex"]
+
+
+@needs_expected
+def test_before_and_after_agrees_with_the_summary_chart(tmp_path):
+    """The factor of a row is the factor of the summary chart, and the rows that the protocol does not specify on the
+    home pair are named as values of the model."""
+    S = source(tmp_path)
+    st, rows = R.speedup_rows(S)
+    assert st == "expected" and len(rows) == len(R.SUMMARY_ROWS)
+    for i, lab, home in rows:
+        for (tb, dn, _), c in zip(R.PAIRS, (lab, home)):
+            got = R.summary_ratio(S, "expected", R.SUMMARY_ROWS[i], tb, dn)
+            assert c and got and abs(c[2] - got[0]) <= 1e-9 * got[0], (R.SUMMARY_ROWS[i][0], tb)
+    c = R.chart_speedup(S)
+    assert R.has_label(c.figure()) and "testbed model alone" in c.caption and c.take.startswith("Two endpoints shorten")
+    t = R.table_speedup(S)
+    assert R.has_label(t) and len(cells(t)) == 6 * len(R.SUMMARY_ROWS) and all(cells(t))
+    assert "$\\times$88.6" in t and "$\\times$60.6" in t and "$\\div$1.65" in t
+    assert "\\csname rv@speedup-nixl-home\\endcsname{1.65}" in R.values(S, [c])

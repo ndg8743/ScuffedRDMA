@@ -5,7 +5,7 @@ Commodity Ethernet" (Nathan Gopee, SUNY New Paltz, December 2026), with everythi
 
 | File | What it is |
 |---|---|
-| `thesis-defense.pptx` | The deck: 204 slides (197 and 7 of references), 16:9, speaker notes on every slide, 18 looping animations |
+| `thesis-defense.pptx` | The deck: 205 slides (198 and 7 of references), 16:9, speaker notes on every slide, 18 looping animations |
 | `thesis-defense-handout.pdf` | The same slides as a tagged PDF, with a still frame in place of every animation |
 
 Both files are version 15. The workflow `.github/workflows/build-thesis-defense.yml` builds them from the sources
@@ -18,11 +18,22 @@ the same when slides are added or moved. Slide numbers in this file are those of
 
 ## Changes of December 9, 2026
 
+- **Before and after.** One slide (r38, slide 174) follows "E8: the three terms" (r29). Each of the eight
+  comparisons of the transport experiments is a row with two bars, the value without the part of our work that
+  the row names and the value with it, on the lab pair at the left and on the home pair at the right, and with
+  the factor between the two beside them: the speed-up, or the loss where it carries a division sign. The chart
+  is Figure 8.22 of the thesis, drawn by `../thesis/tools/results.py` from the eight comparisons of the summary
+  on one scale (r30, 175), so the two slides agree. Its values are model-based results and its source line names
+  the testbed model; the rows of E6 and E8 on the home pair come from the testbed model alone, and the notes say
+  so. The one large gain is the separation of the classes (the hot tail, 88.6 times on the lab pair and 60.6
+  times on the home pair); the other comparisons lie between 3.27 times behind and 1.12 times ahead, and the
+  slide shows them as they are. r38 is on the defense route in the place of r30, which stays in the deck for
+  questions.
 - **The two pairs side by side.** Five slides follow "Steps of one transfer" (r31): the hardware of the two
-  pairs as a table (r33, slide 176) and as capacities (r34, 177), one operating point of every run as the factor
-  of the home pair against the lab pair (r35, 178), the time to first token on both pairs (r36, 179: E7 on one
+  pairs as a table (r33, slide 177) and as capacities (r34, 178), one operating point of every run as the factor
+  of the home pair against the lab pair (r35, 179), the time to first token on both pairs (r36, 180: E7 on one
   GPU of each server, E8 by prompt length, and the three terms of E8), and the share of its own reference that
-  each pair reaches (r37, 180), whose last row is the speed-up of the split against one machine. The charts are
+  each pair reaches (r37, 181), whose last row is the speed-up of the split against one machine. The charts are
   Figures 8.18 to 8.21 of the thesis, drawn by `../thesis/tools/results.py`, which also writes the line under
   each. The hardware is read from `../thesis/data/hardware.json` and is no result; the other three charts hold
   model-based results and name the testbed model in their source line. E6 and E8 are specified on the lab
@@ -77,17 +88,17 @@ Version 15 follows the author's review of version 14 on December 4, 2026.
 | VI. Decisions per transfer | 98 to 113 | 11 of 16 |
 | VII. Compression and storage | 114 to 130 | 8 of 17 |
 | VIII. Testbed and method | 131 to 152 | 12 of 22 |
-| IX. Results | 153 to 182 | 17 of 30 |
-| X. Conclusions, with the references | 183 to 204 | 12 of 22 |
+| IX. Results | 153 to 183 | 17 of 31 |
+| X. Conclusions, with the references | 184 to 205 | 12 of 22 |
 
 Every part is linked from the Outline (slide 6) and from the footer of each slide. The deck has no other links
 between slides.
 
-Read in full, the speaker notes take about 103 minutes at 130 words a minute (13,369 words). The deck is kept
+Read in full, the speaker notes take about 104 minutes at 130 words a minute (13,553 words). The deck is kept
 whole so that a proof or a detail is at hand when the committee asks for it.
 
 The defense route is the deck without the slides listed in `SKIP` in `tools/deck/route.js` and without the
-references: 116 slides, 7,278 spoken words, about 56 minutes. It keeps one line of argument and leaves out
+references: 116 slides, 7,338 spoken words, about 56 minutes. It keeps one line of argument and leaves out
 
 - in part I, the dated milestones (h02 to h05), Amdahl's law and its example (h21, h22), and the two slides on
   GPUs (h23, h24);
@@ -99,7 +110,8 @@ references: 116 slides, 7,278 spoken words, about 56 minutes. It keeps one line 
 - in part VII, the comparison with TurboQuant (c22, c23), the construction of the rotation (c03, c21, c05), and
   the batching of the storage tier (c10);
 - in part VIII, the firmware work on server 4 (e21 to e27) except its summary (e20);
-- in part IX, the model-based results that the main line does not need (r20, r24, r22, r25 to r28, r31), and of
+- in part IX, the model-based results that the main line does not need (r20, r24, r22, r25 to r28, r31), the
+  summary on one scale (r30), whose comparisons the before-and-after slide (r38) shows with their values, and of
   the two pairs side by side everything but the factor chart (r33, r34, r36, r37);
 - in part X, related work (z01, z02), the further future work (z09) and the references (z31 to z37);
 - the 20 slides with proofs and details (k31, p31, n21, n22, m51 to m56, d21 to d23, c31 to c33, e41 to e43,

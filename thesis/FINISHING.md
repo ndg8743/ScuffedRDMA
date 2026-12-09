@@ -196,9 +196,11 @@ Nothing in this part needs the program.
 | Table 8.15 and Figure 8.18 (the hardware of the two pairs; no run fills them) | `tab-pairhw.tex`, `fig-pairhw.tex` |
 | Table 8.16 and Figures 8.19 to 8.21 (the two pairs side by side) | `tab-pairs.tex`, `fig-pairs.tex`, `fig-pairttft.tex`, `fig-paireff.tex` |
 | The paragraph before each of Figures 8.19 to 8.21 | `read-pairs.tex`, `read-pairttft.tex`, `read-paireff.tex` |
-| Figure 8.22 (summary) and Figure 8.23 (connector path) | `fig-summary.tex`, `fig-path.tex` |
+| Table 8.17 and Figure 8.22 (each comparison before and after, on both pairs) | `tab-speedup.tex`, `fig-speedup.tex` |
+| The paragraph that reads Table 8.17 and Figure 8.22 | `read-speedup.tex` |
+| Figure 8.23 (summary) and Figure 8.24 (connector path) | `fig-summary.tex`, `fig-path.tex` |
 | Numbers in sentences (abstract, sections 8.16, 10.1 and 10.3) | `values.tex`, one line for each number |
-| The paragraph after Figure 8.23 | `impact-reading.tex` |
+| The paragraph after Figure 8.24 | `impact-reading.tex` |
 
 `fig-e8.tex` and `fig-e8terms.tex` are drawn for the slides and are not part of the thesis.
 
@@ -254,15 +256,17 @@ and the expected values, and what you typed is gone, so commit before you use it
 |---|---|---|
 | Tables 8.4 and 8.6 to 8.14 | `figures/gen/tab-*.tex` | the run of each table |
 | Figures of sections 8.6 to 8.15 | `figures/gen/fig-*.tex` | the run of each figure |
+| Table 8.17 and Figure 8.22 in section 8.16.2 (before and after) | `figures/gen/tab-speedup.tex`, `fig-speedup.tex` | the runs of a comparison: both of its values have to be recorded before its row is drawn as measured |
 | Abstract, three numbers (`chapters/00-abstract.tex`, lines 25 to 27) | `\rv{e3-two}`, `\rv{e3-one}`, `\rv{e8m-share}` | E3, E8 |
 | Section 8.16.1, finding on order (`c08-results.tex`, lines 680 and 681) | `\rv{e3-one}`, `\rv{e3-two}`, `\rv{e3-none}` | E3 |
-| Section 8.16.2 (`c08-results.tex`, lines 701 to 747) | `\rv{...}` for E1, E3, E6, E8 | those runs |
+| Section 8.16.2 (`c08-results.tex`, lines 701 to 755) | `\rv{...}` for E1, E3, E6, E8 | those runs |
 | Section 10.1 (`c10-conclusion.tex`, lines 24 to 26, 38, 39, 49) | `\rv{...}` | E3; E1 and E2; E8 |
 | Section 10.3 (`c10-conclusion.tex`, lines 126 to 129) | `\rv{e3-two}`, `\rv{e3-one}`, `\rv{e8m-verbs}` | E3, E8 |
 | The words "In the model" and the sentences that say no run is recorded (abstract, sections 1.2, 7.4.5, 8, 8.16, 10.1, 10.3, A.2) | `\ifexpected{block}{...}{...}` | gone when the block is measured |
 | The paragraph on expected values at the end of section 7.4.1 | `figures/gen/expected-note.tex` | gone when every run is recorded |
 | The last paragraph of section 8.16.2 ("Read together, the model-based results ...") | `figures/gen/impact-reading.tex` | gone with the first measured row of the summary figure |
 | The paragraph before each of Figures 8.19 to 8.21 in section 8.15 | `figures/gen/read-pairs.tex`, `read-pairttft.tex`, `read-paireff.tex` | gone with the first measured value of its figure |
+| The paragraph that reads Table 8.17 and Figure 8.22 in section 8.16.2 | `figures/gen/read-speedup.tex` | gone with the first measured row of the figure |
 
 The numbers behind `\rv{name}` are listed in `figures/gen/values.tex`. To quote another number in a
 sentence, add a line to the list `want` in the function `values` of `tools/results.py`.

@@ -1,0 +1,107 @@
+% Written by tools/results.py. Once this file is edited by hand, the program leaves it as it is (FINISHING.md, section 1).
+\begin{figure}[htbp]
+  \centering
+  \begin{tikzpicture}[diagram,
+    alt={Bar chart in two panels, one for the lab pair and one for the home pair, with eight comparisons as rows. In each row an upper bar gives the value before the part of this work that the row names and a lower bar the value after it, each drawn against the larger of the two, with the value at its end and the factor between the two at the right. Small write, median in microseconds, perftest then our pool on libfabric: lab pair 21.5 before and 22.1 after, 1.03 times behind; home pair 0.88 before and 1.16 after, 1.32 times behind. Bulk rate in gigabits per second, perftest then our pool on libfabric: lab pair 9.80 before and 9.80 after, level; home pair 60.0 before and 60.0 after, level. Hot tail under bulk writes in microseconds, one endpoint then two endpoints: lab pair 6,851 before and 77.3 after, 88.6 times ahead; home pair 1,118 before and 18.4 after, 60.6 times ahead. Bulk rate in that test in gigabits per second, one endpoint then two endpoints: lab pair 9.80 before and 9.80 after, level; home pair 60.0 before and 60.0 after, level. 32 MiB blob in milliseconds, plain TCP then our blob channel: lab pair 31.5 before and 34.2 after, 1.09 times behind; home pair 32.8 before and 29.2 after, 1.12 times ahead. First token in milliseconds, one machine then the split: lab pair 145 before and 475 after, 3.27 times behind; home pair 238 before and 630 after, 2.64 times behind. First token in milliseconds, NIXL then our connector: lab pair 512 before and 475 after, 1.08 times ahead; home pair 382 before and 630 after, 1.65 times behind. First token in milliseconds, our connector on TCP then on verbs: lab pair 473 before and 475 after, level; home pair 630 before and 630 after, level. Source: testbed model; matching hardware run not recorded.}]
+  \begin{axis}[thesis chart, scale only axis, width=4.6cm, height=7.4cm, clip=false, xmin=0, xmax=205, ymin=0.4, ymax=8.6, y dir=reverse, axis x line=none, ymajorgrids=false, ytick={1,2,3,4,5,6,7,8}, ytick style={draw=none}, name=panel0, yticklabels={{Small write, median (\textmu s)\\perftest $\rightarrow$ our pool on libfabric},{Bulk rate (Gb/s)\\perftest $\rightarrow$ our pool on libfabric},{Hot tail under bulk writes (\textmu s)\\one endpoint $\rightarrow$ two endpoints},{Bulk rate in that test (Gb/s)\\one endpoint $\rightarrow$ two endpoints},{32 MiB blob (ms)\\plain TCP $\rightarrow$ our blob channel},{First token (ms)\\one machine $\rightarrow$ the split},{First token (ms)\\NIXL $\rightarrow$ our connector},{First token (ms)\\our connector on TCP $\rightarrow$ on verbs}},
+      yticklabel style={font=\footnotesize, align=right, text width=6.1cm, execute at begin node={\hyphenpenalty=10000 \exhyphenpenalty=10000 }}]
+    \addplot[draw=none, forget plot] coordinates {(0,1)};
+    \path[draw=dGray, fill=dGray!30] (axis cs:0,0.665) rectangle (axis cs:97.33,0.965);
+    \node[font=\footnotesize, text=dInk, anchor=west, inner sep=2.5pt] at (axis cs:97.33,0.815) {21.5};
+    \path[draw=dBlue, fill=dBlue!55] (axis cs:0,1.035) rectangle (axis cs:100,1.335);
+    \node[font=\footnotesize, text=dInk, anchor=west, inner sep=2.5pt] at (axis cs:100,1.185) {22.1};
+    \node[font=\small, text=dInk, anchor=east, inner sep=0pt] at (axis cs:205,1) {$\div$1.03};
+    \path[draw=dGray, fill=dGray!30] (axis cs:0,1.665) rectangle (axis cs:100,1.965);
+    \node[font=\footnotesize, text=dInk, anchor=west, inner sep=2.5pt] at (axis cs:100,1.815) {9.80};
+    \path[draw=dBlue, fill=dBlue!55] (axis cs:0,2.035) rectangle (axis cs:99.96,2.335);
+    \node[font=\footnotesize, text=dInk, anchor=west, inner sep=2.5pt] at (axis cs:99.96,2.185) {9.80};
+    \node[font=\small, text=dInk, anchor=east, inner sep=0pt] at (axis cs:205,2) {level};
+    \path[draw=dGray, fill=dGray!30] (axis cs:0,2.665) rectangle (axis cs:100,2.965);
+    \node[font=\footnotesize, text=dInk, anchor=west, inner sep=2.5pt] at (axis cs:100,2.815) {6{,}851};
+    \path[draw=dBlue, fill=dBlue!55] (axis cs:0,3.035) rectangle (axis cs:1.128,3.335);
+    \node[font=\footnotesize, text=dInk, anchor=west, inner sep=2.5pt] at (axis cs:1.128,3.185) {77.3};
+    \node[font=\small, text=dInk, anchor=east, inner sep=0pt] at (axis cs:205,3) {$\times$88.6};
+    \path[draw=dGray, fill=dGray!30] (axis cs:0,3.665) rectangle (axis cs:100,3.965);
+    \node[font=\footnotesize, text=dInk, anchor=west, inner sep=2.5pt] at (axis cs:100,3.815) {9.80};
+    \path[draw=dBlue, fill=dBlue!55] (axis cs:0,4.035) rectangle (axis cs:100,4.335);
+    \node[font=\footnotesize, text=dInk, anchor=west, inner sep=2.5pt] at (axis cs:100,4.185) {9.80};
+    \node[font=\small, text=dInk, anchor=east, inner sep=0pt] at (axis cs:205,4) {level};
+    \path[draw=dGray, fill=dGray!30] (axis cs:0,4.665) rectangle (axis cs:91.97,4.965);
+    \node[font=\footnotesize, text=dInk, anchor=west, inner sep=2.5pt] at (axis cs:91.97,4.815) {31.5};
+    \path[draw=dBlue, fill=dBlue!55] (axis cs:0,5.035) rectangle (axis cs:100,5.335);
+    \node[font=\footnotesize, text=dInk, anchor=west, inner sep=2.5pt] at (axis cs:100,5.185) {34.2};
+    \node[font=\small, text=dInk, anchor=east, inner sep=0pt] at (axis cs:205,5) {$\div$1.09};
+    \path[draw=dGray, fill=dGray!30] (axis cs:0,5.665) rectangle (axis cs:30.57,5.965);
+    \node[font=\footnotesize, text=dInk, anchor=west, inner sep=2.5pt] at (axis cs:30.57,5.815) {145};
+    \path[draw=dBlue, fill=dBlue!55] (axis cs:0,6.035) rectangle (axis cs:100,6.335);
+    \node[font=\footnotesize, text=dInk, anchor=west, inner sep=2.5pt] at (axis cs:100,6.185) {475};
+    \node[font=\small, text=dInk, anchor=east, inner sep=0pt] at (axis cs:205,6) {$\div$3.27};
+    \path[draw=dGray, fill=dGray!30] (axis cs:0,6.665) rectangle (axis cs:100,6.965);
+    \node[font=\footnotesize, text=dInk, anchor=west, inner sep=2.5pt] at (axis cs:100,6.815) {512};
+    \path[draw=dBlue, fill=dBlue!55] (axis cs:0,7.035) rectangle (axis cs:92.66,7.335);
+    \node[font=\footnotesize, text=dInk, anchor=west, inner sep=2.5pt] at (axis cs:92.66,7.185) {475};
+    \node[font=\small, text=dInk, anchor=east, inner sep=0pt] at (axis cs:205,7) {$\times$1.08};
+    \path[draw=dGray, fill=dGray!30] (axis cs:0,7.665) rectangle (axis cs:99.64,7.965);
+    \node[font=\footnotesize, text=dInk, anchor=west, inner sep=2.5pt] at (axis cs:99.64,7.815) {473};
+    \path[draw=dBlue, fill=dBlue!55] (axis cs:0,8.035) rectangle (axis cs:100,8.335);
+    \node[font=\footnotesize, text=dInk, anchor=west, inner sep=2.5pt] at (axis cs:100,8.185) {475};
+    \node[font=\small, text=dInk, anchor=east, inner sep=0pt] at (axis cs:205,8) {level};
+    \node[font=\small, text=dInk, anchor=base west, inner sep=0pt, yshift=6pt] at (axis cs:0,0.4) {Lab pair};
+    \node[font=\small, text=dInk, anchor=base east, inner sep=0pt, yshift=6pt] at (axis cs:205,0.4) {factor};
+  \end{axis}
+  \begin{axis}[thesis chart, scale only axis, width=4.6cm, height=7.4cm, clip=false, xmin=0, xmax=205, ymin=0.4, ymax=8.6, y dir=reverse, axis x line=none, ymajorgrids=false, ytick={1,2,3,4,5,6,7,8}, ytick style={draw=none}, name=panel1, at={(panel0.south east)}, anchor=south west, xshift=5mm, yticklabels={},
+      legend style={at={(0,0)}, anchor=north, xshift=-2.5mm, yshift=-3mm, legend columns=3, /tikz/every even column/.append style={column sep=10pt}}]
+    \addplot[draw=none, forget plot] coordinates {(0,1)};
+    \addlegendimage{area legend, draw=dGray, fill=dGray!30}
+    \addlegendentry{Before}
+    \addlegendimage{area legend, draw=dBlue, fill=dBlue!55}
+    \addlegendentry{After, lab pair}
+    \addlegendimage{area legend, draw=dOrange, fill=dOrange!25, postaction={pattern=north east lines, pattern color=dOrange}}
+    \addlegendentry{After, home pair}
+    \path[draw=dGray, fill=dGray!30] (axis cs:0,0.665) rectangle (axis cs:75.93,0.965);
+    \node[font=\footnotesize, text=dInk, anchor=west, inner sep=2.5pt] at (axis cs:75.93,0.815) {0.88};
+    \path[draw=dOrange, fill=dOrange!25, postaction={pattern=north east lines, pattern color=dOrange}] (axis cs:0,1.035) rectangle (axis cs:100,1.335);
+    \node[font=\footnotesize, text=dInk, anchor=west, inner sep=2.5pt] at (axis cs:100,1.185) {1.16};
+    \node[font=\small, text=dInk, anchor=east, inner sep=0pt] at (axis cs:205,1) {$\div$1.32};
+    \path[draw=dGray, fill=dGray!30] (axis cs:0,1.665) rectangle (axis cs:100,1.965);
+    \node[font=\footnotesize, text=dInk, anchor=west, inner sep=2.5pt] at (axis cs:100,1.815) {60.0};
+    \path[draw=dOrange, fill=dOrange!25, postaction={pattern=north east lines, pattern color=dOrange}] (axis cs:0,2.035) rectangle (axis cs:100,2.335);
+    \node[font=\footnotesize, text=dInk, anchor=west, inner sep=2.5pt] at (axis cs:100,2.185) {60.0};
+    \node[font=\small, text=dInk, anchor=east, inner sep=0pt] at (axis cs:205,2) {level};
+    \path[draw=dGray, fill=dGray!30] (axis cs:0,2.665) rectangle (axis cs:100,2.965);
+    \node[font=\footnotesize, text=dInk, anchor=west, inner sep=2.5pt] at (axis cs:100,2.815) {1{,}118};
+    \path[draw=dOrange, fill=dOrange!25, postaction={pattern=north east lines, pattern color=dOrange}] (axis cs:0,3.035) rectangle (axis cs:1.649,3.335);
+    \node[font=\footnotesize, text=dInk, anchor=west, inner sep=2.5pt] at (axis cs:1.649,3.185) {18.4};
+    \node[font=\small, text=dInk, anchor=east, inner sep=0pt] at (axis cs:205,3) {$\times$60.6};
+    \path[draw=dGray, fill=dGray!30] (axis cs:0,3.665) rectangle (axis cs:100,3.965);
+    \node[font=\footnotesize, text=dInk, anchor=west, inner sep=2.5pt] at (axis cs:100,3.815) {60.0};
+    \path[draw=dOrange, fill=dOrange!25, postaction={pattern=north east lines, pattern color=dOrange}] (axis cs:0,4.035) rectangle (axis cs:100,4.335);
+    \node[font=\footnotesize, text=dInk, anchor=west, inner sep=2.5pt] at (axis cs:100,4.185) {60.0};
+    \node[font=\small, text=dInk, anchor=east, inner sep=0pt] at (axis cs:205,4) {level};
+    \path[draw=dGray, fill=dGray!30] (axis cs:0,4.665) rectangle (axis cs:100,4.965);
+    \node[font=\footnotesize, text=dInk, anchor=west, inner sep=2.5pt] at (axis cs:100,4.815) {32.8};
+    \path[draw=dOrange, fill=dOrange!25, postaction={pattern=north east lines, pattern color=dOrange}] (axis cs:0,5.035) rectangle (axis cs:89.09,5.335);
+    \node[font=\footnotesize, text=dInk, anchor=west, inner sep=2.5pt] at (axis cs:89.09,5.185) {29.2};
+    \node[font=\small, text=dInk, anchor=east, inner sep=0pt] at (axis cs:205,5) {$\times$1.12};
+    \path[draw=dGray, fill=dGray!30] (axis cs:0,5.665) rectangle (axis cs:37.86,5.965);
+    \node[font=\footnotesize, text=dInk, anchor=west, inner sep=2.5pt] at (axis cs:37.86,5.815) {238};
+    \path[draw=dOrange, fill=dOrange!25, postaction={pattern=north east lines, pattern color=dOrange}] (axis cs:0,6.035) rectangle (axis cs:100,6.335);
+    \node[font=\footnotesize, text=dInk, anchor=west, inner sep=2.5pt] at (axis cs:100,6.185) {630};
+    \node[font=\small, text=dInk, anchor=east, inner sep=0pt] at (axis cs:205,6) {$\div$2.64};
+    \path[draw=dGray, fill=dGray!30] (axis cs:0,6.665) rectangle (axis cs:60.67,6.965);
+    \node[font=\footnotesize, text=dInk, anchor=west, inner sep=2.5pt] at (axis cs:60.67,6.815) {382};
+    \path[draw=dOrange, fill=dOrange!25, postaction={pattern=north east lines, pattern color=dOrange}] (axis cs:0,7.035) rectangle (axis cs:100,7.335);
+    \node[font=\footnotesize, text=dInk, anchor=west, inner sep=2.5pt] at (axis cs:100,7.185) {630};
+    \node[font=\small, text=dInk, anchor=east, inner sep=0pt] at (axis cs:205,7) {$\div$1.65};
+    \path[draw=dGray, fill=dGray!30] (axis cs:0,7.665) rectangle (axis cs:100,7.965);
+    \node[font=\footnotesize, text=dInk, anchor=west, inner sep=2.5pt] at (axis cs:100,7.815) {630};
+    \path[draw=dOrange, fill=dOrange!25, postaction={pattern=north east lines, pattern color=dOrange}] (axis cs:0,8.035) rectangle (axis cs:100,8.335);
+    \node[font=\footnotesize, text=dInk, anchor=west, inner sep=2.5pt] at (axis cs:100,8.185) {630};
+    \node[font=\small, text=dInk, anchor=east, inner sep=0pt] at (axis cs:205,8) {level};
+    \node[font=\small, text=dInk, anchor=base west, inner sep=0pt, yshift=6pt] at (axis cs:0,0.4) {Home pair};
+    \node[font=\small, text=dInk, anchor=base east, inner sep=0pt, yshift=6pt] at (axis cs:205,0.4) {factor};
+  \end{axis}
+\end{tikzpicture}
+  \caption[Before and after on both pairs]{Model-based benchmark results: Before and after on both pairs. In each row the upper bar is the value before the part of this work that the row names and the lower bar the value after it, each drawn against the larger of the two; the factor is the speed-up ($\times$) or the loss ($\div$). Small writes are 64 bytes (the median, and the 99th percentile for the hot tail), bulk writes 1 MiB, and prompts 4{,}096 tokens. The protocol specifies E6 and E8 on the lab pair, so the last four rows of the home pair come from the testbed model alone.}
+  \label{fig:speedup}
+\end{figure}

@@ -672,12 +672,14 @@ reached by 20 blocks.
 \subsection{Impact of the Transport Results}
 \label{sec:impact-transport}
 
-\Rf{summary} places the comparisons of the transport experiments on one
-scale, as the factor by which this work is ahead of or behind what it is
-compared with.\ifexpected{E3}{ The factors are those of the model, and each
-reading below interprets its model-based results.}{} One reading follows for each part.
+\Rf{speedup} sets each comparison of the transport experiments before and
+after on both pairs: the value without the part of this work, the value with
+it, and the factor between them.\ifexpected{E3}{ The values are those of the model, and each
+reading below interprets its model-based results.}{}\ifexpected{E8}{ On the home pair, whose
+serving rows come from the model alone, the connector is \rv{speedup-nixl-home}
+times behind NIXL.}{}
 
-\input{figures/gen/fig-summary}
+\input{figures/gen/fig-speedup}
 
 The separation of the classes acts on the order in which messages leave, and
 its effect is on the tail of the small messages. \ifexpected{E3}{For the model-based result, under}{Under} a stream of 1 MiB
