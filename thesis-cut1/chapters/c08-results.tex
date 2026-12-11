@@ -60,8 +60,8 @@ highest-scoring positions were compared.
         the last seven layers are all above 93 percent.}]
     \begin{axis}[thesis chart, xmin=-1, xmax=40, ymin=80, ymax=100,
         xlabel={Layer}, ylabel={Top-8 overlap (\%)}, xtick={0,5,...,35,39}]
-      \plotcoords[draw=dBlue, line width=0.9pt, mark=*, mark size=1.4pt, mark options={fill=dBlue}]{\quantOverlapCoords}
-      \addplot[draw=dOrange, dashed, line width=0.9pt] coordinates {(-1,91.09) (40,91.09)};
+      \plotcoords[series a, mark size=1.4pt]{\quantOverlapCoords}
+      \addplot[series b, mark=none] coordinates {(-1,91.09) (40,91.09)};
       \node[small text, anchor=south west] at (axis cs:0.5,97.2) {dashed line: mean, 91.1\%};
     \end{axis}
   \end{tikzpicture}
@@ -146,17 +146,19 @@ the GPU with expanding them on the processor.
   \begin{tikzpicture}[diagram,
       alt={Line chart with both axes logarithmic. Horizontal axis: number of vectors, 4096, 32768
         and 131072. Vertical axis: decompression time in milliseconds. Four lines. GPU on server
-        1, solid with circles: 0.46, 2.41 and 20.8 milliseconds. GPU on server 2, solid with
-        squares: 1.47, 3.98 and 33.6 milliseconds. Processor on server 1, dashed with circles:
-        6.6, 56.5 and 572 milliseconds. Processor on server 2, dashed with squares: 8.9, 135 and
-        1026 milliseconds. At every size the GPU lines are well below the processor lines.}]
-    \begin{loglogaxis}[thesis chart, xlabel={Vectors (128 dimensions, 3 bits)}, ylabel={Time (ms)},
-        xtick={4096,32768,131072}, xticklabels={4{,}096, 32{,}768, 131{,}072},
-        legend pos=north west, ymin=0.2, ymax=3000]
-      \plotcoords[draw=dBlue, line width=0.9pt, mark=*, mark size=1.8pt]{\decompGpuSone}
-      \plotcoords[draw=dGreen, line width=0.9pt, mark=square*, mark size=1.8pt]{\decompGpuStwo}
-      \plotcoords[draw=dBlue, dashed, line width=0.9pt, mark=o, mark size=1.8pt]{\decompCpuSone}
-      \plotcoords[draw=dGreen, dashed, line width=0.9pt, mark=square, mark size=1.8pt]{\decompCpuStwo}
+        1, solid with filled circles: 0.46, 2.41 and 20.8 milliseconds. GPU on server 2, solid
+        with filled squares: 1.47, 3.98 and 33.6 milliseconds. Processor on server 1, dashed with
+        hollow circles: 6.6, 56.5 and 572 milliseconds. Processor on server 2, dashed with hollow
+        squares: 8.9, 135 and 1026 milliseconds. At every size the GPU lines are well below the
+        processor lines.}]
+    \begin{loglogaxis}[thesis chart, height=5.2cm, xlabel={Vectors (128 dimensions, 3 bits)}, ylabel={Time (ms)},
+        xtick={4096,32768,131072}, xticklabels={4{,}096, 32{,}768, 131{,}072}, ymin=0.2, ymax=3000,
+        ytick={1,10,100,1000},
+        legend style={at={(0.5,0)}, anchor=north, yshift=-13.0mm, legend columns=2, /tikz/every even column/.append style={column sep=10pt}}]
+      \plotcoords[hue a]{\decompGpuSone}
+      \plotcoords[hue b]{\decompGpuStwo}
+      \plotcoords[hue a second]{\decompCpuSone}
+      \plotcoords[hue b second]{\decompCpuStwo}
       \legend{{GPU, server 1}, {GPU, server 2}, {Processor, server 1}, {Processor, server 2}}
     \end{loglogaxis}
   \end{tikzpicture}
@@ -186,14 +188,14 @@ one write should help. \Cref{fig:nvme} shows a sweep over the batch size.
   \centering
   \begin{tikzpicture}[diagram,
       alt={Line chart of storage throughput against the number of cache blocks written in one
-        batch: 1, 10, 20 and 50. Write throughput, solid line with circles, rises from 662 to
-        731, 803 and 827 megabytes per second. Read throughput, dashed line with squares, is
-        1731, 2149 and 2188 megabytes per second for batches of 1, 10 and 20, then falls to 1104
-        at a batch of 50.}]
+        batch: 1, 10, 20 and 50. Write throughput, solid line with filled circles, rises from
+        662 to 731, 803 and 827 megabytes per second. Read throughput, dashed line with hollow
+        squares, is 1731, 2149 and 2188 megabytes per second for batches of 1, 10 and 20, then
+        falls to 1104 at a batch of 50.}]
     \begin{axis}[thesis chart, xlabel={Blocks per write (1,568 KiB each)}, ylabel={Throughput (MB/s)},
         xtick={1,10,20,50}, xmin=-2, xmax=54, ymin=0, ymax=2500, legend pos=south east]
-      \plotcoords[draw=dBlue, line width=0.9pt, mark=*, mark size=1.8pt]{\nvmeWriteCoords}
-      \plotcoords[draw=dOrange, dashed, line width=0.9pt, mark=square*, mark size=1.8pt]{\nvmeReadCoords}
+      \plotcoords[series a]{\nvmeWriteCoords}
+      \plotcoords[series b]{\nvmeReadCoords}
       \legend{Write with flush, Read}
     \end{axis}
   \end{tikzpicture}

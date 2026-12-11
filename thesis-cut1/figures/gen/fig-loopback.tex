@@ -5,9 +5,9 @@
     alt={Line chart with both axes logarithmic: latency of one write on a looped-back Soft-RoCE device in microseconds against its size, from 64 bytes to 1 MiB, median and 99th percentile. The median is 12.6 at 64 bytes, stays near 13 up to 1 KB, and rises to 184 at 64 KB and 2,823 at 1 MiB, in proportion to the size from about 4 KB on. The 99th percentile is 48.1 at 64 bytes and 3,104 at 1 MiB.}]
   \begin{loglogaxis}[thesis chart, height=4.6cm, xlabel={Write size}, ylabel={Latency (\textmu s)},
       xtick={64,1024,16384,262144,1048576}, xticklabels={64 B, 1 KB, 16 KB, 256 KB, 1 MB}, ymin=5, ymax=6000, legend style={at={(0.5,0)}, anchor=north, yshift=-13.0mm, legend columns=2, /tikz/every even column/.append style={column sep=10pt}}]
-    \addplot[draw=dBlue, line width=0.9pt, mark=*, mark size=1.8pt, mark options={fill=dBlue, solid}] coordinates {(64,12.5899) (128,12.8299) (256,12.94) (512,12.6201) (1024,12.771) (2048,15.971) (3000,18.72) (4096,21.6099) (8192,32.6699) (16384,54.701) (32768,98.3519) (49152,140.472) (65536,183.813) (131072,359.457) (262144,704.945) (524288,1414.46) (1048576,2822.59)};
+    \addplot[series a] coordinates {(64,12.5899) (128,12.8299) (256,12.94) (512,12.6201) (1024,12.771) (2048,15.971) (3000,18.72) (4096,21.6099) (8192,32.6699) (16384,54.701) (32768,98.3519) (49152,140.472) (65536,183.813) (131072,359.457) (262144,704.945) (524288,1414.46) (1048576,2822.59)};
     \addlegendentry{Median}
-    \addplot[draw=dOrange, line width=0.9pt, mark=square*, mark size=1.8pt, mark options={fill=dOrange, solid}, densely dashed] coordinates {(64,48.111) (128,24.9411) (256,24.5802) (512,23.911) (1024,24.7702) (2048,92.722) (3000,30.821) (4096,44.331) (8192,44.4909) (16384,72.7819) (32768,112.762) (49152,228.925) (65536,278.196) (131072,422.409) (262144,742.335) (524288,1459.12) (1048576,3104.03)};
+    \addplot[series b, densely dashed] coordinates {(64,48.111) (128,24.9411) (256,24.5802) (512,23.911) (1024,24.7702) (2048,92.722) (3000,30.821) (4096,44.331) (8192,44.4909) (16384,72.7819) (32768,112.762) (49152,228.925) (65536,278.196) (131072,422.409) (262144,742.335) (524288,1459.12) (1048576,3104.03)};
     \addlegendentry{99th percentile}
   \end{loglogaxis}
 \end{tikzpicture}

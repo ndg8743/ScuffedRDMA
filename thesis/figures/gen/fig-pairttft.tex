@@ -20,15 +20,15 @@
       ytick={10,20,50,100,200,500,1000}, yticklabels={{10},{20},{50},{100},{200},{500},{1{,}000}},
       yticklabel style={font=\scriptsize}, ylabel={Time to first token (ms)}, title={E8: across machines}, title style={font=\small, text height=1.7ex, text depth=0.5ex},
       legend style={at={(0.5,0)}, anchor=north, yshift=-16.5mm, legend columns=1, font=\scriptsize, /tikz/every even column/.append style={column sep=6pt}}]
-    \addplot[draw=dGray, line width=0.9pt, mark=o, mark size=1.8pt, mark options={solid}] coordinates {(128,23.71) (512,33.21) (1024,46.6) (2048,76.6) (4096,145.1)};
+    \addplot[hue e] coordinates {(128,23.71) (512,33.21) (1024,46.6) (2048,76.6) (4096,145.1)};
     \addlegendentry{One machine}
-    \addplot[draw=dGray, line width=0.9pt, mark=o, mark size=1.8pt, mark options={solid}, densely dashed, mark options={solid, fill=white}, forget plot] coordinates {(128,23.44) (512,40.83) (1024,64.71) (2048,116.3) (4096,238.3)};
-    \addplot[draw=dBlue, line width=0.9pt, mark=*, mark size=1.8pt, mark options={fill=dBlue, solid}] coordinates {(128,67.78) (512,106.1) (1024,155.5) (2048,258.8) (4096,474.6)};
+    \addplot[hue e second, forget plot] coordinates {(128,23.44) (512,40.83) (1024,64.71) (2048,116.3) (4096,238.3)};
+    \addplot[hue a] coordinates {(128,67.78) (512,106.1) (1024,155.5) (2048,258.8) (4096,474.6)};
     \addlegendentry{Connector on verbs}
-    \addplot[draw=dBlue, line width=0.9pt, mark=*, mark size=1.8pt, mark options={fill=dBlue, solid}, densely dashed, mark options={solid, fill=white}, forget plot] coordinates {(128,72.52) (512,122.1) (1024,189.7) (2048,331.3) (4096,629.5)};
-    \addplot[draw=dGreen, line width=0.9pt, mark=triangle*, mark size=2.2pt, mark options={fill=dGreen, solid}] coordinates {(128,53.95) (512,96.02) (1024,152.7) (2048,268.3) (4096,512.2)};
+    \addplot[hue a second, forget plot] coordinates {(128,72.52) (512,122.1) (1024,189.7) (2048,331.3) (4096,629.5)};
+    \addplot[hue c] coordinates {(128,53.95) (512,96.02) (1024,152.7) (2048,268.3) (4096,512.2)};
     \addlegendentry{NIXL, UCX}
-    \addplot[draw=dGreen, line width=0.9pt, mark=triangle*, mark size=2.2pt, mark options={fill=dGreen, solid}, densely dashed, mark options={solid, fill=white}, forget plot] coordinates {(128,48.65) (512,77.33) (1024,118.1) (2048,200) (4096,381.9)};
+    \addplot[hue c second, forget plot] coordinates {(128,48.65) (512,77.33) (1024,118.1) (2048,200) (4096,381.9)};
     \draw[draw=dInk, line width=0.9pt] (rel axis cs:0.05,0.930) -- (rel axis cs:0.19,0.930) node[right, font=\scriptsize, text=dInk, inner sep=2.5pt] {lab pair};
     \draw[draw=dInk, line width=0.9pt, densely dashed] (rel axis cs:0.05,0.845) -- (rel axis cs:0.19,0.845) node[right, font=\scriptsize, text=dInk, inner sep=2.5pt] {home pair};
   \end{loglogaxis}

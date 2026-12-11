@@ -325,3 +325,28 @@
     tick label style={font=\footnotesize}, label style={font=\small},
     legend style={draw=none, fill=white, font=\footnotesize, legend cell align=left, row sep=1pt, inner sep=3pt},
   }}
+
+% --- Lines of the charts ----------------------------------------------------
+% tools/results.py names these styles in figures/gen and writes no color and no
+% mark itself, so the look of the lines is set here.
+%   series a ... series e   one line of a chart
+%   series ref              a reference line without marks (a bound, a limit)
+%   hue a ... hue e         a solid line with filled marks, for a chart that
+%                           draws each thing twice
+%   hue a second ...        the second line of the same thing: dashed, the
+%                           mark hollow
+\pgfplotsset{
+  series a/.style={draw=dBlue, line width=0.9pt, mark=*, mark size=1.8pt, mark options={fill=dBlue, solid}},
+  series b/.style={draw=dOrange, line width=0.9pt, mark=square*, mark size=1.8pt, mark options={fill=dOrange, solid}},
+  series c/.style={draw=dGreen, line width=0.9pt, mark=triangle*, mark size=2.2pt, mark options={fill=dGreen, solid}},
+  series d/.style={draw=dPurple, line width=0.9pt, mark=diamond*, mark size=2.2pt, mark options={fill=dPurple, solid}},
+  series e/.style={draw=dGray, line width=0.9pt, mark=o, mark size=1.8pt, mark options={solid}},
+  series ref/.style={draw=dGray, densely dashed, line width=0.7pt},
+  hue a/.style={series a}, hue b/.style={series b}, hue c/.style={series c},
+  hue d/.style={series d}, hue e/.style={series e},
+  hue a second/.style={series a, densely dashed, mark options={solid, fill=white}},
+  hue b second/.style={series b, densely dashed, mark options={solid, fill=white}},
+  hue c second/.style={series c, densely dashed, mark options={solid, fill=white}},
+  hue d second/.style={series d, densely dashed, mark options={solid, fill=white}},
+  hue e second/.style={series e, densely dashed, mark options={solid, fill=white}},
+}

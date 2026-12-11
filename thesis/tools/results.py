@@ -167,14 +167,14 @@ def tag(state: str, at: str = "0.985,0.03", anchor: str = "south east", two_line
     return ""
 
 
-LINE = {
-    "a": "draw=dBlue, line width=0.9pt, mark=*, mark size=1.8pt, mark options={fill=dBlue, solid}",
-    "b": "draw=dOrange, line width=0.9pt, mark=square*, mark size=1.8pt, mark options={fill=dOrange, solid}",
-    "c": "draw=dGreen, line width=0.9pt, mark=triangle*, mark size=2.2pt, mark options={fill=dGreen, solid}",
-    "d": "draw=dPurple, line width=0.9pt, mark=diamond*, mark size=2.2pt, mark options={fill=dPurple, solid}",
-    "e": "draw=dGray, line width=0.9pt, mark=o, mark size=1.8pt, mark options={solid}",
-    "ref": "draw=dGray, densely dashed, line width=0.7pt",
-}
+# The look of a line is not written here. A chart names a style, and thesis-macros.tex defines the styles under
+# "Lines of the charts", so that a document sets its own colors, marks and dash patterns.
+#   series a ... series e   one line of a chart: its own color, mark and dash pattern
+#   series ref              a reference line without marks (a bound, a limit, a mean)
+#   hue a ... hue e         a solid line with filled marks, for a chart that draws each thing twice
+#   hue a second ...        the second line of the same thing: the same color and mark, dashed, the mark hollow
+LINE = {"a": "series a", "b": "series b", "c": "series c", "d": "series d", "e": "series e", "ref": "series ref"}
+HUE = {"a": "hue a", "b": "hue b", "c": "hue c", "d": "hue d", "e": "hue e"}
 
 
 def below(columns: int = 2, drop: float = 13.0) -> str:
@@ -185,6 +185,13 @@ def below(columns: int = 2, drop: float = 13.0) -> str:
 
 def line(style: str, pts: str, extra: str = "") -> str:
     return f"\\addplot[{LINE[style]}{', ' + extra if extra else ''}] coordinates {{{pts}}};"
+
+
+def hue_line(style: str, pts: str, second: bool = False, extra: str = "") -> str:
+    """A line of a chart in which each thing has two lines: the first solid with filled marks, the second dashed
+    with hollow marks in the same color and with the same mark."""
+    opts = HUE[style] + (" second" if second else "") + (", " + extra if extra else "")
+    return f"\\addplot[{opts}] coordinates {{{pts}}};"
 
 
 class Chart:
@@ -300,17 +307,17 @@ def chart_e2(S: Source) -> Chart:
       ymin=300, ymax=20000, {below(2)}]
     \\addplot[{LINE["ref"]}, forget plot] coordinates {{(4096,1225) (16777216,1225)}};
     \\addplot[{LINE["ref"]}, forget plot] coordinates {{(4096,7500) (16777216,7500)}};
-    \\node[small text, anchor=south east] at (axis cs:16777216,1260) {{payload rate of a 10 Gb/s link}};
-    \\node[small text, anchor=north east] at (axis cs:16777216,7150) {{limit of the eight-lane slot of the home pair, 60 Gb/s}};
+    \\node[small text, anchor=south east] at (axis cs:16777216,1300) {{payload rate of a 10 Gb/s link}};
+    \\node[small text, anchor=north east] at (axis cs:16777216,6700) {{limit of the eight-lane slot of the home pair, 60 Gb/s}};
     {chr(10).join("    " + p for p in plots).strip()}
     {tag(st, "0.985,0.03")}
   \\end{{loglogaxis}}"""
     alt = ("Line chart with both axes logarithmic: throughput of bulk writes in megabytes per second against write size, for "
-           + ", ".join(size_label(s) for s in SIZES_E2) + ", with 16 writes in flight. Two dashed reference lines mark the payload "
+           + ", ".join(size_label(s) for s in SIZES_E2) + ", with 16 writes in flight. Two thin gray reference lines without marks give the payload "
            "rate of a 10 gigabit link, 1,225, and the limit of the eight-lane slot of the home pair, 7,500. " + ". ".join(words) + ".")
     return Chart("e2", "fig:e2", "E2: Bandwidth of bulk writes against write size",
-                 "E2: Throughput of bulk writes against write size with 16 writes in flight. The dashed lines are the payload "
-                 "rates of \\cref{tab:bounds}.", alt, body, st, "E2")
+                 "E2: Throughput of bulk writes against write size with 16 writes in flight. The thin gray lines without marks "
+                 "are the payload rates of \\cref{tab:bounds}.", alt, body, st, "E2")
 
 
 def chart_e3(S: Source) -> Chart:
@@ -445,7 +452,7 @@ def chart_e6(S: Source) -> Chart:
   \\end{{loglogaxis}}"""
     alt = ("Line chart with both axes logarithmic: time to move one blob between server 1 and server 2 in milliseconds against "
            "blob size, for 4 KiB, 64 KiB, 1 MiB, 8 MiB and 32 MiB. " + ". ".join(words)
-           + ". A dashed line gives the wire time at 10 gigabits per second: " + ", ".join(plain(v) for _, v in wire) + ".")
+           + ". A thin gray line without marks gives the wire time at 10 gigabits per second: " + ", ".join(plain(v) for _, v in wire) + ".")
     return Chart("e6", "fig:e6", "E6: Time to move one blob over the blob channel and over TCP",
                  "E6: Median time to move one blob between server 1 and server 2 against its size, with the wire time of "
                  "\\cref{tab:bounds} as the lower bound.", alt, body, st, "E6")
@@ -819,17 +826,17 @@ def chart_arch() -> Chart:
         for host, srv in SERVER_OF.items():
             d = _json(f"test_arch/{host}_{key}.json")
             pts = sorted((x["compression_ratio"], 100 * x["rank_overlap_topk"], x["bits"]) for x in d["per_bits"])
-            dash = "" if srv == 1 else "densely dashed, mark options={solid, fill=white}"
-            plots.append(line(sty, coords((a, b) for a, b, _ in pts), dash if srv == 1 else dash + ", forget plot")
+            plots.append(hue_line(sty, coords((a, b) for a, b, _ in pts), srv != 1, "" if srv == 1 else "forget plot")
                          + (f"\n    \\addlegendentry{{{name}}}" if srv == 1 else ""))
             words.append(f"{name} on server {srv}: " + ", ".join(f"{bits} bits, {plain(a)} times smaller, {plain(b)} percent" for a, b, bits in pts))
     body = f"""  \\begin{{axis}}[thesis chart, height=5.2cm, xmin=1, xmax=8, ymin=80, ymax=101,
       xlabel={{Size ratio against 32-bit floating point}}, ylabel={{Top-8 overlap (\\%)}}, {below(2)}]
     {chr(10).join("    " + p for p in plots).strip()}
-    \\node[small text, anchor=south east, align=left] at (rel axis cs:0.985,0.03) {{solid: server 1, dashed: server 2\\\\along each line: 8, 4 and 3 bits}};
+    \\node[small text, anchor=south west, align=left] at (rel axis cs:0.015,0.03) {{solid, filled marks: server 1\\\\dashed, hollow marks: server 2\\\\along each line: 8, 4 and 3 bits}};
   \\end{{axis}}"""
     alt = ("Line chart of top-8 overlap in percent against the size ratio relative to 32-bit floating point, for four models at 8, "
-           "4 and 3 bits per coordinate, on server 1 with solid lines and on server 2 with dashed lines. " + ". ".join(words) + ".")
+           "4 and 3 bits per coordinate, on server 1 with solid lines and filled marks and on server 2 with dashed lines and "
+           "hollow marks. " + ". ".join(words) + ".")
     return Chart("arch", "fig:arch", "Overlap against size for four models at 8, 4 and 3 bits",
                  "Top-8 overlap against the size ratio for four models at 8, 4 and 3 bits per coordinate, on servers 1 and 2. "
                  "The sequences are 18 to 36 tokens long.", alt, body, "measured",
@@ -1281,11 +1288,10 @@ def chart_pair_ttft(S: Source) -> Chart:
                 pts = lines[(tb, k)]
                 if not any(v is not None for _, v in pts):
                     continue
-                dash = "" if tb == "lab" else "densely dashed, mark options={solid, fill=white}"
                 if tb == first:
-                    plots.append(line(sty, coords(pts), dash) + f"\n    \\addlegendentry{{{name}}}")
+                    plots.append(hue_line(sty, coords(pts), tb != "lab") + f"\n    \\addlegendentry{{{name}}}")
                 else:
-                    plots.append(line(sty, coords(pts), (dash + ", " if dash else "") + "forget plot"))
+                    plots.append(hue_line(sty, coords(pts), tb != "lab", "forget plot"))
         plots += key
         low, high, yt = _log_axis([v for pts in lines.values() for _, v in pts if v is not None])
         return f"""  \\begin{{loglogaxis}}[thesis chart, {at}, width=0.355\\linewidth, height=5.6cm,

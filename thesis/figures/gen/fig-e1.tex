@@ -6,15 +6,15 @@
   \begin{loglogaxis}[thesis chart, height=5.2cm, xlabel={Message size}, ylabel={Median one-way latency (\textmu s)},
       xtick={8,64,256,1024,4096,16384,65536}, xticklabels={8 B,64 B,256 B,1 KB,4 KB,16 KB,64 KB},
       ymin=0.5, ymax=200, legend style={at={(0.5,0)}, anchor=north, yshift=-13.0mm, legend columns=2, /tikz/every even column/.append style={column sep=10pt}}]
-    \addplot[draw=dBlue, line width=0.9pt, mark=*, mark size=1.8pt, mark options={fill=dBlue, solid}] coordinates {(8,21.72) (64,21.84) (256,22.12) (1024,23.06) (4096,26.69) (16384,37.01) (65536,78.55)};
+    \addplot[series a] coordinates {(8,21.72) (64,21.84) (256,22.12) (1024,23.06) (4096,26.69) (16384,37.01) (65536,78.55)};
     \addlegendentry{Raw verbs, lab pair}
-    \addplot[draw=dOrange, line width=0.9pt, mark=square*, mark size=1.8pt, mark options={fill=dOrange, solid}] coordinates {(8,22.06) (64,22.07) (256,22.27) (1024,23.23) (4096,27) (16384,37.22) (65536,78.65)};
+    \addplot[series b] coordinates {(8,22.06) (64,22.07) (256,22.27) (1024,23.23) (4096,27) (16384,37.22) (65536,78.65)};
     \addlegendentry{libfabric connected, lab pair}
-    \addplot[draw=dGreen, line width=0.9pt, mark=triangle*, mark size=2.2pt, mark options={fill=dGreen, solid}] coordinates {(8,22.66) (64,22.71) (256,23.02) (1024,23.95) (4096,27.41) (16384,37.86) (65536,79.55)};
+    \addplot[series c] coordinates {(8,22.66) (64,22.71) (256,23.02) (1024,23.95) (4096,27.41) (16384,37.86) (65536,79.55)};
     \addlegendentry{libfabric rxm, lab pair}
-    \addplot[draw=dPurple, line width=0.9pt, mark=diamond*, mark size=2.2pt, mark options={fill=dPurple, solid}] coordinates {(8,0.8804) (64,0.8907) (256,0.9286) (1024,1.088) (4096,1.724) (16384,3.363) (65536,9.916)};
+    \addplot[series d] coordinates {(8,0.8804) (64,0.8907) (256,0.9286) (1024,1.088) (4096,1.724) (16384,3.363) (65536,9.916)};
     \addlegendentry{Raw verbs, home pair}
-    \addplot[draw=dGray, line width=0.9pt, mark=o, mark size=1.8pt, mark options={solid}] coordinates {(8,1.149) (64,1.159) (256,1.197) (1024,1.356) (4096,1.992) (16384,3.63) (65536,10.18)};
+    \addplot[series e] coordinates {(8,1.149) (64,1.159) (256,1.197) (1024,1.356) (4096,1.992) (16384,3.63) (65536,10.18)};
     \addlegendentry{libfabric connected, home pair}
     
   \end{loglogaxis}

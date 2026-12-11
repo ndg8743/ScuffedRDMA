@@ -6,20 +6,20 @@
   \begin{semilogyaxis}[thesis chart, name=left, ylabel={Hot 99th percentile (\textmu s)}, legend style={at={(0.96,0)}, anchor=north, yshift=-13mm, legend columns=3, /tikz/every even column/.append style={column sep=10pt}}, width=0.44\linewidth, height=5.6cm,
       title={Lab pair, Soft-RoCE}, title style={font=\small}, symbolic x coords={{none},{256 KB},{1 MB},{4 MB}}, xtick=data, xlabel={Size of the cold writes},
       ymin=1, ymax=100000, enlarge x limits=0.12]
-    \addplot[draw=dOrange, line width=0.9pt, mark=square*, mark size=1.8pt, mark options={fill=dOrange, solid}] coordinates {({none},81.17) ({256 KB},1739) ({1 MB},6851) ({4 MB},27350)};
+    \addplot[series b] coordinates {({none},81.17) ({256 KB},1739) ({1 MB},6851) ({4 MB},27350)};
     \addlegendentry{One endpoint, libfabric}
-    \addplot[draw=dBlue, line width=0.9pt, mark=*, mark size=1.8pt, mark options={fill=dBlue, solid}] coordinates {({none},81.17) ({256 KB},77.9) ({1 MB},77.31) ({4 MB},77.64)};
+    \addplot[series a] coordinates {({none},81.17) ({256 KB},77.9) ({1 MB},77.31) ({4 MB},77.64)};
     \addlegendentry{Two endpoints, libfabric}
-    \addplot[draw=dGreen, line width=0.9pt, mark=triangle*, mark size=2.2pt, mark options={fill=dGreen, solid}] coordinates {({none},81.02) ({256 KB},77.63) ({1 MB},76.98) ({4 MB},77.09)};
+    \addplot[series c] coordinates {({none},81.02) ({256 KB},77.63) ({1 MB},76.98) ({4 MB},77.09)};
     \addlegendentry{Two queue pairs, raw verbs}
     
   \end{semilogyaxis}
   \begin{semilogyaxis}[thesis chart, at={(left.south east)}, anchor=south west, xshift=7mm, yticklabels={}, width=0.44\linewidth, height=5.6cm,
       title={Home pair, RoCEv2}, title style={font=\small}, symbolic x coords={{none},{256 KB},{1 MB},{4 MB}}, xtick=data, xlabel={Size of the cold writes},
       ymin=1, ymax=100000, enlarge x limits=0.12]
-    \addplot[draw=dOrange, line width=0.9pt, mark=square*, mark size=1.8pt, mark options={fill=dOrange, solid}] coordinates {({none},3.999) ({256 KB},279.8) ({1 MB},1118) ({4 MB},4469)};
-    \addplot[draw=dBlue, line width=0.9pt, mark=*, mark size=1.8pt, mark options={fill=dBlue, solid}] coordinates {({none},3.999) ({256 KB},18.4) ({1 MB},18.44) ({4 MB},18.42)};
-    \addplot[draw=dGreen, line width=0.9pt, mark=triangle*, mark size=2.2pt, mark options={fill=dGreen, solid}] coordinates {({none},3.232) ({256 KB},17.83) ({1 MB},17.81) ({4 MB},17.81)};
+    \addplot[series b] coordinates {({none},3.999) ({256 KB},279.8) ({1 MB},1118) ({4 MB},4469)};
+    \addplot[series a] coordinates {({none},3.999) ({256 KB},18.4) ({1 MB},18.44) ({4 MB},18.42)};
+    \addplot[series c] coordinates {({none},3.232) ({256 KB},17.83) ({1 MB},17.81) ({4 MB},17.81)};
     
   \end{semilogyaxis}
 \end{tikzpicture}
