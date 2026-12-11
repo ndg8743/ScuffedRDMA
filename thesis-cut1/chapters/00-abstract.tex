@@ -10,13 +10,13 @@ cache staged through host memory.
 We present libscuffedrdma, a middleware that treats this traffic as mixed.
 Small urgent messages and large bulk transfers are given separate endpoints
 and separate completion handling behind one interface, implemented on
-libfabric and on raw RDMA verbs. On it we build
+libfabric and on raw RDMA verbs. On this interface, we build
 a credit-based blob channel, a connector for the vLLM serving engine, a
 classifier and a rule-tree policy that select a route for each transfer, a
 quantizer with a packed wire format, and an NVMe storage tier. The connector
-routes by size, and the learned classifier, the rule tree and the
+routes by size, and the learned classifier, the rule tree, and the
 storage tier are evaluated as separate components. We prove the
-properties on which the design relies, prove that a classifier based on size thresholds cannot recognize decode traffic, and show that the switching rule of the queue controller contradicts its own derivation.
+properties on which the design relies. We also prove that a classifier based on size thresholds cannot recognize decode traffic, and we show that the switching rule of the queue controller contradicts its own derivation.
 
 On the cache of a real model, the quantizer halves the number of bytes
 relative to 16-bit floating point, while the eight most-attended positions
