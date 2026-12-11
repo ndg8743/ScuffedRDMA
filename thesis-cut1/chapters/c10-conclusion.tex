@@ -14,60 +14,60 @@ answer, the evidence for it, and its limit.
 
 The first question concerned the separation itself. \emph{\rqone}
 Part of the evidence needs no measurement,
-since with one endpoint per class no cold message is ever ahead of a hot
+because with one endpoint per class no cold message is ever ahead of a hot
 message in the send queue of the hot class (\cref{sec:pool}). The rest \ifexpected{E3}{is a
-matter of measurement}{is measured}, as the packets of both endpoints still meet on one device and one
-cable. \ifexpected{E3}{For the analytical comparison of queue separation on}{On} the lab
+matter of measurement}{is measured}, because the packets of both endpoints still meet on one device and one
+cable. \ifexpected{E3}{In the analytical comparison of queue separation on}{On} the lab
 pair, the 99th percentile of a 64-byte round trip under a stream of 1 MiB
 writes is \rv{e3-two}\us{} with one endpoint per class and \rv{e3-one}\us{} on a shared
-endpoint, against \rv{e3-none}\us{} with no stream, and on the home pair the three
-values are \rv{e3-home-two}, \rv{e3-home-one} and \rv{e3-home-none}\us{} (\cref{tab:e3,tab:e4}). The
+endpoint, against \rv{e3-none}\us{} with no stream. On the home pair, the three
+values are \rv{e3-home-two}, \rv{e3-home-one}, and \rv{e3-home-none}\us{} (\cref{tab:e3,tab:e4}). The
 one recorded run of the Python pool between two machines gives a separate,
-negative result: both dual configurations sent every write to the cold
+negative result. Both dual configurations sent every write to the cold
 queue, and the recorded median of the token writes rose from 8.11 to
 109\us, the poll interval of that queue (\cref{sec:res-remote-legacy}).
 That record has no concurrent streams and does not test the separation. The
 controlled comparison is limited to
 one pair of machines on one cable, with one sender and without a switch or
-packet loss, and it is an answer for the pool: on the serving path the sender
+packet loss. It is an answer for the pool. On the serving path, the sender
 of the connector still serializes both classes in one queue
 (\cref{sec:connector}).
 
 The second question concerned the price of portability. \emph{\rqtwo}
-The comparison is a controlled one, as the two implementations stand behind
+The comparison is a controlled one, because the two implementations stand behind
 one interface and can be tested by the same benchmark source
-(\cref{sec:pool,sec:sfbench}). \ifexpected{E1}{For the E1 model-based result on}{On} the lab pair, a 64-byte write takes
+(\cref{sec:pool,sec:sfbench}). \ifexpected{E1}{In the E1 model-based result on}{On} the lab pair, a 64-byte write takes
 \rv{e1-verbs}\us{} at the median on raw verbs and \rv{e1-fi}\us{} on libfabric with
-connected endpoints. \ifexpected{E2}{For the E2 model-based result,}{For the E2 measurement,} the cold class reaches \rv{e2-verbs} and \rv{e2-fi} MB/s on
-the two stacks for 1 MB writes (\cref{tab:e1,tab:e2}), while \cref{tab:e5}
-compares completion latency; instruction counts require a matching counter record. The
+connected endpoints. \ifexpected{E2}{In the E2 model-based result,}{In the E2 measurement,} the cold class reaches \rv{e2-verbs} and \rv{e2-fi} MB/s on
+the two stacks for 1 MB writes (\cref{tab:e1,tab:e2}). \Cref{tab:e5}
+compares completion latency, and instruction counts require a matching counter record. The
 answer holds for one version of the library and for its verbs provider on
 these two pairs of machines.
 
 The third question concerned the request as a user sees it. \emph{\rqthree}
 Arithmetic puts the wire time of the cache of a 2,048-token prompt at no less than 134 ms on the laboratory link
 (\cref{eq:wiretime}). The connector sends during the prefill pass, so only a part of that time
-follows it: for that prompt \ifexpected{E8}{the E8 model-based result places the transfer term at}{the transfer term is}
+follows it. For that prompt, \ifexpected{E8}{the E8 model-based result places the transfer term at}{the transfer term is}
 \rv{e8m-transfer} ms, which is \rv{e8m-share} percent of a time to first token of \rv{e8m-verbs} ms
-(\cref{tab:e8split}). Its second half is answered for
-each component separately and not for the three together, as the components
-that decide on routing, compression and spilling are evaluated outside the
-serving path (\cref{sec:overview}). The quantizer halves the number of bytes
-at a measured cost in attention agreement (\cref{sec:res-quant}), host
-staging is a small share of the wire time at this link speed under an
-assumed copy rate (\cref{eq:staging}), and the storage tier is measured on
-its own (\cref{sec:res-nvme}). This answer has the widest limit, as it
-rests on one model, on random prompts, and on a serving path in which the
-class of a transfer follows from its size.
+(\cref{tab:e8split}). The second half of the question is answered for
+each component separately and not for the three together, because the
+components that decide on routing, compression, and spilling are evaluated
+outside the serving path (\cref{sec:overview}). The quantizer halves the
+number of bytes at a measured cost in attention agreement
+(\cref{sec:res-quant}). Host staging is a small share of the wire time at
+this link speed under an assumed copy rate (\cref{eq:staging}), and the
+storage tier is measured on its own (\cref{sec:res-nvme}). This answer has
+the widest limit, because it rests on one model, on random prompts, and on a
+serving path in which the class of a transfer follows from its size.
 
 What these answers are worth depends on what is built on the model. For a
-person in a conversation the time to first token is the whole wait. For a service that
-is measured by the requests that meet a latency target
-\citep{zhong2024distserve}, a lower tail is capacity, and for a program
-that calls the model many times a wait is paid once per call. A 2,048-token prompt
-puts 160 MiB on a link of 10 gigabits per second for at least 134 ms
-(\cref{eq:wiretime}), so a split deployment on such a link can serve a
-conversation and cannot serve a loop that needs an answer within tens of
+person in a conversation, the time to first token is the whole wait. For a
+service that is measured by the requests that meet a latency target
+\citep{zhong2024distserve}, a lower tail is capacity. For a program that
+calls the model many times, a wait is paid once per call. A 2,048-token
+prompt puts 160 MiB on a link of 10 gigabits per second for at least 134 ms
+(\cref{eq:wiretime}). A split deployment on such a link can therefore serve
+a conversation and cannot serve a loop that needs an answer within tens of
 milliseconds, whatever the middleware does. The quantizer moves that floor,
 and the separation of the classes acts on the tail.
 
@@ -78,32 +78,33 @@ The design assumes two machines that trust each other on a cable that no
 one else can reach, and nothing in it defends against a third party.
 
 The first leak belongs to the serving engine and is inherited. When requests
-share cache for a common prefix, a hit is faster than a miss, and that
+share cache for a common prefix, a hit is faster than a miss. That
 difference has been used to recover the prompts of other users token by
 token \citep{song2024earlybird,wu2025promptleak} and was found in the
-services of seven providers \citep{gu2025auditing}. The split adds a second on the link. The cache holds 80 KiB per prompt
-token (\cref{eq:kvsize}), so the size of a transfer gives the length of a
-prompt exactly, with or without encryption, and the sizes and times of
-packets alone identify the topic of an encrypted conversation
+services of seven providers \citep{gu2025auditing}. The split adds a second
+leak on the link. The cache holds 80 KiB per prompt token
+(\cref{eq:kvsize}), so the size of a transfer gives the length of a prompt
+exactly, with or without encryption. The sizes and times of packets alone
+identify the topic of an encrypted conversation
 \citep{mcdonald2025whisperleak}.
 
 The third leak is the queue itself, and here the design has an effect. By
-\cref{eq:fifo} a small message in a shared queue waits in proportion to the
+\cref{eq:fifo}, a small message in a shared queue waits in proportion to the
 bytes ahead of it, that is, to the length of another request's prompt. One
-endpoint per
-class removes that term at the queue, and the penalty of \cref{eq:penalty},
-which E3 is designed to measure, is therefore also a measure of how much one
-class can observe of the other. This is an argument and not a result.
+endpoint per class removes that term at the queue. The penalty of
+\cref{eq:penalty}, which E3 is designed to measure, is therefore also a
+measure of how much one class can observe of the other. This is an argument
+and not a result.
 
 The transport gives no protection. RoCE has neither encryption
 nor authentication, memory keys and queue pair numbers can be predicted,
 and one-sided operations are invisible to the processor of the target
-\citep{rothenberger2021redmark}; that study examined both kinds of device
-used here, and the metadata caches of a network card leak which memory
-other clients touch \citep{tsai2019pythia}. In the middleware the arena is
+\citep{rothenberger2021redmark}. That study examined both kinds of device
+used here. The metadata caches of a network card also leak which memory
+other clients touch \citep{tsai2019pythia}. In the middleware, the arena is
 one region open to remote reads and writes, its key and address cross a
-plain TCP connection, and receive slots are not cleared between requests;
-authentication and encryption on the card exist as a design
+plain TCP connection, and receive slots are not cleared between requests.
+Authentication and encryption on the card exist as a design
 \citep{taranov2020srdma}. A packed vector has a fixed size, so the quantizer
 opens no channel through compression, and the checksum of \cref{prop:crc}
 detects accidents, not tampering.
@@ -115,7 +116,7 @@ The work can be extended in five directions. Four are given from the nearest
 to the furthest, and the fifth is training. The nearest is to complete the
 serving path. The decision of the rule tree
 can be passed to the sender as the class of each blob and to the storage
-tier as its spill decision, so that E8 can compare routing, compression and
+tier as its spill decision, so that E8 can compare routing, compression, and
 spilling against the size-based reference path (\cref{sec:overview}).
 The sender of the connector serializes both classes in one queue, and a
 queue per class would carry the separation of the pool up to the connector
@@ -125,9 +126,9 @@ The second direction is to repair and tune the components that decide. The
 switching rule of the controller should be replaced with the
 routing-consistent one, or the controller turned into a service allocator,
 and then measured. The classifier should be retrained on the signal log from
-the cluster, labeled by measured latency, and the thresholds of the default
+the cluster, labeled by measured latency. The thresholds of the default
 policy, which are initial values, should be set from measured traffic. The
-sketch should be either used or removed: either the receiving side applies
+sketch should be either used or removed. Either the receiving side applies
 the correction, or the sender stops sending 32 bytes per vector that nothing
 reads, with the quality of each choice measured on generated text. Two
 measurements of the existing components also remain: the quantizer on prompts
@@ -138,29 +139,28 @@ The third direction is the hardware. On server 4, installing the rebuilt
 kernel and loading the peer memory module would open the GPU-direct path,
 and the cost of staging could then be measured by removing it on the one
 machine where that is possible. Beyond one pair of machines, the design has
-to be tested with a switch, with several senders and with packet loss, and a
+to be tested with a switch, with several senders, and with packet loss. A
 parallel file system reached over the same transport would add a tier below
 local flash. On a server with two sockets, the pool would also have to place
 its registered memory (\cref{sec:numa}).
 
 The furthest direction is the next transport. The pool can be built against
-libfabric 2.x with per-endpoint memory registration, and, once an Ultra
-Ethernet device is available, it can be tested whether separate endpoints
-help over a transport that spreads packets across paths
-(\cref{sec:uec-port}).
+libfabric 2.x with per-endpoint memory registration. Once an Ultra Ethernet
+device is available, it can be tested whether separate endpoints help over a
+transport that spreads packets across paths (\cref{sec:uec-port}).
 
 Training lies outside the scope set in \cref{sec:contributions}, and the
 same traffic appears there. In reinforcement learning on a
 model's own answers, the answers are generated by inference engines inside
 the training loop, and after every update the new weights are synchronized
-to each of them \citep{fu2025areal}: weights are bulk, and the signals that
+to each of them \citep{fu2025areal}. Weights are bulk, and the signals that
 start and stop generation are small and urgent, which is the traffic of
 \cref{ch:problem}. A recent scheduler for that loop moves running requests
 between engines and reads the prompt again at the destination instead of
-sending the cache \citep{gholipour2026tailroll}; whether sending would win
+sending the cache \citep{gholipour2026tailroll}. Whether sending would win
 is \cref{eq:wiretime} against the prefill time, the comparison that E8
-makes. And a rotation of the kind used in \cref{ch:shrink}, followed by a
-coarse quantizer, is an established way to send gradients in few bits
+makes. Finally, a rotation of the kind used in \cref{ch:shrink}, followed by
+a coarse quantizer, is an established way to send gradients in few bits
 \citep{vargaftik2021drive}, so the packed format could be tried on
 gradients.
 
@@ -175,33 +175,34 @@ networks are engineered to keep one kind of traffic from delaying another
 a few years, and most work on it assumes the network of a data center.
 
 This work asked what can be done without any of that. The laboratory pair
-has no RDMA hardware, three of the four servers carry consumer GPUs that no
-network card can reach directly, one board would not start with its
+has no RDMA hardware, and three of the four servers carry consumer GPUs that
+no network card can reach directly. One board would not start with its
 accelerators until its firmware and an ACPI table had been changed, and the
 fastest network cards arrived configured for a different network. Each
 of these obstacles was addressed in turn (\cref{ch:bringup}), with the
-GPU-direct path the one that remains closed, and on machines that were never meant for the task we built
-in software what larger systems obtain from dedicated hardware: a transport
-with separate traffic classes on two libraries behind one interface and a
-flow-controlled channel whose properties are proved, together with a
-connector into a production serving engine and a method in which every
-number carries the commands that produced it.
+GPU-direct path the one that remains closed. On machines that were never
+meant for the task, we built in software what larger systems obtain from
+dedicated hardware. The result is a transport with separate traffic classes
+on two libraries behind one interface and a flow-controlled channel whose
+properties are proved. It comes with a connector into a production serving
+engine and a method in which every number carries the commands that produced
+it.
 
-\ifexpected{E3}{The measured part of the performance is in the bytes that are sent:}{Performance followed. In the bytes that are sent,} the quantizer halves a
+\ifexpected{E3}{The measured part of the performance is in the bytes that are sent. The}{Performance followed. In the bytes that are sent, the} quantizer halves a
 real cache relative to 16-bit floating point while the eight most-attended
 positions agree 91 percent of the time, and batching raises the write
 throughput of the storage tier by 25 percent. The one recorded run between
 two machines shows the routing failure of the static classifier and no gain
 in latency. \ifexpected{E3}{For the order in which they
-are sent the analytical comparison indicates that}{In the order in which they
+are sent, the analytical comparison indicates that}{In the order in which they
 are sent,} a 64-byte message under a stream of 1 MiB writes has a 99th
 percentile of \rv{e3-two}\us{} with one endpoint per class against \rv{e3-one}\us{} on
-a shared endpoint on the laboratory pair, and \ifexpected{E8}{that }{}a 2,048-token
+a shared endpoint on the laboratory pair. \ifexpected{E8}{The E8 model-based result indicates that a}{A} 2,048-token
 prompt, whose cache cannot cross the laboratory link in less than 134 ms, reaches
 its first token on the decode server in \rv{e8m-verbs} ms. The analysis also removed
-two components from the list of those that can be trusted, as we proved that
-a classifier built on size thresholds cannot recognize decode traffic and
-showed that the switching rule of the controller contradicts its own
+two components from the list of those that can be trusted. We proved that
+a classifier built on size thresholds cannot recognize decode traffic, and
+we showed that the switching rule of the controller contradicts its own
 derivation.
 
 The goal throughout was efficiency: to obtain from two machines that a
@@ -209,7 +210,7 @@ laboratory already owns the service for which a data center buys a fabric
 (\cref{tab:efficiency}). Half the bytes of a cache need half the time on
 any link, expanding them on the GPU is about thirty times faster than on the
 processor, and batching raises the write throughput of the storage tier by a
-quarter. The model of the testbed adds a caution: for a single request the
+quarter. The model of the testbed adds a caution: for a single request, the
 split is slower than one machine, so it pays only under load, which this
 work does not measure.
 
@@ -218,10 +219,10 @@ directions. The design borrows what that field already practices, namely
 one-sided access to remote memory, which Cray built into the T3D, and the
 separation of traffic classes, which Slingshot provides inside the network.
 In return, the middleware is written against libfabric, the interface
-through which Slingshot is programmed and which Ultra Ethernet has adopted,
-so a design that is proved on two ordinary servers and one cable speaks the
-interface of the largest machines. For a laboratory with the same hardware
-and the same question, the library, the benchmark, the proofs and the record
-of what it took to make the machines work are meant to serve as a reference
-in turn. The idea itself is simple: a message of eight bytes should not
-wait behind a block of four megabytes.
+through which Slingshot is programmed and which Ultra Ethernet has adopted.
+A design that is proved on two ordinary servers and one cable therefore
+speaks the interface of the largest machines. For a laboratory with the same
+hardware and the same question, the library, the benchmark, the proofs, and
+the record of what it took to make the machines work are meant to serve as a
+reference in turn. The idea itself is simple: a message of eight bytes
+should not wait behind a block of four megabytes.
