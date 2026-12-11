@@ -185,14 +185,14 @@
 % --- The research questions -------------------------------------------------
 % Stated once, so that the problem statement and the conclusion repeat them
 % in the same words.
-\newcommand{\rqone}{Does giving each traffic class its own endpoint keep the
-  tail latency of small messages flat while bulk transfers run, on software
-  RoCE and on hardware RoCE?}
-\newcommand{\rqtwo}{What does a portable transport interface cost against the
-  raw RDMA interface on the path small messages take?}
-\newcommand{\rqthree}{How much of the time to first token is cache transfer,
-  and do per-transfer routing, compression and spilling reduce it against a
-  transport that treats every transfer alike?}
+\newcommand{\rqone}{Does assigning each traffic class its own endpoint keep
+  small-message tail latency stable while bulk transfers are running, across
+  both software and hardware RoCE?}
+\newcommand{\rqtwo}{What does a portable transport interface cost compared to
+  the raw RDMA interface on the path that small messages take?}
+\newcommand{\rqthree}{How much of time-to-first-token is attributable to cache
+  transfer, and can adaptive routing, compression, and spilling reduce this
+  cost compared to uniform transport?}
 
 % --- Star notes: things to fix, fill in or remove ------------------------
 % Every note printed in the PDF starts with a star (*), and nothing else in
