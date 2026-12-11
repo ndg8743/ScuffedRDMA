@@ -604,7 +604,7 @@ def chart_path(S: Source) -> Chart:
     if st == "expected" and all(need) and wire:
         c.lead = ("\\Cref{fig:path} follows the cache of one 4,096-token prompt through the nine steps of the connector path. No "
                   "matching benchmark record supplies these step timings, so the figure gives model-based results. "
-                  f"In the model the three steps inside the forward pass take {need[0]} ms on the lab pair and the two steps of "
+                  f"In the model, the three steps inside the forward pass take {need[0]} ms on the lab pair and the two steps of "
                   f"the decode request {need[1]} ms, and on the home pair they take {need[2]} and {need[3]} ms. The four steps "
                   f"between them run beside the forward pass. The wire time of {num(wire)} ms on the lab pair therefore "
                   "lengthens the time to first token only when the link carries the cache more slowly than the prefill server "
@@ -722,14 +722,14 @@ def impact_reading(S: Source) -> str:
     out = []
     if largest:
         out.append("Read together, the model-based results place the largest effect of the middleware in the order of messages.")
-    out.append(f"In the model the portable interface {'adds' if pct[0] >= 0 else 'saves'} {percent(pct[0])}{star} percent "
+    out.append(f"In the model, the portable interface {'adds' if pct[0] >= 0 else 'saves'} {percent(pct[0])}{star} percent "
                f"{'to' if pct[0] >= 0 else 'of'} the median of a small write on the lab pair and "
                f"{'adds' if pct[1] >= 0 else 'saves'} {percent(pct[1])}{star} percent on the home pair, and the blob channel takes "
                f"{percent(longer)}{star} percent {'longer' if longer >= 0 else 'less'} than a plain TCP stream for a 32 MiB blob.")
-    last = ("For the first token of a 4,096-token prompt the model puts the connector on verbs and on TCP "
+    last = ("For the first token of a 4,096-token prompt, the model puts the connector on verbs and on TCP "
             + ("level" if diff < 0.5 else f"{percent(diff)}{star} percent apart"))
     if waited is not None and waited < 1.0:
-        last += ", as the link of the lab pair carries the cache as fast as server 1 produces it"
+        last += ", because the link of the lab pair carries the cache as fast as server 1 produces it"
     out.append(last + ".")
     out.append("Matching controlled runs are needed to establish whether these comparisons hold empirically.")
     return " ".join(out) + "\n"
@@ -832,13 +832,13 @@ def chart_arch() -> Chart:
     body = f"""  \\begin{{axis}}[thesis chart, height=5.2cm, xmin=1, xmax=8, ymin=80, ymax=101,
       xlabel={{Size ratio against 32-bit floating point}}, ylabel={{Top-8 overlap (\\%)}}, {below(2)}]
     {chr(10).join("    " + p for p in plots).strip()}
-    \\node[small text, anchor=south west, align=left] at (rel axis cs:0.015,0.03) {{solid, filled marks: server 1\\\\dashed, hollow marks: server 2\\\\along each line: 8, 4 and 3 bits}};
+    \\node[small text, anchor=south west, align=left] at (rel axis cs:0.015,0.03) {{solid, filled marks: server 1\\\\dashed, hollow marks: server 2\\\\along each line: 8, 4, and 3 bits}};
   \\end{{axis}}"""
     alt = ("Line chart of top-8 overlap in percent against the size ratio relative to 32-bit floating point, for four models at 8, "
            "4 and 3 bits per coordinate, on server 1 with solid lines and filled marks and on server 2 with dashed lines and "
            "hollow marks. " + ". ".join(words) + ".")
-    return Chart("arch", "fig:arch", "Overlap against size for four models at 8, 4 and 3 bits",
-                 "Top-8 overlap against the size ratio for four models at 8, 4 and 3 bits per coordinate, on servers 1 and 2. "
+    return Chart("arch", "fig:arch", "Overlap against size for four models at 8, 4, and 3 bits",
+                 "Top-8 overlap against the size ratio for four models at 8, 4, and 3 bits per coordinate, on servers 1 and 2. "
                  "The sequences are 18 to 36 tokens long.", alt, body, "measured",
                  source="\\nolinkurl{benchmarks/results/test_arch/}")
 
@@ -890,7 +890,7 @@ def chart_autokernel() -> Chart:
            f"The values lie between {plain(lo)} and {plain(hi)}, and in {fastest} of {n} cases both compiled variants are at or above 1.0.")
     return Chart("autokernel", "fig:autokernel", "Compiled against uncompiled decompression",
                  "Time of the compiled decompression routine relative to the uncompiled one. Labels give the number of vectors, the "
-                 "bits per coordinate and the server.", alt, body, "measured", source="\\nolinkurl{benchmarks/results/test_arch/}")
+                 "bits per coordinate, and the server.", alt, body, "measured", source="\\nolinkurl{benchmarks/results/test_arch/}")
 
 
 # ----------------------------------------------------------------------------- the two pairs side by side: the hardware
@@ -1213,7 +1213,7 @@ def chart_pairs(S: Source) -> Chart:
     tr = [S.get("E8", tb, f"E8|{dn}|nixl-ucx|4096|transfer") for tb, dn, _ in PAIRS]
     if st == "expected" and all((bw, lat, one, two, single, split, nixl)) and all(tr) and split[2] < 1 and single[2] < 1 and nixl[2] > 1:
         c.reading = ("\\Cref{fig:pairs} sets one operating point of every run on the lab pair beside the same point on the home "
-                  "pair, as the factor between the two. In the model the home pair is ahead wherever the network decides the value. Its link "
+                  "pair, as the factor between the two. In the model, the home pair is ahead wherever the network decides the value. Its link "
                   f"carries {num(bw[1])} Gb/s against {num(bw[0])}, a factor of {num(bw[2])}. A 64-byte write through libfabric "
                   f"has a median of {num(lat[1])}\\us{{}} against {num(lat[0])}\\us, a factor of {num(lat[2])}, and the hot tail "
                   f"under cold writes is lower by a factor of {num(one[2])} on one endpoint and of {num(two[2])} on two. The "
@@ -1464,7 +1464,7 @@ def chart_pair_eff(S: Source) -> Chart:
                   f"{whole(blob[1])} % of the wire rate on the lab pair and at {whole(blob[2])} % on the home pair.")
     if st == "expected" and all((link, blob, small, split)) and None not in link[1:] + blob[1:] + small[1:] + split[1:]:
         c.reading = ("\\Cref{fig:paireff} asks a different question of the same values: how much of its own reference each pair "
-                  f"reaches. In the model the lab pair carries {whole(link[1])} percent of the rate of its cable and the home pair "
+                  f"reaches. In the model, the lab pair carries {whole(link[1])} percent of the rate of its cable and the home pair "
                   f"{whole(link[2])} percent, the share that the slot of server 4 leaves. A small write through libfabric stays at "
                   f"{whole(small[1])} and {whole(small[2])} percent of perftest, as the same library code weighs more on a path "
                   f"that is shorter. A 32 MiB blob moves at {whole(blob[1])} percent of the wire rate on the lab pair and at "
@@ -1636,7 +1636,7 @@ def chart_speedup(S: Source) -> Chart:
         _, _, _, _, blob, single, nixl, _ = [by[i] for i in range(len(SUMMARY_ROWS))]
         if (hol[0][2] > 1 and hol[1][2] > 1 and blob[0][2] < 1 < blob[1][2] and single[0][2] < single[1][2] < 1
                 and nixl[0][2] > 1 > nixl[1][2]):
-            c.reading = ("\\Cref{tab:speedup} holds the values of \\cref{fig:speedup}. In the model the two pairs agree on the "
+            c.reading = ("\\Cref{tab:speedup} holds the values of \\cref{fig:speedup}. In the model, the two pairs agree on the "
                          "transport rows: the separation of the classes is the one large gain on both, and the bulk stream keeps "
                          "its rate on both. They differ on the serving rows, which the protocol specifies on the lab pair and "
                          "which the testbed model alone gives for the home pair. There the blob channel is "
