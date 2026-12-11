@@ -2,14 +2,13 @@
 \label{ch:testbed}
 
 The preceding chapters described the design. What remains before any result
-can be read is the machines on which it runs and the method by which it is
-measured. The
-testbed consists of four servers at two sites (\cref{ch:servers}), which
-required firmware and driver work before they could run an experiment
-(\cref{ch:bringup}) and which impose limits that shaped the design
-(\cref{ch:compat}). The method (\cref{ch:method}) fixes the rules under
-which a number may be reported, the software used, the tests, the benchmark
-tool and the eight experiments.
+can be read are the machines on which it runs and the method by which it is
+measured. The testbed consists of four servers at two sites
+(\cref{ch:servers}). The servers required firmware and driver work before they
+could run an experiment (\cref{ch:bringup}), and they impose limits that
+shaped the design (\cref{ch:compat}). The method (\cref{ch:method}) fixes the
+rules under which a number may be reported, the software used, the tests, the
+benchmark tool, and the eight experiments.
 
 \section{The Four Servers}
 \label{ch:servers}
@@ -17,22 +16,22 @@ tool and the eight experiments.
 All measurements are taken on four machines at two sites, and the two sites
 answer two different questions. Servers 1 and 2 sit in a university
 laboratory, have the GPUs that run the model, and are connected by commodity
-Ethernet at 10 gigabits per second. Their network cards have no RDMA hardware, so RDMA runs
-in software over plain Ethernet (Soft-RoCE, \cref{ch:rdma}), which is the
-situation of a small laboratory that wants to split inference across two
-machines it already owns. This pair therefore carries the research question.
-Servers 3 and 4 sit in a home laboratory and are connected by a 100 gigabit
-cable between two ConnectX-4 cards that implement RoCEv2 in hardware. They
-exist to separate two costs that the first pair cannot distinguish: on
-Soft-RoCE the kernel builds and parses every RDMA packet, so a slow path
+Ethernet at 10 gigabits per second. Their network cards have no RDMA hardware,
+so RDMA runs in software over plain Ethernet (Soft-RoCE, \cref{ch:rdma}). That
+is the situation of a small laboratory that wants to split inference across
+two machines it already owns. This pair therefore carries the research
+question. Servers 3 and 4 sit in a home laboratory and are connected by a 100
+gigabit cable between two ConnectX-4 cards that implement RoCEv2 in hardware.
+They exist to separate two costs that the first pair cannot distinguish. On
+Soft-RoCE, the kernel builds and parses every RDMA packet, so a slow path
 through our library and a slow path through the kernel are indistinguishable
-from outside, whereas running the same benchmark on both pairs shows which
-part of a latency figure is due to our software and which part to the
-software network card. The machines are referred to as server 1 to server 4
-throughout, and the names denote roles: server 1 runs the prefill side and
-the benchmark client, server 2 runs the decode side and the benchmark target,
-and servers 3 and 4 form the pair with RDMA hardware. \Cref{tab:servers}
-lists them and \cref{fig:topology} shows the wiring.
+from outside. Running the same benchmark on both pairs shows which part of a
+latency figure is due to our software and which part to the software network
+card. The machines are referred to as server 1 to server 4 throughout, and the
+names denote roles. Server 1 runs the prefill side and the benchmark client,
+server 2 runs the decode side and the benchmark target, and servers 3 and 4
+form the pair with RDMA hardware. \Cref{tab:servers} lists them, and
+\cref{fig:topology} shows the wiring.
 
 \begin{table}[htbp]
   \centering
@@ -52,15 +51,16 @@ lists them and \cref{fig:topology} shows the wiring.
 \end{table}
 
 The table gives the hardware as installed, with the capacities that the
-manufacturers state. Server 1 has 24 cores, 48 threads and two ASUS ProArt
-RTX 5090 cards with 32 GB of GDDR7 memory each in PCIe 5.0 slots, and each
-RTX 3090 of server 2 has 24 GB of GDDR6X. Three details matter later. The cards of server 1 are from the
-newest consumer generation and those of server 2 are two generations older,
-so one model state has to move between two different GPU architectures. The
-board of server 4 is an older consumer board that needed firmware work before
-it would start with a Tesla V100 installed (\cref{ch:bringup}). In addition,
-the network card of server 4 sits in a slot that is wired for eight PCI
-Express lanes, not sixteen, which caps what a 100 gigabit card can deliver.
+manufacturers state. Server 1 has 24 cores, 48 threads, and two ASUS ProArt
+RTX 5090 cards with 32 GB of GDDR7 memory each in PCIe 5.0 slots. Each RTX
+3090 of server 2 has 24 GB of GDDR6X. Three details matter later. First, the
+cards of server 1 are from the newest consumer generation and those of server
+2 are two generations older, so one model state has to move between two
+different GPU architectures. Second, the board of server 4 is an older
+consumer board that needed firmware work before it would start with a Tesla
+V100 installed (\cref{ch:bringup}). Third, the network card of server 4 sits
+in a slot that is wired for eight PCI Express lanes, not sixteen, which caps
+what a 100 gigabit card can deliver.
 
 \begin{figure}[htbp]
   \centering
@@ -99,12 +99,12 @@ Express lanes, not sixteen, which caps what a 100 gigabit card can deliver.
   \label{fig:topology}
 \end{figure}
 
-On the laboratory pair a direct cable joins the two 10 gigabit cards, with
-its own addresses and a frame size of 9,000 bytes, and all RDMA traffic uses
-that cable, while the laboratory network carries only the TCP connection that
-sets up each test. An RDMA device is bound to one network interface, so RDMA
+On the laboratory pair, a direct cable joins the two 10 gigabit cards, with
+its own addresses and a frame size of 9,000 bytes. All RDMA traffic uses that
+cable, while the laboratory network carries only the TCP connection that sets
+up each test. An RDMA device is bound to one network interface, so RDMA
 traffic follows the device, but connection setup follows the address. Every
-results file therefore records the device, the interface under it and the
+results file therefore records the device, the interface under it, and the
 address used. The home pair has a single path, a direct-attach copper cable
 between the two ConnectX-4 cards with no switch.
 
@@ -146,40 +146,40 @@ machine that needed the most work.
 \end{figure}
 
 Server 4 is built on a Gigabyte GA-X99-UD4P board and carries two Tesla V100
-cards with 32 GB of memory each. With either card installed it did not
+cards with 32 GB of memory each. With either card installed, it did not
 complete its power-on self test \citep{level1techs2026}. The cause is address
-space: a V100 asks the firmware for one very large 64-bit memory region that
+space. A V100 asks the firmware for one very large 64-bit memory region that
 can only be placed above the 4 GB line, and this board offers no working
 firmware option for such regions \citep{x99rebar}. Two changes address this.
-A replacement ACPI table widens the 64-bit window of the PCI root bridge and
-is loaded at boot together with a kernel parameter that tells Linux to ignore
-the ranges that ACPI reports, and ReBarUEFI \citep{rebaruefi}, an open-source
-driver that adds Resizable BAR support, is inserted into the firmware image
-with UEFITool \citep{uefitool}. The two were used together, so we do not
-claim which of them lets the regions fit.
+First, a replacement ACPI table widens the 64-bit window of the PCI root
+bridge. It is loaded at boot together with a kernel parameter that tells Linux
+to ignore the ranges that ACPI reports. Second, ReBarUEFI \citep{rebaruefi},
+an open-source driver that adds Resizable BAR support, is inserted into the
+firmware image with UEFITool \citep{uefitool}. The two were used together, so
+we do not claim which of them lets the regions fit.
 
 The ConnectX-4 cards arrived configured for InfiniBand and were switched to
-Ethernet with \code{mstconfig} from the mstflint tools \citep{mstflint},
-after which the cabled port is active at 100 gigabits with RoCEv2 addresses.
+Ethernet with \code{mstconfig} from the mstflint tools \citep{mstflint}. After
+that change, the cabled port is active at 100 gigabits with RoCEv2 addresses.
 The V100 belongs to the Volta generation and runs a legacy driver branch with
-a matching CUDA toolkit. GPUDirect RDMA \citep{gpudirect}, which lets a
-network card read and write GPU memory without a copy through host memory,
-needs for a V100 the older peer-memory module of the driver
+a matching CUDA toolkit. GPUDirect RDMA \citep{gpudirect} lets a network card
+read and write GPU memory without a copy through host memory. For a V100, it
+needs the older peer-memory module of the driver
 \citep{nvidia_gdr_operator,zhou2026distml}, and that module needs a kernel
 option that the stock kernel of the hypervisor on server 4 lacks. A kernel
 rebuilt from the vendor's source tree \citep{pve_kernel} with the option
 enabled has not been installed. GPUDirect is therefore preparation and not a
 result, and every transfer that is measured stages data through host memory.
-The direct path would also weaken fact 3 of \cref{sec:ordering}: the
+The direct path would also weaken fact 3 of \cref{sec:ordering}. The
 completion goes to host memory and the data to the GPU, so a GPU computation
 that is already running may read stale or partial data
-\citep{gpudirect,zhou2026distml}, and NCCL guards against this with a forced
-read over PCIe, which waits for earlier writes \citep{nccl}.
+\citep{gpudirect,zhou2026distml}. NCCL guards against this with a forced read
+over PCIe, which waits for earlier writes \citep{nccl}.
 
 Servers 1 and 2 needed no firmware work. The Linux kernel includes a software
 RoCE driver that presents an ordinary Ethernet interface as an RDMA device
 \citep{ibta_softroce2015,kernel_ib}, with the user-space tools of rdma-core
-\citep{rdmacore}, and two commands create the device:\par
+\citep{rdmacore}. Two commands create the device:\par
 \begingroup\setstretch{1}
 \begin{verbatim}
 modprobe rdma_rxe
@@ -224,28 +224,28 @@ The lab pair has no RDMA hardware, so it runs Soft-RoCE. The Intel X710 in
 server 1 and the Aquantia card in server 2 are plain Ethernet adapters. The
 kernel's software RoCE driver gives both an RDMA device with the same
 programming interface as hardware. It keeps the semantics of RDMA and gives up
-the speed: every packet is built and parsed by the kernel on a processor core.
-For this reason every latency is reported per stack and per pair,
-and the same benchmark is repeated on the home pair.
+the speed, because every packet is built and parsed by the kernel on a
+processor core. For this reason, every latency is reported per stack and per
+pair, and the same benchmark is repeated on the home pair.
 
-The development machines have no RDMA hardware either, which is the reason
-for the two software providers. The current code base was written and tested
-on machines with no RDMA device of any kind, and the library is therefore
-written against an interface with
-software back ends for TCP and shared memory (\cref{ch:libfabric}), and the
-test suite runs on those. Tests that need a real RDMA device are marked and
-run only on the cluster (\cref{ch:method}).
+The development machines have no RDMA hardware either, which is the reason for
+the two software providers. The current code base was written and tested on
+machines with no RDMA device of any kind. The library is therefore written
+against an interface with software back ends for TCP and shared memory
+(\cref{ch:libfabric}), and the test suite runs on those. Tests that need a
+real RDMA device are marked and run only on the cluster (\cref{ch:method}).
 
 No server offers a GPU-direct path, the third type of \cref{sec:existing}, so
-the cache is staged through host memory as in the first. GPUDirect RDMA is available on
-data-center and workstation cards, not on consumer cards \citep{gpudirect},
-and three of the four servers carry consumer cards. On the fourth the kernel
-module did not load (\cref{ch:bringup}). Every transfer therefore copies the cache from GPU memory to pinned host memory, sends it,
+the cache is staged through host memory as in the first. GPUDirect RDMA is
+available on data-center and workstation cards, not on consumer cards
+\citep{gpudirect}, and three of the four servers carry consumer cards. On the
+fourth, the kernel module did not load (\cref{ch:bringup}). Every transfer
+therefore copies the cache from GPU memory to pinned host memory, sends it,
 and copies it back to GPU memory on the other side. The copy is not free, but
 its weight depends on the link. If host copies run at 20 GB/s, an assumed
 figure, the copy adds about 6 percent to the wire time of a 10 Gb/s link and
-about 38 percent at the 60 Gb/s that the home pair delivers. On the lab pair the wire
-dominates (\cref{eq:staging}).
+about 38 percent at the 60 Gb/s that the home pair delivers. On the lab pair,
+the wire dominates (\cref{eq:staging}).
 
 The two GPU generations of the lab pair call for a neutral byte format. The
 prefill server and the decode server have different GPU architectures, so the
@@ -259,13 +259,13 @@ and the unreliable datagram service cannot carry it. Both traffic classes
 therefore use reliable connections and differ in queue depths and completion
 handling, not in transport type (\cref{ch:rdma,ch:libfabric}).
 
-Two limits belong to server 4. Its 100 gigabit network card sits in a slot
-that is electrically connected by eight lanes of third-generation PCI
-Express, 63 Gb/s on the lanes and about 60 Gb/s of payload, so numbers from the home pair are
-bounded by that slot, not by the cable. In addition, the kernel shipped with
-the hypervisor on server 4 lacks the option that the GPUDirect module needs.
-The rebuilt kernel was never installed, so server 4 contributes hardware RoCE
-measurements and no GPU-direct ones.
+Two limits belong to server 4. First, its 100 gigabit network card sits in a
+slot that is electrically connected by eight lanes of third-generation PCI
+Express. The lanes carry 63 Gb/s and about 60 Gb/s of payload, so numbers from
+the home pair are bounded by that slot, not by the cable. Second, the kernel
+shipped with the hypervisor on server 4 lacks the option that the GPUDirect
+module needs. The rebuilt kernel was never installed, so server 4 contributes
+hardware RoCE measurements and no GPU-direct ones.
 
 \section{Experimental Method}
 \label{ch:method}
@@ -278,15 +278,14 @@ table.
 \subsection{Benchmark Capture and Validation}
 \label{sec:rules}
 
-The benchmark programs record their outputs as JSON. The repository
-preserves the archived records, while the consolidated results file
-collects their full contents, source identifiers, hardware inventory
-and experiment coverage. The following rules govern the interpretation
-of these records:
+The benchmark programs record their outputs as JSON. The repository preserves
+the archived records, while the consolidated results file collects their full
+contents, source identifiers, hardware inventory, and experiment coverage. The
+following rules govern the interpretation of these records:
 
 \begin{enumerate}
   \item Associate each controlled measurement with its benchmark,
-        host, configuration and available execution parameters.
+        host, configuration, and available execution parameters.
   \item Check completion status before counting a transfer as successful.
         Failed operations are reported as failures, not latency samples.
   \item Keep development-machine checks and exploratory runs distinct
@@ -295,28 +294,28 @@ of these records:
         from the testbed model, and arithmetic bounds.
 \end{enumerate}
 
-Completion validation is particularly important for RDMA. For example,
-a 4 MiB transfer over a 10 Gb/s link requires at least 3.36 ms of
-serialization time, even before protocol overhead. A reported full
-transfer time below that bound warrants investigation of completion
-status, timing boundaries and the number of bytes actually transferred.
-The benchmark includes a regression test for error completions
-(\cref{sec:tests}).
+Completion validation is particularly important for RDMA. For example, a 4 MiB
+transfer over a 10 Gb/s link requires at least 3.36 ms of serialization time,
+even before protocol overhead. A reported full transfer time below that bound
+warrants investigation of completion status, timing boundaries, and the number
+of bytes actually transferred. The benchmark includes a regression test for
+error completions (\cref{sec:tests}).
 
 \subsection{Existing Software and the Purpose of Each Component}
 \label{sec:reused}
 
-Most of the software on the testbed is not ours: the firmware tools of
-\cref{ch:bringup}, the operating systems and GPU drivers, rdma-core and the
-RDMA drivers of the kernel, perftest for the link baselines, libibverbs and
-libfabric with its verbs, TCP and shared-memory providers, NIXL and UCX as
-the baselines of E7 and E8, vLLM as the serving engine, and PyTorch with the
-models. Our own work is the layer between the transport interfaces and the
-serving engine: the dual-endpoint pool on both transport libraries, the
-benchmark tool, the blob channel, the connector that attaches to the serving
-engine, the classifier, policy and controller that choose a route per
-transfer, the quantizer's packed format, the storage tier, the telemetry,
-and the notebooks that run all of it.
+Most of the software on the testbed is not ours. This includes the firmware
+tools of \cref{ch:bringup}, the operating systems and GPU drivers, rdma-core
+and the RDMA drivers of the kernel, and perftest for the link baselines. It
+also includes libibverbs, libfabric with its three providers (verbs, TCP, and
+shared memory), NIXL and UCX as the baselines of E7 and E8, vLLM as the
+serving engine, and PyTorch with the models. Our own work is the layer between
+the transport interfaces and the serving engine. It consists of the
+dual-endpoint pool on both transport libraries, the benchmark tool, the blob
+channel, and the connector that attaches to the serving engine. It also
+includes the classifier, policy, and controller that choose a route per
+transfer, the quantizer's packed format, the storage tier, the telemetry, and
+the notebooks that run all of it.
 
 Three ported modules were taken from libmesh-rdma \citep{libmesh}: address
 discovery, a 64-byte connection record exchanged over TCP, and the queue pair
@@ -327,12 +326,12 @@ state transitions. That project is MIT licensed, and its notice is kept with the
 
 \subsubsection{Bring-Up Checks}
 
-Each step in \cref{ch:bringup} has a check that confirms that the step succeeded: the
-board completes its self test with the V100 cards installed and the cards
-appear with their memory regions assigned; the network card reports its ports
-active with RoCEv2 addresses; the software RoCE device exists on the intended
-interface; perftest runs between the pair. These checks are pass or fail, and their
-outputs are part of the hardware record.
+Each step in \cref{ch:bringup} has a check that confirms that the step
+succeeded. The board completes its self test with the V100 cards installed,
+and the cards appear with their memory regions assigned. The network card
+reports its ports active with RoCEv2 addresses. The software RoCE device
+exists on the intended interface, and perftest runs between the pair. These
+checks are pass or fail, and their outputs are part of the hardware record.
 
 \subsubsection{Correctness Suite}
 
@@ -355,7 +354,7 @@ a laptop and on the cluster.
     \code{test_vllm_connector} & block gather and scatter for three layouts; codecs; out-of-order requests; producer and consumer sides; timeouts report the lost blocks; a two-process loopback & anywhere; two tests need the serving engine \\
     \code{test_wfa_learner} & training lowers the loss; held-out accuracy beats the static classifier; save and load & anywhere \\
     \code{test_policy_tree} & operators, priority, short circuit, missing fields, bad configurations & anywhere \\
-    \code{test_pmp_controller} & pressure, spill and hysteresis; one test pins the current switching rule & anywhere \\
+    \code{test_pmp_controller} & pressure, spill, and hysteresis; one test pins the current switching rule & anywhere \\
     \code{test_scuffed_quant} & packing is exact; sizes match the wire; the sketch lowers inner-product error & anywhere \\
     \code{test_storage_tier} & round trip, batching, integrity check, slot reuse, direct I/O or a clean fallback & anywhere \\
     \code{test_telemetry} & histograms, events, export & anywhere \\
@@ -366,45 +365,48 @@ a laptop and on the cluster.
 \end{table}
 
 The controller test pins the switching rule as it is implemented, and the
-previous chapter shows that rule is inconsistent with its own derivation. The test passes, and what it protects is a known
-issue. It is listed here so the passing suite is not read as evidence for the
-controller.
+previous chapter shows that this rule is inconsistent with its own derivation.
+The test passes, and what it protects is a known issue. It is listed here so
+that the passing suite is not read as evidence for the controller.
 
 The formal statements are checked in two more ways, and the folder
 \nolinkurl{proof-validation} of the repository holds both with the record of
-their run. The first is by computation. A program written from the
-statements and the pseudocode alone, which imports nothing from the
-middleware, recomputes the arithmetic of the equations and tests 20 of the 21
-propositions and lemmas: exactly where the statement is finite, as for the
-rotation, the phase detector and the checksum, and on random inputs or by
-numerical integration elsewhere. \Cref{prop:notify} is the ordering guarantee
-of the transport and is taken as given. For the blob channel the program visits every interleaving of
-two sides and four endpoints in a model of \cref{alg:pool,alg:blob-send,alg:take-credit,alg:blob-recv,alg:blob-deliver},
+their run. The first is by computation. A program written from the statements
+and the pseudocode alone, which imports nothing from the middleware,
+recomputes the arithmetic of the equations and tests 20 of the 21 propositions
+and lemmas. The test is exact where the statement is finite, as for the
+rotation, the phase detector, and the checksum. Elsewhere, it runs on random
+inputs or by numerical integration. \Cref{prop:notify} is the ordering
+guarantee of the transport and is taken as given. For the blob channel, the
+program visits every interleaving of two sides and four endpoints in a model
+of
+\cref{alg:pool,alg:blob-send,alg:take-credit,alg:blob-recv,alg:blob-deliver},
 1.1 million states for up to two slots and three chunks a side. No state
-breaks \cref{prop:slots}, \cref{prop:reassembly} or \cref{lem:staging}, every
-run ends with both blobs delivered, so the protocol has no deadlock while
-both sides keep draining, and two variants with a fault built in are caught.
+breaks \cref{prop:slots}, \cref{prop:reassembly}, or \cref{lem:staging}. Every
+run ends with both blobs delivered, so the protocol has no deadlock while both
+sides keep draining. Two variants with a fault built in are caught.
 
 The second is a proof assistant. Fifteen of the statements are proved in
 Lean~4, two of them in part, for models written from the same statements and
-pseudocode, and the kernel of Lean accepts the proofs on its three standard
-axioms. They are \cref{prop:cache}, the four statements about the channel
-(\cref{prop:slots,prop:reassembly,prop:credit,lem:staging}), the phase
+pseudocode. The kernel of Lean accepts the proofs on its three standard
+axioms. The fifteen are \cref{prop:cache}, the four statements about the
+channel (\cref{prop:slots,prop:reassembly,prop:credit,lem:staging}), the phase
 detector and the cut-off (\cref{prop:nodecode,prop:cutoff}), the three about
-the rule tree, the rotation (\cref{lem:orth,lem:moments}), and the storage
-tier: \cref{prop:freelist}, the offsets and lengths of \cref{prop:align}, and
-the three detection cases of \cref{prop:crc}, where the case of two changed
-bits takes the order of $x$ from a computation on machine words. The training
-objective (\cref{prop:convex}) and the four statements about the levels and
-the sketch are not proved in Lean. Both kinds of check are evidence for a
-statement and for the pseudocode. They say nothing about whether the C and
-Python code implement the pseudocode.
+the rule tree, the rotation (\cref{lem:orth,lem:moments}), and three about the
+storage tier. The last three are \cref{prop:freelist}, the offsets and lengths
+of \cref{prop:align}, and the three detection cases of \cref{prop:crc}, where
+the case of two changed bits takes the order of $x$ from a computation on
+machine words. The training objective (\cref{prop:convex}) and the four
+statements about the levels and the sketch are not proved in Lean. Both kinds
+of check are evidence for a statement and for the pseudocode. They say nothing
+about whether the C and Python code implement the pseudocode.
 
-Beyond unit tests, the connector's data path is checked end to end by hashing:
-a cache shaped like the model's is taken from one side, encoded, sent, received,
-decoded and stored on the other side, and the two sides are compared with
-SHA-256. The check passes on the TCP channel and on the libfabric TCP provider on a
-development machine. It has not been run across the lab pair.
+Beyond unit tests, the connector's data path is checked end to end by hashing.
+A cache shaped like the model's is taken from one side, encoded, sent,
+received, decoded, and stored on the other side, and the two sides are
+compared with SHA-256. The check passes on the TCP channel and on the
+libfabric TCP provider on a development machine. It has not been run across
+the lab pair.
 
 \subsubsection{Performance Experiments}
 
@@ -419,23 +421,24 @@ The tool, \code{sf_bench}, is a C program linked against the middleware's
 pool. The same source linked against the raw verbs implementation is
 \code{sv_bench}, so both libraries are measured by identical code. The same
 command runs on both machines, one as server and one as client. It has three
-modes. In signaling mode (\code{sig}) the hot class exchanges small writes in
+modes. In signaling mode (\code{sig}), the hot class exchanges small writes in
 a ping-pong, using one of five ways for the receiver to learn that a write
-arrived (\cref{tab:signals}), and the result is latency by message size. In
-bandwidth mode (\code{bw}) one class streams one-sided writes with a fixed
+arrived (\cref{tab:signals}). The result is latency by message size. In
+bandwidth mode (\code{bw}), one class streams one-sided writes with a fixed
 number in flight, and the result is megabytes per second by message size. In
-head-of-line mode (\code{hol}) the cold class streams bulk writes while the
+head-of-line mode (\code{hol}), the cold class streams bulk writes while the
 hot class runs its ping-pong, and the result is the hot latency distribution
-and the cold throughput. A switch makes both classes share one endpoint,
-which is the baseline against which the design is compared.
+and the cold throughput. A switch makes both classes share one endpoint, which
+is the baseline against which the design is compared.
 
 Times are read from the monotonic raw clock. Each run discards a warm-up and
-reports the minimum, mean, median, 90th, 99th and 99.9th percentile and the
-maximum. On the cluster a run has 20,000 iterations after a warm-up of 1,000.
-The hot and cold threads can be pinned to chosen cores, away from the cores
-that serve the network card's interrupts. With performance counters enabled
-the tool also reports user-space instructions retired per posted operation,
-following the per-operation accounting of \citet{papadopoulou2017ucx}.
+reports the minimum, the mean, the median, the 90th, 99th, and 99.9th
+percentiles, and the maximum. On the cluster, a run has 20,000 iterations
+after a warm-up of 1,000. The hot and cold threads can be pinned to chosen
+cores, away from the cores that serve the network card's interrupts. With
+performance counters enabled, the tool also reports user-space instructions
+retired per posted operation, following the per-operation accounting of
+\citet{papadopoulou2017ucx}.
 
 Latency is reported one way, as half the measured round trip:
 \mathalt{one-way latency equals round-trip time divided by two}{%
@@ -450,7 +453,7 @@ ping-pong between like machines and is only approximate between servers 1 and
 2, whose processors differ. The round-trip value is stored in the results file
 \looseness=-1 so the assumption can be undone.
 
-For the head-of-line experiment the quantity of interest is how much a bulk
+For the head-of-line experiment, the quantity of interest is how much a bulk
 stream stretches the tail of the small messages:
 \mathalt{head-of-line penalty equals the 99th percentile hot latency with the cold
   stream running, divided by the 99th percentile hot latency with no cold stream}{%
@@ -482,7 +485,7 @@ Soft-RoCE on the direct cable. The protocol repeats E1 to E5 on servers
     \midrule
     E1 & Hot-path latency of each stack & signaling mode, 8 B to 64 KB, on raw verbs and on two libfabric endpoint types & both pairs \\
     E2 & Cold bandwidth & bandwidth mode, 4 KB to 16 MB, 16 writes in flight, with and without a blocking wait on the cold queue & both pairs \\
-    E3 & Does a second endpoint remove head-of-line blocking & hot 64 B and 4 KB ping-pong under cold streams of 256 KB, 1 MB and 4 MB, one endpoint against two & both pairs \\
+    E3 & Does a second endpoint remove head-of-line blocking & hot 64 B and 4 KB ping-pong under cold streams of 256 KB, 1 MB, and 4 MB, one endpoint against two & both pairs \\
     E4 & Which libfabric configuration & the E3 load over six combinations of endpoint type and completion handling & both pairs \\
     E5 & Which completion signal & the five mechanisms, with instructions per operation & both pairs, with performance counters enabled \\
     E6 & Blob channel against TCP & blobs of 4 KB to 32 MB between the two machines & the lab pair \\
@@ -496,7 +499,7 @@ E3 is the experiment the design stands or falls on, and its criterion was
 written before any run so that every outcome is a result. The claim holds on a
 stack if the hot 99th percentile with two endpoints stays near its unloaded
 value while the one-endpoint value grows with the size of the cold writes. If
-both grow, the contention is below the queue pair. On Soft-RoCE that would point
+both grow, the contention is below the queue pair. On Soft-RoCE, that would point
 at the kernel thread that processes packets for every queue pair on the device.
 If both grow on the hardware pair as well, the design is incorrect and a
 different mechanism is needed.
@@ -513,13 +516,13 @@ where $t_{\text{TTFT}}$ is the time from the arrival of a request to its
 first generated token, $t_{\text{prefill}}$ is the time of the prefill pass,
 $t_{\text{transfer}}$ is the time spent moving the cache from the prefill
 server to the decode server, and $t_{\text{first decode}}$ is the time of
-the first decode step. Only the middle term belongs to the transport. Inter-token latency is the
-gap between later tokens. Prompts are sequences of random token identifiers of
-an exact length, so the cache size is known for every request, and generation
-is forced to a fixed length. The program that sends the requests and records
-these times was first run against a mock server with known delays of 40 ms to
-the first token and 5 ms between tokens, and it measured 41.8 ms and 5.3 ms at
-the median.
+the first decode step. Only the middle term belongs to the transport.
+Inter-token latency is the gap between later tokens. Prompts are sequences of
+random token identifiers of an exact length, so the cache size is known for
+every request, and generation is forced to a fixed length. The program that
+sends the requests and records these times was first run against a mock server
+with known delays of 40 ms to the first token and 5 ms between tokens. It
+measured 41.8 ms and 5.3 ms at the median.
 
 The next chapter reports the results obtained under these rules\ifexpected{E3}{ and,
 for the transport experiments, the model-based results}{}.
