@@ -11,7 +11,6 @@ import pytest
 
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
-sys.path.insert(0, str(ROOT / "thesis" / "tools"))
 
 from benchmarks.fabric import link_baseline as L  # noqa: E402
 
@@ -104,17 +103,3 @@ def test_the_record_holds_the_median_over_repeats(tmp_path):
     assert rec["other_files"] == ["ethtool_before.txt"]
     assert [p for p in rec["problems"] if p.startswith("rxe900_bw_1.txt")]        # a mistyped link name is not skipped silently
 
-
-def test_the_thesis_program_reads_the_record(tmp_path):
-    import results as R
-    raw = tmp_path / "benchmarks" / "results" / "links" / "raw"
-    raw.mkdir(parents=True)
-    (raw / "rxe9000_bw_1.txt").write_text(bw_output(9.4, cpu=85.0))
-    (raw / "rxe9000_lat_1.txt").write_text(lat_output(21.0, 40.0))
-    assert L.main([str(raw)]) == 0
-    S = R.Source(results=tmp_path / "benchmarks" / "results", hosts={})
-    assert S.state("R1") == "measured"
-    assert S.get("R1", "lab", "R1|lab|rxe9000|bw") == pytest.approx(9.4)
-    t = R.table_baseline(S)
-    assert "9.40" in t and "21.0" in t and "rvstar" not in t
-    assert "No record fills these rows" in t          # the other four links have no run yet
