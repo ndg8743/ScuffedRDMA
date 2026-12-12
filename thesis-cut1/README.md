@@ -2,29 +2,87 @@
 
 The cut version of the M.S. thesis "Adaptive RDMA Middleware for Disaggregated LLM Inference over Commodity
 Ethernet" (Nathan Gopee, SUNY New Paltz, December 2026). The thesis it was cut from is in `../thesis` and stays
-there as it was. This folder follows the audit of December 7, 2026 and the author's answers to it.
+there as it was. This folder follows the audit of December 7, 2026 and the author's answers to it. Since
+December 11, 2026 it is the version that is edited for the submission to the Library.
 
 | File | What it is |
 |---|---|
-| `thesis-cut1.pdf` | The cut thesis as a draft: 165 pages, 150 without the bibliography (the limit is 150) |
-| `thesis.tex`, `thesis-macros.tex`, `chapters/`, `figures/` | The sources. `thesis-macros.tex` and `figures/` are copies of those in `../thesis` |
+| `thesis-cut1.pdf` | The cut thesis as a tagged PDF (PDF/UA-2): 165 pages, 150 without the bibliography (the limit is 150) |
+| `thesis.tex`, `thesis-macros.tex`, `chapters/`, `figures/` | The sources. `figures/` is a copy of the folder in `../thesis`; `thesis-macros.tex` differs from the one there in the research questions and in the block "Lines of the charts" |
 | `refs.bib` | A copy of `../thesis/refs.bib` |
 | `refs-added.bib` | The 17 sources added on December 7, 2026, not yet in `../thesis/audit/bib_verified.json` |
 
-## The draft PDF
+## The PDF
 
-`thesis-cut1.pdf` was built by hand on December 9, 2026 with LuaLaTeX on TeX Live 2023, in the fonts of the
-thesis and without tagging, because the workspace it was built in has no newer TeX: a copy of `thesis.tex` was
-built without `\DocumentMetadata` and without the heading templates. It is for reading and for counting pages.
-The workflow `.github/workflows/build-thesis-defense.yml` builds `../thesis` with LuaLaTeX as a tagged PDF and
-does not build this folder. A build on a newer TeX can break a page differently, and no page is left under the
-limit, so count the pages again on that build:
+`thesis-cut1.pdf` was built on December 12, 2026 with LuaLaTeX on TeX Live 2026 (LaTeX 2026-11-01, LuaHBTeX
+1.24.0) from this folder as it is, with tagging on:
 
     cd thesis-cut1 && latexmk -lualatex thesis.tex
     cd .. && python3 thesis/tools/checkbuild.py thesis-cut1
 
-On the draft, `checkbuild.py` reports 150 pages without the bibliography, no undefined reference or citation
-and no overfull line. Its one failure is that the draft is not tagged.
+On that build, `checkbuild.py` reports 165 pages, 150 without the bibliography, no undefined reference or
+citation, and no overfull line. veraPDF 1.28.2 reports PASS for PDF/UA-2. Every one of the 33 figures has
+alternative text, and every one of the 34 tables has header cells. Two star notes are printed, on PDF pages 2
+and 4: the third member of the committee and the text of the Acknowledgments.
+
+Two things to know before building it somewhere else:
+
+- **The font.** `thesis.tex` sets the text in Times New Roman where that font is installed (Overleaf, Windows,
+  macOS) and otherwise in TeX Gyre Termes, the Times look-alike of TeX Live. The machine that built this PDF
+  has no Times New Roman, so the PDF is in TeX Gyre Termes.
+- **The pages.** No page is left under the limit, and chapters 1, 3, 6, and 8 have at most a line to spare.
+  Another font or another TeX can break a line differently and push a chapter onto one more page, so count
+  the pages again on that build. The workflow `.github/workflows/build-thesis-defense.yml` builds `../thesis`
+  and does not build this folder.
+
+## The rules of the Library
+
+Read on December 11, 2026 at <https://library.newpaltz.edu/policies/masters.html>. The thesis is one PDF that
+includes the title page and the approval page, with 1 inch margins on all sides, in Times New Roman, Calibri,
+or Arial at 12 points, double spaced, with every page numbered. The names of the committee are typed on the
+approval page; the signatures go on the SOAR Thesis Release Form, which is sent as a separate PDF. The PDF has
+to meet accessibility standards. For the fall of 2026, the thesis and the form are due at the Library by noon
+on December 18, 2026, by email to thesis@library.newpaltz.edu. The Library sets no page limit; the 150 pages
+are the author's own limit.
+
+Measured on `thesis-cut1.pdf`: letter paper, text block 1 inch from every edge, 12 point text at a line
+distance of 23.9 points, a page number at the foot of every page from the abstract on (the title page and the
+approval page carry none, as in the form of the department).
+
+## Changes for the Library submission (December 11 and 12, 2026)
+
+These changes are in this folder only, except where an entry names `../thesis`.
+
+- **The base.** The folder starts from the branch `ci/pcie3-60g-charts` (the home pair at 60 Gb/s, the
+  model-based wording, the two comparison figures), which is described under "Changes of December 9, 2026".
+- **Sentences.** Every chapter and the abstract were reworked for grammar and for run-on sentences: a sentence
+  that chained three or more clauses or ran past about 35 words is split, an introductory phrase is followed by
+  a comma, lists take the serial comma (also in alternative texts, table cells, pseudocode, and the titles of
+  chapters 5 and 6), and a cause is given with "because". The ten chapter files had 1,590 sentences with a mean
+  of 24 words, 333 of them of 35 words or more; they have 2,000 with a mean of 19 words, 92 of them of 35 words
+  or more, which are definitions, statements of propositions, and lists. Numbers, citations, cross-references,
+  and formulas were compared before and after each chapter and are unchanged.
+- **The advisor's rewrites.** The opening of chapter 1, the second sentence of Section 1.1, and the research
+  questions RQ1 and RQ3 are in the advisor's wording, and RQ2 follows the form of the other two. The research
+  questions therefore read differently from those of `../thesis`.
+- **Acknowledgments.** The page is back in the front matter with its heading and a star note in place of the
+  text (`chapters/00-front.tex`).
+- **Lines of the charts.** Every line of a chart has its own color, its own dash pattern, and its own mark, and
+  filled marks alternate with hollow ones, so that two lines that run together both show. The colors were
+  checked for contrast on white and under simulated color blindness. `../thesis/tools/results.py` writes names
+  of styles only; the look is set in the block "Lines of the charts" of `thesis-macros.tex`, and `../thesis`
+  keeps its earlier look in its own copy of that block. Bar charts are unchanged.
+- **Shared with `../thesis`.** Both theses take their generated figures from `results.py`, so `../thesis`
+  received the serial comma and a comma after "In the model" in generated captions and readings, the note of
+  the chart of four models, which now names the marks of each server, and the caption of the E2 chart, which
+  names the reference lines by their look. Its chapters are unchanged.
+- **Pages.** The rework added lines and the Acknowledgments a page, which made 155 pages without the
+  bibliography. The count is 150 again: the three lists of the front matter are set at a line spacing of 1.1
+  (the list of tables ends on its first page), Tables 1.1 and 1.2 have a wider column, seven paragraphs carry
+  `\looseness=-1`, and three sentences are a few words shorter (the evidence in Section 3.4, the lead of
+  Section 8.16, and the sentence on NUMA placement in Section 8.16.3).
+- **One reference corrected.** Section 8.4 refers to the storage tier (Section 6.6) where it referred to the
+  quantizer (Section 6.5). `../thesis` still has the earlier reference.
 
 ## Changes of December 9, 2026
 
@@ -75,14 +133,17 @@ These changes are the same in `../thesis`, except where the first two say otherw
   Algorithm 5.2, the invariant of Proposition 6.14, the density condition and the 50 rounds of Proposition 6.9,
   the definition of the credit time of Proposition 5.4, the key-length precondition of Algorithm 5.3, and the
   bias sentence of the sketch.
+- **Reworded,** since December 11, 2026: the sentences of every chapter and of the abstract, the research
+  questions, the titles of chapters 5 and 6, and the lines of the charts (see "Changes for the Library
+  submission").
 
 ## Not changed, and open
 
-- Chapter 8 and the abstract are as in `../thesis`. The link baselines and the experiments E1 to E8 of chapter 8
-  are model output, and each of their captions says so ("model-based benchmark results"). Section 8.4 has one
-  reference to correct
-  (`\cref{ch:shrink}` should be `\cref{sec:tier}`), and Section 8.5 on the Python pool was to be shortened.
+- The link baselines and the experiments E1 to E8 of chapter 8 are model output, and each of their captions
+  says so ("model-based benchmark results"). The rework of the sentences kept that wording. Section 8.5 on the
+  Python pool was to be shortened.
 - The renames for consistency (laboratory pair, Soft-RoCE, KiB) are not applied.
-- The approval page still carries its note for text to be confirmed, and the acknowledgments are to be written.
-- `figures/gen` is a copy of December 9, 2026. `../thesis/tools/results.py` writes into `../thesis/figures/gen`,
+- The approval page still carries its note for the third member of the committee, and the Acknowledgments are
+  to be written. Both print a star note until then.
+- `figures/gen` is a copy of December 12, 2026. `../thesis/tools/results.py` writes into `../thesis/figures/gen`,
   so after new results copy that folder here again. `../thesis/tools/wording.py` reads both folders.
