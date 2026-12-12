@@ -322,7 +322,7 @@ the devices into a cost that none of them was built to remove.
   \caption[Devices of a GPU server and their part in a cache transfer]{Devices of a GPU server, what each is specialized for, and its part when a cache moves between two servers of the testbed (\cref{ch:servers}).}
   \label{tab:roles}
   \small
-  \begin{tabular}{L{2.6cm}L{5.3cm}L{6.2cm}}
+  \begin{tabular}{L{2.6cm}L{5.9cm}L{6.2cm}}
     \toprule
     Device & Specialized for & Part in a cache transfer \\
     \midrule
@@ -365,7 +365,7 @@ limited even the model that was designed around it.
   \caption[Models of parallel computing compared with split inference]{Three earlier models of parallel computing and split inference: what crosses between machines, what waits for it, and the network each assumes.}
   \label{tab:models}
   \small
-  \begin{tabular}{L{3.1cm}L{3.6cm}L{3.6cm}L{3.7cm}}
+  \begin{tabular}{L{3.1cm}L{4.2cm}L{3.6cm}L{3.7cm}}
     \toprule
     Model & What crosses the network & What waits for it & Network assumed \\
     \midrule
@@ -395,7 +395,7 @@ it is limited by how fast a GPU reads its own memory (\cref{ch:inference}).
 Splitwise provisions the machines for the two phases independently, with
 different GPU types for each \citep{patel2024splitwise}. DistServe separates
 the phases to remove the interference between them and to meet a latency
-target for each \citep{zhong2024distserve}.
+\looseness=-1 target for each \citep{zhong2024distserve}.
 
 The price is that the cache becomes a dependency between those machines. A
 faster GPU on either side shortens its own phase and leaves the time on the
@@ -407,7 +407,7 @@ behind the cache. The second asks what a portable interface costs on that
 path. The third asks what share of the time to first token the transfer takes,
 and what routing, compression, and spilling change (\cref{sec:rq}). The
 middleware moves state between specialized machines. It does not choose which
-machine runs which phase.
+\looseness=-1 machine runs which phase.
 
 \section{Motivation and Contributions}
 \label{sec:contributions}
@@ -450,7 +450,7 @@ switching rule of a queue controller contradicts its own derivation
 with a packed wire format, analyzed step by step, and an NVMe storage tier
 with a model of its batching (\cref{ch:shrink,sec:tier}). The sixth is a
 benchmark and a measurement method in which every number carries the commands
-that produced it and a record of its hardware (\cref{ch:method}).
+\looseness=-1 that produced it and a record of its hardware (\cref{ch:method}).
 
 The evaluation has two parts. The first concerns the bytes themselves. It
 covers the quantizer on the cache of a real model, where the number of bytes

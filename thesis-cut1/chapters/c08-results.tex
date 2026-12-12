@@ -625,8 +625,8 @@ home pair come from the testbed model alone.}{}}{}
 \section{Discussion}
 \label{ch:discussion}
 
-The evidence is read together here: what the component observations establish, what the transport
-analysis adds to them, where the conclusions could be wrong, and what
+The evidence is read together: what the component observations establish, what the transport
+analysis adds, where the conclusions could be wrong, and what
 follows for a small laboratory.
 
 \subsection{Findings}
@@ -700,7 +700,7 @@ such as the marker that ends a transfer and the credits of the blob channel.
 Within one request on the serving path, the separation is not exercised,
 because the marker closes the layers that precede it. Across concurrent
 requests, the single send queue of the connector still stands above the pool
-(\cref{sec:connector}).
+\looseness=-1 (\cref{sec:connector}).
 
 The second implementation of the pool gives the price of a portable
 interface. \ifexpected{E1}{In the model-based result, a}{A} 64-byte write takes \rv{e1-fi}\us{} at the median through
@@ -743,9 +743,9 @@ lab pair, the network card is a kernel driver, and its packet processing
 shares processor cores with the benchmark. Results on Soft-RoCE therefore
 describe Soft-RoCE. The home pair is included to bound how much of a result
 is due to the software device, although it has its own limit in the
-eight-lane slot. No experiment exercises the placement of the registered
-memory across NUMA nodes, because the servers of the testbed have one
-processor socket each (\cref{sec:numa}).
+eight-lane slot. No experiment exercises the NUMA-aware placement of the
+registered memory, because each server has one processor socket
+(\cref{sec:numa}).
 
 The third group concerns the workload. The cache arithmetic and the
 quantizer result are for one two-billion-parameter model. Larger models have

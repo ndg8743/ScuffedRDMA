@@ -317,17 +317,17 @@ and the card share. In the third, to which GPUDirect RDMA belongs, the card
 reads and writes GPU memory itself, while the processor still registers that
 memory and starts each transfer. The fourth lets the GPU start a transfer that
 the processor has prepared, and the fifth moves the preparation to the GPU as
-well. The connector built here is of the first type (\cref{ch:compat}).
+\looseness=-1 well. The connector built here is of the first type (\cref{ch:compat}).
 
 \section{Why the Problem Matters in Production}
 \label{sec:production-failures}
 
 The arithmetic so far assumes a link that delivers its nominal rate and a
 transport that delivers the bytes it was given. Records from operation show
-that neither can be taken for granted. Two kinds of evidence exist. The first
-is a study of two large training clusters, which measures how often the
-infrastructure fails. The second is a set of reports from the software of
-split serving, each of which describes one configuration.
+that neither can be taken for granted. Two kinds of evidence exist: a study of
+two large training clusters, which measures how often the infrastructure
+fails, and reports from the software of split serving, each of which
+describes one configuration.
 
 \subsection{A Study of Two Training Clusters}
 
@@ -343,7 +343,7 @@ of the GPU runtime, because they reach the large jobs. The components that
 fail most often per GPU-hour include InfiniBand links and the PCIe bus. Third,
 a link can degrade without going down: during the bring-up of that cluster,
 links with high error rates stayed in use and cost as much as 50 to 75 percent
-of the bandwidth.
+\looseness=-1 of the bandwidth.
 
 These are measurements of training on InfiniBand, not of inference, of
 Ethernet, or of software RoCE. A training job can also be restarted from a
