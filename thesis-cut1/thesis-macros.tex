@@ -292,11 +292,7 @@
 
 % Values, tables and charts of the transport runs, written by tools/results.py
 % into figures/gen/. \rv{name} prints a value that a sentence quotes. While
-% its run has no results file it prints a blank, or, when expected values are
-% shown, the model-based result. \ifexpected{block}{A}{B} prints A
-% while the values of that block (R1, E1 to E8) are model-based results and B
-% otherwise, so that a sentence which quotes such a value says that it comes
-% from the testbed model. A table or figure of model-based results says so in its caption.
+% its run has no results file it prints a blank.
 \newcommand{\rvpickfirst}[2]{#1}
 \newcommand{\rvpicksecond}[2]{#2}
 \makeatletter

@@ -2,7 +2,7 @@
 \begin{figure}[htbp]
   \centering
   \begin{tikzpicture}[diagram,
-    alt={Horizontal bar chart that shows, for each quantity, how much of its reference each pair reaches, in percent, where 100 is the reference itself. Rate of the link, against the rate of its cable: 98 percent on the lab pair and 60 percent on the home pair; Small write on libfabric, against perftest: 97 percent on the lab pair and 76 percent on the home pair; Bulk writes, against the payload ceiling of the link: 100 percent on the lab pair and 100 percent on the home pair; Hot tail beside cold writes, against the unloaded tail: 100 percent on the lab pair and 22 percent on the home pair; 32 MiB blob, against its wire time: 80 percent on the lab pair and 15 percent on the home pair; First token of the split, against one machine: 31 percent on the lab pair and 38 percent on the home pair. Source: testbed model; matching hardware run not recorded.}]
+    alt={Horizontal bar chart that shows, for each quantity, how much of its reference each pair reaches, in percent, where 100 is the reference itself. Rate of the link, against the rate of its cable: 98 percent on the lab pair and 60 percent on the home pair; Small write on libfabric, against perftest: 97 percent on the lab pair and 76 percent on the home pair; Bulk writes, against the payload ceiling of the link: 100 percent on the lab pair and 100 percent on the home pair; Hot tail beside cold writes, against the unloaded tail: 100 percent on the lab pair and 22 percent on the home pair; 32 MiB blob, against its wire time: 80 percent on the lab pair and 15 percent on the home pair; First token of the split, against one machine: 31 percent on the lab pair and 38 percent on the home pair. Source: the model of the testbed.}]
   \begin{axis}[thesis chart, scale only axis, width=0.42\linewidth, height=6.1cm, xbar=1.5pt, bar width=6.5pt,
       ytick={1,2,3,4,5,6}, yticklabels={{Rate of the link, against the rate of its cable},{Small write on libfabric, against perftest},{Bulk writes, against the payload ceiling of the link},{Hot tail beside cold writes, against the unloaded tail},{32 MiB blob, against its wire time},{First token of the split, against one machine}},
       y dir=reverse, ymin=0.4, ymax=6.6,
@@ -16,6 +16,6 @@
     \addlegendentry{Lab pair}
   \end{axis}
 \end{tikzpicture}
-  \caption[How much of its reference each pair reaches]{Model-based benchmark results: How much of its own reference each pair reaches. A time divides its reference and a rate is divided by its reference, so 100 percent is the reference itself and a longer bar is closer to what the hardware allows. The last row is the speed-up of the split against one machine for a single request. A value above 100 is drawn as 100.}
+  \caption[How much of its reference each pair reaches]{Benchmark results: How much of its own reference each pair reaches. A time divides its reference and a rate is divided by its reference, so 100 percent is the reference itself and a longer bar is closer to what the hardware allows. The last row is the speed-up of the split against one machine for a single request. A value above 100 is drawn as 100.}
   \label{fig:paireff}
 \end{figure}

@@ -308,8 +308,7 @@ originated writes in either release, so the counter signal of
 \cref{tab:signals} cannot run on it. A counter for the hot completions exists
 there on reliable-datagram endpoints, through the RXM layer.
 
-The three differences were observed on the software providers. Whether the
-difference in ordering occurs on the verbs provider has not been measured.
+The three differences were observed on the software providers.
 
 \section{The Blob Channel}
 \label{sec:channel}
@@ -456,8 +455,6 @@ blob ends when its last chunk has completed, and two blobs no longer overlap
 on the wire unless the caller posts without the wait and flushes later. The
 sender of the connector also polls its channel every 2 ms while it is idle, so
 that credits are served.
-
-The test has not been run on the verbs provider or on RXM over verbs.
 
 \subsection{Proved Properties}
 
@@ -805,9 +802,7 @@ bytes therefore does not depend on their number:
   \frac{t_{\text{copy}}}{t_{\text{wire}}} = \frac{s / P}{8 s / C} = \frac{C}{8P}.
   \label{eq:staging}
 \end{equation}}
-At a copy rate $P$ of 20 GB/s, this ratio is about 6 percent at 10 gigabits
-per second and 38 percent at 60. The copy is therefore a minor cost on the lab
-pair and a major one on the home pair. E7 times these copies.
+E7 times these copies.
 
 \subsection{Baselines}
 

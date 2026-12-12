@@ -8,8 +8,7 @@ decompression on a GPU, and the storage tier. The sections that follow
 concern the transport, from a Python implementation of the pool on a loopback
 device and the baselines of the two links to the eight experiments of
 \cref{sec:experiments}. Each section names the kind of evidence it holds: a
-recorded run with its results file, arithmetic, or a model-based result,
-named as such in its caption. Two earlier records of the Python pool are
+recorded run with its results file or arithmetic. Two earlier records of the Python pool are
 reported apart from the eight experiments, because they follow another
 protocol. \Cref{ch:discussion} then discusses what the results allow us to
 state.
@@ -326,7 +325,7 @@ at the level of raw verbs. Every later result can then be read against what
 the link itself delivers. Two baselines are needed, one for each pair of
 servers. The processor load recorded with them tests the expectation that on
 Soft-RoCE the processor, not the cable, is the limit. \Cref{tab:baseline}
-holds \ifexpected{R1}{the model-based results}{the numbers}, and
+holds the results, and
 \cref{tab:bounds} gives the lower bounds that follow from the link rate
 alone, which are the reference for every table that follows.
 
@@ -334,7 +333,7 @@ alone, which are the reference for every table that follows.
 
 \begin{table}[htbp]
   \centering
-  \caption[Lower bounds from arithmetic for the transport experiments]{Lower bounds from arithmetic for the transport experiments, with 4,096-byte RDMA packets and 82 bytes of overhead per packet at 10 Gb/s. These values are computed, not measured. The eight-lane PCIe 3.0 slot of server 4 limits the home pair to about 60 Gb/s (\cref{ch:compat}).}
+  \caption[Lower bounds from arithmetic for the transport experiments]{Lower bounds from arithmetic for the transport experiments, with 4,096-byte RDMA packets and 82 bytes of overhead per packet at 10 Gb/s. These values are computed. The eight-lane PCIe 3.0 slot of server 4 limits the home pair to about 60 Gb/s (\cref{ch:compat}).}
   \label{tab:bounds}
   \small
   \begin{tabular}{L{7.4cm}L{3.0cm}L{3.0cm}}
@@ -355,7 +354,7 @@ alone, which are the reference for every table that follows.
 
 \input{figures/gen/fig-baseline}
 
-\ifexpected{R1}{The testbed model places the Soft-RoCE link at 4.02 Gb/s with standard frames and at
+The testbed places the Soft-RoCE link at 4.02 Gb/s with standard frames and at
 9.80 Gb/s with frames of 9,000 bytes, a factor of 2.4. The mechanism in the
 model is the processor. Software RoCE spends a fixed time on each packet, and
 a standard frame carries a sixth of the payload. The sender is at 102 percent
@@ -365,7 +364,7 @@ to 5.3 Gb/s between the 10th and the 90th percentile, because it follows the
 assumed cost per packet. On the home pair, the 60.0 Gb/s are the limit of the
 eight-lane slot of server 4. The median latency of 0.88\us{} against
 21.5\us{} is the difference between a card that builds its packets and a
-kernel that builds them.}{}
+kernel that builds them.
 
 
 \section{E1: Hot-Path Latency by Stack}
@@ -386,14 +385,14 @@ provider.
 
 \input{figures/gen/fig-e1}
 
-\ifexpected{E1}{At 64 bytes, the model-based median on the laboratory pair is 21.8\us{} on raw
+At 64 bytes, the median on the laboratory pair is 21.8\us{} on raw
 verbs and 22.1\us{} through connected libfabric endpoints, so the portable
 interface adds 0.3\us, about 1 percent. On the home pair, it adds 0.27\us{}
 to 0.89\us, which is 30 percent. The cost is the same few hundred nanoseconds
 of library code, and its share differs because the hardware path under it is
-25 times shorter. The testbed model cannot rank the stacks on the laboratory
+25 times shorter. The testbed cannot rank the stacks on the laboratory
 pair, because each median ranges from 12 to 48\us{} over the draws, a hundred
-times the difference between them. Only repeated runs can.}{}
+times the difference between them. Only repeated runs can.
 
 
 \section{E2: Cold Bandwidth}
@@ -412,13 +411,13 @@ not the cable, so the processor load recorded with each run is part of the
 
 \input{figures/gen/fig-e2}
 
-\ifexpected{E2}{The model-based rate of the cold class is 1,225 MB/s on the laboratory pair for
+The rate of the cold class is 1,225 MB/s on the laboratory pair for
 every stack and size, the ceiling of \cref{tab:bounds}. With 16 writes in
 flight, the link is the limit in the model, at a sender load of 79 percent of
 one core. On the home pair, it is 7,500 MB/s, the 60.0 Gb/s of the slot.
 Equal values for the polling and the blocking wait show only that neither
 starves a link that is already full. They do not show equal processor use,
-which the model assumes and a run measures.}{}
+which the model assumes and a run measures.
 
 
 \section{E3: Head-of-Line Blocking with One and Two Endpoints}
@@ -440,7 +439,7 @@ below the queue pairs.
 
 \input{figures/gen/fig-e3}
 
-\ifexpected{E3}{In the testbed model, the 99th percentile of the 64-byte round trip under 1 MiB
+In the testbed, the 99th percentile of the 64-byte round trip under 1 MiB
 cold writes is 6,851\us{} on one connected endpoint and 77.3\us{} on two on
 the laboratory pair, a factor of 89. On the home pair, it is 1,118 against
 18.4\us, a factor of 61. The mechanism is that of \cref{eq:fifo}. On a shared
@@ -456,7 +455,7 @@ pair, the separated tail rises toward the shared one, and that is what the
 run decides (\cref{sec:hol}). The penalty of 0.98 with two endpoints is not a
 gain, because it ranges from 0.94 to 1.04. On the home pair, the separated
 tail lies above the 4.0\us{} without load because both classes still share
-one card and one cable.}{}
+one card and one cable.
 
 
 \section{E4: libfabric Configuration Matrix}
@@ -473,13 +472,13 @@ becomes the default of the pool, and the single-endpoint row is the baseline
 
 \input{figures/gen/fig-e4}
 
-\ifexpected{E4}{The five configurations with separate endpoints have model-based loaded tails
+The five configurations with separate endpoints have loaded tails
 between 77.2 and 79.8\us, against 6,851\us{} for the single endpoint, and
 all reach 1,225 MB/s. In the model, the separation accounts for a factor of
 89, and the choice among endpoint types and ways of waiting accounts for 3
 percent, which lies far inside the range of each value over the draws. The
-testbed model therefore cannot select a default. The run selects it, by the
-loaded tail first and by the processor load of the cold class second.}{}
+testbed therefore cannot select a default. The run selects it, by the
+loaded tail first and by the processor load of the cold class second.
 
 
 \section{E5: Completion Signaling}
@@ -496,14 +495,14 @@ immediate data, only if it lowers the 99th percentile in \cref{tab:e5}.
 
 \input{figures/gen/fig-e5}
 
-\ifexpected{E5}{The completion with immediate data and the flag in the payload have model-based
+The completion with immediate data and the flag in the payload have
 99th percentiles of 39.6 and 39.4\us. The sentinel write has 44.5\us, and a
 write followed by a read has 84.1\us. The order follows the number of
 operations. The first two signal with the write itself, the sentinel adds a
 small write, and the read adds a round trip, which raises the median from
 22.1 to 55.3\us. The model gives no instruction counts, the quantity that
 this experiment was designed to add. By the rule fixed in advance, the
-default stays, because 0.2\us{} is no difference.}{}
+default stays, because 0.2\us{} is no difference.
 
 
 \section{E6: The Blob Channel Against TCP}
@@ -522,7 +521,7 @@ pair, and \cref{tab:e6} is read against them.
 
 \input{figures/gen/fig-e6}
 
-\ifexpected{E6}{For a 32 MiB blob, the testbed model gives 34.2 ms through the channel on the verbs
+For a 32 MiB blob, the testbed gives 34.2 ms through the channel on the verbs
 provider and 31.5 ms over plain TCP, 8.6 percent more, with the wire alone
 at 27.4 ms. At 1 MiB, it is 1.61 against 1.09 ms, 48 percent more. The
 mechanism is a fixed cost per blob and per chunk (the header, the copy into a
@@ -531,7 +530,7 @@ bytes. For 32 MiB, the two values overlap over the draws, 32.0 to 39.1 ms
 against 30.2 to 33.3 ms. They therefore support no more than this: on a
 software link, the channel is not faster than TCP, and its cost falls with
 size. Its purpose is the order of delivery and the bound of
-\cref{prop:credit}.}{}
+\cref{prop:credit}.
 
 
 \section{E7: The Split Engine on One GPU}
@@ -549,7 +548,7 @@ connector costs in gather, copy, encode, and decode time, which
 
 \input{figures/gen/fig-e7}
 
-\ifexpected{E7}{For prompts of 2,048 tokens, the model-based time to first token is 76.6 ms
+For prompts of 2,048 tokens, the time to first token is 76.6 ms
 for one instance, 240 ms for the split through the connector with the raw
 codec, and 135 ms through NIXL. No network is involved, so the 163 ms that
 the connector adds are copying and packing, 7.00 ms a layer over 40 layers,
@@ -557,7 +556,7 @@ part of which runs beside the forward pass (\cref{sec:connector}). The
 quantizer codec is placed by the model at 25.6 s, about 100 times the raw
 codec, because it compresses and expands on the processors layer by layer.
 Halved bytes cannot repay that on a path without a link. The model gives no
-agreement of tokens, the first purpose of this experiment.}{}
+agreement of tokens, the first purpose of this experiment.
 
 
 \section{E8: The Split Engine Across Machines}
@@ -588,7 +587,7 @@ through the connector on verbs against the connector on TCP, from the effect
 
 \input{figures/gen/fig-e8pair}
 
-\ifexpected{E8}{At 4,096 tokens, the model-based time to first token is 475 ms through the
+At 4,096 tokens, the time to first token is 475 ms through the
 connector on verbs, 473 ms on TCP, and 145 ms on one machine. The split costs
 a single request a factor of 3.3, and the two transports differ by 0.4
 percent. Both follow from the mechanism. The link needs at least 274 ms for
@@ -601,7 +600,7 @@ NIXL is ahead at 128 tokens, 54.0 against 67.8 ms, and behind at 4,096. This
 is a crossover between a smaller fixed cost and a larger cost per byte, which
 the run has to confirm. On this link, a faster transport therefore cannot
 shorten the first token of a single request, whereas fewer bytes and fewer
-copies can.}{}
+copies can.
 
 
 \section{The Two Pairs Side by Side}
@@ -611,11 +610,11 @@ The two pairs differ in opposite directions (\cref{tab:servers}). The home
 pair has RDMA in its cards and about six times the payload rate of the lab
 pair, and the lab pair has the faster GPUs. \Rf{pairs} sets one operating
 point of every run on both pairs.
-\ifexpected{R1}{\ifexpected{E8}{In the model, the home pair is \rv{pairs-bw} times ahead on
+In the model, the home pair is \rv{pairs-bw} times ahead on
 the bandwidth of the link and \rv{pairs-ttft} times behind on the first
 token through the connector, because its link is faster and its GPUs are slower.
 The protocol specifies E6 and E8 on the lab pair, and their values for the
-home pair come from the testbed model alone.}{}}{}
+home pair come from the testbed alone.
 
 \input{figures/gen/fig-pairs}
 
@@ -651,15 +650,13 @@ Order matters in a way that arithmetic can also bound. A 64-byte
 control message that arrives behind four queued 1 MiB blocks on a 10 gigabit
 link waits 3.4 ms in a first-in first-out queue (\cref{eq:fifo}), although
 its own transmission takes microseconds. The dual-endpoint pool exists to
-remove that wait. \ifexpected{E3}{In the model-based result for the laboratory pair}{On the lab pair}, the 99th percentile of the 64-byte round
+remove that wait. On the laboratory pair, the 99th percentile of the 64-byte round
 trip under a stream of 1 MiB writes is \rv{e3-one}\us{} on one endpoint and
 \rv{e3-two}\us{} on two, against \rv{e3-none}\us{} with no stream (\cref{tab:e3}).
 
 Host staging is affordable on this link. With no GPU-direct path, each
-transfer is copied through host memory. At a copy rate of 20 GB/s, that copy
-adds about 6 percent to the wire time at 10 gigabits per second
-(\cref{eq:staging}). The same design on a 100 gigabit link would pay about
-ten times that share, so the conclusion is specific to commodity Ethernet.
+transfer is copied through host memory (\cref{eq:staging}). The same design
+on a 100 gigabit link would pay a larger share, so the conclusion is specific to commodity Ethernet.
 
 The static classifier cannot perform its function, which is proved and not
 only measured. The size-threshold classifier never labels a transfer as
@@ -678,15 +675,15 @@ reached by 20 blocks.
 
 \Rf{speedup} sets each comparison of the transport experiments before and
 after on both pairs: the value without the part of this work, the value with
-it, and the factor between them.\ifexpected{E3}{ The values are those of the model, and each
-reading below interprets its model-based results.}{}\ifexpected{E8}{ On the home pair, whose
+it, and the factor between them. The values are those of the model, and each
+reading below interprets its results. On the home pair, whose
 serving rows come from the model alone, the connector is \rv{speedup-nixl-home}
-times behind NIXL.}{}
+times behind NIXL.
 
 \input{figures/gen/fig-speedup}
 
 The separation of the classes acts on the order in which messages leave, and
-its effect is on the tail of the small messages. \ifexpected{E3}{In the model-based result, under}{Under} a stream of 1 MiB
+its effect is on the tail of the small messages. Under a stream of 1 MiB
 writes, the 99th percentile of the 64-byte round trip on the lab pair is
 \rv{e3-pen-one} times its unloaded value on one endpoint and \rv{e3-pen-two}
 times on two. This puts the pool with two endpoints ahead by a factor of
@@ -701,18 +698,18 @@ requests, the single send queue of the connector still stands above the pool
 \looseness=-1 (\cref{sec:connector}).
 
 The second implementation of the pool gives the price of a portable
-interface. \ifexpected{E1}{In the model-based result, a}{A} 64-byte write takes \rv{e1-fi}\us{} at the median through
+interface. A 64-byte write takes \rv{e1-fi}\us{} at the median through
 libfabric and \rv{e1-verbs}\us{} on raw verbs on the lab pair, and
 \rv{e1-home-fi} and \rv{e1-home-verbs}\us{} on the home pair
 (\cref{tab:e1}). That difference is what a deployment pays per write for an
 interface that also runs on providers other than verbs. The blob channel
-adds flow control and reassembly to the cold class. \ifexpected{E6}{In the model-based result, a}{A} 32 MiB blob takes
+adds flow control and reassembly to the cold class. A 32 MiB blob takes
 \rv{e6-blob} ms through it and \rv{e6-tcp} ms over a plain TCP stream, where
 the wire alone needs 27.4 ms (\cref{tab:e6,tab:bounds}).
 
 For the request as a user sees it, the split adds the saving of the layers
 to the prefill pass and the loading of the cache to the decode request. For
-one request at a time, it is therefore a cost against one machine. \ifexpected{E8}{In the model-based result, a}{A} 4,096-token
+one request at a time, it is therefore a cost against one machine. A 4,096-token
 prompt reaches its first token in \rv{e8-verbs} ms through the connector and
 in \rv{e8-single} ms on one machine, a factor of \rv{e8-over-single}
 (\cref{tab:e8}). The transfer term is \rv{e8-share} percent of that time

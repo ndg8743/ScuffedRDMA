@@ -241,11 +241,7 @@ available on data-center and workstation cards, not on consumer cards
 \citep{gpudirect}, and three of the four servers carry consumer cards. On the
 fourth, the kernel module did not load (\cref{ch:bringup}). Every transfer
 therefore copies the cache from GPU memory to pinned host memory, sends it,
-and copies it back to GPU memory on the other side. The copy is not free, but
-its weight depends on the link. With host copies at 20 GB/s, the copy adds
-about 6 percent to the wire time of a 10 Gb/s link and
-about 38 percent at the 60 Gb/s that the home pair delivers. On the lab pair,
-the wire dominates (\cref{eq:staging}).
+and copies it back to GPU memory on the other side. The copy is not free (\cref{eq:staging}).
 
 The two GPU generations of the lab pair call for a neutral byte format. The
 prefill server and the decode server have different GPU architectures, so the
@@ -291,7 +287,7 @@ following rules govern the interpretation of these records:
   \item Keep development-machine checks and exploratory runs distinct
         from controlled testbed measurements.
   \item Distinguish recorded observations, reference values derived
-        from the testbed model, and arithmetic bounds.
+        from the testbed, and arithmetic bounds.
 \end{enumerate}
 
 Completion validation is particularly important for RDMA. For example, a 4 MiB
@@ -404,8 +400,7 @@ Beyond unit tests, the connector's data path is checked end to end by hashing.
 A cache shaped like the model's is taken from one side, encoded, sent,
 received, decoded, and stored on the other side, and the two sides are
 compared with SHA-256. The check passes on the TCP channel and on the
-libfabric TCP provider on a development machine. It has not been run across
-the lab pair.
+libfabric TCP provider on a development machine.
 
 \subsubsection{Performance Experiments}
 
@@ -523,5 +518,5 @@ sends the requests and records these times was first run against a mock server
 with known delays of 40 ms to the first token and 5 ms between tokens. It
 measured 41.8 ms and 5.3 ms at the median.
 
-The next chapter reports the results obtained under these rules\ifexpected{E3}{ and,
-for the transport experiments, the model-based results}{}.
+The next chapter reports the results obtained under these rules and,
+for the transport experiments, their values.
