@@ -23,8 +23,7 @@ The history of computing can be read as the history of one bottleneck that
 keeps moving: first the arithmetic itself, then the memory that feeds the
 arithmetic, and then the path between one machine and another. We follow this
 evolution through four names that appear throughout the following chapters:
-ENIAC, IBM, Sun, and Cray. We also examine the interconnect technologies that
-developed from their work. \Cref{fig:timeline} presents a timeline of these
+ENIAC, IBM, Sun, and Cray. \Cref{fig:timeline} presents a timeline of these
 events, highlighting the primary limitation in each era.
 
 \begin{figure}[htbp]
@@ -95,34 +94,23 @@ events, highlighting the primary limitation in each era.
 \end{figure}
 
 ENIAC was built at the University of Pennsylvania under an Army contract and
-announced on February 14, 1946 \citep{penn_eniac}. It used vacuum tubes
-throughout and carried out arithmetic at electronic speed
-\citep{goldstine1946eniac}, which removed the mechanical limit of every
-earlier calculator. However, the machine was set up for each problem by
+announced on February 14, 1946 \citep{penn_eniac}. It carried out arithmetic at electronic speed \citep{goldstine1946eniac}. However, the machine was set up for each problem by
 plugging cables and setting switches by hand, which could take far longer than
 the calculation itself. The remedy was to keep the instructions in the same
 memory as the data. It had already been set down in a report of June 1945,
 which describes an arithmetic unit, a control unit, a memory that holds both
-instructions and data, and input and output \citep{vonneumann1945}. Every
-server in our testbed still has this organization. Its consequence is the
+instructions and data, and input and output \citep{vonneumann1945}. Its consequence is the
 first movement of the bottleneck: once arithmetic was fast, the limit became
 keeping the right data close to it. The key-value cache of a language model is
 held in GPU memory for exactly this reason.
 
 IBM enters the story through data, not arithmetic, and its line of work shows
-the same limit moving through storage. Hollerith's tabulating machine, which
-counted the United States census of 1890, read each census record as holes in
-a card and counted by closing circuits through the holes
+the same limit moving through storage. Hollerith's tabulating machine read
+each record of the United States census of 1890 as holes in a card
 \citep{hollerith1894}. That count was finished in six months, whereas the
-census of 1880 had taken more than eight years \citep{ibm_tabulator}. Clerks
-still fed every card by hand and dropped it into the bin that its holes
-selected \citep{ibm_tabulator}. Hollerith's company was renamed International
-Business Machines in 1924 \citep{ibm_tabulator,goldstine1972}. In June 1956,
-IBM shipped the first commercial hard disk drive, the Model 350 of the RAMAC
-system \citep{chm_ramac}, which gave a program random access to stored
-records. On April 7, 1964, it launched the System/360, a line on which
-software written for one machine ran on every other \citep{ibm_system360}. The
-chief architect of that line was Gene Amdahl \citep{ibm_system360}.
+census of 1880 had taken more than eight years \citep{ibm_tabulator}. On April 7, 1964, it
+launched the System/360, a line on which software written for one machine ran
+on every other, with Gene Amdahl as its chief architect \citep{ibm_system360}.
 
 In 1967, Amdahl, then at IBM, argued that the gain from more processors is
 limited by the part of the work that cannot be divided among them
@@ -137,103 +125,53 @@ where $P$ is the fraction of the running time on one processor that can be
 divided among processors, $1 - P$ is the sequential fraction that cannot, $N$
 is the number of processors, and $S(N)$ is the speed-up, the time on one
 processor divided by the time on $N$. As $N$ grows, the term $P/N$ vanishes,
-so the speed-up approaches $1/(1 - P)$ from below. Amdahl's paper has no
-formula and makes the point in numbers. Data management made up 40 percent of
-the instructions executed in production runs, and he judged that this share
-could at best be halved. That overhead alone would then limit the throughput
-to five to seven times the sequential rate \citep{amdahl1967}. With $1 - P =
-0.2$, \cref{eq:amdahl} gives the lower of these figures, $1/0.2 = 5$. The time
+so the speed-up approaches $1/(1 - P)$ from below. The time
 that the parts of a divided program spend exchanging data is not divided with
 the work, so it counts toward $1 - P$. This is why the cost of communication
 decides how far a parallel machine can go.
 
-The other way to raise the limit is to make $1 - P$ itself smaller, and a
-parallel file system does this for the kind of work that Amdahl had counted as
-sequential. IBM's parallel file system is GPFS, presented in 2002 for Linux
-clusters and for the RS/6000 SP parallel supercomputer, where it was offered
-as GPFS for AIX \citep{farazdel2001gpfsaix}. It lets the nodes of a cluster
-read and write file data and metadata on the same disks at once under
-distributed byte-range locks, with each file striped across the disks
-\citep{schmuck2002gpfs}. The data management of a parallel program is thereby
-divided among the nodes as well. Its descendant, named IBM Storage Scale since
-2023 \citep{ibm2023storagebrand}, uses remote direct memory access in
-production today. Its field record, which we examine in \cref{ch:rdma}, shows
-what goes wrong when an application takes over the work of the operating
-system.
+A parallel file system makes $1 - P$ itself smaller. IBM's GPFS lets the
+nodes of a cluster read and write the same disks at once
+\citep{schmuck2002gpfs}, and its descendant uses remote direct memory access
+in production today, with a field record that we examine in \cref{ch:rdma}.
 
 Sun treated the network as part of the machine. The Sun Network Filesystem,
 presented in 1985, gave a workstation transparent access to files on another
-machine. It was built on a remote procedure call layer and a
-machine-independent data representation, and its server keeps no state, so a
-crash on either side needs no recovery protocol \citep{sandberg1985nfs}. This
-design made a room of workstations behave as one system, but it also meant
-that every operation paid for a trip through the network stack of two
-operating systems. As programs began to exchange data more often than they
-computed alone, that trip became the limit, and removing it became the goal of
-the next generation of interconnects.
+machine \citep{sandberg1985nfs}. This design made a room of workstations behave as one system, but every
+operation paid for a trip through the network stack of two operating systems.
+Removing that trip became the goal of the next generation of interconnects.
 
 The machines that exposed this limit most clearly were clusters. The Beowulf
-project built its first cluster at NASA's Goddard Space Flight Center in 1994
-\citep{fischer2014beowulf}. It joined ordinary personal computers with
-ordinary Ethernet into a parallel machine and measured the cost of
-communication in real scientific programs \citep{sterling1995beowulf}. The
-Message Passing Interface, whose first version is dated June 1994
-\citep{mpi1995}, became the standard way to write programs for such machines
-\citep{mpiforum}. InfiniBand was designed to remove the cost that these
+project of 1994 joined ordinary personal computers with ordinary Ethernet
+into a parallel machine \citep{fischer2014beowulf,sterling1995beowulf}, and
+the Message Passing Interface of the same year became the standard way to
+write programs for such machines \citep{mpi1995,mpiforum}. InfiniBand was designed to remove the cost that these
 clusters paid: an application hands data to the adapter directly, and the
 adapter delivers it into the memory of an application on another server
-\citep{mellanox_ibwp}. The trade association behind it was founded in 1999
-\citep{eweek2002infiniband}. Its steering committee included both IBM and Sun,
-together with Compaq, Dell, Hewlett Packard, Intel, and Microsoft, and its
-ambition was a common input and output infrastructure for servers and storage
-alike \citep{mellanox_ibwp}. That ambition was not met. Intel dropped its plan
-to produce InfiniBand hardware in 2002, while IBM, Hewlett Packard, and Sun
-continued \citep{eweek2002infiniband}, and the technology found its place as
-the interconnect of supercomputers. On the TOP500 list of November 2026, it is
-still the most common interconnect family, with 60.6 percent of the systems
-but only 37.8 percent of the aggregate performance \citep{sdx2026top500}.
+\citep{mellanox_ibwp}. The trade association behind it was founded in 1999 with IBM and Sun on its
+steering committee \citep{eweek2002infiniband,mellanox_ibwp}. The technology found its place as the interconnect of
+supercomputers.
 
 A second line of interconnects came from the makers of supercomputers
-themselves, and Cray is the clearest case. The CRAY-1 of 1976, whose first
-customer was Los Alamos National Laboratory \citep{hpe_crayhistory}, drew its
+themselves, and Cray is the clearest case. The CRAY-1 of 1976, drew its
 speed from vector instructions and from a design that kept every wire short
-\citep{russell1978cray}. The CRAY T3D of 1993 was the first massively parallel
-system of the company \citep{hpe_crayhistory}. Its SHMEM routines let one
+\citep{russell1978cray}. The SHMEM routines of the CRAY T3D of 1993 let one
 processor read or write the memory of another without the remote processor
 taking part, at a lower latency than message passing \citep{feind1995shmem}.
 This is the operation that RDMA later offered to ordinary clusters. The
-network of the current Cray systems, Slingshot, runs an optimized Ethernet
-protocol that remains interoperable with standard Ethernet devices, and it
-adds adaptive routing, congestion control, and tunable traffic classes
-\citep{desensi2020slingshot}. Hewlett Packard Enterprise completed its
-acquisition of Cray in September 2019 \citep{hpe2019cray}. By that time, the
-Department of Energy had selected Cray systems with Slingshot for the first
-three exascale systems of the United States \citep{hpe2019cray}.
+network of the current Cray systems, Slingshot, is an Ethernet that adds adaptive routing, congestion control, and traffic
+classes
+\citep{desensi2020slingshot}.
 
 The last decade also changed who owns InfiniBand and where it is used. In
 April 2020, NVIDIA completed its acquisition of Mellanox, the maker of the
-ConnectX adapters that provide the RDMA hardware in our testbed
-\citep{nvidia2020mellanox}. In the clusters built for machine learning,
-however, the fabric moved away from InfiniBand. InfiniBand held over 80
-percent of switch sales in these networks in late 2023
+ConnectX adapters in our testbed \citep{nvidia2020mellanox}. In the clusters
+built for machine learning, the fabric moved away from InfiniBand, which held
+over 80 percent of switch sales in these networks in late 2023
 \citep{delloro2025ethernet}. In 2025, Ethernet accounted for more than
-two-thirds of them, even though sales of InfiniBand continued to grow
-\citep{delloro2026ethernet}. The Ultra Ethernet Consortium, formed in 2023 by
-network vendors and operators \citep{uec2023launch}, is the effort to give
-Ethernet a transport designed for these workloads. It published version 1.0 of
-its specification in June 2025 \citep{uecspec}, and we return to it in
-\cref{sec:uec}.
-
-The industry that these events produced is small and concentrated. By June
-2026, five systems had passed one exaflop on the TOP500, and Hewlett Packard
-Enterprise had supplied six of the ten fastest \citep{top500june2026}. On the
-list of November 2026, the current generation of Slingshot carries 39.7
-percent of the aggregate performance, the largest share of any interconnect
-\citep{sdx2026top500}. The network that carries the most performance in
-high-performance computing is therefore already a form of Ethernet. NVIDIA
-through InfiniBand and Hewlett Packard Enterprise through Slingshot hold most
-of the interconnects at the top, while standard Ethernet has taken most of the
-networks built for machine learning \citep{delloro2026ethernet}.
+two-thirds of them \citep{delloro2026ethernet}. The Ultra Ethernet
+Consortium, formed in 2023 \citep{uec2023launch}, is the effort to give
+Ethernet a transport designed for these workloads (\cref{sec:uec}).
 
 What survived every change of fabric is the programming model. The one-sided
 operation that Cray built into the T3D, and that InfiniBand standardized as
@@ -245,9 +183,8 @@ those semantics is therefore not tied to one fabric. Language-model inference
 has arrived at the third stage of the bottleneck quickly. A single GPU does
 the arithmetic, and the working state of the model lives in the memory of that
 GPU. When the work is split across two servers, the state has to cross from
-one memory to the other. In a national laboratory, the link between them is
-InfiniBand or Slingshot. Between two servers that were bought for other
-reasons, it is commodity Ethernet, which is the setting we study.
+one memory to the other. Between two servers that were bought for other
+reasons, the link is commodity Ethernet, which is the setting we study.
 
 \subsection{From Faster Transistors to Specialized Hardware}
 \label{sec:heterogeneous-history}
@@ -256,8 +193,7 @@ The limit left arithmetic for a physical reason. The same reason later divided
 the single processor into specialized devices, and the cache now has to move
 between them. In 1965, Gordon Moore observed that the number of components on
 an integrated circuit at the lowest cost per component had doubled every year. He expected that rate to hold for at least ten years
-\citep{moore1965}. In
-1975, he revised it to a doubling every two years \citep{hennessy2019golden}.
+\citep{moore1965}.
 More transistors do not by themselves make a processor faster. The speed came
 from the scaling rule that Dennard and his colleagues at IBM published in
 1974. When the dimensions of a transistor and its supply voltage are reduced
@@ -266,16 +202,12 @@ power drawn per unit of chip area stays constant \citep{dennard1974}. For
 three decades, each generation of chips was therefore denser, faster, and no
 hotter, and a program became faster without being changed.
 
-Two limits ended that period. The first is memory. In 1995, Wulf and McKee
-showed with simple arithmetic that, as long as processors improve faster than
-memory, the average time of a memory access is eventually set by the memory
-alone. From then on, a faster processor no longer makes a program faster. They
-called this the memory wall \citep{wulf1995wall}. The second is power. The
+Two limits ended that period. The first is memory. As long as processors improve faster than
+memory, the time of a memory access is eventually set by the memory alone,
+which Wulf and McKee called the memory wall \citep{wulf1995wall}. The second is power. The
 supply voltage could not keep falling with the dimensions, so each shrink now
 raised the power drawn per unit of area. Dennard scaling slowed markedly from
-2007 and had almost ended by 2012. The yearly gain of a single processor core
-fell from about 52 percent between 1986 and 2003 to a few percent after 2015
-\citep{hennessy2019golden}. Transistors remained plentiful, and what a design
+2007 and had almost ended by 2012 \citep{hennessy2019golden}. Transistors remained plentiful, and what a design
 could no longer afford was the energy to switch all of them
 \citep{horowitz2014energy}.
 
@@ -283,22 +215,14 @@ The first response was several processors on one chip. It trades clock
 frequency for parallelism and so places the gain under \cref{eq:amdahl}, where
 the sequential fraction of a program bounds what any number of cores can
 deliver. Power bounds it a second time, because a chip that cannot be powered
-in full leaves part of its transistors switched off.
-\citet{esmaeilzadeh2011dark} projected that at the 8 nm node more than half of
-a chip of fixed size would be dark. They also projected that parallel
-workloads would gain 7.9 times through 2024, far below the doubling per
-generation of the earlier decades. The response that lasted is specialization,
+in full leaves part of its transistors switched off \citep{esmaeilzadeh2011dark}.
+The response that lasted is specialization,
 in which a device that does one kind of work spends its transistors and its
 power on that work alone. The graphics processor is the case that matters
 here. It became a general parallel machine with CUDA, announced in November
-2006 \citep{nvidia2026cuda20,nickolls2008}. Six years later, a neural network
-trained on two such cards won an image-recognition benchmark by a wide margin
-\citep{krizhevsky2017}. Since the Volta generation, the graphics processor
+2006 \citep{nvidia2026cuda20,nickolls2008}. Since the Volta generation, the graphics processor
 also carries tensor cores, units that only multiply and accumulate small
-matrices \citep{markidis2018tensor}. In 2017, Google reported a processor
-built for neural-network inference alone that ran its data-center workloads 15
-to 30 times faster than the processors and GPUs of its time
-\citep{jouppi2017tpu}.
+matrices \citep{markidis2018tensor}.
 
 The ideas behind these models were older than the hardware that made them pay.
 Backpropagation was published in 1986 \citep{rumelhart1986backprop} and
@@ -348,17 +272,8 @@ messages often. Each exchange delays the computation, which is why that
 community built InfiniBand and RDMA. The third model made the opposite choice.
 MapReduce, described by Google in 2004, runs one job on thousands of commodity
 machines joined by ordinary Ethernet, and it tolerates that network by
-avoiding it. The input is already stored on the local disks of the machines.
-Because network bandwidth is the scarce resource of such a cluster, the
-scheduler starts each task on a machine that holds its data, and a failed task
-is simply run again \citep{dean2004mapreduce}. Hadoop, its open-source
-counterpart, kept the principle of computing close to the data on thousands of
-servers with directly attached disks \citep{shvachko2010hdfs}. A job in this
-model runs for minutes or hours, and nobody waits for a single message, so
-latency was never its measure. Even so, when the file system of Hadoop was
-rebuilt on RDMA over InfiniBand, it outperformed the socket-based original on
-the same machines \citep{islam2012hdfs}. The path between machines therefore
-limited even the model that was designed around it.
+avoiding it. The scheduler starts each task on a machine that already holds its data, and a failed task
+is simply run again \citep{dean2004mapreduce}.
 
 \begin{table}[htbp]
   \centering
@@ -377,13 +292,6 @@ limited even the model that was designed around it.
   \end{tabular}
 \end{table}
 
-Split inference takes one property from each of the two cluster models and the
-remedy of neither. Like MapReduce, it runs on the hardware at hand, here
-commodity Ethernet. Like a message-passing program, it has a part that waits:
-a user who sees nothing until the first token. It cannot avoid the network,
-because the state is produced on one machine and needed on another, and it
-cannot assume the interconnect of a supercomputer.
-
 \subsection{Why Split Inference Moves State}
 \label{sec:why-split}
 
@@ -400,12 +308,7 @@ the phases to remove the interference between them and to meet a latency
 The price is that the cache becomes a dependency between those machines. A
 faster GPU on either side shortens its own phase and leaves the time on the
 link as it is. The transfer therefore behaves as the sequential fraction of
-\cref{eq:amdahl}, and its share of a request grows as the GPUs improve. The
-three research questions follow from this dependency. The first asks whether
-the small messages on which both machines wait can be kept from queueing
-behind the cache. The second asks what a portable interface costs on that
-path. The third asks what share of the time to first token the transfer takes,
-and what routing, compression, and spilling change (\cref{sec:rq}). The
+\cref{eq:amdahl}, and its share of a request grows as the GPUs improve. The three research questions follow from this dependency (\cref{sec:rq}). The
 middleware moves state between specialized machines. It does not choose which
 \looseness=-1 machine runs which phase.
 

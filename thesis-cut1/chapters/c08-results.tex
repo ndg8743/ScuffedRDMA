@@ -244,14 +244,11 @@ the latencies.
   \end{tabular}
 \end{table}
 
-The values of \cref{tab:loopback} come from the record of 500 small and
-500 large writes. A second record of 50 and 50 writes is a separate run and
-is not pooled with it. The values were taken before the benchmark checked the
-status of every completion, so they do not meet rule 2 of \cref{sec:rules}
-and are shown as an indication. They describe the cost of one operation on a software RDMA device
-and say nothing about head-of-line blocking. The benchmark sent one
-operation at a time and waited for it, so no small write ever stood behind a
-large one. Three observations follow from the run. First, a 1 MiB write over a looped-back
+The values of \cref{tab:loopback} describe the cost of one operation on a
+software RDMA device. The benchmark sent one operation at a time and waited
+for it, so they say nothing about head-of-line blocking, and they were taken
+before the benchmark checked the status of every completion (rule 2 of
+\cref{sec:rules}). Three observations follow from the run. First, a 1 MiB write over a looped-back
 Soft-RoCE device took about 2.8 ms, which is roughly 3 Gb/s. Second, the
 static phase detector labeled 781 transfers as prefill, 219 as unknown, and
 none as decode, which is what \cref{prop:nodecode} proves it must do. Third,
@@ -259,9 +256,7 @@ the controller made 1,000 decisions and chose the cold path every time, which
 is the symptom of the issue in its switching rule (\cref{sec:controller}). A
 companion sweep of one write size from 64 bytes to 1 MiB on the same device
 gives medians from 12.6\us{} at 64 bytes to 2.8 ms at 1 MiB, with no sudden
-step between neighboring sizes (\cref{fig:loopback}). The file of that
-sweep was meant to hold the same sizes over UCX and holds no UCX timings,
-\looseness=-1 so it supports no comparison with UCX.
+step between neighboring sizes (\cref{fig:loopback}).
 
 \input{figures/gen/fig-loopback}
 
@@ -269,49 +264,34 @@ sweep was meant to hold the same sizes over UCX and holds no UCX timings,
 \label{sec:res-remote-legacy}
 
 The repository holds one record of the Python pool between two machines,
-written by its benchmark script in April 2026. The record carries no
-host, device, or command. The defaults of the script and the commit that
-added the record name the laboratory pair and its Soft-RoCE device. The script
-sends one pass of 32 writes of 8 MiB, which are the layers of a 512-token
-prompt in a model of 32 layers. It then sends one pass of 32 writes of 8 KiB,
-which are the update of one token in each layer. It waits for each write
-before it posts the next. The passes run on one queue pair, on the dual pool
-with the static classifier of \cref{sec:classifier}, and on the dual pool
-with that classifier and the controller of \cref{sec:controller}
+written in April 2026, which the defaults of its script place on the
+laboratory pair. The script sends one pass of 32 writes of 8 MiB, the layers
+of a 512-token prompt in a model of 32 layers, and one pass of 32 writes of
+8 KiB, the update of one token in each layer. It waits for each write before
+it posts the next. The passes run on one queue pair, on the dual pool with
+the static classifier of \cref{sec:classifier}, and on the dual pool with
+that classifier and the controller of \cref{sec:controller}
 (\cref{fig:remote-legacy}).
 
-The record is a negative result in three respects, and each can be traced
-in the code. The first is routing. Both dual configurations sent all 64
-writes to the cold queue. A token write of 8 KiB lies above the 4 KiB under
-which the classifier chooses the hot queue and below the 256 KiB over which
-it chooses the cold one. In that range, it asks for ten earlier uses of the
-same tensor, where each had one. The phase detector labeled 55 of the 64
-writes as prefill, 9 as unknown, and none as decode. The token pass visits
-the layers in the same order as the prefill pass, which is the case that
-\cref{prop:nodecode} proves. The second is control. The controller made 64
-decisions for the cold queue and no switch. Every write had completed before
-the next was posted, so both queue depths were zero each time they were
-sampled, and the switching function was zero. The third is timing. On one
-queue pair, the 8 MiB writes have a median of 8.31\us, whereas 8 MiB cannot
-cross a link of 10 gigabits per second in less than 6.7 ms
-(\cref{eq:wiretime}), about 800 times longer. The run predates the check of
-completion status that rule 2 of \cref{sec:rules} requires, and the code of
-the pool names this file as one that must be run again. A completion that
-reported an error was therefore counted as a fast success. In the dual
-configurations, the median is 109\us{} for the 8 MiB and the 8 KiB writes
-alike, with two polls per write. The cold queue is polled, sleeps for a
-requested 50\us{}, and is polled again, so the value is the length of one
-sleep.
+The record shows two things that can be traced in the code. The first is
+routing. Both dual configurations sent all 64 writes to the cold queue. A
+token write of 8 KiB lies between the 4 KiB under which the classifier
+chooses the hot queue and the 256 KiB over which it chooses the cold one, and
+in that range it asks for ten earlier uses of the same tensor, where each had
+one. The phase detector labeled no write as decode, which is the case that
+\cref{prop:nodecode} proves. The second is control. Every write had completed
+before the next was posted, so both queue depths were zero whenever they were
+sampled, and the controller made 64 decisions for the cold queue and no
+switch. The timings of the 8 MiB writes are not used. The run predates the
+check of completion status of rule 2 of \cref{sec:rules}, and their median of
+8.31\us{} is about 800 times shorter than the wire time of 8 MiB at 10
+gigabits per second (\cref{eq:wiretime}).
 
 What the record supports is therefore narrow. It shows between two machines
 the routing failure that the loopback run showed on one, and what that
 failure costs the small class. A token write sent to the cold queue inherits
 its sleeping poll, so that its recorded median rises from 8.11 to
-109.01\us{} and its 99th percentile from 11.74 to 111.26\us{} (109.06 and
-109.82\us{} with the controller). The record says nothing about head-of-line
-blocking, because no write was in flight beside another. With 32 writes per
-class, the 99th percentile is the largest sample. The experiment that tests
-the separation is E3.
+109.01\us. The experiment that tests the separation is E3.
 
 \input{figures/remote-observations}
 

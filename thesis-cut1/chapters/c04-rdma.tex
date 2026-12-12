@@ -132,6 +132,106 @@ RDMA write and read exist only on connected, reliable queue pairs. The
 unreliable datagram service has neither. This is why both traffic classes in
 the design use reliable connections (\cref{ch:compat}).
 
+\subsection{Streams, Datagrams, and Messages}
+\label{sec:datagram}
+
+TCP, UDP, and RDMA differ in the unit that they show to the program, and the
+names of the units follow the layers of the OSI reference model
+\citep{zimmermann1980osi}. Each layer wraps the unit of the layer above in
+its own header (\cref{fig:layers}). The unit of the data link layer is the
+\emph{frame}. An Ethernet frame is valid on one link only, and every router
+on the way removes it and builds a new one. The unit of the network layer is
+the \emph{packet}. An IP packet keeps its addresses from the source to the
+destination and crosses many links, in a new frame on each. At the transport
+layer, the unit of TCP is the \emph{segment} and the unit of UDP is the
+\emph{datagram}. A datagram is a self-contained message that is addressed on
+its own and is delivered or lost as a whole, and the network stack keeps no
+connection state for it. A segment is a piece of a stream and has meaning
+only within its connection.
+
+\begin{figure}[htbp]
+  \centering
+  \begin{tikzpicture}[diagram,
+      alt={Table-like diagram of the layers of the OSI reference model, from top to bottom,
+        with the unit of each layer and what fills the layer on a TCP socket and on RoCEv2.
+        Layers 5 to 7, session, presentation, and application: the unit is the message, and
+        the program fills them on both paths. Layer 4, transport: the unit is the segment in
+        TCP and the datagram in UDP; on a TCP socket it is TCP in the kernel, and on RoCEv2 it
+        is the RDMA transport over UDP in the card. Layer 3, network: the unit is the packet,
+        and IP fills it on both paths. Layer 2, data link: the unit is the frame, and Ethernet
+        fills it on both paths. Layer 1, physical: the unit is the bit, and the cable fills it
+        on both paths.},
+      c/.style={tint=#1, minimum height=9mm, font=\footnotesize, align=center, inner sep=1pt},
+      h/.style={font=\footnotesize\bfseries, align=center}]
+    \node[h] at (2.0,0.85)  {Layer};
+    \node[h] at (5.7,0.85)  {Unit};
+    \node[h] at (9.1,0.85)  {TCP socket};
+    \node[h] at (12.9,0.85) {RoCEv2};
+    \foreach \y/\col/\layer/\unit/\tcp/\roce in {
+        0/dGray/{5 to 7: session,\\presentation, application}/message/the program/the program,
+        -1.05/dGreen/{4: transport}/{segment (TCP),\\datagram (UDP)}/{TCP, in the kernel}/{RDMA transport over\\UDP, in the card},
+        -2.1/dBlue/{3: network}/packet/IP/IP,
+        -3.15/dOrange/{2: data link}/frame/Ethernet/Ethernet,
+        -4.2/dGray/{1: physical}/bits/the cable/the cable} {
+      \node[c=\col, minimum width=40mm] at (2.0,\y)  {\layer};
+      \node[c=\col, minimum width=30mm] at (5.7,\y)  {\unit};
+      \node[c=\col, minimum width=34mm] at (9.1,\y)  {\tcp};
+      \node[c=\col, minimum width=38mm] at (12.9,\y) {\roce};
+    }
+  \end{tikzpicture}
+  \caption[The layers of the OSI model and their units]{The layers of the OSI reference model, the unit of each, and what fills each layer on a TCP socket and on RoCEv2. On Soft-RoCE, the kernel takes the place of the card.}
+  \label{fig:layers}
+\end{figure}
+
+TCP offers a stream \citep{rfc9293}. The program writes bytes and reads
+bytes, and the boundaries of its writes are not kept. Two writes of 64 bytes
+can arrive as one read of 128, so a program that needs messages adds its own
+framing. In exchange, TCP delivers every byte once and in order on a
+connection that both sides set up, and the kernel acknowledges and
+retransmits. UDP offers datagrams \citep{rfc768}. Each send is one datagram
+and keeps its boundary, and nothing else is promised: a datagram can be lost,
+duplicated, or delivered out of order.
+
+RDMA offers messages at both levels of reliability (\cref{tab:units}). On a
+reliable connected queue pair, a message keeps its boundary as in UDP and is
+delivered once and in order as in TCP. The card cuts it into packets, and
+the card acknowledges and retransmits them. On an unreliable datagram queue
+pair, a message is at most one packet and can be lost. RoCEv2 uses UDP only
+as an envelope. Each RDMA packet is the payload of one UDP datagram, so that
+routers treat it as ordinary traffic, and the reliability comes from the
+RDMA transport header inside it and not from UDP.
+
+\begin{table}[htbp]
+  \centering
+  \caption[The unit of transfer in TCP, UDP, and RDMA]{The unit of transfer in TCP, UDP, and the two RDMA services named in this chapter.}
+  \label{tab:units}
+  \small
+  \begin{tabular}{L{3.6cm}L{2.2cm}L{2.2cm}L{2.6cm}L{2.4cm}}
+    \toprule
+    Transport & Unit & Boundaries kept & Delivery & Done by \\
+    \midrule
+    TCP & byte stream & no & once, in order & the kernel \\
+    UDP & datagram & yes & not guaranteed & the kernel \\
+    RDMA, reliable connection & message & yes & once, in order & the card \\
+    RDMA, unreliable datagram & message of one packet & yes & not guaranteed & the card \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+The unit matters most for small messages. On a reliable connection, every
+RoCEv2 packet carries at least 62 bytes around its payload: 18 bytes of
+Ethernet header and frame check, 20 of IPv4, 8 of UDP, 12 of the RDMA
+transport header, and 4 of its checksum. With the preamble and the gap
+between frames, a packet occupies 82 bytes of the link beyond its payload
+(\cref{tab:bounds}). A 64-byte message is therefore less than half of what
+crosses the wire. A benchmark with messages of 64 or 128 bytes measures the
+cost of one message and the rate of packets, not the bandwidth of the link,
+which is why perftest and the experiments of this work use small messages
+for latency \citep{perftest}. A small message can also take a shorter path
+at the sender. Up to a limit that the device reports, the payload is placed
+inline in the work request, and the card does not fetch it from host memory
+in a separate step \citep{rdmacore}.
+
 \subsection{Three Facts About Ordering}
 \label{sec:ordering}
 
@@ -560,67 +660,42 @@ priority flow control. Flow control of that kind spreads congestion and
 blocks traffic behind a paused queue inside the network, and strict ordering
 limits the choice of paths \citep{hoefler2025ue}.
 
-The Ultra Ethernet Consortium was formed to replace that transport. A first
-group of five companies, AMD, Broadcom, HPE, Intel, and Microsoft, began work
-in early 2022 \citep{hoefler2025ue}. The consortium was announced on July 19,
-2023, as a project of the Joint Development Foundation hosted by the Linux
-Foundation, with nine founding members: AMD, Arista, Broadcom, Cisco, Eviden,
-HPE, Intel, Meta, and Microsoft \citep{uec2023launch}. It had more than 100
-member companies by the end of 2024 \citep{hoefler2025ue}. Version 1.0 of its
-specification was released on June 11, 2025 \citep{uec2025spec10}, and the
-text consulted here is version 1.0.1, of September 2025 \citep{uecspec}.
+The Ultra Ethernet Consortium was formed to replace that transport. It was
+announced on July 19, 2023, with nine founding members
+\citep{uec2023launch}, and version 1.0 of its specification was released on
+June 11, 2025 \citep{uec2025spec10}. The text consulted here is version
+1.0.1, of September 2025 \citep{uecspec}.
 
 The specification covers the stack from the physical layer to the software
 interface. Its center is a new transport, the Ultra Ethernet Transport (UET),
-which differs from RoCE in six ways that matter for large clusters
+which differs from RoCE in four ways that matter here
 \citep{hoefler2025ue,uecspec,xiong2025ofaue}. First, it has no connections: a
 sender creates the state for a destination with its first data packet, with no
-handshake and no queue pair. Second, it offers four kinds of delivery:
-reliable and ordered; reliable and unordered, the kind meant for bulk data;
-reliable and unordered for operations that can safely be applied twice; and
-unreliable datagrams. Third, it uses many paths at once. The sender changes a
-field in the header from packet to packet, and switches that hash on that
-field spread the packets of one message over many paths. Fourth, it has two
-congestion controls: a sender-based scheme that every device must have and an
-optional scheme in which the receiver hands out credits. Fifth, it defines
+handshake and no queue pair. Second, it offers reliable delivery both ordered
+and unordered, and unreliable datagrams. Third, it uses many paths at once,
+and switches spread the packets of one message over them. Fourth, it defines
 three profiles, AI Base, AI Full, and HPC, in rising order of features, so
-that a device can implement only what its workload needs. Finally, it receives
-help from the lower layers in the form of retry and credit-based flow control
-on a single link, optional trimming of packets in switches instead of dropping
-them, and optional security.
+that a device can implement only what its workload needs.
 
 The part relevant here is the top of that stack. The specification adopts
 libfabric as its communication abstraction layer and defines how the calls of
 libfabric 2.0 are carried out on UET. It expects each maker of an Ultra
-Ethernet endpoint to supply a libfabric provider for it \citep{uecspec}. The
-person who chairs the libfabric working group and maintains the library also
-takes part in the consortium's software and transport groups
-\citep{xiong2025ofaue}. One interface, libfabric, therefore reaches both the
+Ethernet endpoint to supply a libfabric provider for it \citep{uecspec}. One interface, libfabric, therefore reaches both the
 RDMA networks of today, through its verbs provider, and the transport that
 the largest network vendors and operators have designed to follow RoCE.
 
 Ultra Ethernet also continues the supercomputing line of \cref{sec:history}.
-Its specification states that the products that seeded the effort were
-inspired by Portals 4, the interface after which libfabric itself was modeled,
-and it cites Slingshot for the flow control with which high-performance
-networks isolate traffic \citep{uecspec}. Slingshot separates traffic classes
+Its specification cites Slingshot for the flow control with which
+high-performance networks isolate traffic \citep{uecspec}. Slingshot separates traffic classes
 inside the network \citep{desensi2020slingshot}. Two servers on one cable have
 no switch that could do so, which is why the middleware pursues the same
 separation at the endpoints.
 
-The next steps that the consortium has announced include
-programmable congestion management, congestion signaling carried in packets,
-a smaller header, a transport for links inside a system, and collective
-operations carried out in switches \citep{uec2024update,uec2025vision}.
-
 \subsection{Requirements for Running the Middleware on Ultra Ethernet}
 \label{sec:uec-port}
 
-None of the software described here has run on Ultra Ethernet. No Ultra
-Ethernet device was available, and the libfabric tree consulted contains no
-Ultra Ethernet provider \citep{libfabric_repo}. What can be said, from the
-specification and from the pool's source, is what would have to change. There
-are four such points.
+The specification and the source of the pool show what would have to change
+to run the middleware on Ultra Ethernet. There are four such points.
 
 The first is the endpoint type. The mapping lists reliable-datagram and
 datagram endpoints. Connected endpoints, which the pool uses by default, do
