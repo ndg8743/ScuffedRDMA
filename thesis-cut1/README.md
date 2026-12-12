@@ -5,6 +5,11 @@ Ethernet" (Nathan Gopee, SUNY New Paltz, December 2026). The thesis it was cut f
 there as it was. This folder follows the audit of December 7, 2026 and the author's answers to it. Since
 December 11, 2026 it is the version that is edited for the submission to the Library.
 
+Since December 12, 2026, `main` holds this folder as it stands on the branch `ci/library-submission`. The rest of
+`main` is older than this folder: `../thesis`, the decks, and `../thesis/tools/results.py` there do not have the
+home pair at 60 Gb/s, the comparison figures, or the chart styles with which `figures/gen` here was written.
+Until that branch is merged, `figures/gen` is regenerated only on the branch.
+
 | File | What it is |
 |---|---|
 | `thesis-cut1.pdf` | The cut thesis as a tagged PDF (PDF/UA-2): 165 pages, 150 without the bibliography (the limit is 150) |
