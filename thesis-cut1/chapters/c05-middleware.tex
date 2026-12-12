@@ -1,37 +1,36 @@
-\chapter{The Middleware: Pool, Blob Channel and Connector}
+\chapter{The Middleware: Pool, Blob Channel, and Connector}
 \label{ch:blobs}
 
 The previous chapter described what an RDMA interface offers to a program:
-endpoints with their own send queues, registered memory, one-sided writes,
-and completions whose order is guaranteed only within one connection. The
-middleware is built on those primitives from the bottom up, as
-each layer exists to remove one cost identified in the problem statement. The
+endpoints with their own send queues, registered memory, one-sided writes, and
+completions whose order is guaranteed only within one connection. The
+middleware is built on those primitives from the bottom up, and each layer
+exists to remove one cost identified in the problem statement. The
 dual-endpoint pool removes the shared queue of \cref{fig:hol} by giving each
-traffic class its own endpoint and its own completion handling, the blob
+traffic class its own endpoint and its own completion handling. The blob
 channel turns raw writes into named byte strings of any length under flow
-control, and the connector attaches the channel to the serving engine, so
-that the cache of a real request crosses the link. The components that choose
-a class, an encoding and a destination for each transfer are the subject of
-the next chapter, and they appear here only at the points where a decision
-enters the path.
+control. The connector attaches the channel to the serving engine, so that the
+cache of a real request crosses the link. The components that choose a class,
+an encoding, and a destination for each transfer are the subject of the next
+chapter. They appear here only at the points where a decision enters the path.
 
 \section{One Transfer Through the Middleware}
 \label{sec:overview}
 
 \Cref{fig:architecture} shows the layers and the path that one layer of cache
 takes through them. The serving engine calls the connector once per attention
-layer during prefill, the connector gathers the blocks of that layer and
+layer during prefill. The connector gathers the blocks of that layer and
 copies them to host memory, and the codec frames them as one blob, either as
-raw 16-bit values or in the packed format of the quantizer
-(\cref{ch:shrink}). The sender then obtains a class for the blob from the
-classifier, and the blob channel cuts the blob into chunks, takes one credit
-per chunk, and issues one RDMA write with immediate data per chunk on the
-endpoint of that class. Below the channel, the pool posts each operation
-through libfabric or through raw verbs, which are two implementations of one
-C interface, and the network card or the Soft-RoCE driver carries the
-packets. On the decode server the same layers run in the opposite order, and
-the only traffic in the reverse direction is the 8-byte credit that frees a
-receive slot, which always travels on the hot endpoint.
+raw 16-bit values or in the packed format of the quantizer (\cref{ch:shrink}).
+The sender then obtains a class for the blob from the classifier. The blob
+channel cuts the blob into chunks, takes one credit per chunk, and issues one
+RDMA write with immediate data per chunk on the endpoint of that class. Below
+the channel, the pool posts each operation through libfabric or through raw
+verbs, which are two implementations of one C interface, and the network card
+or the Soft-RoCE driver carries the packets. On the decode server, the same
+layers run in the opposite order. The only traffic in the reverse direction is
+the 8-byte credit that frees a receive slot, which always travels on the hot
+endpoint.
 
 \begin{figure}[htbp]
   \centering
@@ -106,14 +105,14 @@ receive slot, which always travels on the hot endpoint.
 \end{figure}
 
 \Cref{alg:transfer} states the same path as a procedure, with a reference on
-each line to the algorithm that expands it. The procedure has four actors:
-the engine thread of each server, which calls the connector, a sender thread
-on the prefill server, and a receiver thread on the decode server. The two
-engine threads never wait on each other directly, as they are coupled only
-through the staging area of the decode server, in which the receiver thread
-stores each blob under its key until the engine asks for it. This coupling is
-what allows a layer that is lost or late to cost a timeout and a
-recomputation instead of an incorrect result (\cref{sec:connector}).
+each line to the algorithm that expands it. The procedure has four actors: the
+engine thread of each server, which calls the connector, a sender thread on
+the prefill server, and a receiver thread on the decode server. The two engine
+threads never wait on each other directly. They are coupled only through the
+staging area of the decode server, in which the receiver thread stores each
+blob under its key until the engine asks for it. This coupling is what allows
+a layer that is lost or late to cost a timeout and a recomputation instead of
+an incorrect result (\cref{sec:connector}).
 
 \begin{pseudocode}{One layer of cache of request $r$, from the prefill server to the decode server}{alg:transfer}
   \Statex \textbf{Prefill server, engine thread,} after attention layer $\ell$ of request $r$
@@ -147,21 +146,21 @@ recomputation instead of an incorrect result (\cref{sec:connector}).
 Two statements about \cref{fig:architecture} prevent a misreading of the
 results. First, the solid path is the one that the connector executes: the
 class of a blob is chosen by the static classifier (\cref{alg:static}), the
-encoding is fixed by configuration for a whole run, and no blob is diverted
-to storage. On this path every layer blob carries a new key, so the access
-counts of the static classifier never exceed one and the class is decided by
-size alone. The marker and the credits therefore use the hot endpoint, and
-every layer of cache, which is at least one 16-token block of 32 KiB for the
-model used here (\cref{eq:kvsize}), uses the cold endpoint. Second, the
-learned classifier, the rule tree, the controller and the storage tier are
-implemented and tested as separate components, and each has a defined entry
-point into the path: the sender accepts a class that overrides the
-classifier, and the storage tier accepts a block together with a decision.
-Connecting those entry points to the connector is future work. The experiments are assigned accordingly, as E1 to E5
-exercise the pool, E6 the blob channel, and E7 and E8 the connector on the
-solid path, whereas the decision components, the quantizer and the storage
-tier are evaluated separately, on synthetic traffic, on caches taken from the
-model, and on an NVMe drive.
+encoding is fixed by configuration for a whole run, and no blob is diverted to
+storage. On this path, every layer blob carries a new key, so the access
+counts of the static classifier never exceed one, and the class is decided by
+size alone. The marker and the credits therefore use the hot endpoint. Every
+layer of cache, which is at least one 16-token block of 32 KiB for the model
+used here (\cref{eq:kvsize}), uses the cold endpoint. Second, the learned
+classifier, the rule tree, the controller, and the storage tier are
+implemented and tested as separate components. Each has a defined entry point
+into the path: the sender accepts a class that overrides the classifier, and
+the storage tier accepts a block together with a decision. Connecting those
+entry points to the connector is future work. The experiments are assigned
+accordingly. E1 to E5 exercise the pool, E6 the blob channel, and E7 and E8
+the connector on the solid path. The decision components, the quantizer, and
+the storage tier are evaluated separately, on synthetic traffic, on caches
+taken from the model, and on an NVMe drive.
 
 \section{The Dual-Endpoint Pool}
 \label{sec:pool}
@@ -173,30 +172,28 @@ it, from the blob channel to the connector, sends through it.
 
 \subsection{One Interface, Two Libraries}
 
-The interface of the pool is a small C header
-(\nolinkurl{middleware/libscuffedfabric/scuffed_fabric.h} in the repository
-\citep{scuffedrdma}). It opens a
-pool with a hot and a cold class, connects or listens, exposes one registered
-memory region per side, and offers write, read and send per class, together
-with calls that poll for arrivals and wait for local completions. Two
-libraries implement this header: libscuffedfabric on libfabric, and
-libscuffedverbs on raw verbs with reliable connected queue pairs. The
-benchmark of \cref{sec:sfbench} is one source file linked against either
-library, so that when the two differ in a measurement, the library beneath
-the header is the only element that changed, which is the comparison that RQ2
-requires.
+The interface of the pool is a small C header in the repository
+\citep{scuffedrdma}. It opens a pool with a hot and a cold class, connects or
+listens, exposes one registered memory region per side, and offers write,
+read, and send per class, together with calls that poll for arrivals and wait
+for local completions. Two libraries implement this header: libscuffedfabric
+on libfabric, and libscuffedverbs on raw verbs with reliable connected queue
+pairs. The benchmark of \cref{sec:sfbench} is one source file linked against
+either library. When the two differ in a measurement, the library beneath the
+header is therefore the only element that changed, which is the comparison
+that RQ2 requires.
 
 \subsection{Two Classes, Two Queues}
 
 The pool gives each traffic class its own endpoint and its own completion
 handling, and both halves of that statement matter. The separate endpoint
 removes the shared send queue of \cref{fig:hol}, so that the wait of
-\cref{eq:fifo} no longer contains cold messages. The separate completion
-queue removes a second and less visible queue: if both classes reported to
-one completion queue, a hot completion that arrived behind $k$ cold
-completions would cost $k$ polls to reach, whereas with a queue per class the
-hot poller never sees a cold completion. The two classes are then configured
-for opposite goals, as \cref{tab:classes} lists.
+\cref{eq:fifo} no longer contains cold messages. The separate completion queue
+removes a second and less visible queue. If both classes reported to one
+completion queue, a hot completion that arrived behind $k$ cold completions
+would cost $k$ polls to reach. With a queue per class, the hot poller never
+sees a cold completion. The two classes are then configured for opposite
+goals, as \cref{tab:classes} lists.
 
 \begin{table}[htbp]
   \centering
@@ -216,21 +213,21 @@ for opposite goals, as \cref{tab:classes} lists.
   \end{tabular}
 \end{table}
 
-The hot class spends a processor core to save microseconds, as its thread
-polls the completion queue without sleeping and small payloads are copied by
-the provider at the call, which frees the buffer at once. The cold class does
-the opposite, because a thread that streams megabytes should sleep while the
-link is busy, and a cold thread that polled would compete with the hot poller
-for the processor. For this reason the cold class waits on a kernel wait
-object, and the cluster runs pin the two threads to different cores
+The hot class spends a processor core to save microseconds. Its thread polls
+the completion queue without sleeping, and small payloads are copied by the
+provider at the call, which frees the buffer at once. The cold class does the
+opposite, because a thread that streams megabytes should sleep while the link
+is busy, and a cold thread that polled would compete with the hot poller for
+the processor. For this reason, the cold class waits on a kernel wait object,
+and the cluster runs pin the two threads to different cores
 (\cref{sec:sfbench}).
 
 \Cref{alg:pool} gives the data path of the pool in full. An operation is
-submitted to the endpoint of its class, and if the send queue of that
-endpoint is full, the caller reaps completions of the same class until space
-appears, so that a full cold queue delays cold callers only. Completions are
-counted per class, by busy polling on the hot class and by a blocking wait of
-at most 10 ms on the cold class.
+submitted to the endpoint of its class. If the send queue of that endpoint is
+full, the caller reaps completions of the same class until space appears, so a
+full cold queue delays cold callers only. Completions are counted per class,
+by busy polling on the hot class and by a blocking wait of at most 10 ms on
+the cold class.
 
 \begin{pseudocode}{Posting an operation on a class and counting its completion}{alg:pool}
   \Function{Post}{$c$, operation} \Comment{$c$ is hot or cold}
@@ -254,7 +251,7 @@ at most 10 ms on the cold class.
   \Function{WaitTx}{$c$, $n$} \Comment{returns once $\var{done}[c] \ge n$}
     \While{$\var{done}[c] < n$}
       \If{class $c$ has a wait object} \Comment{cold class}
-        \State sleep on its completion queue for at most 10 ms, then count as in \textsc{Progress}
+        \State sleep on its completion queue for at most 10 ms and then count as in \textsc{Progress}
       \Else \Comment{hot class}
         \State \Call{Progress}{$c$}
       \EndIf
@@ -262,53 +259,54 @@ at most 10 ms on the cold class.
   \EndFunction
 \end{pseudocode}
 
-Three details of \cref{alg:pool} carry weight in later sections. Each class
-has a transmit and a receive completion queue. \textsc{Progress} reads the
-first, so $\var{done}[c]$ counts completed sends only, and arrivals are read
-from the second by \cref{alg:blob-recv}. An entry with an error status ends the operation
-with that error and is never added to $\var{done}$, which is rule 2 of
-\cref{sec:rules} enforced at the lowest layer. In addition, the counters $\var{posted}[c]$ and $\var{done}[c]$ give
-every operation on a class a sequence number, and since the completions of
-one reliable connection are reported in posting order, $\var{done}[c] \ge n$
-means that the $n$th operation posted on class $c$ has completed, which is
-the fact on which \cref{lem:staging} rests. When the hot class is configured
-with a completion counter instead of a queue, \textsc{Progress} reads the
-counter into $\var{done}[c]$ and the rest is unchanged.
+Three details of \cref{alg:pool} carry weight in later sections. First, each
+class has a transmit and a receive completion queue. \textsc{Progress} reads
+the first, so $\var{done}[c]$ counts completed sends only, and arrivals are
+read from the second by \cref{alg:blob-recv}. Second, an entry with an error
+status ends the operation with that error and is never added to $\var{done}$,
+which is rule 2 of \cref{sec:rules} enforced at the lowest layer. Third, the
+counters $\var{posted}[c]$ and $\var{done}[c]$ give every operation on a class
+a sequence number. The completions of one reliable connection are reported in
+posting order, so $\var{done}[c] \ge n$ means that the $n$th operation posted
+on class $c$ has completed. This is the fact on which \cref{lem:staging}
+rests. When the hot class is configured with a completion counter instead of a
+queue, \textsc{Progress} reads the counter into $\var{done}[c]$, and the rest
+is unchanged.
 
 What the pool guarantees is narrow and is stated exactly, since the
 experiments test nothing more. No cold message is ahead of a hot message in
 the send queue of the hot class, and no cold completion is ahead of a hot
 completion in its completion queue. What happens below the two endpoints,
 where their packets meet on one device and one cable, is outside the control
-of the pool: on a hardware card the device arbitrates between queue pairs,
-and on Soft-RoCE the kernel does. Whether the hot class stays fast there is
+of the pool. On a hardware card, the device arbitrates between queue pairs,
+and on Soft-RoCE, the kernel does. Whether the hot class stays fast there is
 the question that E3 measures (\cref{sec:res-e3}).
 
 \subsection{Differences Between Providers}
 \label{sec:providers}
 
-The tests of the pool run over three software providers, the TCP provider,
-the RXM layer on top of it, and the shared-memory provider, with libfabric
-1.17.0 and with 2.7.0 built from source, and they showed three differences
-that the design has to respect. The shared-memory provider does not promise
-that two writes to the same peer are applied in order, so a signal that
-relies on a second write arriving after the first is not valid on it. The
-TCP provider did not increment the counter for remotely originated writes, so
-the counter signal is skipped there. The third difference concerns progress,
-the work that moves a transfer forward after the posting call has returned.
-The RXM layer and the shared-memory provider report manual progress and the
-TCP provider automatic progress, and in these tests a queued transfer
-advanced on all three only during calls into the library
-\citep{libfabric_repo}. The pool has no thread of its own, so a caller keeps
-calling \textsc{Progress} or \textsc{WaitTx} until its operation is complete,
-on both sides, and the blob channel is built on that rule
+The tests of the pool run over three software providers: the TCP provider, the
+RXM layer on top of it, and the shared-memory provider. They run with
+libfabric 1.17.0 and with 2.7.0 built from source, and they showed three
+differences that the design has to respect. First, the shared-memory provider
+does not promise that two writes to the same peer are applied in order, so a
+signal that relies on a second write arriving after the first is not valid on
+it. Second, the TCP provider did not increment the counter for remotely
+originated writes, so the counter signal is skipped there. The third
+difference concerns progress, the work that moves a transfer forward after the
+posting call has returned. The RXM layer and the shared-memory provider report
+manual progress, and the TCP provider reports automatic progress. In these
+tests, a queued transfer advanced on all three only during calls into the
+library \citep{libfabric_repo}. The pool has no thread of its own, so a caller
+keeps calling \textsc{Progress} or \textsc{WaitTx} until its operation is
+complete, on both sides. The blob channel is built on that rule
 (\cref{sec:channel}). The RXM layer and the shared-memory provider also need
 the progress of the peer for the first use of an endpoint, so the pool
-exchanges one message on each such endpoint when the connection is opened.
-The verbs provider, by its source, offers no counters and no events for
-remotely originated writes in either release, so the counter signal of
-\cref{tab:signals} cannot run on it, and a counter for the hot completions
-exists there on reliable-datagram endpoints, through the RXM layer.
+exchanges one message on each such endpoint when the connection is opened. The
+verbs provider, by its source, offers no counters and no events for remotely
+originated writes in either release, so the counter signal of
+\cref{tab:signals} cannot run on it. A counter for the hot completions exists
+there on reliable-datagram endpoints, through the RXM layer.
 
 The three differences were observed on the software providers. Whether the
 difference in ordering occurs on the verbs provider has not been measured.
@@ -329,7 +327,7 @@ Each side registers one memory region and divides it into three parts: $N$
 receive slots of $B$ bytes into which the peer writes, $N$ staging slots in
 which outgoing chunks are assembled, and a small scratch area for credits.
 The defaults are $N = 8$ and $B = 4$ MiB, and every slot begins with a
-64-byte header (\cref{fig:slot}; the fields are listed in \nolinkurl{thesis/chapters/aC-wire.tex} of the repository \citep{scuffedrdma}).
+64-byte header, whose fields are listed in \cref{fig:slot}.
 
 \begin{figure}[htbp]
   \centering
@@ -355,16 +353,17 @@ The defaults are $N = 8$ and $B = 4$ MiB, and every slot begins with a
 
 \subsection{Protocol}
 
-A blob is a key and a byte string, and a credit is the right to write into
-one specific receive slot of the peer, of which the sender initially holds
-all $N$. \Cref{alg:blob-send,alg:take-credit} give the sending side. The
+A blob is a key and a byte string. A credit is the right to write into one
+specific receive slot of the peer, and the sender initially holds all $N$
+credits. \Cref{alg:blob-send,alg:take-credit} give the sending side. The
 sender cuts the blob into chunks of at most $B - 64 - |\var{key}|$ bytes,
 which is what remains of a slot of $B$ bytes after the 64-byte header and the
-key of $|\var{key}|$ bytes. A key that leaves no room for payload is
-refused, so every chunk advances. For each chunk it takes a credit, builds header, key and chunk in the staging slot with the
-same number, and writes that staging slot into the receive slot of the peer
-with one RDMA write with immediate data, in which the immediate value carries
-the kind ``data'' and the slot number.
+key of $|\var{key}|$ bytes. A key that leaves no room for payload is refused,
+so every chunk advances. For each chunk, the sender takes a credit and builds
+the header, key, and chunk in the staging slot with the same number. It then
+writes that staging slot into the receive slot of the peer with one RDMA write
+with immediate data, in which the immediate value carries the kind ``data''
+and the slot number.
 
 \begin{pseudocode}{Sending a blob}{alg:blob-send}
   \Function{SendBlob}{$\var{key}$, $\var{data}$, class $c$}
@@ -398,12 +397,13 @@ the kind ``data'' and the slot number.
 
 \Cref{alg:blob-recv,alg:blob-deliver} give the receiving side. The first of
 them is also the routine that a waiting sender runs, since credits arrive
-through the same completion queues as data. The completion of each write names the slot through its
-immediate value. The receiver copies the chunk out of the slot to its place
-in the blob, by blob identifier and offset, and only then returns the credit
-of the slot, as an 8-byte write on the hot endpoint whose immediate value
-carries the kind ``credit'' and the slot number. When all bytes of a blob
-have been copied, the blob is delivered to the caller under its key.
+through the same completion queues as data. The completion of each write names
+the slot through its immediate value. The receiver copies the chunk out of the
+slot to its place in the blob, by blob identifier and offset. Only then does
+it return the credit of the slot, as an 8-byte write on the hot endpoint whose
+immediate value carries the kind ``credit'' and the slot number. When all
+bytes of a blob have been copied, the blob is delivered to the caller under
+its key.
 
 \begin{pseudocode}{Draining both endpoints}{alg:blob-recv}
   \Function{Drain}{\,}
@@ -434,28 +434,28 @@ have been copied, the blob is delivered to the caller under its key.
   \EndFunction
 \end{pseudocode}
 
-Three choices in these algorithms carry the properties proved below. A
+Three choices in these algorithms carry the properties proved below. First, a
 chunk and its notification are a single operation, the write with immediate
-data, so that no second message exists that could overtake the data. The
-receiver posts the credit only after it has copied the chunk out, so that a
-slot is never rewritten while it is being read. Finally, the credit travels
-on the hot endpoint whatever class the data used, so that the signal which
-allows the sender to continue never waits behind bulk data that the same side
-is sending in the opposite direction.
+data, so no second message exists that could overtake the data. Second, the
+receiver posts the credit only after it has copied the chunk out, so a slot is
+never rewritten while it is being read. Third, the credit travels on the hot
+endpoint whatever class the data used. The signal that allows the sender to
+continue therefore never waits behind bulk data that the same side is sending
+in the opposite direction.
 
 A fourth choice concerns delivery, and it was made after a test failed.
-\textsc{SendBlob} returns when every chunk has completed at the sender, and
-it drains both endpoints while it waits. An earlier version returned as soon
-as the chunks were posted, and blobs of several chunks then stalled
-intermittently on the TCP provider when the sender made no further call: by
-the progress rule of \cref{sec:providers}, the part of a write that the
-socket had not accepted stayed in the queue of the provider. With the wait,
-the reproducer of the stall passes with both library versions on a
-development machine, and the suite tests a sender that stays idle after each
-blob. The time recorded for a blob ends when its last chunk has
-completed, and two blobs no longer overlap on the wire unless the caller
-posts without the wait and flushes later. The sender of the connector also
-polls its channel every 2 ms while it is idle, so that credits are served.
+\textsc{SendBlob} returns when every chunk has completed at the sender, and it
+drains both endpoints while it waits. An earlier version returned as soon as
+the chunks were posted. Blobs of several chunks then stalled intermittently on
+the TCP provider when the sender made no further call. By the progress rule of
+\cref{sec:providers}, the part of a write that the socket had not accepted
+stayed in the queue of the provider. With the wait, the reproducer of the
+stall passes with both library versions on a development machine, and the
+suite tests a sender that stays idle after each blob. The time recorded for a
+blob ends when its last chunk has completed, and two blobs no longer overlap
+on the wire unless the caller posts without the wait and flushes later. The
+sender of the connector also polls its channel every 2 ms while it is idle, so
+that credits are served.
 
 The test has not been run on the verbs provider or on RXM over verbs.
 
@@ -465,8 +465,8 @@ Four properties of this protocol are proved in \cref{sec:proofs-blob}.
 
 \begin{proposition}[Slots are never overwritten in use]
 \label{prop:slots}%
-A receive slot cycles through three states, free with its credit at the
-sender, being written, and written with the receiver copying out, and returns
+A receive slot cycles through three states: free with its credit at the
+sender, being written, and written with the receiver copying out. It returns
 to free only when the receiver sends the credit. The sender writes a slot only
 while holding its credit, so no slot is written while its previous contents
 are still being read.
@@ -475,13 +475,13 @@ are still being read.
 \begin{proposition}[Notification never precedes data]
 \label{prop:notify}%
 The receiver learns of a chunk only from the completion of the write with
-immediate data, and by fact 3 of \cref{sec:ordering} that completion follows
+immediate data, and by fact 3 of \cref{sec:ordering}, that completion follows
 the placement of every byte of the write.
 \end{proposition}
 
 \begin{proposition}[Reassembly is independent of arrival order]
 \label{prop:reassembly}%
-Each chunk carries its blob identifier, the total length, its own offset and
+Each chunk carries its blob identifier, the total length, its own offset, and
 its length, so a receiver reconstructs the blob from chunks received in any
 order.
 \end{proposition}
@@ -501,15 +501,14 @@ satisfies
 \end{equation}}\par % keep \par: a theorem that ends with a display stops TeX Live 2025 when the page breaks after it
 \end{proposition}
 
-The last bound is Little's law (\cref{eq:little}) with the chunks in flight
-as the items, and its proof in \cref{sec:proofs-blob} counts over a finite
-period and needs no steady state. The bound sizes the window. With the defaults, $N B = 32$ MiB can be in
-flight. A 10 gigabit link is the tighter limit as long as $t_{\text{credit}}$
-stays under about 27 ms, and a 100 gigabit link as long as it stays under
-about 2.7 ms. On the
-lab pair the window is therefore not the bottleneck unless credit processing
-is delayed by tens of milliseconds, which is the reason credits are kept off
-the cold endpoint.
+The last bound is Little's law (\cref{eq:little}) with the chunks in flight as
+the items. Its proof in \cref{sec:proofs-blob} counts over a finite period and
+needs no steady state. The bound sizes the window. With the defaults, $N B =
+32$ MiB can be in flight. A 10 gigabit link is the tighter limit as long as
+$t_{\text{credit}}$ stays under about 27 ms, and at the 60 gigabits of the
+home pair, as long as it stays under about 4.5 ms. On the lab pair, the window
+is therefore not the bottleneck unless credit processing is delayed by tens of
+milliseconds, which is the reason credits are kept off the cold endpoint.
 
 \subsection{Proofs of the Channel Properties}
 \label{sec:proofs-blob}
@@ -523,7 +522,7 @@ operations posted and completed on the endpoint of class $c$.
 \subsubsection{Slots Are Never Overwritten in Use}
 
 \begin{proof}[Proof of \cref{prop:slots}]
-For a slot $s$ consider three conditions.
+For a slot $s$, consider three conditions.
 \begin{enumerate}
   \item[(A)] The sender holds the credit for $s$.
   \item[(B)] A write to $s$ has been posted, and the receiver has not finished
@@ -560,7 +559,7 @@ slot is written while its previous contents are still being read.
         arrows into a loop. Box A: free, the sender holds the credit. An arrow from A to B is
         labeled: the sender takes the credit and posts the write. Box B: in use, the write is
         posted and the receiver has not finished copying. An arrow from B to C is labeled: the
-        receiver copies the chunk, then posts the credit. Box C: copied out, the credit is on
+        receiver copies the chunk and then posts the credit. Box C: copied out, the credit is on
         its way to the sender. An arrow from C back to A is labeled: the sender processes the
         credit. A note says a write is posted to the slot only in condition A.},
       st/.style={tint=#1, text width=34mm, minimum height=13mm, font=\footnotesize, align=center, inner xsep=3pt}]
@@ -589,14 +588,13 @@ used it as a source has completed at the sender.
 \begin{proof}
 When the sender posts a write from staging slot $s$ on the endpoint of class
 $c$, it records $\var{mark}[s] = (c, n)$, where $n = \var{posted}[c]$ is the
-number of operations posted on that endpoint so far, this one included
-(line 9 of \cref{alg:blob-send}). Before it reuses $s$ it waits until
-$\var{done}[c] \ge n$ (line 5 of \cref{alg:take-credit}). Completions on one
-endpoint are reported in the order in which the operations were posted, so
-when the number of completions has reached $n$, the recorded write is among
-them. A completed write no longer reads its source, and a write small enough
-to be injected is copied when it is posted, so that its source is free at
-once.
+number of operations posted on that endpoint so far, this one included (line 9
+of \cref{alg:blob-send}). Before it reuses $s$, it waits until $\var{done}[c]
+\ge n$ (line 5 of \cref{alg:take-credit}). Completions on one endpoint are
+reported in the order in which the operations were posted, so when the number
+of completions has reached $n$, the recorded write is among them. A completed
+write no longer reads its source, and a write small enough to be injected is
+copied when it is posted, so that its source is free at once.
 \end{proof}
 
 The lemma depends on in-order completion on a single endpoint. That holds
@@ -623,14 +621,14 @@ none exists.
 The sender cuts the byte range from $0$ to the total length into consecutive
 intervals that do not overlap: the offset starts at $0$ and advances by the
 length of each chunk until it reaches the total. Each chunk's header carries
-the blob identifier, the total, the chunk's offset and its length, and the
+the blob identifier, the total, the chunk's offset, and its length. The
 receiver copies the chunk to exactly that range of the buffer it keeps for
 that blob identifier. The position of a chunk therefore does not depend on
 when it arrives. The transport delivers each write once or reports the
-connection as failed, so on a connection that has not failed every interval
-arrives once, and the number of bytes received equals the total exactly when
-every interval has arrived. That is the condition under which the receiver
-delivers the blob.
+connection as failed. On a connection that has not failed, every interval
+therefore arrives once, and the number of bytes received equals the total
+exactly when every interval has arrived. That is the condition under which the
+receiver delivers the blob.
 \end{proof}
 
 The proof assumes that every chunk arrives. A transfer in which one does
@@ -716,21 +714,21 @@ percentile.
 \section{The Connector}
 \label{sec:connector}
 
-The pool and the channel are measured by a benchmark, which answers the
-first two research questions and says nothing about a real request. The
-connector closes that distance, as it is the piece that lets the serving
-engine of \cref{ch:inference} produce its cache on one server and consume it
-on another through the blob channel.
+The pool and the channel are measured by a benchmark, which answers the first
+two research questions and says nothing about a real request. The connector
+closes that distance. It is the piece that lets the serving engine of
+\cref{ch:inference} produce its cache on one server and consume it on another
+through the blob channel.
 
 \subsection{The Interface Offered by the Serving Engine}
 
-vLLM supports split serving through a connector interface: a class with a
-scheduler side, which decides for each request whether cache will be saved or
-loaded, and a worker side, which is called around each attention layer to
-save or load the blocks of that layer \citep{vllm_disagg}. The engine's own
-implementation of this interface uses NIXL \citep{nixl}.
-ScuffedRdmaConnector implements the same interface on the blob channel, and
-it is checked against the engine source at a pinned revision and against a
+vLLM supports split serving through a connector interface. The interface is a
+class with a scheduler side, which decides for each request whether cache will
+be saved or loaded, and a worker side, which is called around each attention
+layer to save or load the blocks of that layer \citep{vllm_disagg}. The
+engine's own implementation of this interface uses NIXL \citep{nixl}.
+ScuffedRdmaConnector implements the same interface on the blob channel, and it
+is checked against the engine source at a pinned revision and against a
 released version.
 
 \subsection{One Request from End to End}
@@ -755,9 +753,9 @@ around it involve the proxy and the scheduler side of both instances.
   \item The scheduler side of the decode instance reports that all but the
         last prompt token are already computed.
   \item Its worker side waits for the blob of each layer, skips the blocks
-        that it already holds in a local prefix cache, decodes the rest and
+        that it already holds in a local prefix cache, decodes the rest, and
         writes them into the block table of the engine on the GPU.
-  \item Decoding starts and tokens stream to the user.
+  \item Decoding starts, and tokens stream to the user.
 \end{enumerate}
 
 Blobs are keyed by the transfer identifier of the proxy because the engine
@@ -769,16 +767,16 @@ layer under its key, and the marker is discarded once the layers are loaded.
 \subsection{Where the Classes Separate on the Serving Path}
 
 The sender of the connector keeps one first-in first-out queue and one thread
-for both classes (lines 4 to 7 of \cref{alg:transfer}), so on the serving
-path the classes separate below it, in the channel and the pool. Within one
-request that order is required, as the marker closes the layers that precede
-it. Across concurrent requests, however, a marker that is queued behind the
-layers of another request waits for them in the sender before it reaches the
-hot endpoint, which reintroduces above the pool the wait that the pool
-removes. A send queue per class would carry the separation up to the
-connector, and it is listed as future work. The
-measurements of the separation itself, E3 and E4, are taken with the
-benchmark directly on the pool and do not pass through this queue.
+for both classes (lines 4 to 7 of \cref{alg:transfer}), so on the serving path
+the classes separate below it, in the channel and the pool. Within one
+request, that order is required because the marker closes the layers that
+precede it. Across concurrent requests, however, a marker that is queued
+behind the layers of another request waits for them in the sender before it
+reaches the hot endpoint. This reintroduces above the pool the wait that the
+pool removes. A send queue per class would carry the separation up to the
+connector, and it is listed as future work. The measurements of the separation
+itself, E3 and E4, are taken with the benchmark directly on the pool and do
+not pass through this queue.
 
 \subsection{Failure Behavior}
 
@@ -807,17 +805,16 @@ bytes therefore does not depend on their number:
   \frac{t_{\text{copy}}}{t_{\text{wire}}} = \frac{s / P}{8 s / C} = \frac{C}{8P}.
   \label{eq:staging}
 \end{equation}}
-For an assumed $P$ of 20 GB/s this ratio is about 6 percent at 10 gigabits
-per second and 62 percent at 100, which means that the copy is a minor cost
-on the lab pair and a major one on the faster link. The copy rate is an
-assumption, and E7 times the real copies.
+At a copy rate $P$ of 20 GB/s, this ratio is about 6 percent at 10 gigabits
+per second and 38 percent at 60. The copy is therefore a minor cost on the lab
+pair and a major one on the home pair. E7 times these copies.
 
 \subsection{Baselines}
 
 The comparison in E8 is against the NIXL connector of the engine on two back
 ends. On UCX, NIXL is in its standard configuration. On libfabric, the NIXL
 revision read for this work searches for specific vendor adapters and falls
-back to TCP, so on the lab pair that row measures the libfabric path of NIXL
+back to TCP, so on the lab pair, that row measures the libfabric path of NIXL
 over TCP. A third reference is our connector on its TCP channel, which
 isolates the effect of the transport from the effect of the connector.
 
@@ -838,14 +835,14 @@ chunk. The network card reads a staging slot or writes a receive slot, and a
 thread copies the chunk into or out of that slot. Where the arena lies is
 decided when its pages are first written: unless a policy says otherwise,
 Linux allocates a page on the node of the processor on which the allocating
-thread runs \citep{kernel_mempolicy}. The pool maps the arena and writes
-zeros to all of it in the thread that opens the pool, so the arena is placed
-by where that thread happened to run. Registration then pins the pages for as
-long as the pool exists \citep{kernel_pin}, while the scheduler remains free
-to move the thread to another node, because it does not take the location of
-a task's memory into account directly \citep{kernel_numa}.
+thread runs \citep{kernel_mempolicy}. The pool maps the arena and writes zeros
+to all of it in the thread that opens the pool, so the arena is placed by
+where that thread happened to run. Registration then pins the pages for as
+long as the pool exists \citep{kernel_pin}. The scheduler, however, remains
+free to move the thread to another node, because it does not take the location
+of a task's memory into account directly \citep{kernel_numa}.
 
-On a server with two nodes this leaves three cases. With the arena and the
+On a server with two nodes, this leaves three cases. With the arena and the
 copying thread on the node of the card, no access crosses the interconnect.
 With the arena on the node of the card and the thread on the other node,
 every copy crosses it. With the arena on the other node, every transfer of
@@ -855,26 +852,26 @@ memory and host memory is subject to the same rule, so the rate $P$ of
 are attached to different nodes, the arena is local to only one of the two,
 and which to favor is a matter for measurement.
 
-A NUMA-aware pool removes the dependence on chance in four steps. It reads
-the node of the network card, which the kernel exposes for every PCI device
-and reports as $-1$ when the firmware does not supply it
-\citep{kernel_sysfs_pci}. It binds the mapping of the arena to that node
-before the first write, because a policy governs the pages that are
-allocated after it is installed \citep{kernel_mempolicy}; in the code the
-step belongs between the mapping of the arena and its zeroing. It registers
-the arena only then, and it restricts the threads that copy into and out of
-the slots to the processors of that node. The benchmark already pins its two
-threads to given processors, and the pool and the connector do not. This
-binding was planned at the start of the work and is not implemented.
+A NUMA-aware pool removes the dependence on chance in four steps. First, it
+reads the node of the network card, which the kernel exposes for every PCI
+device and reports as $-1$ when the firmware does not supply it
+\citep{kernel_sysfs_pci}. Second, it binds the mapping of the arena to that
+node before the first write, because a policy governs the pages that are
+allocated after it is installed \citep{kernel_mempolicy}. In the code, this
+step belongs between the mapping of the arena and its zeroing. Third, it
+registers the arena only then. Fourth, it restricts the threads that copy into
+and out of the slots to the processors of that node. The benchmark already
+pins its two threads to given processors, but the pool and the connector do
+not. This binding was planned at the start of the work and is not implemented.
 
 The measurements of this thesis are not expected to depend on the placement.
-Servers 2, 3 and 4 have one processor socket each (\cref{tab:servers}), which
-normally forms a single node, and for such a server the vendor of the
-ConnectX cards states that no tuning of this kind is required
-\citep{nvidia_cx4_tuning}. The placement can therefore not be evaluated on
-this testbed, which is a limit of it. On a server with two sockets the three
-cases can be compared before the binding is written, because a memory policy
-that is set for a program when it is started is inherited by it
-\citep{kernel_mempolicy}: the benchmark is started with its memory bound to
-one node and its two threads pinned to processors of either. The binding is
-the first addition to make before the pool runs on such a server.
+Servers 2, 3, and 4 have one processor socket each (\cref{tab:servers}), which
+normally forms a single node. For such a server, the vendor of the ConnectX
+cards states that no tuning of this kind is required
+\citep{nvidia_cx4_tuning}. The placement therefore cannot be evaluated on this
+testbed, which is a limit of the testbed. On a server with two sockets, the
+three cases can be compared before the binding is written, because a memory
+policy that is set for a program when it is started is inherited by it
+\citep{kernel_mempolicy}. The benchmark is started with its memory bound to
+one node and its two threads pinned to processors of either node. The binding
+is the first addition to make before the pool runs on such a server.

@@ -45,8 +45,8 @@
 
 % --- Committee approval page: typed names, no signatures -------------
 % Signatures go on the SOAR Thesis Release Form, not on this page.
-% Each member takes two lines: name and role, then department. Fill in
-% the lines in square brackets and check the role given to each member.
+% Each member takes two lines: name and role, then department. The two
+% advisors are co-advisors; the third member is the committee member.
 \begin{center}
   \thispagestyle{empty}
   \setstretch{1}
@@ -60,14 +60,14 @@
   We, the thesis committee for the above candidate for the Master of Science degree, hereby
   recommend acceptance of this thesis.\par
   \vspace{3\baselineskip}
-  Ashley Suchy, Thesis Advisor\par
+  Ashley Suchy, Thesis Co-Advisor\par
   Department of Computer Science, SUNY New Paltz\par
   \vspace{2.5\baselineskip}
-  Wafi Danesh, Thesis Committee Member\par
+  Wafi Danesh, Thesis Co-Advisor\par
   Department of Computer Engineering, SUNY New Paltz\par
   \vspace{2.5\baselineskip}
-  \fixnote{[Name]}, Thesis Committee Member\par
-  \fixnote{[Department]}, SUNY New Paltz\par
+  Chirakkal Easwaran, Thesis Committee Member\par
+  Department of Computer Science, SUNY New Paltz\par
   \vfill
   Submitted in partial fulfillment of the requirements for the Master of Science degree in
   Computer Science at the State University of New York at New Paltz\par
@@ -91,17 +91,17 @@
 \fixnote{To be written.}
 \fi
 
-% The Acknowledgments page is left out until its text is written: write the
-% text under the heading and put \iftrue in place of \iffalse.
-\iffalse
+% The Acknowledgments page is in the PDF as a placeholder. Write the text in
+% place of the \fixnote line; the star note then leaves the page and the
+% report of thesis/tools/checkbuild.py.
 \frontchapter{ACKNOWLEDGMENTS}
 
-% The text of the Acknowledgments goes here.
-\fi
+\fixnote{To be written.}
 
-% The three lists are set with tighter line spacing than the body text.
+% The three lists are set with tighter line spacing than the body text. At 1.1
+% the list of tables ends on its first page (at 1.15 two entries went over).
 \begingroup
-\setstretch{1.15}
+\setstretch{1.1}
 \tableofcontents
 % In the two lists the gap between the entries of two chapters is 4pt, where the class
 % leaves 10pt, so that the list of figures ends on its first page.

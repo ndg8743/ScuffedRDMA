@@ -185,14 +185,14 @@
 % --- The research questions -------------------------------------------------
 % Stated once, so that the problem statement and the conclusion repeat them
 % in the same words.
-\newcommand{\rqone}{Does giving each traffic class its own endpoint keep the
-  tail latency of small messages flat while bulk transfers run, on software
-  RoCE and on hardware RoCE?}
-\newcommand{\rqtwo}{What does a portable transport interface cost against the
-  raw RDMA interface on the path small messages take?}
-\newcommand{\rqthree}{How much of the time to first token is cache transfer,
-  and do per-transfer routing, compression and spilling reduce it against a
-  transport that treats every transfer alike?}
+\newcommand{\rqone}{Does assigning each traffic class its own endpoint keep
+  small-message tail latency stable while bulk transfers are running, across
+  both software and hardware RoCE?}
+\newcommand{\rqtwo}{What does a portable transport interface cost compared to
+  the raw RDMA interface on the path that small messages take?}
+\newcommand{\rqthree}{How much of time-to-first-token is attributable to cache
+  transfer, and can adaptive routing, compression, and spilling reduce this
+  cost compared to uniform transport?}
 
 % --- Star notes: things to fix, fill in or remove ------------------------
 % Every note printed in the PDF starts with a star (*), and nothing else in
@@ -296,7 +296,7 @@
 % shown, the model-based result. \ifexpected{block}{A}{B} prints A
 % while the values of that block (R1, E1 to E8) are model-based results and B
 % otherwise, so that a sentence which quotes such a value says that it comes
-% from the simulation. A table or figure of model-based results says so in its caption.
+% from the testbed model. A table or figure of model-based results says so in its caption.
 \newcommand{\rvpickfirst}[2]{#1}
 \newcommand{\rvpicksecond}[2]{#2}
 \makeatletter
@@ -325,3 +325,59 @@
     tick label style={font=\footnotesize}, label style={font=\small},
     legend style={draw=none, fill=white, font=\footnotesize, legend cell align=left, row sep=1pt, inner sep=3pt},
   }}
+
+% --- Lines of the charts ----------------------------------------------------
+% ../thesis/tools/results.py names these styles in figures/gen and writes no
+% color and no mark itself, and the charts of chapter 8 that are written by
+% hand use the same styles, so the look of every line is set here.
+%   series a ... series e   one line of a chart
+%   series ref              a reference line without marks (a bound, a limit)
+%   hue a ... hue e         a solid line with filled marks, for a chart that
+%                           draws each thing twice
+%   hue a second ...        the second line of the same thing: the same color
+%                           and mark, dashed, the mark hollow
+%
+% A line differs from the others in three ways at once: its color, its dash
+% pattern, and its mark, where filled marks alternate with hollow ones. The
+% chart therefore also reads in black and white and for a reader who does not
+% tell colors apart. Two lines that lie on each other both stay visible: only
+% series a is solid, so its color shows in the gaps of a line drawn over it,
+% and a small filled mark shows inside a larger hollow one.
+%
+% The five colors were chosen by computation. Each has a contrast of at least
+% 3:1 against white, the WCAG 2.1 level for graphics: 6.7, 3.6, 3.4, 7.8 and
+% 3.6. For every pair of them the distance in OKLab, times 100, is at least 22
+% with full color vision and at least 12 under simulated protanopia and
+% deuteranopia. They are for lines and marks only, never for text.
+\definecolor{cBlue}{RGB}{0,90,181}
+\definecolor{cOrange}{RGB}{232,89,12}
+\definecolor{cGreen}{RGB}{27,158,119}
+\definecolor{cRed}{RGB}{156,27,78}
+\definecolor{cViolet}{RGB}{169,100,242}
+\pgfplotsset{
+  % the sample in a legend is long enough to show a dash pattern
+  wide line legend/.style={legend image code/.code={%
+    \draw[mark repeat=2, mark phase=2, ##1] plot coordinates {(0cm,0cm) (0.5cm,0cm) (1.0cm,0cm)};}},
+  series a/.style={draw=cBlue, line width=1.1pt, wide line legend,
+    mark=*, mark size=2.0pt, mark options={solid, fill=cBlue}},
+  series b/.style={draw=cOrange, line width=1.1pt, line cap=butt, dash pattern=on 5pt off 3pt, wide line legend,
+    mark=square, mark size=2.5pt, mark options={solid, line width=0.9pt}},
+  series c/.style={draw=cGreen, line width=1.1pt, line cap=butt, dash pattern=on 6pt off 2pt on 1.5pt off 2pt, wide line legend,
+    mark=triangle, mark size=3.1pt, mark options={solid, line width=0.9pt}},
+  series d/.style={draw=cRed, line width=1.5pt, line cap=round, dash pattern=on 0pt off 3pt, wide line legend,
+    mark=diamond*, mark size=2.6pt, mark options={solid, line width=0.9pt, fill=cRed}},
+  series e/.style={draw=cViolet, line width=1.1pt, line cap=butt, dash pattern=on 10pt off 3pt, wide line legend,
+    mark=o, mark size=2.9pt, mark options={solid, line width=0.9pt}},
+  series ref/.style={draw=dGray, densely dashed, line width=0.7pt},
+  hue a/.style={draw=cBlue, line width=1.1pt, wide line legend, mark=*, mark size=2.0pt, mark options={solid, fill=cBlue}},
+  hue b/.style={draw=cOrange, line width=1.1pt, wide line legend, mark=square*, mark size=2.0pt, mark options={solid, fill=cOrange}},
+  hue c/.style={draw=cGreen, line width=1.1pt, wide line legend, mark=triangle*, mark size=2.7pt, mark options={solid, fill=cGreen}},
+  hue d/.style={draw=cRed, line width=1.1pt, wide line legend, mark=diamond*, mark size=2.7pt, mark options={solid, fill=cRed}},
+  hue e/.style={draw=cViolet, line width=1.1pt, wide line legend, mark=pentagon*, mark size=2.5pt, mark options={solid, fill=cViolet}},
+  hue second/.style={line cap=butt, dash pattern=on 4pt off 2.5pt, mark options={solid, line width=0.9pt}},
+  hue a second/.style={hue a, hue second, mark=o, mark size=2.8pt},
+  hue b second/.style={hue b, hue second, mark=square, mark size=2.6pt},
+  hue c second/.style={hue c, hue second, mark=triangle, mark size=3.3pt},
+  hue d second/.style={hue d, hue second, mark=diamond, mark size=3.3pt},
+  hue e second/.style={hue e, hue second, mark=pentagon, mark size=3.1pt},
+}

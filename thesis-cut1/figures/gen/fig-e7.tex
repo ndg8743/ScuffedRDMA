@@ -6,17 +6,17 @@
   \begin{loglogaxis}[thesis chart, height=5.2cm, xlabel={Prompt length (tokens)}, ylabel={Time to first token (ms)},
       xtick={128,512,1024,2048,4096}, xticklabels={128, 512, {1,024}, {2,048}, {4,096}},
       ymin=10, ymax=200000, legend style={at={(0.5,0)}, anchor=north, yshift=-13.0mm, legend columns=2, /tikz/every even column/.append style={column sep=10pt}}]
-    \addplot[draw=dGray, line width=0.9pt, mark=o, mark size=1.8pt, mark options={solid}] coordinates {(128,23.71) (512,33.21) (1024,46.6) (2048,76.6) (4096,145.1)};
+    \addplot[series e] coordinates {(128,23.71) (512,33.21) (1024,46.6) (2048,76.6) (4096,145.1)};
     \addlegendentry{Single instance}
-    \addplot[draw=dBlue, line width=0.9pt, mark=*, mark size=1.8pt, mark options={fill=dBlue, solid}] coordinates {(128,64.51) (512,100.2) (1024,146.6) (2048,239.6) (4096,436)};
+    \addplot[series a] coordinates {(128,64.51) (512,100.2) (1024,146.6) (2048,239.6) (4096,436)};
     \addlegendentry{Split, connector, raw codec}
-    \addplot[draw=dOrange, line width=0.9pt, mark=square*, mark size=1.8pt, mark options={fill=dOrange, solid}] coordinates {(128,1646) (512,6433) (1024,12820) (2048,25590) (4096,51140)};
+    \addplot[series b] coordinates {(128,1646) (512,6433) (1024,12820) (2048,25590) (4096,51140)};
     \addlegendentry{Split, connector, quantizer codec}
-    \addplot[draw=dGreen, line width=0.9pt, mark=triangle*, mark size=2.2pt, mark options={fill=dGreen, solid}] coordinates {(128,42.94) (512,60.83) (1024,84.14) (2048,134.7) (4096,243.1)};
+    \addplot[series c] coordinates {(128,42.94) (512,60.83) (1024,84.14) (2048,134.7) (4096,243.1)};
     \addlegendentry{Split, NIXL connector}
     
   \end{loglogaxis}
 \end{tikzpicture}
-  \caption[E7: Split serving on a single GPU against a single instance]{E7, model-based benchmark results: Time to first token on one GPU against prompt length, for a single instance and for a prefill and a decode instance that exchange the cache through a connector.}
+  \caption[E7: Split serving on a single GPU against a single instance]{E7, model-based benchmark results: Time to first token on one GPU against prompt length, for one instance and for a prefill and a decode instance joined by a connector.}
   \label{fig:e7}
 \end{figure}

@@ -1,22 +1,22 @@
 \chapter{Problem Statement: Mixed Cache Traffic on One Link}
 \label{ch:problem}
 
-When inference is split between a prefill server and a decode server, a
-single link between them carries everything: hundreds of megabytes of cache,
-and messages of a few bytes that tell the other side that the cache is ready.
-An inventory of that traffic comes first. Arithmetic and a queueing model
-then show why the small messages suffer when they share a queue with the
-large ones, existing systems are examined for how they treat the two kinds,
-and the research questions follow from what those systems leave open.
+When inference is split between a prefill server and a decode server, a single
+link between them carries everything. It carries hundreds of megabytes of
+cache, and it carries messages of a few bytes that tell the other side that
+the cache is ready. An inventory of that traffic comes first. Arithmetic and a
+queueing model then show why the small messages suffer when they share a queue
+with the large ones. Existing systems are examined for how they treat the two
+kinds, and the research questions follow from what those systems leave open.
 
 \section{Traffic on the Link}
 \label{sec:traffic}
 
 \Cref{ch:inference} showed that the cache built during prefill is a pure
 function of the prompt and the weights, so it can be built on one machine and
-used on another. In Granite 3.3 2B \citep{granite33} each layer stores a
-key vector and a value vector per token for each of its key-value heads, so
-the cache of one layer and the cache of the whole model occupy
+used on another. In Granite 3.3 2B \citep{granite33}, each layer stores a key
+vector and a value vector per token for each of its key-value heads. The cache
+of one layer and the cache of the whole model therefore occupy
 \mathalt{s layer equals 2 times h times d times w times T, and s cache equals L times
   s layer}{%
 \begin{equation}
@@ -25,15 +25,14 @@ the cache of one layer and the cache of the whole model occupy
   s_{\text{cache}} = L\, s_{\text{layer}}
   \label{eq:kvsize}
 \end{equation}}
-bytes, where the factor $2$ counts the key and the value, $h = 8$ is the
-number of key-value heads of a layer, $d = 64$ is the number of entries of
-each key and each value, $w = 2$ is the number of bytes of one entry in the
-16-bit format, $T$ is the number of tokens of the prompt, and $L = 40$ is the
-number of layers. One token therefore occupies
-$2 \times 8 \times 64 \times 2 = 2{,}048$ bytes, or 2 KiB, in each layer and
-80 KiB over all layers, and a prompt of $T = 2{,}048$ tokens produces 4 MiB
-per layer and 160 MiB in total. On the laboratory link the payload alone
-needs the time
+bytes. The factor $2$ counts the key and the value, $h = 8$ is the number of
+key-value heads of a layer, and $d = 64$ is the number of entries of each key
+and each value. Each entry takes $w = 2$ bytes in the 16-bit format, $T$ is
+the number of tokens of the prompt, and $L = 40$ is the number of layers. One
+token therefore occupies $2 \times 8 \times 64 \times 2 = 2{,}048$ bytes, or 2
+KiB, in each layer and 80 KiB over all layers. A prompt of $T = 2{,}048$
+tokens produces 4 MiB per layer and 160 MiB in total. On the laboratory link,
+the payload alone needs the time
 \mathalt{t wire equals 8 times s cache divided by C, which is 8 times 160 times 2 to the 20
   bits, divided by 10 to the 10 bits per second, which equals 134.2 milliseconds}{%
 \begin{equation}
@@ -42,14 +41,14 @@ needs the time
   \label{eq:wiretime}
 \end{equation}}
 where $C$ is the rate of the link in bits per second, here 10 gigabits per
-second, and the factor $8$ converts bytes to bits.
-Each RoCEv2 packet adds 82 bytes of headers, trailer and inter-frame gap, so
-the wire time is about 137 ms with 4,096-byte RDMA packets and 145 ms with
-1,024-byte packets. These are lower bounds from arithmetic, not measurements.
-In the terms of \cref{eq:amdahl} the transfer acts as the sequential fraction
-of a request: a faster GPU on either server shortens the prefill and the
-first decoding step of \cref{eq:ttft} and leaves the transfer as it is, so
-its share of the time to first token grows as the GPUs improve.
+second, and the factor $8$ converts bytes to bits. Each RoCEv2 packet adds 82
+bytes of headers, trailer, and inter-frame gap, so the wire time is about 137
+ms with 4,096-byte RDMA packets and 145 ms with 1,024-byte packets. These are
+lower bounds from arithmetic, not measurements. In the terms of
+\cref{eq:amdahl}, the transfer acts as the sequential fraction of a request. A
+faster GPU on either server shortens the prefill and the first decoding step
+of \cref{eq:ttft} and leaves the transfer as it is, so the transfer's share of
+the time to first token grows as the GPUs improve.
 
 
 The cache is not the only traffic on the link. \Cref{tab:traffic} lists the
@@ -75,8 +74,9 @@ them the connector built here sends.
 \end{table}
 
 The classes differ in two ways that matter. The large ones are measured in
-megabytes and no part of the system waits on any single block. The small ones are
-measured in bytes and some part of the system is blocked until each arrives. We call the first kind cold and the second kind hot.
+megabytes, and no part of the system waits on any single block. The small ones
+are measured in bytes, and some part of the system is blocked until each
+arrives. We call the first kind cold and the second kind hot.
 
 \section{Head-of-Line Blocking}
 \label{sec:hol}
@@ -89,11 +89,10 @@ that arrives behind $k$ cold messages waits for all of them, for the time
   W = \frac{8}{C} \sum_{i=1}^{k} s_i ,
   \label{eq:fifo}
 \end{equation}}
-where $s_i$ is the size of the $i$th cold message in bytes and $C$ is the
-rate of the link as before, so that each term $8 s_i / C$ is the time for
-which one of these messages occupies the link.
-Behind four 1 MiB blocks at that rate the wait is 3.36 ms, for a
-message whose own transmission takes a few microseconds.
+where $s_i$ is the size of the $i$th cold message in bytes and $C$ is the rate
+of the link as before. Each term $8 s_i / C$ is the time for which one of
+these messages occupies the link. Behind four 1 MiB blocks at that rate, the
+wait is 3.36 ms for a message whose own transmission takes a few microseconds.
 
 \begin{figure}[htbp]
   \centering
@@ -150,12 +149,11 @@ Pollaczek-Khinchine formula,
   \label{eq:pk}
 \end{equation}}
 where $\overline{W}$ is the mean wait of a message before its transmission
-begins, $\lambda$ is the arrival rate in messages per second, $S$ is the
-service time, which is $8s/C$ seconds for a message of $s$ bytes,
-$\mathrm{E}[S^2]$ is the mean of its square, and
-$\rho = \lambda\, \mathrm{E}[S]$ is the fraction of time for which the link is
-busy. The second moment is the damaging term: a few very large messages raise
-the wait of every message.
+begins and $\lambda$ is the arrival rate in messages per second. The service
+time $S$ is $8s/C$ seconds for a message of $s$ bytes, $\mathrm{E}[S^2]$ is
+the mean of its square, and $\rho = \lambda\, \mathrm{E}[S]$ is the fraction
+of time for which the link is busy. The second moment is the damaging term: a
+few very large messages raise the wait of every message.
 
 A short derivation uses Little's law \citep{little1961}, which states for a
 system in steady state that
@@ -165,21 +163,20 @@ system in steady state that
   \label{eq:little}
 \end{equation}}
 where, in this equation only, $L$ is the mean number of items in the system,
-$\lambda$ the rate at which they arrive and $W$ the mean time an item spends
-there. The law does not depend on the distributions of arrivals and service
-times or on the order of service, and it holds for a part of a system as for
-the whole. For the waiting line alone it gives $\lambda \overline{W}$
+$\lambda$ is the rate at which they arrive, and $W$ is the mean time an item
+spends there. The law does not depend on the distributions of arrivals and
+service times or on the order of service. It also holds for a part of a system
+as for the whole. For the waiting line alone, it gives $\lambda \overline{W}$
 messages waiting on average. Poisson arrivals find the link in its average
-state, so an arriving message waits for the service of those messages,
-$\lambda \overline{W}\, \mathrm{E}[S] = \rho \overline{W}$ on average, and
-for the remainder of the message in service, $\lambda\, \mathrm{E}[S^2]/2$ on
-average. Solving
-$\overline{W} = \rho \overline{W} + \lambda\, \mathrm{E}[S^2]/2$ gives
-\cref{eq:pk}. With two queues and a rule that the hot queue is served first
-whenever the link becomes free, only hot messages are ahead of a hot one, and
-the same argument gives that remainder divided by one minus the hot part of
-$\rho$ \citep{cobham1954}; and if hot packets can be interleaved between the
-packets of a cold message, the wait drops again.
+state. An arriving message therefore waits for the service of those messages,
+$\lambda \overline{W}\, \mathrm{E}[S] = \rho \overline{W}$ on average, and for
+the remainder of the message in service, $\lambda\, \mathrm{E}[S^2]/2$ on
+average. Solving $\overline{W} = \rho \overline{W} + \lambda\,
+\mathrm{E}[S^2]/2$ gives \cref{eq:pk}. With two queues and a rule that the hot
+queue is served first whenever the link becomes free, only hot messages are
+ahead of a hot one. The same argument then gives that remainder divided by one
+minus the hot part of $\rho$ \citep{cobham1954}. If hot packets can be
+interleaved between the packets of a cold message, the wait drops again.
 
 \Cref{tab:holmodel} evaluates the three cases for one illustrative load. The load and the Poisson arrivals are assumptions, so the numbers are model
 output: they show the size of the effect that \cref{sec:res-e3} is to measure
@@ -203,11 +200,12 @@ and are not that measurement.
 
 The design presented here guarantees the step from the first row to the
 second: with a separate queue pair per class, no cold message is ever ahead of
-a hot one in its own send queue. The step from the second row to the third depends on what sits below the
-queue pairs: a hardware network card arbitrates between queue pairs packet by
-packet, whereas the software RoCE driver processes all queue pairs of a
-device in kernel context, and whether it interleaves them finely enough is
-the open question that experiment E3 answers.
+a hot one in its own send queue. The step from the second row to the third
+depends on what sits below the queue pairs. A hardware network card arbitrates
+between queue pairs packet by packet, whereas the software RoCE driver
+processes all queue pairs of a device in kernel context. Whether the driver
+interleaves them finely enough is the open question that experiment E3
+answers.
 
 \section{Existing Systems and Related Work}
 \label{sec:existing}
@@ -215,172 +213,169 @@ the open question that experiment E3 answers.
 
 Disaggregated serving is established. DistServe \citep{zhong2024distserve} and
 Splitwise \citep{patel2024splitwise} showed that prefill and decode have
-different bottlenecks and gain from running on separate machines, and Mooncake
+different bottlenecks and gain from running on separate machines. Mooncake
 \citep{qin2024mooncake} built a serving architecture around the cache and
 added storage for it. NVIDIA's Dynamo \citep{dynamo} and the llm-d project
 \citep{llmd} package the pattern for clusters. The open-source engine used
 here, vLLM \citep{kwon2023vllm,vllm_repo}, supports the split through a
-connector interface, with NVIDIA's NIXL \citep{nixl} as the usual transport,
-and LMCache \citep{lmcache2025,lmcache_blog} provides a cache layer for the
-same engine. All of them assume a data-center network and treat the cache
-transfer as one bulk copy whose cost is bandwidth. A review of these systems
-and their documentation identified five gaps.
+connector interface, with NVIDIA's NIXL \citep{nixl} as the usual transport.
+LMCache \citep{lmcache2025,lmcache_blog} provides a cache layer for the same
+engine. All of them assume a data-center network and treat the cache transfer
+as one bulk copy whose cost is bandwidth. A review of these systems and their
+documentation identified five gaps.
 
 First, the transports are built for bulk. They move a cache as fast as
 possible, and none of them distinguishes the 8-byte credit from the 4 MiB
 block when choosing a queue. Second, the portable path is shaped for one kind
 of adapter. In the NIXL revision read for this work, the libfabric back end
 looks first for the provider of HPE's Slingshot network, then for that of a
-cloud vendor's adapter, and then falls back to TCP \citep{nixl}; the verbs
+cloud vendor's adapter, and then falls back to TCP \citep{nixl}. The verbs
 provider that would serve RoCE on commodity cards is not in its list, and its
 documentation asks for a newer libfabric and for GPUDirect. Third, transport
 libraries have side effects. An engineering report from a model provider
-traced a memory leak of hundreds of megabytes per minute in a production
-split-serving deployment to the memory hooks of the transport library under
-the connector \citep{mistral2026leak}. Fourth, RDMA paths fail quietly. A
-production parallel file system that uses RDMA has reported such issues,
-including a race that returned incorrect file data \citep{ibm_ij44629} and a
-reconnection fault \citep{ibm_iv61625}. Fifth, completions go unchecked. A
-benchmark that counts completions without reading their status records a
-failed operation as a very fast one (\cref{sec:rules}).
+describes a memory leak of hundreds of megabytes per minute in a production
+split-serving deployment. The report traced the leak to the memory hooks of
+the transport library under the connector \citep{mistral2026leak}. Fourth,
+RDMA paths fail quietly. A production parallel file system that uses RDMA has
+reported such issues, including a race that returned incorrect file data
+\citep{ibm_ij44629} and a reconnection fault \citep{ibm_iv61625}. Fifth,
+completions go unchecked. A benchmark that counts completions without reading
+their status records a failed operation as a very fast one (\cref{sec:rules}).
 
 Three libraries are closest to the middleware. NIXL is the transfer library
-under the serving engine's standard connector, and its back ends include UCX
-and libfabric, the two baselines of E8, and UCCL. fabric-lib
-\citep{licker2026fabriclib} is a point-to-point RDMA library written for
-language-model systems, which makes the choice of completion signal part of
-the design; the counter mechanism in \cref{tab:signals} follows it. UCCL
-\citep{uccl,zhou2026uccltran} is a communication library for GPUs that covers
-collectives and point-to-point transfers including cache transfer. Like the
-blob channel (\cref{sec:channel}), its transport sends a message as chunks in
-writes with immediate data and lets the receiver grant credits, but over
-several queue pairs, with path choice and congestion control in software on
-the processor, to use the many paths of a large network
-\citep{zhou2026distml}. None of the three separates traffic by urgency, and
-none targets software RoCE, though the road map of UCCL lists consumer GPUs
-as work in progress.
+under the serving engine's standard connector. Its back ends include UCCL as
+well as UCX and libfabric, which are the two baselines of E8. The second
+library, fabric-lib \citep{licker2026fabriclib}, is a point-to-point RDMA
+library written for language-model systems. It makes the choice of completion
+signal part of the design, and the counter mechanism in \cref{tab:signals}
+follows it. UCCL \citep{uccl,zhou2026uccltran} is a communication library for
+GPUs that covers collectives and point-to-point transfers, including cache
+transfer. Like the blob channel (\cref{sec:channel}), its transport sends a
+message as chunks in writes with immediate data and lets the receiver grant
+credits. Unlike the blob channel, it does so over several queue pairs, with
+path choice and congestion control in software on the processor, to use the
+many paths of a large network \citep{zhou2026distml}. None of the three
+separates traffic by urgency, and none targets software RoCE, though the road
+map of UCCL lists consumer GPUs as work in progress.
 
 Running RDMA over Ethernet in large deployments is a mature subject. DCQCN
-\citep{zhu2015dcqcn} is the congestion control used with RoCEv2, later work
-questioned whether RoCE needs a lossless network at all
-\citep{mittal2018irn}, an account of RoCE for training clusters at very
-large scale describes the engineering involved \citep{gangidi2024meta}, and
-work on the control plane shows that setting connections up can dominate in
-elastic settings \citep{zhang2025swift}. High-performance computing reached
-Ethernet from the other side: Slingshot \citep{desensi2020slingshot} is an
+\citep{zhu2015dcqcn} is the congestion control used with RoCEv2, and later
+work questioned whether RoCE needs a lossless network at all
+\citep{mittal2018irn}. An account of RoCE for training clusters at very large
+scale describes the engineering involved \citep{gangidi2024meta}. Work on the
+control plane shows that setting up connections can dominate in elastic
+settings \citep{zhang2025swift}. High-performance computing reached Ethernet
+from the other side. Slingshot \citep{desensi2020slingshot} is an
 Ethernet-compatible interconnect that is programmed through libfabric
-\citep{libfabric_repo}, and its traffic classes are the in-network
-counterpart of the separation that the middleware performs at the endpoints.
-All of this concerns many machines and switches, whereas two machines on
-one cable have no congestion to control, and the interesting effects are
-inside one host.
+\citep{libfabric_repo}, and its traffic classes are the in-network counterpart
+of the separation that the middleware performs at the endpoints. All of this
+concerns many machines and switches. Two machines on one cable have no
+congestion to control, and the interesting effects are inside one host.
 
 UCX \citep{shamis2015ucx} and libfabric \citep{grun2015ofi} are the two
 portable interfaces over RDMA. A per-operation study of UCX over InfiniBand
 \citep{papadopoulou2017ucx} supplied the instruction-counting method used in
-E5, and the two have been compared as interfaces in a workshop talk
+E5. The two interfaces have been compared in a workshop talk
 \citep{pritchard2016ucxofi} and across applications on a production
 supercomputer \citep{bareford2022}. \citet{zhou2026distml} prefer verbs when
 the aim is peak performance, having found that the added layer of libfabric
-holds it back, and we measure one narrow quantity in this space, the cost of
+holds it back. We measure one narrow quantity in this space: the cost of
 libfabric relative to raw verbs for small messages, with everything else held
 equal.
 
-Work on the collective side of GPU communication has reached the conclusion
-of this chapter from the other direction. NCCL \citep{nccl} is the standard
-library for collectives, TACCL \citep{shah2023taccl} synthesizes collective
-algorithms for a topology, and for small collectives the time is in the
-software path and the signaling, not on the wire, which is avoided with flags
-and sentinel buffers polled in memory instead of completion queues
-\citep{shen2026sol}; the flag and sentinel mechanisms of \cref{tab:signals}
+Work on the collective side of GPU communication has reached the conclusion of
+this chapter from the other direction. NCCL \citep{nccl} is the standard
+library for collectives, and TACCL \citep{shah2023taccl} synthesizes
+collective algorithms for a topology. For small collectives, the time is in
+the software path and the signaling, not on the wire, and that cost is avoided
+with flags and sentinel buffers polled in memory instead of completion queues
+\citep{shen2026sol}. The flag and sentinel mechanisms of \cref{tab:signals}
 come from that line of work.
 
-Soft-RoCE \citep{ibta_softroce2015} is what makes the lab pair possible. An
-emulated RDMA network card for virtual machines \citep{rocm_ernic} and a
-library for RDMA between consumer GPU machines without a managed switch
-\citep{libmesh} address neighboring cases, and three modules were ported
-from the second (\cref{sec:reused}). Tesla's TTPoE \citep{ttpoe}, a
-transport that runs directly over Ethernet, was built on the testbed and is
-not part of the comparison. For the bytes themselves,
-\cref{ch:shrink} places the quantizer among the methods that compress the
-cache, the storage tier implements one level of the hierarchy of GPU memory,
-host memory, local flash and a shared file system that several vendors
-describe \citep{hsu2026fourtier,hsu2026kv,ibm2025storage}, and the rule tree
-of \cref{sec:policy} borrows its form from request routers for the same
-serving engine \citep{liu2026router,wang2025router}.
+Soft-RoCE \citep{ibta_softroce2015} is what makes the lab pair possible. Two
+projects address neighboring cases: an emulated RDMA network card for virtual
+machines \citep{rocm_ernic} and a library for RDMA between consumer GPU
+machines without a managed switch \citep{libmesh}. Three modules were ported
+from the second (\cref{sec:reused}). Tesla's TTPoE \citep{ttpoe}, a transport
+that runs directly over Ethernet, was built on the testbed and is not part of
+the comparison. For the bytes themselves, \cref{ch:shrink} places the
+quantizer among the methods that compress the cache. The storage tier
+implements one level of a hierarchy that several vendors describe: GPU memory,
+host memory, local flash, and a shared file system
+\citep{hsu2026fourtier,hsu2026kv,ibm2025storage}. The rule tree of
+\cref{sec:policy} borrows its form from request routers for the same serving
+engine \citep{liu2026router,wang2025router}.
 
 One more property of a transport is how the cache leaves the GPU, since the
-link ends at the network card, a separate device.
-\citet{unat2024landscape} sort the ways of sending GPU data to another
-server into five types, by which side makes the call, prepares the messages
-and starts a transfer, and by the path of the data to the card. In the first
-the processor does all three, and the data passes through host memory in two
-copies.
-The second saves one copy through a region of host memory that the GPU and
-the card share. In the third, to which GPUDirect RDMA belongs, the card reads
-and writes GPU memory itself, while the processor still registers that memory
-and starts each transfer. The fourth lets the GPU start a transfer that the
-processor has prepared, and the fifth moves the preparation to the GPU as
-well. The connector built
-here is of the first type (\cref{ch:compat}).
+link ends at the network card, a separate device. \citet{unat2024landscape}
+sort the ways of sending GPU data to another server into five types. The types
+differ in which side makes the call, prepares the messages, and starts a
+transfer, and in the path of the data to the card. In the first type, the
+processor does all three, and the data passes through host memory in two
+copies. The second saves one copy through a region of host memory that the GPU
+and the card share. In the third, to which GPUDirect RDMA belongs, the card
+reads and writes GPU memory itself, while the processor still registers that
+memory and starts each transfer. The fourth lets the GPU start a transfer that
+the processor has prepared, and the fifth moves the preparation to the GPU as
+\looseness=-1 well. The connector built here is of the first type (\cref{ch:compat}).
 
 \section{Why the Problem Matters in Production}
 \label{sec:production-failures}
 
 The arithmetic so far assumes a link that delivers its nominal rate and a
 transport that delivers the bytes it was given. Records from operation show
-that neither can be taken for granted. Two kinds of evidence exist: a study
-of two large training clusters, which measures how often the infrastructure
-fails, and reports from the software of split serving, one configuration
-each.
+that neither can be taken for granted. Two kinds of evidence exist: a study of
+two large training clusters, which measures how often the infrastructure
+fails, and reports from the software of split serving, each of which
+describes one configuration.
 
 \subsection{A Study of Two Training Clusters}
 
 \citet{kokolis2024reliability} analyze eleven months of operation of two
 research clusters at Meta with 16,000 and 8,000 A100 GPUs, about four million
-jobs and more than 150 million GPU-hours \citep{kokolis2025reliability}.
-Three of its
-findings bear on a transport. A symptom does not name its cause: a timeout
-of the collective library NCCL can come from a failed link, a deadlock, or a
-process that did not start the operation. Failures of the infrastructure
-touch few jobs and much of the work, about 0.2 percent of the jobs and 18.7
-percent of the GPU runtime on the larger cluster, because they reach the
-large jobs, and the components that fail most often per GPU-hour include
-InfiniBand links and the PCIe bus. And a link can degrade without going
-down: during the bring-up of that cluster, links with high error rates
-stayed in use and cost as much as 50 to 75 percent of the bandwidth.
+jobs, and more than 150 million GPU-hours \citep{kokolis2025reliability}.
+Three of the study's findings bear on a transport. First, a symptom does not
+name its cause: a timeout of the collective library NCCL can come from a
+failed link, a deadlock, or a process that did not start the operation.
+Second, failures of the infrastructure touch few jobs and much of the work. On
+the larger cluster, they touch about 0.2 percent of the jobs and 18.7 percent
+of the GPU runtime, because they reach the large jobs. The components that
+fail most often per GPU-hour include InfiniBand links and the PCIe bus. Third,
+a link can degrade without going down: during the bring-up of that cluster,
+links with high error rates stayed in use and cost as much as 50 to 75 percent
+\looseness=-1 of the bandwidth.
 
 These are measurements of training on InfiniBand, not of inference, of
-Ethernet or of software RoCE, and a training job can be restarted from a
-checkpoint, whereas a request whose cache is in flight has only its latency
-to lose. Three points carry over to two servers and a cable. The rate
-printed on a link is not the rate it delivers, so every experiment of
-\cref{ch:method} is preceded by a baseline of the link itself. The symptom
-that an application sees is ambiguous, so a result here carries the status
-of every completion and the configuration that produced it. And our direct
-cable has no second path, so adaptive routing has no counterpart in this
-testbed: separate send queues address contention at the sender and do
+Ethernet, or of software RoCE. A training job can also be restarted from a
+checkpoint, whereas a request whose cache is in flight has only its latency to
+lose. Three points nevertheless carry over to two servers and a cable. First,
+the rate printed on a link is not the rate it delivers, so every experiment of
+\cref{ch:method} is preceded by a baseline of the link itself. Second, the
+symptom that an application sees is ambiguous, so a result here carries the
+status of every completion and the configuration that produced it. Third, our
+direct cable has no second path, so adaptive routing has no counterpart in
+this testbed. Separate send queues address contention at the sender and do
 nothing against a faulty link.
 
 \subsection{Reports from the Serving Stack}
 
-Operators of the software of split serving report failures of three kinds.
-A report describes one configuration and gives no rate of occurrence; each
-was read in December 2026.
+Operators of the software of split serving report failures of three kinds. A
+report describes one configuration and gives no rate of occurrence. Each was
+read in December 2026.
 
-The first kind is failures of correctness and of setup, in split serving
-with vLLM and NIXL. A cache has arrived with wrong contents, so that the
-decode server produced garbage output without an error
-\citep{vllm27055,nixl883}, and the handshake has failed when prefill and
+The first kind consists of failures of correctness and of setup in split
+serving with vLLM and NIXL. A cache has arrived with wrong contents, so that
+the decode server produced garbage output without an error
+\citep{vllm27055,nixl883}. The handshake has also failed when prefill and
 decode ran with different degrees of tensor parallelism \citep{vllm50765}.
-Wrong contents are worse than no cache, since the decode server generates
+Wrong contents are worse than no cache because the decode server generates
 fluent text from them, and unequal degrees of parallelism are the case that
-motivates the split (\cref{sec:why-split}). The second kind is a failure
-of recovery: a worker that restarted under a new identifier failed the next
+motivates the split (\cref{sec:why-split}). The second kind is a failure of
+recovery: a worker that restarted under a new identifier failed the next
 handshake, and both sides had to be redeployed \citep{vllm38840}. The third
-kind is costs that build up inside the transport library while each transfer
-looks fast. In UCX, memory held for the registration cache grew until the
-decode process ran out of memory \citep{mistral2026leak}, and workers that
+kind consists of costs that build up inside the transport library while each
+transfer looks fast. In UCX, memory held for the registration cache grew until
+the decode process ran out of memory \citep{mistral2026leak}, and workers that
 share one context contend for a lock \citep{ucx11034}.
 
 This work does not set out to repair these failures. They set the standard
