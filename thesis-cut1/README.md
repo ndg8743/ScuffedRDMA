@@ -22,8 +22,8 @@ December 11, 2026 it is the version that is edited for the submission to the Lib
 
 On that build, `checkbuild.py` reports 165 pages, 150 without the bibliography, no undefined reference or
 citation, and no overfull line. veraPDF 1.28.2 reports PASS for PDF/UA-2. Every one of the 33 figures has
-alternative text, and every one of the 34 tables has header cells. Two star notes are printed, on PDF pages 2
-and 4: the third member of the committee and the text of the Acknowledgments.
+alternative text, and every one of the 34 tables has header cells. One star note is printed, on PDF page 4:
+the text of the Acknowledgments.
 
 Two things to know before building it somewhere else:
 
@@ -59,7 +59,7 @@ These changes are in this folder only, except where an entry names `../thesis`.
   that chained three or more clauses or ran past about 35 words is split, an introductory phrase is followed by
   a comma, lists take the serial comma (also in alternative texts, table cells, pseudocode, and the titles of
   chapters 5 and 6), and a cause is given with "because". The ten chapter files had 1,590 sentences with a mean
-  of 24 words, 333 of them of 35 words or more; they have 2,000 with a mean of 19 words, 92 of them of 35 words
+  of 24 words, 333 of them of 35 words or more; they have 1,996 with a mean of 19 words, 92 of them of 35 words
   or more, which are definitions, statements of propositions, and lists. Numbers, citations, cross-references,
   and formulas were compared before and after each chapter and are unchanged.
 - **The advisor's rewrites.** The opening of chapter 1, the second sentence of Section 1.1, and the research
@@ -67,6 +67,13 @@ These changes are in this folder only, except where an entry names `../thesis`.
   questions therefore read differently from those of `../thesis`.
 - **Acknowledgments.** The page is back in the front matter with its heading and a star note in place of the
   text (`chapters/00-front.tex`).
+- **Approval page.** Ashley Suchy and Wafi Danesh are the co-advisors, and Chirakkal Easwaran of the
+  Department of Computer Science is the committee member. The page carries no star note any more.
+- **Abstract.** It is shorter: 268 words where it had 352. It follows the abstract of the defense
+  announcement and keeps the blob channel and the sentence on what the serving path does not use. Left out:
+  the packed wire format, the proof about size thresholds, the analysis of the switching rule, the recorded
+  run with the routing failure, and the closing sentence on pseudocode and method. All of these stay in the
+  chapters.
 - **Lines of the charts.** Every line of a chart has its own color, its own dash pattern, and its own mark, and
   filled marks alternate with hollow ones, so that two lines that run together both show. The colors were
   checked for contrast on white and under simulated color blindness. `../thesis/tools/results.py` writes names
@@ -143,7 +150,6 @@ These changes are the same in `../thesis`, except where the first two say otherw
   says so ("model-based benchmark results"). The rework of the sentences kept that wording. Section 8.5 on the
   Python pool was to be shortened.
 - The renames for consistency (laboratory pair, Soft-RoCE, KiB) are not applied.
-- The approval page still carries its note for the third member of the committee, and the Acknowledgments are
-  to be written. Both print a star note until then.
+- The Acknowledgments are to be written, and the page prints a star note until then.
 - `figures/gen` is a copy of December 12, 2026. `../thesis/tools/results.py` writes into `../thesis/figures/gen`,
   so after new results copy that folder here again. `../thesis/tools/wording.py` reads both folders.

@@ -1,23 +1,21 @@
 Serving a large language model can be divided between two machines: one
-processes the prompt and builds the key-value cache of the model, and the
-other generates the response from that cache. The cache must then cross a
-network, together with a small number of very short messages on which both
-machines wait. Data-center networks are designed for this traffic. In this
-thesis, we study the same division without that hardware: two GPU servers
-connected by commodity Ethernet, with RDMA provided in software and the
-cache staged through host memory.
+processes the prompt and builds the key-value cache, and the other generates
+the response from that cache. The cache must then cross a network, together
+with a few very short messages on which both machines wait. We study this
+division without data-center hardware: two GPU servers connected by commodity
+Ethernet, with RDMA provided in software and the cache staged through host
+memory.
 
 We present libscuffedrdma, a middleware that treats this traffic as mixed.
 Small urgent messages and large bulk transfers are given separate endpoints
 and separate completion handling behind one interface, implemented on
-libfabric and on raw RDMA verbs. On this interface, we build
-a credit-based blob channel, a connector for the vLLM serving engine, a
-classifier and a rule-tree policy that select a route for each transfer, a
-quantizer with a packed wire format, and an NVMe storage tier. The connector
-routes by size, and the learned classifier, the rule tree, and the
-storage tier are evaluated as separate components. We prove the
-properties on which the design relies. We also prove that a classifier based on size thresholds cannot recognize decode traffic, and we show that the switching rule of the queue controller contradicts its own derivation.
+libfabric and on raw RDMA verbs. On this interface, we build a credit-based
+blob channel, a connector for the vLLM serving engine, a classifier and a
+rule-tree policy that select a route for each transfer, a quantizer, and an
+NVMe storage tier. The connector routes by size, and the learned classifier,
+the rule tree, and the storage tier are evaluated as separate components. We
+prove the properties on which the design relies.
 
 On the cache of a real model, the quantizer halves the number of bytes
 relative to 16-bit floating point, while the eight most-attended positions
-agree 91 percent of the time. One recorded run between two machines exposes a routing failure: every write went to the cold queue. \ifexpected{E3}{In the model-based result for the laboratory pair,}{In the controlled measurement on the laboratory pair,} the 99th percentile of a 64-byte message under a stream of 1 MiB writes is \rv{e3-two} microseconds with one endpoint per class and \rv{e3-one} microseconds on a shared endpoint. \ifexpected{E8}{In the E8 model-based result,}{In the E8 measurement,} the transfer term accounts for \rv{e8m-share} percent of the time to first token for a prompt of 2,048 tokens. The algorithms are given as pseudocode with their proofs and with the method that produces every number.
+agree 91 percent of the time. \ifexpected{E3}{In the model-based result for the laboratory pair,}{In the controlled measurement on the laboratory pair,} the 99th percentile of a 64-byte message under a stream of 1 MiB writes is \rv{e3-two} microseconds with one endpoint per class and \rv{e3-one} microseconds on a shared endpoint. \ifexpected{E8}{In the E8 model-based result,}{In the E8 measurement,} the transfer term accounts for \rv{e8m-share} percent of the time to first token for a prompt of 2,048 tokens.
