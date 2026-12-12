@@ -242,8 +242,8 @@ available on data-center and workstation cards, not on consumer cards
 fourth, the kernel module did not load (\cref{ch:bringup}). Every transfer
 therefore copies the cache from GPU memory to pinned host memory, sends it,
 and copies it back to GPU memory on the other side. The copy is not free, but
-its weight depends on the link. If host copies run at 20 GB/s, an assumed
-figure, the copy adds about 6 percent to the wire time of a 10 Gb/s link and
+its weight depends on the link. With host copies at 20 GB/s, the copy adds
+about 6 percent to the wire time of a 10 Gb/s link and
 about 38 percent at the 60 Gb/s that the home pair delivers. On the lab pair,
 the wire dominates (\cref{eq:staging}).
 
@@ -369,9 +369,8 @@ previous chapter shows that this rule is inconsistent with its own derivation.
 The test passes, and what it protects is a known issue. It is listed here so
 that the passing suite is not read as evidence for the controller.
 
-The formal statements are checked in two more ways, and the folder
-\nolinkurl{proof-validation} of the repository holds both with the record of
-their run. The first is by computation. A program written from the statements
+The formal statements are checked in two more ways, and the repository holds
+both with the record of their run. The first is by computation. A program written from the statements
 and the pseudocode alone, which imports nothing from the middleware,
 recomputes the arithmetic of the equations and tests 20 of the 21 propositions
 and lemmas. The test is exact where the statement is finite, as for the

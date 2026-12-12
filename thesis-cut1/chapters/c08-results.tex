@@ -191,7 +191,7 @@ size.
       alt={Line chart of storage throughput against the number of cache blocks written in one
         batch: 1, 10, 20, and 50. Write throughput, solid line with filled circles, rises from
         662 to 731, 803, and 827 megabytes per second. Read throughput, dashed line with hollow
-        squares, is 1731, 2149, and 2188 megabytes per second for batches of 1, 10, and 20, then
+        squares, is 1731, 2149, and 2188 megabytes per second for batches of 1, 10, and 20. It
         falls to 1104 at a batch of 50.}]
     \begin{axis}[thesis chart, xlabel={Blocks per write (1,568 KiB each)}, ylabel={Throughput (MB/s)},
         xtick={1,10,20,50}, xmin=-2, xmax=54, ymin=0, ymax=2500, legend pos=south east]
@@ -246,8 +246,7 @@ the latencies.
 \end{table}
 
 The values of \cref{tab:loopback} come from the record of 500 small and
-500 large writes in \nolinkurl{aggregate_results.json}. A second record of
-50 and 50 writes in \nolinkurl{dual_qp_benchmark.json} is a separate run and
+500 large writes. A second record of 50 and 50 writes is a separate run and
 is not pooled with it. The values were taken before the benchmark checked the
 status of every completion, so they do not meet rule 2 of \cref{sec:rules}
 and are shown as an indication. They describe the cost of one operation on a software RDMA device
@@ -271,10 +270,9 @@ sweep was meant to hold the same sizes over UCX and holds no UCX timings,
 \label{sec:res-remote-legacy}
 
 The repository holds one record of the Python pool between two machines,
-\nolinkurl{dual_qp_remote_benchmark.json}, written by
-\nolinkurl{benchmark_dual_qp_remote.py} in April 2026. The record carries no
+written by its benchmark script in April 2026. The record carries no
 host, device, or command. The defaults of the script and the commit that
-added the file name the laboratory pair and its Soft-RoCE device. The script
+added the record name the laboratory pair and its Soft-RoCE device. The script
 sends one pass of 32 writes of 8 MiB, which are the layers of a 512-token
 prompt in a model of 32 layers. It then sends one pass of 32 writes of 8 KiB,
 which are the update of one token in each layer. It waits for each write
@@ -658,9 +656,9 @@ trip under a stream of 1 MiB writes is \rv{e3-one}\us{} on one endpoint and
 \rv{e3-two}\us{} on two, against \rv{e3-none}\us{} with no stream (\cref{tab:e3}).
 
 Host staging is affordable on this link. With no GPU-direct path, each
-transfer is copied through host memory. Under the assumed copy rate of
-\cref{eq:staging}, that copy adds about 6 percent to the wire time at 10
-gigabits per second. The same design on a 100 gigabit link would pay about
+transfer is copied through host memory. At a copy rate of 20 GB/s, that copy
+adds about 6 percent to the wire time at 10 gigabits per second
+(\cref{eq:staging}). The same design on a 100 gigabit link would pay about
 ten times that share, so the conclusion is specific to commodity Ethernet.
 
 The static classifier cannot perform its function, which is proved and not

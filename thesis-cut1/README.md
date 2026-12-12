@@ -90,6 +90,20 @@ These changes are in this folder only, except where an entry names `../thesis`.
   Section 8.16, and the sentence on NUMA placement in Section 8.16.3).
 - **One reference corrected.** Section 8.4 refers to the storage tier (Section 6.6) where it referred to the
   quantizer (Section 6.5). `../thesis` still has the earlier reference.
+- **No file names in the text.** The text and the captions name no file or folder of the repository any more.
+  Eight names are gone: the header of the pool (Section 5.2.1), the two chapter files that are not in the PDF
+  (the wire formats in Section 5.3.1 and the full proofs at the start of chapter 6), the three result files and
+  the script of Sections 8.5 and 8.5.1 with the caption of Figure 8.8, and the folder of the proof checks in
+  chapter 7. The citation of the repository stays in each place. The sentence on the slot header now refers to
+  Figure 5.2, which lists the fields. `figures/remote-observations.tex` therefore differs from the copy in
+  `../thesis` in its caption.
+- **The copy rate.** The four places that called the copy rate of 20 GB/s an assumption (Section 5.5.5, the
+  paragraph on staging in chapter 7, Section 8.16.1, and the answer to the third research question) now state
+  the rate without that word (the author's correction: the rate is accurate).
+- **A reader's two notes.** The rework had already met both: no sentence starts with "And" (three did), and
+  the sentence on the origin of the OpenFabrics stack no longer joins two verbs with a comma. Three steps of
+  pseudocode (Algorithms 5.2, 6.4, and 6.5) and two alternative texts (Figures 5.3 and 8.6) that joined two
+  verbs with a comma and "then" now read "and then", a list, or two sentences.
 
 ## Changes of December 9, 2026
 

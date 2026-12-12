@@ -55,7 +55,7 @@ components that decide on routing, compression, and spilling are evaluated
 outside the serving path (\cref{sec:overview}). The quantizer halves the
 number of bytes at a measured cost in attention agreement
 (\cref{sec:res-quant}). Host staging is a small share of the wire time at
-this link speed under an assumed copy rate (\cref{eq:staging}), and the
+this link speed and a copy rate of 20 GB/s (\cref{eq:staging}), and the
 storage tier is measured on its own (\cref{sec:res-nvme}). This answer has
 the widest limit, because it rests on one model, on random prompts, and on a
 serving path in which the class of a transfer follows from its size.

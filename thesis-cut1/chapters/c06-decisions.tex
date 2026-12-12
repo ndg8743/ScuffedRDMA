@@ -19,7 +19,7 @@ presented in the same order: what it does, the algorithm, and the properties
 that we can prove about it. For three components that are evaluated on their
 own (the learned classifier, the rule tree, and the storage tier), each
 statement is given with the idea of its proof. The full proofs are kept in the
-repository \citep{scuffedrdma}, in \nolinkurl{thesis/chapters/aD-proofs.tex}.
+repository \citep{scuffedrdma}.
 
 \section{Observations Available to the Middleware}
 \label{sec:observations}
@@ -1017,7 +1017,7 @@ each with an offset and a size; and an index from each key to the offset, length
     \State $w_i \gets \lceil \var{len}_i / A \rceil\, A$ for each $i$ \Comment{slot of block $i$, $A = 4{,}096$}
     \State $\var{base} \gets \Call{Allocate}{w_1 + \dots + w_n}$ \Comment{\cref{alg:alloc}}
     \State place each block at the start of its slot in one aligned buffer, padded with zeros
-    \State write the buffer at offset $\var{base}$ with one call, then flush to stable storage once
+    \State write the buffer at offset $\var{base}$ with one call and then flush to stable storage once
     \For{$i \gets 1$ to $n$}
       \State $\var{index}[\var{key}_i] \gets$ (offset of slot $i$,\ $\var{len}_i$,\ $w_i$,\ \Call{Crc32}{block $i$})
     \EndFor
@@ -1049,7 +1049,7 @@ the device, which is 512 or 4,096 bytes on the drives used here.
         \State \Return $o$
       \EndIf
     \EndFor
-    \State $o \gets \var{end}$, then $\var{end} \gets \var{end} + w$ and \Return $o$ \Comment{grow the file}
+    \State $o \gets \var{end}$, $\var{end} \gets \var{end} + w$, and \Return $o$ \Comment{grow the file}
   \EndFunction
   \Function{Release}{$o$, $w$} \Comment{$w$ bytes at offset $o$}
     \State insert the extent of $w$ bytes at offset $o$ into the free list and sort it by offset

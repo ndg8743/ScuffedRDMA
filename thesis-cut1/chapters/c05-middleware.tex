@@ -172,9 +172,8 @@ it, from the blob channel to the connector, sends through it.
 
 \subsection{One Interface, Two Libraries}
 
-The interface of the pool is a small C header
-(\nolinkurl{middleware/libscuffedfabric/scuffed_fabric.h} in the repository
-\citep{scuffedrdma}). It opens a pool with a hot and a cold class, connects or
+The interface of the pool is a small C header in the repository
+\citep{scuffedrdma}. It opens a pool with a hot and a cold class, connects or
 listens, exposes one registered memory region per side, and offers write,
 read, and send per class, together with calls that poll for arrivals and wait
 for local completions. Two libraries implement this header: libscuffedfabric
@@ -252,7 +251,7 @@ the cold class.
   \Function{WaitTx}{$c$, $n$} \Comment{returns once $\var{done}[c] \ge n$}
     \While{$\var{done}[c] < n$}
       \If{class $c$ has a wait object} \Comment{cold class}
-        \State sleep on its completion queue for at most 10 ms, then count as in \textsc{Progress}
+        \State sleep on its completion queue for at most 10 ms and then count as in \textsc{Progress}
       \Else \Comment{hot class}
         \State \Call{Progress}{$c$}
       \EndIf
@@ -328,7 +327,7 @@ Each side registers one memory region and divides it into three parts: $N$
 receive slots of $B$ bytes into which the peer writes, $N$ staging slots in
 which outgoing chunks are assembled, and a small scratch area for credits.
 The defaults are $N = 8$ and $B = 4$ MiB, and every slot begins with a
-64-byte header (\cref{fig:slot}; the fields are listed in \nolinkurl{thesis/chapters/aC-wire.tex} of the repository \citep{scuffedrdma}).
+64-byte header, whose fields are listed in \cref{fig:slot}.
 
 \begin{figure}[htbp]
   \centering
@@ -560,7 +559,7 @@ slot is written while its previous contents are still being read.
         arrows into a loop. Box A: free, the sender holds the credit. An arrow from A to B is
         labeled: the sender takes the credit and posts the write. Box B: in use, the write is
         posted and the receiver has not finished copying. An arrow from B to C is labeled: the
-        receiver copies the chunk, then posts the credit. Box C: copied out, the credit is on
+        receiver copies the chunk and then posts the credit. Box C: copied out, the credit is on
         its way to the sender. An arrow from C back to A is labeled: the sender processes the
         credit. A note says a write is posted to the slot only in condition A.},
       st/.style={tint=#1, text width=34mm, minimum height=13mm, font=\footnotesize, align=center, inner xsep=3pt}]
@@ -806,10 +805,9 @@ bytes therefore does not depend on their number:
   \frac{t_{\text{copy}}}{t_{\text{wire}}} = \frac{s / P}{8 s / C} = \frac{C}{8P}.
   \label{eq:staging}
 \end{equation}}
-For an assumed $P$ of 20 GB/s, this ratio is about 6 percent at 10 gigabits
+At a copy rate $P$ of 20 GB/s, this ratio is about 6 percent at 10 gigabits
 per second and 38 percent at 60. The copy is therefore a minor cost on the lab
-pair and a major one on the home pair. The copy rate is an assumption, and E7
-times the real copies.
+pair and a major one on the home pair. E7 times these copies.
 
 \subsection{Baselines}
 
