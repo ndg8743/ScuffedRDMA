@@ -179,7 +179,7 @@ this routine is not worth compiling.
 \section{The Storage Tier}
 \label{sec:res-nvme}
 
-When memory fills, cache blocks spill to an NVMe drive (\cref{ch:shrink}).
+When memory fills, cache blocks spill to an NVMe drive (\cref{sec:tier}).
 Each write is followed by a flush to stable storage, and the flush has a cost
 that does not depend on how much was written. Batching several blocks into
 one write should therefore help. \Cref{fig:nvme} shows a sweep over the batch
