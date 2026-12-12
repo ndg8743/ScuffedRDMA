@@ -212,23 +212,6 @@
 % The contents list shows chapters and sections only.
 \setcounter{tocdepth}{1}
 
-% Layout preview only: preserve archived data and release checks.
-\ExplSyntaxOn
-\cs_new_protected:Npn \layoutpreview_caption_optional:nn #1#2
-  { \layoutpreview_original_caption [#1] {#2} }
-\AddToHook{begindocument/end}{
-  \NewCommandCopy \layoutpreview_original_caption \caption
-  \RenewDocumentCommand \caption { o +m } {
-    \tl_set:Nn \l_tmpa_tl {#2}
-    \tl_replace_all:Nnn \l_tmpa_tl {Model-based~benchmark~results} {Benchmark~results}
-    \tl_replace_all:Nnn \l_tmpa_tl {model-based~benchmark~results} {benchmark~results}
-    \IfNoValueTF{#1}
-      { \exp_args:NV \layoutpreview_original_caption \l_tmpa_tl }
-      { \exp_args:NnV \layoutpreview_caption_optional:nn {#1} \l_tmpa_tl }
-  }
-}
-\ExplSyntaxOff
-
 \begin{document}
 
 \input{chapters/00-front}
@@ -247,7 +230,8 @@
 \input{chapters/c06-decisions}
 \input{chapters/c07-testbed-method}
 \input{chapters/c08-results}
-\input{chapters/c09-related}
+% Related work is part of Section 3.3 since December 7, 2026. chapters/c09-related.tex is the
+% earlier chapter, kept in the repository and left out of the PDF.
 \input{chapters/c10-conclusion}
 
 % =====================================================================
@@ -258,12 +242,14 @@
 % Delete the next line to set them double-spaced like the text (nine more pages).
 \AddToHook{env/thebibliography/begin}{\setstretch{1}\setlength{\bibsep}{4pt plus 2pt}}
 \bibliographystyle{plainnat}
-\bibliography{refs}
+\bibliography{refs,refs-added}
 
 % The reference of the calls (chapters/aB-calls.tex, four pages) is kept in the repository and
 % left out of the PDF to save pages. To bring it back, take the percent sign off the next line
 % and write \cref{app:calls} where chapters/c05-middleware.tex names the header file.
 %\input{chapters/aB-calls}
-\input{chapters/aC-wire}
+% The wire formats (chapters/aC-wire.tex, three pages) are kept in the repository in the same
+% way. Figures 5.2 and 6.3 show the two formats that the text relies on.
+%\input{chapters/aC-wire}
 
 \end{document}

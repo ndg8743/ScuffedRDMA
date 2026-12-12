@@ -61,8 +61,8 @@ function parse(text) {
   return out;
 }
 // thesis/refs.bib is generated (thesis/tools/make_bib.py); the entries added by hand on December 7, 2026 are in
-// thesis-cut1/refs-added.bib until they are verified and moved into the generated file.
-const ADDED = path.join(__dirname, "..", "..", "..", "thesis-cut1", "refs-added.bib");
+// thesis/refs-added.bib until they are verified and moved into the generated file.
+const ADDED = path.join(__dirname, "..", "..", "..", "thesis", "refs-added.bib");
 const BIB = Object.assign(parse(fs.readFileSync(FILE, "utf8")), fs.existsSync(ADDED) ? parse(fs.readFileSync(ADDED, "utf8")) : {});
 
 // "First Last", "Last, First" or "{An Organization}" -> the name that is cited

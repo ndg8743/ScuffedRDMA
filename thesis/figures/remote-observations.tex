@@ -29,6 +29,6 @@
       \node[small text, anchor=north east] at (axis cs:3.6,6711) {least wire time of 8 MiB at 10 Gb/s: 6{,}711\us};
     \end{semilogyaxis}
   \end{tikzpicture}
-  \caption[Recorded remote run of the Python pool]{Recorded remote run of the Python pool: median time recorded per write, 32 writes per bar, logarithmic axis. Source: \nolinkurl{dual_qp_remote_benchmark.json}. The run predates the check of completion status, both dual configurations sent every write to the cold queue, and the 8 MiB bars lie far below the time the link needs for 8 MiB, so the values are not transfer latencies (\cref{sec:res-remote-legacy}).}
+  \caption[Recorded remote run of the Python pool]{Recorded remote run of the Python pool: median time recorded per write, 32 writes per bar, logarithmic axis. The run predates the check of completion status, both dual configurations sent every write to the cold queue, and the 8 MiB bars lie far below the time the link needs for 8 MiB, so the values are not transfer latencies (\cref{sec:res-remote-legacy}).}
   \label{fig:remote-legacy}
 \end{figure}

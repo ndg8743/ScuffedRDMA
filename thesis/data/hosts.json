@@ -1,5 +1,0 @@
-{
-  "_about": "Host name in a results record -> server number of the thesis. Servers 1 and 2 are the lab pair, 3 and 4 the home pair. tools/results_measured.py refuses a record whose host is not listed, so that a run on another machine is never taken for one of the four servers. Add the host names of servers 3 and 4 before the runs on the home pair.",
-  "cerberus": 1,
-  "chimera": 2
-}

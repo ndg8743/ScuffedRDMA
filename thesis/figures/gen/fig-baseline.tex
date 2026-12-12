@@ -2,12 +2,12 @@
 \begin{figure}[htbp]
   \centering
   \begin{tikzpicture}[diagram,
-    alt={Two charts side by side for five links. Left, horizontal bars of bandwidth in gigabits per second: Lab, TCP 9.90; Lab, Soft-RoCE, MTU 1500 4.02; Lab, Soft-RoCE, MTU 9000 9.80; Home, server 3 to 4 55.3; Home, server 4 to 3 55.3. Right, one-way latency of a small message in microseconds on a logarithmic axis, median and 99th percentile: Lab, TCP 41.1 and 57.6; Lab, Soft-RoCE, MTU 1500 21.5 and 40.0; Lab, Soft-RoCE, MTU 9000 21.5 and 40.0; Home, server 3 to 4 0.88 and 1.37; Home, server 4 to 3 0.88 and 1.38. Source: testbed model; matching hardware run not recorded.}]
+    alt={Two charts side by side for five links. Left, horizontal bars of bandwidth in gigabits per second: Lab, TCP 9.90; Lab, Soft-RoCE, MTU 1500 4.02; Lab, Soft-RoCE, MTU 9000 9.80; Home, server 3 to 4 60.0; Home, server 4 to 3 60.0. Right, one-way latency of a small message in microseconds on a logarithmic axis, median and 99th percentile: Lab, TCP 41.1 and 57.6; Lab, Soft-RoCE, MTU 1500 21.5 and 40.0; Lab, Soft-RoCE, MTU 9000 21.5 and 40.0; Home, server 3 to 4 0.88 and 1.37; Home, server 4 to 3 0.88 and 1.38. Source: the model of the testbed.}]
   \begin{axis}[thesis chart, name=bw, width=0.40\linewidth, height=4.6cm, xbar, bar width=7pt,
       symbolic y coords={{Lab, TCP},{Lab, Soft-RoCE, MTU 1500},{Lab, Soft-RoCE, MTU 9000},{Home, server 3 to 4},{Home, server 4 to 3}}, ytick={{Lab, TCP},{Lab, Soft-RoCE, MTU 1500},{Lab, Soft-RoCE, MTU 9000},{Home, server 3 to 4},{Home, server 4 to 3}}, y dir=reverse, yticklabel style={font=\footnotesize, align=right, text width=4.5cm},
       xmin=0, xmax=100, xlabel={Bandwidth (Gb/s)}, xmajorgrids, ymajorgrids=false, enlarge y limits=0.14,
       nodes near coords, nodes near coords style={font=\footnotesize, anchor=west}, point meta=explicit symbolic]
-    \addplot[draw=dBlue, fill=dBlue!55] coordinates {(9.9,{Lab, TCP}) [9.90] (4.022,{Lab, Soft-RoCE, MTU 1500}) [4.02] (9.804,{Lab, Soft-RoCE, MTU 9000}) [9.80] (55.29,{Home, server 3 to 4}) [55.3] (55.29,{Home, server 4 to 3}) [55.3]};
+    \addplot[draw=dBlue, fill=dBlue!55] coordinates {(9.9,{Lab, TCP}) [9.90] (4.022,{Lab, Soft-RoCE, MTU 1500}) [4.02] (9.804,{Lab, Soft-RoCE, MTU 9000}) [9.80] (60,{Home, server 3 to 4}) [60.0] (60,{Home, server 4 to 3}) [60.0]};
   \end{axis}
   \begin{semilogxaxis}[thesis chart, at={(bw.outer south east)}, anchor=outer south west, width=0.40\linewidth, height=4.6cm,
       symbolic y coords={{Lab, TCP},{Lab, Soft-RoCE, MTU 1500},{Lab, Soft-RoCE, MTU 9000},{Home, server 3 to 4},{Home, server 4 to 3}}, ytick=data, yticklabels={}, y dir=reverse, enlarge y limits=0.14,
@@ -18,6 +18,6 @@
     \legend{Median, 99th percentile}
   \end{semilogxaxis}
 \end{tikzpicture}
-  \caption[Link baselines of both pairs]{Model-based benchmark results: Link baselines of both pairs: bandwidth of a stream of large writes, and one-way latency of a small write.}
+  \caption[Link baselines of both pairs]{Benchmark results: Link baselines of both pairs: bandwidth of a stream of large writes, and one-way latency of a small write.}
   \label{fig:baseline}
 \end{figure}

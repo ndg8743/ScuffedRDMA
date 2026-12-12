@@ -1,140 +1,18 @@
-# Thesis source
+# Thesis
 
-Adaptive RDMA Middleware for Disaggregated LLM Inference over Commodity Ethernet.
-Nathan Gopee, M.S. Computer Science, SUNY New Paltz.
+The M.S. thesis "Adaptive RDMA Middleware for Disaggregated LLM Inference over Commodity Ethernet"
+(Nathan Gopee, SUNY New Paltz, December 2026).
 
-The built PDF is `thesis.pdf` in this folder (about 173 pages). The main file is `thesis.tex`, and it
-must be compiled with LuaLaTeX from TeX Live 2025 or later.
-
-## Install LaTeX
-
-The thesis needs a full TeX Live (2025 or later), which brings `lualatex`, `bibtex` and `latexmk`. The
-download is several gigabytes on either system. Times New Roman ships with both macOS and Windows, and
-`thesis.tex` uses it when it is installed (TeX Gyre Termes otherwise).
-
-### macOS
-
-1. Install MacTeX, which is TeX Live for the Mac. Either download the installer package from
-   <https://tug.org/mactex/> and open it, or with Homebrew:
-
-       brew install --cask mactex-no-gui
-
-   (`mactex` in place of `mactex-no-gui` also installs the TeXShop editor and the other applications.)
-2. Open a new Terminal window, so that `/Library/TeX/texbin` is on the path, and check:
-
-       lualatex --version
-       latexmk --version
-
-3. Optional, for the build check below: `brew install poppler` (gives `pdfinfo` and `pdftotext`).
-
-### Windows
-
-1. Download `install-tl-windows.exe` from <https://tug.org/texlive/windows.html> and run it. Keep the
-   default scheme (full). The installation takes an hour or more.
-2. Open a new PowerShell or Command Prompt window and check:
-
-       lualatex --version
-       latexmk --version
-
-   TeX Live on Windows brings its own Perl for `latexmk`, so nothing else is needed to build.
-3. Optional, for the tools in `tools/`: Python 3 from <https://www.python.org/downloads/>.
-
-### Updating later
-
-    tlmgr update --self --all
-
-On macOS put `sudo` in front. Once a year a new TeX Live comes out and the installer has to be run
-again.
+| File | What it is |
+|---|---|
+| `thesis.pdf` | The thesis as a tagged PDF |
+| `thesis.tex`, `thesis-macros.tex` | The main file and the macros |
+| `chapters/` | The chapters, the front matter, and the appendix |
+| `figures/` | The figures and tables |
+| `refs.bib`, `refs-added.bib` | The bibliography |
 
 ## Build
 
-From this folder:
+    latexmk -lualatex thesis.tex
 
-    latexmk -lualatex -file-line-error -halt-on-error -interaction=nonstopmode thesis.tex
-
-`latexmk` runs LuaLaTeX and BibTeX as often as needed and writes `thesis.pdf`. `latexmk -C` deletes the
-files of the last build, for a build from nothing.
-
-The PDF is tagged for accessibility (PDF/UA-2), and tagging makes every run slow: a build from nothing
-takes several minutes. While editing, change `tagging = on` to `tagging = off` near the top of
-`thesis.tex`, and switch it back on for any PDF you check or hand in.
-
-In an editor: point it at `thesis.tex` and set the engine to LuaLaTeX (in TeXShop: Typeset > LuaLaTeX;
-in VS Code with LaTeX Workshop: the recipe `latexmk (lualatex)`).
-
-On Overleaf: Menu > Compiler: LuaLaTeX, TeX Live version 2025 or later, main document `thesis.tex`.
-
-After a build, a check of the result (needs Python 3 and poppler):
-
-    python3 tools/checkbuild.py .
-
-It reports the pages by part, undefined references, labels defined twice, overfull lines and retired
-wording.
-
-The workflow `.github/workflows/build-thesis-defense.yml` runs the build on every push, on three LaTeX
-releases, and commits `thesis.pdf` after a push to `main`. Its image has no Times New Roman, so a PDF
-that the workflow commits is set in TeX Gyre Termes and its page breaks can differ from a local build.
-
-## Files
-
-| File | Content |
-|---|---|
-| `thesis.tex` | preamble, title data, order of the chapters |
-| `thesis-macros.tex` | notes, placeholders, tables, charts, headings |
-| `chapters/00-*.tex` | title page, approval page, abstract, dedication, acknowledgments, terms, symbols |
-| `chapters/c01-introduction.tex` | 1 Introduction |
-| `chapters/c02-background.tex` | 2 Background |
-| `chapters/c03-problem.tex` | 3 Problem Statement |
-| `chapters/c04-rdma.tex` | 4 RDMA at a Low Level |
-| `chapters/c05-middleware.tex` | 5 The Middleware |
-| `chapters/c06-decisions.tex` | 6 Per-Transfer Decisions, Compression and Storage |
-| `chapters/c07-testbed-method.tex` | 7 Testbed and Experimental Method |
-| `chapters/c08-results.tex` | 8 Results and Discussion |
-| `chapters/c09-related.tex` | 9 Related Work |
-| `chapters/c10-conclusion.tex` | 10 Conclusion and Future Work |
-| `chapters/aC-wire.tex` | Appendix A, Wire Formats |
-| `chapters/aA-reproduction.tex` | Reproducing the Results: kept here, not in the PDF |
-| `chapters/aB-calls.tex` | libfabric and Verbs Call Reference: kept here, not in the PDF |
-| `figures/data.tex` | chart data taken from the results files of the repository |
-| `figures/gen/` | tables, figures and quoted values of chapter 8, written by `tools/results.py` |
-| `data/` | the consolidated results archive (`data/README.md`) |
-| `refs.bib` | the bibliography, generated by `tools/make_bib.py` from `audit/bib_verified.json` |
-| `audit/` | how each bibliography entry was checked |
-| `tools/` | the programs named in this file |
-
-## Results in chapter 8
-
-The tables and figures of chapter 8 are the files in `figures/gen/`. `tools/results.py` writes them from
-the results files of the repository and leaves a file that was edited by hand as it is, unless it is run
-with `--overwrite`.
-
-    python3 tools/results.py --status     # which run has a results file, and what is still open
-
-`RESULTS-PROVENANCE.md` says where each number comes from, and `OPEN.md` holds the open tasks.
-
-## Switches
-
-Each is one line.
-
-- **Dedication.** `chapters/00-front.tex`: `\iffalse ... \fi` around the Dedication leaves it out. Write
-  `\iftrue` once its text is written. The Acknowledgments page is in the PDF with its heading and no
-  text yet.
-- **Bibliography spacing.** `thesis.tex`, before `\bibliographystyle`: the line with
-  `\AddToHook{env/thebibliography/begin}` sets the entries single-spaced. Delete it for double-spaced
-  entries (nine more pages).
-- **Appendices left out.** `thesis.tex`, at the end: `\input{chapters/aA-reproduction}` and
-  `\input{chapters/aB-calls}` bring the two appendices back. The second is there as a comment; a comment
-  beside it says what else to change.
-- **Logo.** `\showlogofalse` in `thesis-macros.tex` removes the university logo from the title page.
-- **List of symbols.** `chapters/00-symbols.tex` (two pages) is included after the list of terms in
-  `chapters/00-front.tex`.
-- **Notes.** `\shownotesfalse` in `thesis-macros.tex` hides the notes printed with a star.
-  `python3 tools/notes.py thesis.aux > NOTES.md` lists them with their pages after a build.
-- **PDF standard.** `pdfstandard = ua-1, pdfversion = 1.7` in `thesis.tex`, if a checker only understands
-  PDF/UA-1 (see the comment there).
-
-## Earlier drafts
-
-The history of the drafts by version, the page budget, the writing rules and the notes on each
-bibliography entry were in this file until December 5, 2026. They are in the history of the repository:
-`git log -p -- thesis/README.md`.
+The text is set in Times New Roman where that font is installed and otherwise in TeX Gyre Termes.
