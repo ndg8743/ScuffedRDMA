@@ -46,7 +46,7 @@ def record(ident, title, kind, ok, detail):
 # ----------------------------------------------------------------------------------------
 def check_arithmetic():
     MiB = 2 ** 20
-    C10, C100 = 10e9, 100e9
+    C10, C60 = 10e9, 60e9   # the lab pair, and the home pair as limited by its PCIe 3.0 slot
     ok, notes = True, []
 
     def near(name, got, want, tol):
@@ -77,20 +77,18 @@ def check_arithmetic():
     near("priority mean hot wait ms", R / (1 - rho_h) * 1e3, 0.26, 0.005)
     pk = (lam_c * (MiB // 4096) + lam_h) * Sh ** 2 / 2   # cold messages cut into 4096-byte packets
     near("interleaved mean hot wait us", pk / (1 - rho_h) * 1e6, 1.07, 0.005)
-    # section 5.3.3: credit window of 8 slots of 4 MiB
+    # section 5.3.3: credit window of 8 slots of 4 MiB (eq. 5.1)
     near("t_credit limit at 10 Gb/s ms", 8 * 8 * 4 * MiB / C10 * 1e3, 27, 0.5)
-    near("t_credit limit at 100 Gb/s ms", 8 * 8 * 4 * MiB / C100 * 1e3, 2.7, 0.05)
-    # eq. 5.4: staging copy against wire time, assumed copy rate 20 GB/s
-    near("copy/wire at 10 Gb/s", C10 / (8 * 20e9), 0.06, 0.005)
-    near("copy/wire at 100 Gb/s", C100 / (8 * 20e9), 0.62, 0.006)
-    # table of lower bounds in chapter 8
+    near("t_credit limit at 60 Gb/s ms", 8 * 8 * 4 * MiB / C60 * 1e3, 4.5, 0.05)
+    # table of lower bounds in chapter 8: at 10 Gb/s with 4,096-byte packets and 82 bytes of overhead
+    # per packet; at 60 Gb/s, the limit of the PCIe 3.0 slot of the home pair, 7,500 MB/s of payload
     f = (4096 + 82) / 4096
     near("payload rate 10 Gb/s MB/s", C10 / 8 / f / 1e6, 1225, 0.6)
-    near("payload rate 100 Gb/s MB/s", C100 / 8 / f / 1e6, 12255, 1.0)
-    for mib, want10, want100 in [(1, 0.86, 0.086), (32, 27.4, 2.7), (10, 8.6, 0.9), (40, 34.2, 3.4),
-                                 (80, 68.5, 6.8), (160, 136.9, 13.7), (320, 273.8, 27.4)]:
+    near("payload rate 60 Gb/s MB/s", C60 / 8 / 1e6, 7500, 0)
+    for mib, want10, want60 in [(1, 0.86, 0.14), (32, 27.4, 4.5), (10, 8.6, 1.4), (40, 34.2, 5.6),
+                                (80, 68.5, 11.2), (160, 136.9, 22.4), (320, 273.8, 44.7)]:
         near(f"{mib} MiB at 10 Gb/s ms", 8 * mib * MiB / C10 * f * 1e3, want10, 0.06)
-        near(f"{mib} MiB at 100 Gb/s ms", 8 * mib * MiB / C100 * f * 1e3, want100, 0.06)
+        near(f"{mib} MiB at 60 Gb/s ms", 8 * mib * MiB / C60 * 1e3, want60, 0.05)
     # section 6.4: the two switching rules with the default parameters
     a, b, mh, mc = 2, 1, 10_000, 2_000
     near("implemented rule threshold q_H/q_C", b * mc / (a * mh), 0.1, 0)
@@ -98,7 +96,7 @@ def check_arithmetic():
     # equation of the sketch bound: sqrt(pi / (2 m)) at m = 256
     near("sketch factor at m=256", math.sqrt(math.pi / 512), 0.078, 0.0005)
     bad = [n for n in notes if "MISMATCH" in n]
-    record("arith", "Arithmetic of eqs. 3.1-3.5, 5.1, 5.4, the switching rules and the table of lower bounds", "exact", ok,
+    record("arith", "Arithmetic of eqs. 3.1-3.4 and 5.1, the switching rules, the sketch factor and the table of lower bounds", "exact", ok,
            f"{len(notes)} values recomputed, {len(bad)} mismatches" + ("" if ok else ": " + "; ".join(bad)))
 
 
