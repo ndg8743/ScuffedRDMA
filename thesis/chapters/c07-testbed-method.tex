@@ -389,10 +389,8 @@ guarantees of the transport for the channel
 (\cref{prop:slots,prop:notify,prop:reassembly,lem:staging}), the page
 alignment of the buffers that the operating system returns for
 \cref{prop:align}, and the memo table for the three statements about the rule
-tree. For \cref{prop:crc}, the computation of the order of $x$ on machine
-words is proved to be the arithmetic of polynomials. Both kinds of check are
-evidence for a statement and for the pseudocode. They say nothing about
-whether the C and Python code implement the pseudocode.
+tree. Neither kind of check shows that the C and Python code implement the
+pseudocode.
 
 Beyond unit tests, the connector's data path is checked end to end by hashing.
 A cache shaped like the model's is taken from one side, encoded, sent,
