@@ -131,14 +131,16 @@ queues per class, the invariant of Proposition 6.14, the density condition and t
 quantizer, the definition of the credit time of Proposition 5.4, the key-length precondition of Algorithm 5.3,
 and the bias sentence of the sketch.
 
-The work of December 13 found the following. None of it changes a statement.
+The work of December 13 found the following. None of it changes a statement, and the first two are corrected
+in the thesis.
 
-- **The paragraph on the checks in Section 7.4.3** says that fifteen statements are proved in Lean, two of them
+- **The paragraph on the checks in Section 7.4.3** said that fifteen statements are proved in Lean, two of them
   in part, and that the training objective and the four statements about the levels and the sketch are not.
-  That is now out of date.
-- **The proof of Proposition 6.12** says that the terms of the estimate are independent and identically
+  It now says that all 21 are proved, and names the facts that are hypotheses.
+- **The proof of Proposition 6.12** said that the terms of the estimate are independent and identically
   distributed. The hypotheses give independent terms but not identically distributed ones, since each vector
-  may have its own distribution. The proof needs only independence, and the Lean proof uses only that.
+  may have its own distribution. The proof needs only independence, and it now says only that, as the Lean
+  proof uses only that.
 - **The arithmetic check** of the computational program compared values that the thesis no longer states
   (100 Gb/s, and a copy rate of 20 GB/s). It now checks the values of the thesis on `main`: the columns at
   10 Gb/s and 60 Gb/s of the table of lower bounds and the credit window at both rates.
