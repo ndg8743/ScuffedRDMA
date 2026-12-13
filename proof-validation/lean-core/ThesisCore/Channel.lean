@@ -21,11 +21,17 @@ state holds what the algorithms hold, and two ghost fields that only the stateme
 * `posted c`, `done c`: operations posted, and completions reported, on the sender's endpoint of class `c`.
 * `mark s`: line 9 of Algorithm 5.3, the class and number of the last write that read staging slot `s`.
 * `src c k` (ghost): the staging slot that operation `k` of class `c` reads.
+* `writes s`, `trips s` (ghost): how many writes to slot `s` have been posted, and how many times the
+  sender has taken its credit back. They only count, for the last section of the file.
 
 The steps are the six things that Algorithms 5.3 to 5.5 do to a slot, each with the condition under which
 the algorithm does it. They may happen in any order and any number of times: `Reachable` is every state
 that any interleaving produces. The counters are natural numbers, so the model does not assume that a slot
 holds at most one chunk. That is what is proved.
+
+The last section counts writes and round trips of a credit over any period of a run. It proves the step
+that the throughput bound of Proposition 5.4 takes from this protocol: in any period, a slot that is
+written `k` times completes at least `k - 1` round trips of its credit inside that period.
 
 ## What is assumed
 
@@ -66,6 +72,8 @@ structure State (σ : Type) where
   done : Cls → Nat
   mark : σ → Option (Cls × Nat)
   src : Cls → Nat → Option σ
+  writes : σ → Nat
+  trips : σ → Nat
 
 /-- At the start the sender holds every credit and nothing has been posted. -/
 def init {σ : Type} : State σ where
@@ -78,6 +86,8 @@ def init {σ : Type} : State σ where
   done := fun _ => 0
   mark := fun _ => none
   src := fun _ _ => none
+  writes := fun _ => 0
+  trips := fun _ => 0
 
 /-- Line 5 of Algorithm 5.4: the earlier write that read staging slot `s`, if there was one, is complete. -/
 def StagingFree {σ : Type} (st : State σ) (s : σ) : Prop :=
@@ -94,7 +104,8 @@ inductive Step {σ : Type} [DecidableEq σ] : State σ → State σ → Prop whe
           flying := upd st.flying s (st.flying s + 1)
           posted := upd st.posted c (st.posted c + 1)
           mark := upd st.mark s (some (c, st.posted c + 1))
-          src := upd st.src c (upd (st.src c) (st.posted c + 1) (some s)) }
+          src := upd st.src c (upd (st.src c) (st.posted c + 1) (some s))
+          writes := upd st.writes s (st.writes s + 1) }
   /-- The next completion on the sender's endpoint of class `c`, in posting order. -/
   | complete (st : State σ) (c : Cls) (h : st.done c < st.posted c) :
       Step st { st with done := upd st.done c (st.done c + 1) }
@@ -121,7 +132,8 @@ inductive Step {σ : Type} [DecidableEq σ] : State σ → State σ → Prop whe
       Step st
         { st with
           returning := upd st.returning s (st.returning s - 1)
-          credit := upd st.credit s true }
+          credit := upd st.credit s true
+          trips := upd st.trips s (st.trips s + 1) }
 
 /-- Every state that some interleaving of the steps produces. -/
 inductive Reachable {σ : Type} [DecidableEq σ] : State σ → Prop where
@@ -283,5 +295,89 @@ theorem staging_not_reused_early {σ : Type} [DecidableEq σ] {st : State σ} (h
   cases hdone with
   | inl hd => exact hd
   | inr hm => exact hfree c k hm
+
+/-! ## Writes and round trips of a credit, for Proposition 5.4 -/
+
+/-- Every write to a slot starts a round trip of its credit, and the round trip ends when the sender takes
+the credit back. So the writes to a slot are its completed round trips, plus one while the credit is
+away. -/
+theorem writes_eq_trips {σ : Type} [DecidableEq σ] {st : State σ} (h : Reachable st) (x : σ) :
+    st.writes x = st.trips x + (if st.credit x = true then 0 else 1) := by
+  induction h with
+  | init => simp [init]
+  | @step st st' hreach hstep ih =>
+    cases hstep with
+    | post s c hcredit hfree =>
+      by_cases hx : x = s
+      · subst hx
+        simp [hcredit] at ih
+        simp [ih]
+      · simpa [hx] using ih
+    | complete c h => simpa using ih
+    | land s h => simpa using ih
+    | copy s h => simpa using ih
+    | postCredit s h => simpa using ih
+    | takeCredit s h =>
+      by_cases hx : x = s
+      · subst hx
+        have hfree := one_token hreach x
+        simp only [tokens] at hfree
+        have hc : st.credit x = false := by
+          cases hcx : st.credit x with
+          | false => rfl
+          | true => simp [hcx] at hfree; omega
+        simp [hc] at ih
+        simp [ih]
+      · simpa [hx] using ih
+
+/-- A part of a run: `Steps st st'` when some steps lead from `st` to `st'`. -/
+inductive Steps {σ : Type} [DecidableEq σ] : State σ → State σ → Prop where
+  | refl (st : State σ) : Steps st st
+  | step {st st' st'' : State σ} : Steps st st' → Step st' st'' → Steps st st''
+
+theorem Steps.reachable {σ : Type} [DecidableEq σ] {st st' : State σ} (h : Reachable st)
+    (h' : Steps st st') : Reachable st' := by
+  induction h' with
+  | refl => exact h
+  | step _ hstep ih => exact Reachable.step ih hstep
+
+/-- The two counters do not go down. -/
+theorem Steps.mono {σ : Type} [DecidableEq σ] {st st' : State σ} (h' : Steps st st') (x : σ) :
+    st.writes x ≤ st'.writes x ∧ st.trips x ≤ st'.trips x := by
+  induction h' with
+  | refl => exact ⟨Nat.le_refl _, Nat.le_refl _⟩
+  | @step st' st'' _ hstep ih =>
+    obtain ⟨h1, h2⟩ := ih
+    cases hstep with
+    | post s c hcredit hfree =>
+      refine ⟨?_, h2⟩
+      by_cases hx : x = s
+      · subst hx; simp; omega
+      · simpa [hx] using h1
+    | complete c h => exact ⟨h1, h2⟩
+    | land s h => exact ⟨h1, h2⟩
+    | copy s h => exact ⟨h1, h2⟩
+    | postCredit s h => exact ⟨h1, h2⟩
+    | takeCredit s h =>
+      refine ⟨h1, ?_⟩
+      by_cases hx : x = s
+      · subst hx; simp; omega
+      · simpa [hx] using h2
+
+/-- **The step that Proposition 5.4 takes from the protocol.** Observe any period of a run, from the state
+`st` to the state `st'`. Let `k` be the number of writes to slot `x` in the period. The round trips of its
+credit that lie inside the period are those that the sender completes in the period, less the one that was
+already under way when the period began. Their number is `m`, and `k ≤ m + 1`: between two writes to one
+slot lies one complete round trip of its credit. This is the hypothesis `hk` of
+`proof-validation/lean-mathlib/ThesisMath/ThroughputBound.lean`. -/
+theorem writes_in_period_le {σ : Type} [DecidableEq σ] {st st' : State σ} (h : Reachable st)
+    (h' : Steps st st') (x : σ) :
+    st'.writes x - st.writes x ≤
+      (st'.trips x - st.trips x - (if st.credit x = true then 0 else 1)) + 1 := by
+  have e0 := writes_eq_trips h x
+  have e1 := writes_eq_trips (Steps.reachable h h') x
+  obtain ⟨_, hm⟩ := Steps.mono h' x
+  by_cases hc : st.credit x = true <;> by_cases hc' : st'.credit x = true <;>
+    simp only [hc, hc', Bool.false_eq_true, ↓reduceIte] at e0 e1 ⊢ <;> omega
 
 end Thesis.Channel

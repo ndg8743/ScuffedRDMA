@@ -11,14 +11,12 @@ This file holds those facts as computations that the kernel of Lean carries out.
 field with two elements is held as a natural number whose bit `i` is the coefficient of `xⁱ`; addition is
 exclusive or, and multiplying by `x` is a shift.
 
-The argument that turns these facts into the three detection statements is in the other project, in
-`proof-validation/lean-mathlib/ThesisMath/CrcDetection.lean`, for polynomials over the field with two elements.
-
-## What is not proved
-
-That this bit-level arithmetic is the arithmetic of polynomials modulo G. The functions below are the
-textbook shift-and-exclusive-or algorithms, and `crc32_check` shows that they give the standard check
-value of CRC-32, but the correspondence itself is read off the code and not proved in Lean.
+The argument that turns these facts into the detection statements is in the other project:
+`proof-validation/lean-mathlib/ThesisMath/CrcDetection.lean` for polynomials over the field with two elements,
+and `proof-validation/lean-mathlib/ThesisMath/CrcComputation.lean`, which proves that the bit-level functions of
+this file (`mulx`, `mulmod`, `powx`, `remainder`, `crc32`) are the arithmetic of polynomials modulo the
+generator. That file turns `pow_order` and `pow_proper_divisors` into the order of `x`, and states the
+proposition for `crc32` itself. `crc32_check` shows that `crc32` gives the standard check value of CRC-32.
 -/
 
 namespace Thesis.Crc32
@@ -96,5 +94,11 @@ theorem crc32_check : crc32 [0x31, 0x32, 0x33, 0x34, 0x35, 0x36, 0x37, 0x38, 0x3
 the general statements are in the other project). -/
 example : crc32 [1, 2, 3, 4, 5, 6, 7, 8] ≠ crc32 [1, 2, 3, 4 ^^^ 16, 5, 6, 7, 8] := by decide +kernel
 example : crc32 [1, 2, 3, 4, 5, 6, 7, 8] ≠ crc32 [1 ^^^ 128, 2, 3, 4, 5, 6, 7, 8 ^^^ 1] := by decide +kernel
+
+/-- The remark after Proposition 6.15: a change of an odd number of bits can go unreported. These two blocks
+of five bytes differ in 15 bits, placed where the generator has its terms, and have the same checksum. -/
+theorem odd_change_unreported :
+    (([0x41, 0x06, 0x71, 0xDB, 0x01] : List Nat).flatMap bitsOf).count true = 15 ∧
+      crc32 [0, 0, 0, 0, 0] = crc32 [0x41, 0x06, 0x71, 0xDB, 0x01] := by decide +kernel
 
 end Thesis.Crc32

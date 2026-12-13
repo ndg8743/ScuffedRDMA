@@ -13,14 +13,22 @@ Thesis, Section 6.6 and Algorithm 6.5.
 
 `allocate` and `release` are the two functions of Algorithm 6.5 on a free list in order of offset and the
 end of the file (`stop`; `end` is a keyword of Lean). `State` adds the list of allocated ranges, which the
-tier keeps in its index. `Inv` is the invariant of the proposition, and the two theorems
-`allocate_inv` and `release_inv` show that each function keeps it. A release is of a range that is
-allocated, as in the tier, which releases only what its index holds.
+tier keeps in its index. `Inv` is the invariant of the proposition, and the theorems `allocate_inv`,
+`allocateBatch_inv` and `release_inv` show that each operation keeps it.
 
-## What is not covered
+The tier allocates per batch and releases per block. `allocateBatch` is lines 8 to 13 of Algorithm 6.4:
+one call of `Allocate` for the whole run, and one slot per block in the index. A release is of a range
+that the index holds, so the slots of one batch are released one by one, in any order, while their
+neighbors stay allocated.
 
-The address of the buffer (it comes from an anonymous memory map, which the operating system places on a
-page boundary), and the file system and the drive below the offsets.
+## What is assumed and what is not covered
+
+* Every block has at least one byte, so every slot has at least `A` bytes. A block of no bytes has a slot
+  of no bytes, which shares space with nothing; the model leaves it out.
+* A release is of a range that is allocated. The tier releases only what its index holds.
+* The address of the buffer comes from an anonymous memory map, which the operating system places on a
+  page boundary. `buffer_address_is_multiple` states what follows from that; the placement itself is a
+  fact about the operating system. The file system and the drive below the offsets are outside the model.
 -/
 
 namespace Thesis.Allocator
@@ -549,13 +557,138 @@ theorem release_inv (st : State) (hinv : Inv st) (x : Ext) (hx : x ∈ st.used) 
     exact hother u hu e (t2 e he)
   · exact hinv.usedApart.sublist (List.erase_sublist)
 
+/-! ## A batch: one allocation, one slot per block (Algorithm 6.4) -/
+
+/-- The slots of a batch: consecutive extents of the sizes `ws`, the first at offset `base`. -/
+def slots : Nat → List Nat → List Ext
+  | _, [] => []
+  | base, w :: ws => ⟨base, w⟩ :: slots (base + w) ws
+
+/-- Lines 8 to 13 of Algorithm 6.4. The tier allocates the whole run with one call of `Allocate` and
+records one slot per block in its index. The slots are the allocated ranges from then on: each is released
+on its own. -/
+def State.allocateBatch (st : State) (ws : List Nat) : Nat × State :=
+  match takeFirstFit ws.sum st.free with
+  | some (o, free') => (o, ⟨free', st.stop, slots o ws ++ st.used⟩)
+  | none => (st.stop, ⟨st.free, st.stop + ws.sum, slots st.stop ws ++ st.used⟩)
+
+/-- A batch is an allocation of the sum of its slots, with the slots recorded in place of the one range. -/
+theorem State.allocateBatch_eq (st : State) (ws : List Nat) :
+    (st.allocateBatch ws).1 = (st.allocate ws.sum).1 ∧
+    (st.allocateBatch ws).2.free = (st.allocate ws.sum).2.free ∧
+    (st.allocateBatch ws).2.stop = (st.allocate ws.sum).2.stop ∧
+    (st.allocateBatch ws).2.used = slots (st.allocate ws.sum).1 ws ++ st.used ∧
+    (st.allocate ws.sum).2.used = ⟨(st.allocate ws.sum).1, ws.sum⟩ :: st.used := by
+  unfold State.allocateBatch State.allocate
+  cases takeFirstFit ws.sum st.free with
+  | none => exact ⟨rfl, rfl, rfl, rfl, rfl⟩
+  | some p => exact ⟨rfl, rfl, rfl, rfl, rfl⟩
+
+/-- A batch of one block is a plain allocation. -/
+theorem State.allocateBatch_singleton (st : State) (w : Nat) : st.allocateBatch [w] = st.allocate w := by
+  unfold State.allocateBatch State.allocate
+  simp only [List.sum_cons, List.sum_nil, Nat.add_zero, slots, List.cons_append, List.nil_append]
+
+/-- Every slot of a batch lies inside the run and has the size of its block. -/
+theorem slots_mem (ws : List Nat) : ∀ (base : Nat) (p : Ext), p ∈ slots base ws →
+    base ≤ p.off ∧ p.off + p.size ≤ base + ws.sum ∧ p.size ∈ ws := by
+  induction ws with
+  | nil => intro base p hp; simp [slots] at hp
+  | cons w rest ih =>
+    intro base p hp
+    simp only [slots] at hp
+    rcases List.mem_cons.mp hp with h | h
+    · subst h
+      refine ⟨Nat.le_refl _, ?_, by simp⟩
+      simp only [List.sum_cons]
+      omega
+    · obtain ⟨h1, h2, h3⟩ := ih (base + w) p h
+      refine ⟨by omega, ?_, by simp [h3]⟩
+      simp only [List.sum_cons]
+      omega
+
+/-- The slots of a batch do not overlap each other. -/
+theorem slots_pairwise (ws : List Nat) : ∀ base : Nat, (slots base ws).Pairwise Disjoint := by
+  induction ws with
+  | nil => intro base; simp [slots]
+  | cons w rest ih =>
+    intro base
+    simp only [slots]
+    refine List.pairwise_cons.mpr ⟨?_, ih (base + w)⟩
+    intro p hp
+    have := (slots_mem rest (base + w) p hp).1
+    unfold Disjoint
+    dsimp only
+    omega
+
+/-- The sum of a list of positive numbers that is not empty is positive. -/
+theorem sum_pos_of_pos (ws : List Nat) (hne : ws ≠ []) (hpos : ∀ w, w ∈ ws → 0 < w) : 0 < ws.sum := by
+  cases ws with
+  | nil => exact absurd rfl hne
+  | cons w rest =>
+    have := hpos w (by simp)
+    simp only [List.sum_cons]
+    omega
+
+/-- Recording an allocated range as several ranges inside it that do not overlap keeps the invariant. -/
+theorem Inv.split {free : List Ext} {stop : Nat} {used : List Ext} {x : Ext} {parts : List Ext}
+    (hinv : Inv ⟨free, stop, x :: used⟩)
+    (hin : ∀ p, p ∈ parts → 0 < p.size ∧ x.off ≤ p.off ∧ p.off + p.size ≤ x.off + x.size)
+    (hpw : parts.Pairwise Disjoint) : Inv ⟨free, stop, parts ++ used⟩ := by
+  have hx := hinv.usedIn x (by simp)
+  obtain ⟨hxu, hused⟩ := List.pairwise_cons.mp hinv.usedApart
+  refine ⟨hinv.sep, hinv.below, ?_, ?_, ?_⟩
+  · intro u hu
+    dsimp only at hu ⊢
+    rcases List.mem_append.mp hu with h | h
+    · have := hin u h
+      dsimp only at hx
+      omega
+    · exact hinv.usedIn u (by simp [h])
+  · intro u hu e he
+    dsimp only at hu he
+    rcases List.mem_append.mp hu with h | h
+    · have h1 := hin u h
+      have h2 := hinv.apart x (by simp) e he
+      unfold Disjoint at h2 ⊢
+      omega
+    · exact hinv.apart u (by simp [h]) e he
+  · dsimp only
+    refine List.pairwise_append.mpr ⟨hpw, hused, ?_⟩
+    intro p hp u hu
+    have h1 := hin p hp
+    have h2 := hxu u hu
+    unfold Disjoint at h2 ⊢
+    omega
+
+/-- **Proposition 6.14, a batch.** Allocating a batch keeps the invariant. In particular no slot of the
+batch overlaps another slot of it or a range that is already allocated. -/
+theorem allocateBatch_inv (st : State) (hinv : Inv st) (ws : List Nat) (hne : ws ≠ [])
+    (hpos : ∀ w, w ∈ ws → 0 < w) : Inv (st.allocateBatch ws).2 := by
+  obtain ⟨_, hfree, hstop, hused, hused'⟩ := State.allocateBatch_eq st ws
+  have hone := allocate_inv st hinv ws.sum (sum_pos_of_pos ws hne hpos)
+  have hsplit : Inv ⟨(st.allocate ws.sum).2.free, (st.allocate ws.sum).2.stop,
+      slots (st.allocate ws.sum).1 ws ++ st.used⟩ := by
+    apply Inv.split (x := ⟨(st.allocate ws.sum).1, ws.sum⟩)
+    · rw [← hused']
+      exact hone
+    · intro p hp
+      obtain ⟨h1, h2, h3⟩ := slots_mem ws _ p hp
+      exact ⟨hpos _ h3, h1, h2⟩
+    · exact slots_pairwise ws _
+  rw [← hfree, ← hstop, ← hused] at hsplit
+  exact hsplit
+
 /-! ## The proposition -/
 
-/-- Every state that allocations of at least one byte and releases of allocated ranges produce, from the
-empty file. -/
+/-- Every state that the tier produces from the empty file: batches of blocks of at least one byte each
+(`batch`), and releases of ranges that are allocated (`free`). A slot of a batch is such a range, so the
+slots of one batch are released one by one. `alloc` is the batch of one block. -/
 inductive Reachable : State → Prop where
   | init : Reachable ⟨[], 0, []⟩
   | alloc {st : State} (w : Nat) (hw : 0 < w) : Reachable st → Reachable (st.allocate w).2
+  | batch {st : State} (ws : List Nat) (hne : ws ≠ []) (hpos : ∀ w, w ∈ ws → 0 < w) :
+      Reachable st → Reachable (st.allocateBatch ws).2
   | free {st : State} (x : Ext) (hx : x ∈ st.used) : Reachable st → Reachable (st.release x)
 
 /-- **Proposition 6.14.** The invariant holds at all times. -/
@@ -567,6 +700,7 @@ theorem inv_of_reachable {st : State} (h : Reachable st) : Inv st := by
     · intro u hu; simp at hu
     · intro u hu; simp at hu
   | alloc w hw _ ih => exact allocate_inv _ ih w hw
+  | batch ws hne hpos _ ih => exact allocateBatch_inv _ ih ws hne hpos
   | free x hx _ ih => exact release_inv _ ih x hx
 
 /-- "Consequently two allocated ranges never overlap." -/
@@ -722,11 +856,49 @@ theorem release_aligned (A : Nat) (st : State) (h : AlignedState A st) (x : Ext)
   · intro u hu'
     exact hu u (List.mem_of_mem_erase hu')
 
-/-- Every state that allocations of a positive multiple of `A` bytes and releases of allocated ranges
-produce, from the empty file. The tier allocates slots, and a slot is a multiple of `A` (`slot_dvd`). -/
+/-- A sum of multiples of `A` is a multiple of `A`. -/
+theorem sum_dvd (A : Nat) (ws : List Nat) (hA : ∀ w, w ∈ ws → A ∣ w) : A ∣ ws.sum := by
+  induction ws with
+  | nil => exact Nat.dvd_zero A
+  | cons w rest ih =>
+    simp only [List.sum_cons]
+    exact Nat.dvd_add (hA w (by simp)) (ih (fun v hv => hA v (by simp [hv])))
+
+/-- The slots of a batch that begins at a multiple of `A` and whose sizes are multiples of `A` have
+offsets and sizes that are multiples of `A`. -/
+theorem slots_aligned (A : Nat) (ws : List Nat) : ∀ base : Nat, A ∣ base → (∀ w, w ∈ ws → A ∣ w) →
+    ∀ p, p ∈ slots base ws → Aligned A p := by
+  induction ws with
+  | nil => intro base _ _ p hp; simp [slots] at hp
+  | cons w rest ih =>
+    intro base hbase hA p hp
+    simp only [slots] at hp
+    rcases List.mem_cons.mp hp with h | h
+    · subst h; exact ⟨hbase, hA w (by simp)⟩
+    · exact ih (base + w) (Nat.dvd_add hbase (hA w (by simp))) (fun v hv => hA v (by simp [hv])) p h
+
+theorem allocateBatch_aligned (A : Nat) (st : State) (h : AlignedState A st) (ws : List Nat)
+    (hA : ∀ w, w ∈ ws → A ∣ w) :
+    A ∣ (st.allocateBatch ws).1 ∧ AlignedState A (st.allocateBatch ws).2 := by
+  obtain ⟨hfst, hfree, hstop, hused, _⟩ := State.allocateBatch_eq st ws
+  obtain ⟨hbase, hf, hs, _⟩ := allocate_aligned A st h ws.sum (sum_dvd A ws hA)
+  refine ⟨by rw [hfst]; exact hbase, ?_, ?_, ?_⟩
+  · rw [hfree]; exact hf
+  · rw [hstop]; exact hs
+  · intro u hu
+    rw [hused] at hu
+    rcases List.mem_append.mp hu with h1 | h1
+    · exact slots_aligned A ws _ hbase hA u h1
+    · exact h.2.2 u h1
+
+/-- Every state that the tier produces from the empty file when every allocation is a positive multiple of
+`A` bytes: batches of slots (`batch`), single slots (`alloc`), and releases of allocated ranges. The tier
+allocates slots, and a slot is a multiple of `A` (`slot_dvd`). -/
 inductive ReachableA (A : Nat) : State → Prop where
   | init : ReachableA A ⟨[], 0, []⟩
   | alloc {st : State} (w : Nat) (hw : 0 < w) (hA : A ∣ w) : ReachableA A st → ReachableA A (st.allocate w).2
+  | batch {st : State} (ws : List Nat) (hne : ws ≠ []) (hpos : ∀ w, w ∈ ws → 0 < w)
+      (hA : ∀ w, w ∈ ws → A ∣ w) : ReachableA A st → ReachableA A (st.allocateBatch ws).2
   | free {st : State} (x : Ext) (hx : x ∈ st.used) : ReachableA A st → ReachableA A (st.release x)
 
 theorem aligned_of_reachable {A : Nat} {st : State} (h : ReachableA A st) : AlignedState A st := by
@@ -736,6 +908,7 @@ theorem aligned_of_reachable {A : Nat} {st : State} (h : ReachableA A st) : Alig
     · intro e he; simp at he
     · intro u hu; simp at hu
   | alloc w hw hA _ ih => exact (allocate_aligned A _ ih w hA).2
+  | batch ws hne hpos hA _ ih => exact (allocateBatch_aligned A _ ih ws hA).2
   | free x hx _ ih => exact release_aligned A _ ih x hx
 
 /-- **Proposition 6.13, for the allocator.** The offset that the allocator returns for a batch is a
@@ -754,11 +927,48 @@ theorem batch_offset_is_multiple (A base : Nat) (hbase : A ∣ base) (lens : Lis
     have := ih (base + slot A len) (Nat.dvd_add hbase (slot_dvd A len))
     rwa [Nat.add_assoc] at this
 
+/-- **Proposition 6.13, a write.** The tier writes a batch of blocks of the lengths `lens` with one call
+(line 11 of Algorithm 6.4). The file offset of that write and its length, the sum of the slots, are
+multiples of `A`. -/
+theorem write_is_aligned {A : Nat} {st : State} (h : ReachableA A st) (lens : List Nat) :
+    A ∣ (st.allocateBatch (lens.map (slot A))).1 ∧ A ∣ (lens.map (slot A)).sum := by
+  have hA : ∀ w, w ∈ lens.map (slot A) → A ∣ w := by
+    intro w hw
+    obtain ⟨len, _, rfl⟩ := List.mem_map.mp hw
+    exact slot_dvd A len
+  exact ⟨(allocateBatch_aligned A st (aligned_of_reachable h) _ hA).1, sum_dvd A _ hA⟩
+
+/-- **Proposition 6.13, a read.** A read fetches the slot of one block, a range that the index holds. Its
+file offset and its length are multiples of `A`. -/
+theorem read_is_aligned {A : Nat} {st : State} (h : ReachableA A st) (u : Ext) (hu : u ∈ st.used) :
+    A ∣ u.off ∧ A ∣ u.size :=
+  (aligned_of_reachable h).2.2 u hu
+
+/-- **Proposition 6.13, the address of the buffer.** What the proposition takes from the operating system
+is that a buffer obtained from an anonymous memory map begins on a page boundary (`hpage`). The address is
+then a multiple of `A` whenever the page size is, and on the machines of the thesis both are 4,096. That
+the operating system places the map on a page boundary is a fact about the system call and is not proved
+here. -/
+theorem buffer_address_is_multiple (A page addr : Nat) (hpage : page ∣ addr) (hA : A ∣ page) : A ∣ addr :=
+  Nat.dvd_trans hA hpage
+
 /-- A reachable state with aligned requests is also reachable in the sense of Proposition 6.14. -/
 theorem ReachableA.reachable {A : Nat} {st : State} (h : ReachableA A st) : Reachable st := by
   induction h with
   | init => exact Reachable.init
   | alloc w hw _ _ ih => exact Reachable.alloc w hw ih
+  | batch ws hne hpos _ _ ih => exact Reachable.batch ws hne hpos ih
   | free x hx _ ih => exact Reachable.free x hx ih
+
+/-- A check of the model against the tier: a batch of three blocks of 5,000, 100 and 4,096 bytes takes one
+run of 16,384 bytes in slots of 8,192, 4,096 and 4,096 bytes. The middle slot is released on its own and
+given out again, and the other two stay allocated. -/
+example :
+    let s0 : State := ⟨[], 0, []⟩
+    let s1 := (s0.allocateBatch ([5000, 100, 4096].map (slot 4096))).2
+    let s2 := s1.release ⟨8192, 4096⟩
+    let r := s2.allocate 4096
+    (s1.used, s1.stop, s2.free, r.1, r.2.free, r.2.stop) =
+      ([⟨0, 8192⟩, ⟨8192, 4096⟩, ⟨12288, 4096⟩], 16384, [⟨8192, 4096⟩], 8192, [], 16384) := by decide
 
 end Thesis.Allocator
