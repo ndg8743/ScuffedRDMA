@@ -381,20 +381,18 @@ breaks \cref{prop:slots}, \cref{prop:reassembly}, or \cref{lem:staging}. Every
 run ends with both blobs delivered, so the protocol has no deadlock while both
 sides keep draining. Two variants with a fault built in are caught.
 
-The second is a proof assistant. Fifteen of the statements are proved in
-Lean~4, two of them in part, for models written from the same statements and
-pseudocode. The kernel of Lean accepts the proofs on its three standard
-axioms. The fifteen are \cref{prop:cache}, the four statements about the
-channel (\cref{prop:slots,prop:reassembly,prop:credit,lem:staging}), the phase
-detector and the cut-off (\cref{prop:nodecode,prop:cutoff}), the three about
-the rule tree, the rotation (\cref{lem:orth,lem:moments}), and three about the
-storage tier. The last three are \cref{prop:freelist}, the offsets and lengths
-of \cref{prop:align}, and the three detection cases of \cref{prop:crc}, where
-the case of two changed bits takes the order of $x$ from a computation on
-machine words. The training objective (\cref{prop:convex}) and the four
-statements about the levels and the sketch are not proved in Lean. Both kinds
-of check are evidence for a statement and for the pseudocode. They say nothing
-about whether the C and Python code implement the pseudocode.
+The second is a proof assistant. All 21 statements are proved in Lean~4, for
+models written from the same statements and pseudocode, and the kernel of Lean
+accepts the proofs on its three standard axioms. Where a statement rests on a
+fact outside its model, the fact is a hypothesis of the theorem: the
+guarantees of the transport for the channel
+(\cref{prop:slots,prop:notify,prop:reassembly,lem:staging}), the page
+alignment of the buffers that the operating system returns for
+\cref{prop:align}, and the memo table for the three statements about the rule
+tree. For \cref{prop:crc}, the computation of the order of $x$ on machine
+words is proved to be the arithmetic of polynomials. Both kinds of check are
+evidence for a statement and for the pseudocode. They say nothing about
+whether the C and Python code implement the pseudocode.
 
 Beyond unit tests, the connector's data path is checked end to end by hashing.
 A cache shaped like the model's is taken from one side, encoded, sent,
