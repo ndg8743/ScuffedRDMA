@@ -1,7 +1,10 @@
 #!/usr/bin/env bash
 # Runs every check of this folder and writes what each one printed to results/.
 # Needs: python3 with numpy and scipy, and elan (the Lean version manager), which fetches Lean 4.36.0.
-# The first run downloads the compiled Mathlib (about 5 GB on disk); later runs take a few minutes.
+# The first run downloads the compiled Mathlib (about 5 GB on disk); later runs take a few minutes. Where the
+# download is not possible, `lake build` compiles Mathlib from source instead, which takes one to two hours.
+# Where the download host cannot be reached, run `NO_MATHLIB_DOWNLOAD=1 ./run.sh`: the download tool would
+# otherwise try each of its 9,117 files in turn, for hours.
 set -u
 cd "$(dirname "$0")"
 export PATH="$HOME/.elan/bin:$PATH"
@@ -23,7 +26,17 @@ tail -n 1 results/computational.txt
 
 for p in lean-core lean-mathlib; do
   echo "== $p"
-  if [ "$p" = lean-mathlib ]; then (cd $p && lake exe cache get) > results/$p-cache.txt 2>&1 || status=1; fi
+  if [ "$p" = lean-mathlib ]; then
+    # The compiled Mathlib only saves time: without it, lake build compiles Mathlib, and the checks are the same.
+    if [ "${NO_MATHLIB_DOWNLOAD:-0}" = 1 ]; then
+      echo "note: no download of the compiled Mathlib (NO_MATHLIB_DOWNLOAD=1), so lake build uses the Mathlib" \
+        "compiled here, or compiles it from source" | tee results/$p-cache.txt
+    else
+      (cd $p && lake exe cache get) > results/$p-cache.txt 2>&1 \
+        || echo "note: the compiled Mathlib could not be fetched, so lake build compiles it from source" \
+          | tee -a results/$p-cache.txt
+    fi
+  fi
   (cd $p && lake build) > results/$p-build.txt 2>&1 || status=1
   (cd $p && lake env lean Axioms.lean) > results/$p-axioms.txt 2>&1 || status=1
   tail -n 1 results/$p-build.txt
@@ -31,8 +44,15 @@ for p in lean-core lean-mathlib; do
 done
 
 # A theorem may depend on the three axioms of Lean's logic and on nothing else. `sorryAx` or any other name fails.
-other=$(grep -h "depends on axioms" results/lean-core-axioms.txt results/lean-mathlib-axioms.txt \
-  | sed -E 's/.*depends on axioms: \[//; s/\]//; s/propext|Classical\.choice|Quot\.sound//g; s/[, ]//g' | grep -v '^$' || true)
+# Lean breaks a long list of axioms over several lines, so each list is read whole.
+other=$(python3 -c '
+import re, sys
+names = set()
+for f in sys.argv[1:]:
+    for m in re.finditer(r"depends on axioms: \[([^]]*)\]", open(f).read()):
+        names.update(x.strip() for x in m.group(1).split(","))
+print(" ".join(sorted(names - {"propext", "Classical.choice", "Quot.sound"})))
+' results/lean-core-axioms.txt results/lean-mathlib-axioms.txt)
 if [ -n "$other" ]; then echo "FAIL: an axiom outside propext, Classical.choice, Quot.sound: $other"; status=1; fi
 if grep -rn "sorry\|native_decide\|^axiom " lean-core/ThesisCore lean-mathlib/ThesisMath > /dev/null; then
   echo "FAIL: sorry, native_decide or a declared axiom in the sources"; status=1; fi

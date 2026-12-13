@@ -1,4 +1,1 @@
-Current branch: HEAD
-Using cache from origin: (some leanprover-community/mathlib4)
-No files to download
-Already decompressed 9117 file(s)
+note: no download of the compiled Mathlib (NO_MATHLIB_DOWNLOAD=1), so lake build uses the Mathlib compiled here, or compiles it from source
