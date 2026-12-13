@@ -3,7 +3,7 @@ import Mathlib
 /-!
 # Proposition 6.3, a size cut-off per phase is representable
 
-Thesis, Section 6.2.3. The feature vector `φ(x)` of a transfer holds standardized features, among them the
+Thesis, Section 6.2.4. The feature vector `φ(x)` of a transfer holds standardized features, among them the
 two phase indicators `p` (prefill) and `e` (decode) and the products `t p` and `t e` with the logarithm `t`
 of the size, and a last component that is the constant 1. The score of a next state is the dot product of
 its weight vector with `φ(x)`.

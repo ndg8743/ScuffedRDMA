@@ -7,5 +7,9 @@ name = "mathlib"
 scope = "leanprover-community"
 rev = "v4.36.0"
 
+[[require]]
+name = "thesiscore"
+path = "../lean-core"
+
 [[lean_lib]]
 name = "ThesisMath"

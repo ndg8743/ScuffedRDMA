@@ -3,9 +3,9 @@ import Mathlib
 /-!
 # Lemmas 6.7 and 6.8, the randomized Hadamard rotation
 
-Thesis, Section 6.5.2. The Hadamard matrices are built by doubling, `H_1 = (1)` and
-`H_2n = [[H_n, H_n], [H_n, -H_n]]`, `D` is a diagonal matrix of signs `δ_1, ..., δ_d`, and the rotation is
-`R = (1 / √d) H_d D` for `d` a power of two.
+Thesis, Section 6.5.2 (the rotation) and Section 6.5.5 (the two lemmas). The Hadamard matrices are built
+by doubling, `H_1 = (1)` and `H_2n = [[H_n, H_n], [H_n, -H_n]]`, `D` is a diagonal matrix of signs
+`δ_1, ..., δ_d`, and the rotation is `R = (1 / √d) H_d D` for `d` a power of two.
 
 * Lemma 6.7: `R Rᵀ = I`, hence `Rᵀ R = I`, `⟨R u, R v⟩ = ⟨u, v⟩` and `‖R u‖ = ‖u‖`.
 * Lemma 6.8: for a unit vector `u` and signs that are independent and equally likely to be `+1` or `-1`,

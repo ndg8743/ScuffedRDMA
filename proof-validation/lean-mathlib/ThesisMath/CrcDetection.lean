@@ -16,23 +16,20 @@ detection cases for polynomials over `ZMod 2`.
 The first two use only that `G` has degree 32 and constant term 1, and both facts are proved here for the
 generator of CRC-32 (`G32`), so `crc32_one_bit_detected` and `crc32_burst_detected` have no hypothesis left.
 
-## What is assumed
+## The rest of the proposition
 
 The case of two bits needs the order of `x` modulo `G`, which the thesis takes from "a direct computation".
 Here it enters as two hypotheses: `G` divides `x^(2³² - 1) + 1`, and `G` does not divide `x^((2³² - 1)/p) + 1`
-for the five primes `p` that divide `2³² - 1`. From them the theorem derives that the order is `2³² - 1`
-and that no smaller `k` works. The two hypotheses are computed in
+for the five primes `p` that divide `2³² - 1`. From them `order_of_x` derives that the order is `2³² - 1`
+and `two_bits_detected` that no smaller `k` works. The two hypotheses are computed in
 `proof-validation/lean-core/ThesisCore/Crc32.lean` (`pow_order`, `pow_proper_divisors`) with shift and
-exclusive or on machine words. That this bit arithmetic
-is the arithmetic of `ZMod 2` polynomials modulo `G32` is not proved in Lean, so `two_bits_detected` is not
-stated for `G32` without hypotheses.
+exclusive or on machine words.
 
-## What is not formalized
-
-Two steps of the thesis are outside this file. The first is the modeling step, that the tier reports a change
-exactly when `G` does not divide `E`. The second is the last sentence of the proposition, that under equally
-likely patterns less than `2⁻³²` of the changes go unreported. It rests on the proof in the thesis alone: no
-program in this folder checks it.
+`CrcComputation.lean` proves that this bit arithmetic is the arithmetic of `ZMod 2` polynomials modulo `G32`,
+so the two computed facts discharge the hypotheses there (`order_of_x_crc32`, `crc32_two_bits_detected'`).
+It also proves the modeling step, that the checksum of the tier changes exactly when `G` does not divide
+`E`, states the detection cases for the function `crc32` of the tier, and proves the last sentence of the
+proposition, that under equally likely patterns fewer than one in `2³²` of the changes go unreported.
 -/
 
 namespace Thesis.CrcDetection

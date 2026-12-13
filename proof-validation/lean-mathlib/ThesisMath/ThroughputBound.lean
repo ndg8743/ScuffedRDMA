@@ -1,9 +1,10 @@
 import Mathlib
+import ThesisCore.Channel
 
 /-!
 # Proposition 5.4, the throughput bound of the blob channel
 
-Thesis, Section 5.4: with `N` receive slots of `B` bytes, and `t_credit` the mean duration of the round trip
+Thesis, Section 5.3.3: with `N` receive slots of `B` bytes, and `t_credit` the mean duration of the round trip
 of a credit over the round trips completed in the period observed, the throughput `X` over a long period
 satisfies `X ≤ N B / t_credit`.
 
@@ -15,8 +16,10 @@ follows it step by step, over the real numbers.
 * `k i` is the number of writes to slot `i` in the period, and `m i` the number of round trips of the credit
   of slot `i` that are completed inside the period, with the durations `dur i j`.
 * `hk`: between two consecutive writes to the same slot lies one complete round trip of its credit, so
-  `k i ≤ m i + 1`. This is Proposition 5.1 (a slot is written only while its credit is held), which is
-  proved in `proof-validation/lean-core/ThesisCore/Channel.lean`; here it is a hypothesis.
+  `k i ≤ m i + 1`. It follows from the protocol (a slot is written only while its credit is held,
+  Proposition 5.1). The first three theorems take it as a hypothesis; `throughput_bound_long_period_of_run`
+  takes `k` and `m` from a run of the channel model of `lean-core`, where
+  `Thesis.Channel.writes_in_period_le` proves it.
 * `hfit`: the round trips of one slot follow each other inside the period, so their durations add up to at
   most `t_obs`.
 * `hmean`: `t_credit` is the mean of all these durations.
@@ -27,7 +30,8 @@ follows it step by step, over the real numbers.
 `writes_bound` is the first displayed inequality of the proof, `(K - N) t_credit ≤ N t_obs`.
 `throughput_bound` is the second, `X ≤ N B / t_obs + N B / t_credit`, for every period.
 `throughput_bound_long_period` is the statement of the proposition: the first term is below any `ε > 0` once
-the period is long enough.
+the period is long enough. `throughput_bound_long_period_of_run` is the same for a period of a run of the
+channel model, with `hk` proved.
 -/
 
 namespace Thesis.Throughput
@@ -97,5 +101,43 @@ theorem throughput_bound_long_period (B tobs tcredit bytes : ℝ) (k m : Fin N �
     have := (div_le_iff₀ hε).mp hlong
     linarith [mul_comm tobs ε]
   linarith
+
+/-! ## The bound for a run of the channel model
+
+The model of the blob channel in `lean-core` (`ThesisCore/Channel.lean`) counts, for every slot, the writes
+posted to it and the round trips of its credit that the sender has completed. Over a period of a run, from the
+state `st` to the state `st'`, `writesIn` is the number of writes to a slot and `tripsIn` the number of round
+trips of its credit that lie inside the period. `Thesis.Channel.writes_in_period_le` proves
+`writesIn ≤ tripsIn + 1` from the protocol, so here `hk` is no longer a hypothesis. The durations of the round
+trips and the bytes per write are outside the model of the protocol and stay hypotheses. -/
+
+section Run
+
+open Thesis.Channel
+
+variable {σ : Type} [DecidableEq σ]
+
+/-- The writes to slot `x` in the period from `st` to `st'`. -/
+def writesIn (st st' : State σ) (x : σ) : ℕ := st'.writes x - st.writes x
+
+/-- The round trips of the credit of slot `x` that lie inside the period from `st` to `st'`: those completed
+in the period, less the one that was already under way when the period began. -/
+def tripsIn (st st' : State σ) (x : σ) : ℕ :=
+  st'.trips x - st.trips x - (if st.credit x = true then 0 else 1)
+
+/-- Proposition 5.4 for any period of a run of the channel model, with `N` slots `slot i`. -/
+theorem throughput_bound_long_period_of_run {st st' : State σ} (h : Reachable st) (h' : Steps st st')
+    (slot : Fin N → σ) (B tobs tcredit bytes : ℝ) (dur : (i : Fin N) → Fin (tripsIn st st' (slot i)) → ℝ)
+    (hB : 0 ≤ B) (htobs : 0 < tobs) (htc : 0 < tcredit)
+    (hfit : ∀ i, ∑ j, dur i j ≤ tobs)
+    (hmean : tcredit * ∑ i, (tripsIn st st' (slot i) : ℝ) = ∑ i, ∑ j, dur i j)
+    (hbytes : bytes ≤ B * ∑ i, (writesIn st st' (slot i) : ℝ))
+    (ε : ℝ) (hε : 0 < ε) (hlong : N * B / ε ≤ tobs) :
+    bytes / tobs ≤ N * B / tcredit + ε :=
+  throughput_bound_long_period B tobs tcredit bytes (fun i => writesIn st st' (slot i))
+    (fun i => tripsIn st st' (slot i)) dur hB htobs htc
+    (fun i => writes_in_period_le h h' (slot i)) hfit hmean hbytes ε hε hlong
+
+end Run
 
 end Thesis.Throughput
