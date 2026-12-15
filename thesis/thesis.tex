@@ -200,6 +200,11 @@
 \crefname{algorithm}{algorithm}{algorithms}
 \Crefname{algorithm}{Algorithm}{Algorithms}
 \algrenewcommand{\algorithmiccomment}[1]{\hfill\textit{// #1}}
+% A heading line inside an algorithm carries no line number. The package
+% writes \item[] for it, and LaTeX 2026-06-01 with tagging reads an empty
+% optional argument as no label at all and prints the next number. A label
+% that prints nothing keeps the line unnumbered in every release.
+\renewcommand{\Statex}{\item[\relax]}
 
 % Unnumbered front-matter chapter that still shows in the contents and
 % in the PDF bookmarks.
