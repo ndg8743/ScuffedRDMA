@@ -331,6 +331,13 @@ describes one configuration.
 
 \subsection{A Study of Two Training Clusters}
 
+% In the next paragraph, the space after a period or a colon is as wide as
+% the other spaces. With the wider space, the paragraph is one line longer
+% in Times New Roman than in TeX Gyre Termes, and the chapter then needs
+% one more page. The group ends after the paragraph, so the spacing of the
+% rest of the chapter is unchanged.
+\begingroup
+\frenchspacing
 \citet{kokolis2024reliability} analyze eleven months of operation of two
 research clusters at Meta with 16,000 and 8,000 A100 GPUs, about four million
 jobs, and more than 150 million GPU-hours \citep{kokolis2025reliability}.
@@ -343,7 +350,8 @@ of the GPU runtime, because they reach the large jobs. The components that
 fail most often per GPU-hour include InfiniBand links and the PCIe bus. Third,
 a link can degrade without going down: during the bring-up of that cluster,
 links with high error rates stayed in use and cost as much as 50 to 75 percent
-\looseness=-1 of the bandwidth.
+\looseness=-1 of the bandwidth.\par
+\endgroup
 
 These are measurements of training on InfiniBand, not of inference, of
 Ethernet, or of software RoCE. A training job can also be restarted from a
