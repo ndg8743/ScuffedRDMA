@@ -16,8 +16,10 @@ libfabric and on raw RDMA verbs. On this interface, we build a credit-based
 blob channel, a connector for the vLLM serving engine that routes by size, a
 classifier and a rule-tree policy that select a route for each transfer, a
 quantizer, and an NVMe storage tier. We prove the properties on which the
-design relies, and the learned classifier, the rule tree, and the storage
-tier are evaluated as separate components.
+design relies. The interface, the blob channel, and the connector form the
+path that the cache takes between the two machines, and they are evaluated on
+it, layer by layer. The quantizer, the learned classifier, the rule tree, and
+the storage tier are each evaluated independently of that path.
 
 We explore eight experiments on two different setups.
 On the cache of a real model, the quantizer halves the number of bytes
