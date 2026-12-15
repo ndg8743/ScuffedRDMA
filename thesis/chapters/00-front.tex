@@ -103,11 +103,12 @@
 \begingroup
 \setstretch{1.1}
 \tableofcontents
-% In the two lists the gap between the entries of two chapters is 4pt, where the class
-% leaves 10pt, so that the list of figures ends on its first page.
+% In the two lists the gap between the entries of two chapters is 1pt, where the class
+% leaves 10pt, so that each list ends on its first page (at 4pt the last entry
+% of the list of tables stood alone on a second page).
 \makeatletter
 \let\thesis@addvspace\addvspace
-\renewcommand{\addvspace}[1]{\skip@=#1\relax\thesis@addvspace{0.4\skip@}}
+\renewcommand{\addvspace}[1]{\skip@=#1\relax\thesis@addvspace{0.1\skip@}}
 \makeatother
 \listoffigures
 \listoftables
